@@ -79,6 +79,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="relative mx-auto min-h-[min(88svh,860px)] max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.bloque }}>
           <div className="absolute inset-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(4,14,22,.38) 0%, rgba(4,14,22,0) 30%, rgba(4,14,22,.12) 52%, rgba(4,14,22,.78) 100%)" }} />
+          {/* Una sombra suave desde la izquierda: el titular se lee aunque la foto sea muy clara. */}
+          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(4,14,22,.55) 0%, rgba(4,14,22,.25) 45%, rgba(4,14,22,0) 75%)" }} />
           {c.estrellas ? (
             <p className="so-entra absolute left-4 top-4 flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-white md:left-8 md:top-8" style={{ background: "rgba(255,255,255,.16)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", animationDelay: ".6s" }}>
               <Estrella className="h-3.5 w-3.5" color="#FFD66B" /> {nota(c.estrellas)} · {c.resenas} reseñas en Google
