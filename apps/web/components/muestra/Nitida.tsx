@@ -117,7 +117,7 @@ export function Nitida({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
               </div>
             </div>
           </div>
-          <div className="relative md:col-span-5">
+          <div className="relative self-start md:col-span-5">
             <Marcas color={k.tinta} />
             <div className="nt-abre">
               <Foto foto={fotos[0]} alt={`${c.nombre}, ${c.ciudad}`} colores={k.cielo} className="aspect-[4/5] w-full md:aspect-[5/6]" />
