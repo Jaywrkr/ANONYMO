@@ -8,6 +8,8 @@
 // - [data-progreso="fijo"]: --p según lo recorrido mientras la sección está fija (galería que se desliza de lado).
 // - [data-paralaje="0.12"]: se mueve más lento que la página.
 // - [data-iman]: en escritorio, el botón se acerca al cursor.
+// - [data-foco]: en escritorio recibe --mx y --my (dónde está el cursor), para una luz que lo sigue.
+// - [data-inclina]: en escritorio se inclina en 3D hacia el cursor.
 // - En escritorio, el scroll es suave (Lenis).
 // Con «menos movimiento» todo aparece quieto y completo.
 import { useEffect } from "react";
@@ -97,6 +99,18 @@ export function Movimiento() {
 
     // Los botones principales se acercan un poco al cursor.
     const quitar: (() => void)[] = [];
+    if (fino) for (const el of raiz.querySelectorAll<HTMLElement>("[data-foco]")) {
+      const mover = (e: PointerEvent) => { const r = el.getBoundingClientRect(); el.style.setProperty("--mx", `${e.clientX - r.left}px`); el.style.setProperty("--my", `${e.clientY - r.top}px`); };
+      el.addEventListener("pointermove", mover);
+      quitar.push(() => el.removeEventListener("pointermove", mover));
+    }
+    if (fino) for (const el of raiz.querySelectorAll<HTMLElement>("[data-inclina]")) {
+      const mover = (e: PointerEvent) => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; el.style.transform = `perspective(900px) rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 10).toFixed(2)}deg)`; };
+      const soltar = () => { el.style.transform = ""; };
+      el.style.transition = "transform .6s cubic-bezier(.16,1,.3,1)";
+      el.addEventListener("pointermove", mover); el.addEventListener("pointerleave", soltar);
+      quitar.push(() => { el.removeEventListener("pointermove", mover); el.removeEventListener("pointerleave", soltar); });
+    }
     if (fino) for (const el of imanes) {
       const mover = (e: PointerEvent) => {
         const r = el.getBoundingClientRect();

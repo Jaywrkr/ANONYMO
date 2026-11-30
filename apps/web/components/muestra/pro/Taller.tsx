@@ -9,6 +9,7 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Extras } from "./Extras";
 import { Comparar } from "./Comparar";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 
@@ -107,6 +108,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           ))}
         </div>
       </section>
+
+      {/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} />
 
       {/* Antes y después. */}
       <section id="trabajos" className="mx-auto max-w-[1360px] px-5 md:px-8">

@@ -10,6 +10,7 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 
 const bodoni: CSSProperties = { fontFamily: "'Bodoni Moda Variable', 'Didot', Georgia, serif", fontWeight: 400, fontVariationSettings: "'opsz' 96" };
@@ -108,6 +109,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         ))}
       </section>
+
+      {/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: italica, tituloClase: "text-[clamp(48px,7vw,110px)] leading-[.92]", nombre: bodoni, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 32, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-10" }} />
 
       {/* Tu cita, paso a paso. */}
       <section id="ritual" className="mt-24 px-5 py-24 md:mt-36 md:px-10 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>

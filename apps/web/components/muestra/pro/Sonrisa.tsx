@@ -10,6 +10,7 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Extras } from "./Extras";
 
 const sans: CSSProperties = { fontFamily: "'Manrope Variable', 'Helvetica Neue', Arial, sans-serif" };
 const serif: CSSProperties = { fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: "italic", fontWeight: 400 };
@@ -177,6 +178,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         </div>
       </section>
+
+      {/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} />
 
       {/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}
       <section id="visita" className="mx-auto max-w-[1320px] px-5 py-20 md:px-8 md:py-32">

@@ -40,5 +40,5 @@ test("cada rubro con plantilla pro sale en la suya (sistema/133); los demás, en
   assert.equal(plantillaDe({ id: "c", rubro: "Odontólogo", plantilla: "noche" }), "noche", "lo que elige Jay manda");
   const c = contenidoMuestra({ id: "a", nombre: "Dra. Ana", rubro: "floristería", ciudad: "Cuenca", direccion: "", resenas: 0, estado: "nuevo", agregado: "", actualizado: "" });
   assert.equal(c.plantilla, "nitido");
-  assert.equal(c.paleta.fondo, "#FFFFFF");
+  assert.equal(c.paleta.fondo, "#F2F0EB");
 });

@@ -9,6 +9,7 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 
 const grito: CSSProperties = { fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontWeight: 400, textTransform: "uppercase" };
@@ -114,6 +115,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           </div>
         ))}
       </section>
+
+      {/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} />
 
       {/* El texto que se enciende, sobre rojo. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>

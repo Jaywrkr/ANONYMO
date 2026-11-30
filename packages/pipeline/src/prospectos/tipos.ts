@@ -95,12 +95,12 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
   pulso: { nombre: "Pulso", idea: "Para gimnasios, crossfit, entrenadores y fisioterapia. Deportiva: letra que se estira, fondo oscuro, verde neón y cortes en diagonal." },
   toga: { nombre: "Toga", idea: "Para abogados, notarías, contadores y consultoras. Sobria y con autoridad: serif clásica, azul tinta y vino, como una revista jurídica." },
   taller: { nombre: "Taller", idea: "Para mecánica, construcción, carpintería, electricistas, plomeros y limpieza. Industrial: cuadrícula de plano, naranja de seguridad y un antes y después." },
-  nitido: { nombre: "Nítida", idea: "Retícula precisa, líneas finas, ángulos rectos, dos colores y etiquetas en mono. Una foto grande y un dibujo por servicio." },
-  grafico: { nombre: "Color", idea: "Un marco del color de la marca, el nombre enorme, tarjetas redondeadas y un sello con su nota de Google." },
-  sereno: { nombre: "Sereno", idea: "Papel claro, una serif suave y grande al centro y la imagen dentro de un arco. Calma y confianza." },
-  mosaico: { nombre: "Mosaico", idea: "Todo en fichas redondeadas, como una app: nombre, nota, horario y servicios, cada uno en su ficha." },
-  revista: { nombre: "Revista", idea: "Blanco, negro y el color de la marca. Titular condensado, líneas gruesas y una cinta de servicios que corre." },
-  noche: { nombre: "Noche", idea: "Fondo oscuro con un resplandor del color de la marca y fichas de vidrio. Elegante y nocturna." },
+  nitido: { nombre: "Nítida", idea: "Póster suizo: papel gris cálido, negro y bloques grandes del color de la marca, la inicial enorme y un índice numerado. Para arquitectos, inmobiliarias, ópticas y consultoras." },
+  grafico: { nombre: "Color", idea: "Gradientes vivos que se mueven, tarjetas de vidrio, letra gruesa con el degradado adentro y fotos que se inclinan. Para marketing, eventos, tiendas y academias." },
+  sereno: { nombre: "Sereno", idea: "Japandi: piedra, mucho blanco, letra finísima, texto vertical y todo entra despacio. Para spa, yoga, interiorismo y hoteles." },
+  mosaico: { nombre: "Mosaico", idea: "Collage artesanal: papel kraft, fotos pegadas con cinta, bordes rasgados y notas a mano. Para pastelerías, floristerías, regalos y fotógrafos." },
+  revista: { nombre: "Revista", idea: "Retro de los 70: sol de franjas, serif gruesa y suave, crema, naranja y mostaza, con grano. Para cafeterías, heladerías y panaderías." },
+  noche: { nombre: "Noche", idea: "Vida nocturna: neón, luz que sigue al cursor, letra ancha que se enciende, líneas de pantalla. Para bares, discotecas, eventos y música." },
 };
 /** En qué orden se reparten solas. */
 export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];

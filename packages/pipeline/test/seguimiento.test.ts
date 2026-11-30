@@ -165,7 +165,7 @@ test("cada plantilla saca de cualquier color una paleta que se lee (sistema/85)"
 test("el pedido parte de la muestra que el cliente ya vio (sistema/85)", () => {
   const p = base({ plantilla: "revista", color: "#C2185B", fotos: 2, precio: 450, horario: Array(7).fill("x: 9:00–18:00"), propuesta: { vistas: 1, acepto: "2026-11-03T00:00:00Z" }, mapa: "https://maps.google.com/?cid=1" });
   const t = pedidoDesdeProspecto(p, new Date("2026-11-16T17:00:00Z"), "https://estudio.example");
-  for (const parte of ["PARTE DE SU MUESTRA", "Plantilla «Revista»", "titular condensado", "el color de su marca", "Ortodoncia", "Lunes a domingo 9:00 – 18:00", "https://estudio.example/m/clinica-dental-sonrisa-", "/fotos/1 , https://estudio.example/m/", "450 dólares + IVA", "Ya aceptó la propuesta", "Av. Solano 1-23"]) assert.ok(t.includes(parte), `falta «${parte}» en:\n${t}`);
+  for (const parte of ["PARTE DE SU MUESTRA", "Plantilla «Revista»", "sol de franjas", "el color de su marca", "Ortodoncia", "Lunes a domingo 9:00 – 18:00", "https://estudio.example/m/clinica-dental-sonrisa-", "/fotos/1 , https://estudio.example/m/", "450 dólares + IVA", "Ya aceptó la propuesta", "Av. Solano 1-23"]) assert.ok(t.includes(parte), `falta «${parte}» en:\n${t}`);
   const sin = pedidoDesdeProspecto(base());
   assert.match(sin, /todavía no sabemos su color/);
   assert.match(sin, /pídele 3/);

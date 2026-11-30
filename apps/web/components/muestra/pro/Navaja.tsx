@@ -9,6 +9,7 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 
 const oswald: CSSProperties = { fontFamily: "'Oswald Variable', 'Arial Narrow', sans-serif", fontWeight: 600, textTransform: "uppercase" };
@@ -103,6 +104,9 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           ))}
         </ul>
       </section>
+
+      {/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: oswald, tituloClase: "text-[clamp(48px,7vw,104px)] leading-[.9]", nombre: oswald, etiqueta: mono, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} />
 
       {/* El texto que se enciende. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque }}>

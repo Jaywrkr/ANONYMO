@@ -12,6 +12,7 @@ import { RAZONES } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 
 const caslon: CSSProperties = { fontFamily: "'Libre Caslon Text', 'Baskerville', Georgia, serif", fontWeight: 400 };
@@ -119,6 +120,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
           </div>
         </div>
       </section>
+
+      {/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" }} />
 
       {/* Cita grande. */}
       <section className="px-5 py-24 md:px-10 md:py-36" style={{ background: k.bloque, color: k.sobreBloque }}>

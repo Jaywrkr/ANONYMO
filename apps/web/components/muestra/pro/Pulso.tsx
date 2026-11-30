@@ -9,6 +9,7 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 
 const ancha = (w: number, peso = 800): CSSProperties => ({ fontFamily: "'Archivo Variable', 'Arial Black', sans-serif", fontWeight: peso, fontStretch: `${w}%`, textTransform: "uppercase" });
@@ -101,6 +102,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           ))}
         </div>
       </section>
+
+      {/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha(118, 900), tituloClase: "text-[clamp(44px,7vw,110px)] leading-[.86]", nombre: ancha(110, 800), etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} />
 
       {/* El plan: una barra que se llena mientras bajas. */}
       <section id="plan" className="px-5 py-24 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
