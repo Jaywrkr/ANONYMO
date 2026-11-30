@@ -119,7 +119,6 @@ try {
   await m.goto(enlace);
   // Las plantillas pro (sistema/132) abren con su promesa; el nombre va en la cabecera.
   exigir((await m.locator("header").first().innerText()).toLowerCase().includes("barbería don bigote") || (await m.locator("h1").innerText()) === "Barbería Don Bigote", "la muestra lleva el nombre del negocio");
-  exigir(/Así podría verse la web de Barbería Don Bigote\. Un boceto de Jay Jaramillo, de Unmake: el final lo hacemos contigo/.test(await m.locator("[data-plantilla] > p").first().innerText()) && await m.locator("[data-plantilla] > p a[href='/jay']").count() === 1, "dice que es una idea, quién la hizo y enlaza a su página");
   // La página de Jay (sistema/90): quién escribe, con foto, reconocimientos comprobables y trabajos.
   const j = await negocio.newPage();
   j.on("pageerror", (e) => fallas.push(`error en /jay: ${e.message}`));
@@ -137,16 +136,28 @@ try {
   await j.close();
   exigir(await m.locator("text=Calle Larga 7-41, Cuenca").count() >= 1 && await m.getByText(/4,9/).count() >= 1, "con su dirección y su fama");
   exigir(await m.getByText("Lunes a domingo").count() === 1 && await m.getByText("10:00 – 20:00").count() >= 1 && !(await m.getByText(/El horario es de ejemplo/).count()), "lleva su horario real de Google y no lo da por ejemplo");
-  exigir(await m.locator("text=USD 390 + IVA").count() === 1 && await m.locator("text=Lista en 7 días").count() === 1, "la barra dice plazo y precio");
+  exigir(/USD 390/.test(await m.locator("[data-barra-muestra]").innerText()) && !(await m.locator("[data-hoja-unmake]").count()), "la barra mínima dice el precio y no tapa la web");
   exigir((await m.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "Google no la indexa");
   exigir(!(await m.locator("text=Puntaje").count()) && !(await m.locator("text=Sin web").count()), "no muestra nada interno");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la muestra cabe en celular");
-  // El saludo de entrada (sistema/87): su nombre en una cortina que se levanta sola y no tapa los toques.
+  // El saludo de entrada (sistema/87; con la cara de Unmake desde sistema/137): quién la hizo, su nombre, su nota y la IA. Un toque lo salta.
   const saludo = m.locator("[data-saludo]");
-  exigir(await saludo.count() === 1 && /Barbería Don Bigote: hicimos esto para ustedes/.test(await saludo.textContent()) && /4,9 en Google con \d+ reseñas/.test(await saludo.textContent()), "al abrir, la muestra saluda al negocio por su nombre y con su nota de Google");
-  await m.waitForTimeout(1200);
+  const tSaludo = await saludo.textContent().catch(() => "");
+  exigir(await saludo.count() === 1 && /Una web para\s*Barbería Don Bigote/.test(tSaludo) && /4,9 en Google · \d+ reseñas/.test(tSaludo) && /la IA/.test(tSaludo) && await saludo.locator("svg[aria-label=Unmake]").count() === 1, "al abrir, deja claro que es de Unmake, con su nombre, su nota y la IA");
   await m.screenshot({ path: join(capturas, "0-saludo.png") });
-  exigir(await saludo.evaluate((e) => getComputedStyle(e).pointerEvents === "none"), "y el saludo no tapa los toques");
+  await saludo.click();
+  exigir(!(await saludo.count()), "un toque salta el saludo");
+  // La hoja de Unmake (sistema/137): quién la hizo, su color, la IA, fotos, asistente y «Quiero esta web».
+  await m.locator("[data-abrir-unmake]").click();
+  const hojaU = m.locator("[data-hoja-unmake]");
+  const tHoja = await hojaU.innerText();
+  exigir(/Un boceto de la web de Barbería Don Bigote/.test(tHoja) && /Lo hizo Jay Jaramillo, de Unmake/.test(tHoja) && await hojaU.locator("a[href='/jay']").count() === 1, "la hoja dice que es un boceto, quién la hizo y enlaza a su página");
+  exigir(/Lista en 7 días · USD 390 \+ IVA/.test(tHoja), "y el plazo y el precio, junto a «Quiero esta web»");
+  exigir(/a quién me recomiendas/.test(tHoja) && /Te recomiendo Barbería Don Bigote/.test(tHoja) && /Es un ejemplo/.test(tHoja), "enseña cómo la IA podría recomendarlo, dicho como ejemplo");
+  exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la hoja cabe en celular");
+  await m.screenshot({ path: join(capturas, "0b-hoja.png") });
+  await m.keyboard.press("Escape");
+  exigir(!(await hojaU.count()), "la hoja se cierra con Esc");
   exigir(await esperarAvisos(2) && avisos[1].bytes > 0, "al abrirla suena el celular de Jay");
   await m.locator("[data-muestra] button[data-demo]").first().click();
   exigir(await espera(m.locator("[role=status]:has-text('este botón abrirá tu WhatsApp')"), 3000), "los botones de ejemplo explican qué harán");
@@ -174,12 +185,14 @@ try {
   exigir(/images\.unsplash\.com\/photo-/.test(html2) && /en <a[^>]*>Unsplash/.test(html2) && !/\/g\/\d/.test(html2), "otro negocio del rubro también usa las fotos elegidas, con su crédito");
   await new Promise((r) => setTimeout(r, 800));
   // Las fotos elegidas a mano se enlazan directo (sistema/133): no hace falta avisar a la API de Unsplash.
+  await m.locator("[data-abrir-unmake]").click();
   await m.setInputFiles("input[aria-label='Elegir fotos']", ["scripts/pruebas/imagen.png", "scripts/pruebas/imagen.png"]);
   exigir(await espera(m.locator("[role=status]:has-text('tus 2 fotos ya están en la página')")), "subir fotos dice qué pasó");
   exigir(await espera(m.locator("img[data-foto][src*='/fotos/']").first()), "y la muestra ya las enseña");
   await m.waitForSelector("img[data-foto][src*='/fotos/']", { timeout: 10000 }).catch(() => {});
   const foto = await m.evaluate(async () => { const r = await fetch(document.querySelector("img[data-foto][src*='/fotos/']").src); return { s: r.status, t: r.headers.get("content-type"), n: (await r.arrayBuffer()).byteLength }; });
   exigir(foto.s === 200 && foto.t === "image/jpeg" && foto.n > 3000 && foto.n < 1_500_000, `la foto llega achicada y en JPEG (${foto.n} bytes)`);
+  await m.locator("[data-abrir-unmake]").click();
   exigir(await m.locator("button:has-text('Cambiar mis fotos')").count() === 1 && await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "el botón pasa a «Cambiar mis fotos» y sigue cabiendo en celular");
   const mala = await m.evaluate(async (u) => (await fetch(u, { method: "POST", body: new Uint8Array(5000) })).status, `${enlace}/fotos/1`);
   const cuarta = await m.evaluate(async (u) => (await fetch(u, { method: "POST", body: new Uint8Array(5000) })).status, `${enlace}/fotos/4`);
@@ -190,7 +203,7 @@ try {
   await m.screenshot({ path: join(capturas, "1b-con-fotos.png"), fullPage: true });
 
   // 4c · El asistente de demostración (sistema/87): contesta con los datos del negocio y enseña el aviso que le llegaría.
-  await m.locator("[data-asistente-abrir]").click();
+  await m.locator("[data-hoja-unmake] button:has-text('Prueba el asistente')").click();
   const chat = m.locator("[data-asistente]");
   exigir(await espera(chat) && /Demostración/.test(await chat.innerText()), "la muestra tiene un asistente para probar, y dice que es una demostración");
   await chat.locator("button:has-text('¿Qué horario tienen?')").click();
@@ -205,14 +218,15 @@ try {
   await m.waitForTimeout(500);
   await m.screenshot({ path: join(capturas, "1c-asistente.png") });
   await m.keyboard.press("Escape");
-  exigir(!(await chat.count()) && await m.locator("[data-asistente-abrir]").count() === 1, "se cierra con Esc");
+  exigir(!(await chat.count()) && await m.locator("[data-abrir-unmake]").count() === 1, "se cierra con Esc");
   await m.waitForTimeout(800);
   exigir(avisos.length === 3, "probar el asistente no hace sonar el celular");
   await p.reload();
   exigir(await espera(p.locator("ul[aria-label=Negocios] li", { hasText: "Barbería Don Bigote" }).locator("text=Probó el asistente")), "pero la tarjeta dice que probó el asistente");
 
-  // 5 · «Quiero esta web».
-  await m.locator("button:has-text('Quiero esta web')").click();
+  // 5 · «Quiero esta web», desde la hoja de Unmake.
+  await m.locator("[data-abrir-unmake]").click();
+  await m.locator("[data-hoja-unmake] button:has-text('Quiero esta web')").click();
   await m.waitForURL(/wa\.me/, { timeout: 10000 }).catch(() => {});
   const aAnonymo = wa.find((u) => u.includes("wa.me/593995550000"));
   exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("vi la idea de web para Barbería Don Bigote"), "«Quiero esta web» abre el WhatsApp de Unmake con el mensaje listo");

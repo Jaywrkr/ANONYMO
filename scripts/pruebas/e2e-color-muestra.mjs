@@ -65,15 +65,17 @@ try {
   await m.waitForSelector("h1");
   const plantilla = await m.locator("[data-plantilla]").getAttribute("data-plantilla");
   exigir(await variable(m, "--m-fondo") === FONDO_NEUTRO[plantilla], `sin su color, la muestra va con los colores de su plantilla (${plantilla})`);
-  exigir((await m.locator("text=Un boceto de").count()) === 1 && /el final lo hacemos contigo/.test(await m.locator("[data-muestra] > p").first().innerText()), "dice una sola vez que es un boceto");
+  // Desde sistema/137: nada de Unmake arriba; una barra mínima abajo con su color, y el color se elige en la hoja de Unmake.
+  exigir(!(await m.locator("text=Un boceto de").count()), "arriba no hay franjas de Unmake: la web se ve completa");
+  await m.waitForTimeout(4400); // el saludo se va solo
+  const dock = m.locator("[data-barra-muestra]");
+  const cajaDock = await dock.boundingBox();
+  exigir(!!cajaDock && cajaDock.y > 844 - 90 && cajaDock.height <= 64, `la barra de Unmake va abajo y es de una línea (${Math.round(cajaDock?.height ?? 0)} px)`);
+  exigir(await espera(m.locator("[role=status]:has-text('Pruébala con tu color')"), 8000), "la primera vez, un globo enseña dónde probar su color");
+  await m.locator("[data-abrir-color]").click();
   const barra = m.locator("[data-color-muestra]");
-  await m.waitForTimeout(2600); // el saludo se va solo
-  const caja = await barra.boundingBox();
-  exigir(!!caja && caja.y < 140, "«Pruébala con tu color» se ve arriba, sin bajar");
+  exigir(await espera(barra), "tocar el color abre la hoja con los colores");
   exigir(await m.locator("[data-color-muestra] [role=radio][aria-checked=true]").getAttribute("aria-label") === "Blanco y negro", "empieza marcado «Blanco y negro»");
-  await m.mouse.wheel(0, 1600); await m.waitForTimeout(400);
-  const fija = await barra.boundingBox();
-  exigir(!!fija && fija.y <= 1, "al bajar, la barra se queda arriba");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 390, "en celular nada se sale de la pantalla");
   await m.evaluate(() => scrollTo(0, 0));
   await m.screenshot({ path: join(capturas, "1-neutra.png") });
@@ -94,6 +96,8 @@ try {
   await barra.getByRole("radio", { name: "Verde", exact: true }).click();
   await m.waitForTimeout(1600);
   await m.reload(); await m.waitForSelector("h1");
+  await m.locator("[data-saludo]").click().catch(() => {});
+  await m.locator("[data-abrir-color]").click();
   exigir(await m.locator("[data-color-muestra] [role=radio][aria-checked=true]").getAttribute("aria-label") === "Verde", "al volver, su muestra tiene el último color que eligió");
   exigir(avisos.length === n0 + 1, `cambiar de color otra vez no vuelve a avisar (${avisos.length - n0})`);
 
@@ -117,11 +121,11 @@ try {
   await otra.locator("button:has-text('Más')").click();
   exigir(await espera(otra.locator("text=Lo eligió el negocio en su muestra.")), "el estudio dice que el color lo eligió el negocio");
 
-  // 7 · En escritorio, la barra entra en una línea.
+  // 7 · En escritorio, la barra de Unmake también es de una línea y no tapa la web.
   const esc = await negocio.browser().newContext({ viewport: { width: 1440, height: 900 } });
   const e = await esc.newPage();
-  await e.goto(enlace); await e.waitForSelector("h1"); await e.waitForTimeout(6000);
-  const alto = (await e.locator("[data-color-muestra]").boundingBox())?.height ?? 999;
+  await e.goto(enlace); await e.waitForSelector("h1"); await e.waitForTimeout(4600);
+  const alto = (await e.locator("[data-barra-muestra]").boundingBox())?.height ?? 999;
   exigir(alto <= 64, `en escritorio la barra es de una línea (${Math.round(alto)} px)`);
   await e.screenshot({ path: join(capturas, "4-escritorio.png") });
   await esc.close();

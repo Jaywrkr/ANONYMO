@@ -1,35 +1,43 @@
-// El saludo al abrir la muestra (sistema/87): una cortina del color de su marca con su nombre y su nota de Google,
-// que se levanta sola y deja ver la página. Es el único momento «de entrada» de la muestra. Es solo CSS: no espera
-// a que cargue nada, no tapa los toques y con «reducir movimiento» no aparece.
+"use client";
+
+// El saludo al abrir la muestra (sistema/87; con la cara de Unmake desde sistema/137). Lo primero que ve el negocio deja
+// claro quién se la hizo: el logo de Unmake, «una web para» su nombre con su nota de Google, y por qué importa hoy
+// (la gente le pregunta a la IA a quién ir). Se levanta sola a los 3 segundos o con un toque. Es CSS: no espera a que
+// cargue nada y con «reducir movimiento» no aparece.
+import { useState } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
-import { TITULAR, type Paleta } from "./estilos";
+import { LogoUnmake } from "@/components/estudio/LogoUnmake";
 import { Estrella, nota } from "./Cielo";
 
-export function Saludo({ c, k }: { c: ContenidoMuestra; k: Paleta }) {
-  const [fondo, tinta] = c.plantilla === "noche" ? [k.fondo, k.tinta] : [k.bloque, k.sobreBloque];
-  const titular = { ...TITULAR[c.plantilla], ...(c.plantilla === "revista" ? { fontWeight: 800 } : c.plantilla === "grafico" || c.plantilla === "mosaico" ? { fontWeight: 700 } : {}) };
-  const grande = c.plantilla === "revista" ? "text-[clamp(44px,13vw,120px)] leading-[.86]" : c.plantilla === "mosaico" ? "text-[clamp(32px,8.8vw,68px)] leading-[1] tracking-[-0.05em]" : "text-[clamp(40px,11vw,88px)] leading-[.96] tracking-[-0.03em]";
+export function Saludo({ c }: { c: ContenidoMuestra }) {
+  const [fuera, setFuera] = useState(false);
+  if (fuera) return null;
   return (
-    <div data-saludo aria-hidden className="muestra-saludo pointer-events-none fixed inset-0 z-[60] flex flex-col justify-between px-6 py-8 md:px-12 md:py-12" style={{ background: fondo, color: tinta }}>
+    <div data-saludo role="presentation" onClick={() => setFuera(true)}
+      className="muestra-saludo fixed inset-0 z-[60] flex cursor-pointer flex-col justify-between bg-[#141414] px-7 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] text-[#f4f4f2] md:px-16 md:py-14">
       <style>{`
         @keyframes saludo-sube { to { transform: translate3d(0,-101%,0); visibility: hidden; } }
-        @keyframes saludo-linea { from { opacity: 0; transform: translate3d(0,28px,0); } to { opacity: 1; transform: none; } }
-        .muestra-saludo { animation: saludo-sube .9s cubic-bezier(.76,0,.24,1) 2.5s both; will-change: transform; }
+        @keyframes saludo-linea { from { opacity: 0; transform: translate3d(0,22px,0); } to { opacity: 1; transform: none; } }
+        .muestra-saludo { animation: saludo-sube .9s cubic-bezier(.76,0,.24,1) 3.1s both; will-change: transform; }
         .muestra-saludo > * { animation: saludo-linea .8s cubic-bezier(.16,1,.3,1) both; }
-        .muestra-saludo > :nth-child(3) { animation-delay: .15s; }
-        .muestra-saludo > :nth-child(4) { animation-delay: .55s; }
+        .muestra-saludo > :nth-child(3) { animation-delay: .25s; }
+        .muestra-saludo > :nth-child(4) { animation-delay: .9s; }
         @media (prefers-reduced-motion: reduce) { .muestra-saludo { display: none; } }
       `}</style>
-      <p className="text-[13px] opacity-80">Una idea de Unmake</p>
-      <p style={titular} className={`max-w-[16ch] text-balance ${grande}`}>
-        {c.nombre}: hicimos esto para ustedes.
+      <LogoUnmake className="h-[22px] w-auto self-start md:h-[28px]" titulo="Unmake" />
+      <div className="max-w-[22ch] md:max-w-[28ch]">
+        <p className="text-[14px] text-white/60 md:text-[16px]">Una web para</p>
+        <p className="mt-2 text-balance text-[clamp(34px,9.5vw,76px)] font-medium leading-[1.02] tracking-[-0.035em]">{c.nombre}</p>
+        {c.estrellas ? (
+          <p className="mt-4 flex items-center gap-2 text-[14px] text-white/75 md:text-[16px]">
+            <Estrella className="h-4 w-4" /><span>{nota(c.estrellas)} en Google · {c.resenas} {c.resenas === 1 ? "reseña" : "reseñas"}</span>
+          </p>
+        ) : null}
+      </div>
+      <p className="max-w-[34ch] text-[15px] leading-snug text-white/85 md:text-[18px]">
+        Hoy la gente le pregunta a la IA a quién ir. Esta web le cuenta quién eres.
       </p>
-      {c.estrellas ? (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] md:text-[17px]">
-          <Estrella className="h-4 w-4" />
-          <span>{nota(c.estrellas)} en Google con {c.resenas} reseñas. Su web debería estar a esa altura.</span>
-        </p>
-      ) : <p className="text-[15px] md:text-[17px]">Así podría verse su web.</p>}
+      <p className="sr-only">Toca para ver la web.</p>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buscarPorMuestra, contenidoMuestra, fotosDeRubro, fotosLibres, avisarUso, idMuestraValido, leerProspectos, FOTOS_MAX, numeroInternacional, OFERTA, precio, precioDe, rotar } from "@anonymo/pipeline";
 import { MuestraVariante, type Credito } from "@/components/muestra/MuestraVariante";
-import { ColorMuestra } from "@/components/muestra/ColorMuestra";
 import { portalActivo } from "@/lib/estudio";
 import { Visto } from "./Visto";
 
@@ -53,7 +52,7 @@ export default async function Muestra({ params }: Props) {
   const { c, numero, monto, fotos, creditos, propias } = d;
   return (
     <>
-      <MuestraVariante c={c} fotos={fotos} creditos={creditos} portada saludo barra={<ColorMuestra id={id} plantilla={c.plantilla} tono={c.tono} inicial={c.color} />} />
+      <MuestraVariante c={c} fotos={fotos} creditos={creditos} portada saludo />
       <Visto id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto) }} />
     </>
   );
