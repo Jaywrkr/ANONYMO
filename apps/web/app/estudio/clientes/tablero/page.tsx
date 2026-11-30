@@ -1,7 +1,8 @@
 // El tablero de ventas (sistema/89): todos los negocios por etapa, de «por escribir» a «cliente».
 // Las tarjetas se mueven solas: cuando el negocio abre su muestra, toca «Quiero esta web» o acepta la propuesta, cambia de columna.
 import Link from "next/link";
-import { ETAPAS, leerProspectos, type Etapa } from "@anonymo/pipeline";
+import { armarTanda } from "@/lib/tanda";
+import { ETAPAS, leerProspectos, TANDA_DIARIA, type Etapa } from "@anonymo/pipeline";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista, type VistaProspecto } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
@@ -22,7 +23,7 @@ const hace = (iso?: string) => {
 
 /** Lo que más importa saber de un negocio según su etapa, en una línea. */
 function senal(p: VistaProspecto, e: Etapa) {
-  if (e === "nuevo") return `${p.puntaje}/100${p.buenaFama ? " · muy buena fama" : ""}`;
+  if (e === "nuevo") return `${p.puntaje}/100${p.buenaFama ? " · muy buena fama" : ""} · ${p.aprobada ? "muestra aprobada" : "muestra por revisar"}`;
   if (e === "escrito") return p.tocaSeguimiento ? "Le toca el recordatorio" : `Le escribiste ${hace(p.contactado)}${p.seguimiento ? " · recordatorio enviado" : ""}`;
   if (e === "abrio") return `Vio su muestra ${p.vistas === 1 ? "1 vez" : `${p.vistas} veces`} · ${hace(p.ultimaVista)}${p.proboAsistente ? " · probó el asistente" : ""}`;
   if (e === "respondio") return p.estado === "reunion" ? "Tienen reunión" : p.vistasPropuesta ? `Abrió la propuesta ${p.vistasPropuesta === 1 ? "1 vez" : `${p.vistasPropuesta} veces`}` : "Respondió: mándale la propuesta";
@@ -60,7 +61,8 @@ function Tarjeta({ p, e }: { p: VistaProspecto; e: Etapa }) {
       <div className="mt-3 flex flex-wrap gap-1.5">
         {wa && (e === "nuevo"
           // Escribir por primera vez se hace desde la tanda: ahí se anota como «Contactado» y cuenta para el tope del día.
-          ? <Link href="/estudio/clientes/tanda" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-3.5 text-[13px] font-medium text-white md:min-h-9">En la tanda →</Link>
+          // Primero se revisa su muestra (sistema/136); aprobada, va a la tanda.
+          ? <Link href={p.aprobada ? "/estudio/clientes/tanda" : "/estudio/clientes/muestras"} className="inline-flex min-h-11 items-center rounded-full bg-tinta px-3.5 text-[13px] font-medium text-white md:min-h-9">{p.aprobada ? "En la tanda →" : "Revisar →"}</Link>
           : <a href={wa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-3.5 text-[13px] font-medium text-black md:min-h-9">{texto}</a>)}
         {p.acepto && !p.proyecto && <a href={p.pedido} className="inline-flex min-h-11 items-center rounded-full bg-tinta px-3.5 text-[13px] font-medium text-white md:min-h-9">Crear el pedido</a>}
         <a href={p.muestra} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[13px] text-medio shadow-[inset_0_0_0_1px_var(--color-borde)] md:min-h-9">Muestra ↗</a>
@@ -84,7 +86,7 @@ export default async function Pagina() {
           <h1 className={`${titulo}`}>Tablero.</h1>
         </div>
       </div>
-      <PestanasClientes actual="tablero" nuevos={lista.prospectos.length} />
+      <PestanasClientes actual="tablero" nuevos={lista.prospectos.length} porRevisar={armarTanda(lista.prospectos, TANDA_DIARIA).porAprobar.length} />
       {falla && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <div className="mt-6"><Marcador lista={lista} tira /></div>
       <p className="mt-4 text-[13px] text-suave">Avanzan solos al abrir su muestra o aceptar. «Respondió», «Reunión» y «Cliente» los marcas tú.</p>

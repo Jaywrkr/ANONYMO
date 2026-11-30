@@ -52,9 +52,11 @@ async function pedir<T>(url: string, metodo: string, cuerpo?: unknown): Promise<
   return j;
 }
 
-const NOMBRE_PLANTILLA: Record<string, string> = { grafico: "Color · marco de color y nombre enorme", sereno: "Sereno · calma y confianza", mosaico: "Mosaico · todo en fichas, como una app", revista: "Revista · blanco, negro y su color", noche: "Noche · oscura y elegante" };
+/** Las 16 plantillas por su nombre (sistema/136; antes solo estaban las 5 primeras). Las manda el servidor en la lista. */
+let NOMBRE_PLANTILLA: Record<string, string> = {};
 
 export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clavePublica }: { inicial: VistaLista; hayClave: boolean; grupos: Grupo[]; ciudades: string[]; tope: number; clavePublica?: string }) {
+  NOMBRE_PLANTILLA = Object.fromEntries(inicial.plantillas);
   const [listo, setListo] = useState(false);
   const [lista, setLista] = useState(inicial.prospectos);
   const [firma, setFirma] = useState(inicial.firma);
@@ -184,8 +186,9 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
   const reemplazar = (p: VistaProspecto) => setLista((l) => l.map((x) => (x.id === p.id ? p : x)));
 
   // La tanda de hoy (sistema/71): Imán propone a quién escribir hoy, sin pasar del tope diario.
-  const { hoy, enviadosHoy, quedan, propuestos } = useMemo(() => armarTanda(lista, tope), [lista, tope]);
-  const tanda = useMemo(() => new Set(propuestos.map((p) => p.id)), [propuestos]);
+  const { hoy, enviadosHoy, quedan, propuestos, porAprobar } = useMemo(() => armarTanda(lista, tope), [lista, tope]);
+  // La tanda de hoy: las aprobadas y, si queda lugar, las que faltan revisar (sistema/136), con su aviso en la tarjeta.
+  const tanda = useMemo(() => new Set([...propuestos, ...porAprobar.slice(0, Math.max(0, quedan - propuestos.length))].map((p) => p.id)), [propuestos, porAprobar, quedan]);
   const diaDe = diaCuenca;
 
   const vista = useMemo(() => lista
@@ -237,13 +240,16 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
 
       {lista.length > 0 && (
         <section aria-label="La tanda de hoy" className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-tinta p-4 text-white md:p-5">
-          {quedan > 0 && tanda.size > 0 ? (
+          {quedan > 0 && propuestos.length > 0 ? (
             <Link href="/estudio/clientes/tanda" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#25d366] px-6 text-[15px] font-medium text-black">Empezar la tanda ({enviadosHoy} de {tope})</Link>
+          ) : quedan && porAprobar.length ? (
+            <Link href="/estudio/clientes/muestras" className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-tinta">Revisar {porAprobar.length} {porAprobar.length === 1 ? "muestra" : "muestras"}</Link>
           ) : <span className="text-[15px] font-medium">{quedan ? "No hay a quién escribir hoy" : `Tanda hecha: ${enviadosHoy} de ${tope}`}</span>}
+          {quedan > 0 && propuestos.length > 0 && porAprobar.length > 0 && <Link href="/estudio/clientes/muestras" className="text-[13px] text-white/80 underline underline-offset-4">{porAprobar.length} por revisar</Link>}
           <div className="flex min-w-[160px] flex-1 items-center gap-1" role="img" aria-label={`${enviadosHoy} de ${tope} enviados hoy`}>
             {Array.from({ length: tope }, (_, i) => <i key={i} className={`h-2 flex-1 rounded-full ${i < enviadosHoy ? "bg-[#25d366]" : i < enviadosHoy + tanda.size ? "bg-white/45" : "bg-white/15"}`} />)}
           </div>
-          <span className="w-full text-[12px] text-white/60">Hasta {tope} al día para que WhatsApp no bloquee el número.</span>
+          <span className="w-full text-[12px] text-white/60">Hasta {tope} al día para que WhatsApp no bloquee el número. Solo se mandan las muestras aprobadas.</span>
         </section>
       )}
 
@@ -459,6 +465,9 @@ function Tarjeta({ p, listo, alCambiar, tope }: { p: VistaProspecto; listo: bool
                 {p.fotos > 0 && !p.fotosEstudio && <span className="rounded-md bg-[#e8e5ff] px-2 py-0.5 text-[11px] text-[#3b2bb5]">Subió {p.fotos === 1 ? "1 foto" : `${p.fotos} fotos`}</span>}
                 {p.fotosEstudio && <span className="rounded-md bg-hueso px-2 py-0.5 text-[11px] text-medio">Muestra con fotos</span>}
                 {p.proboAsistente && <span className="rounded-md bg-[#e8e5ff] px-2 py-0.5 text-[11px] text-[#3b2bb5]">Probó el asistente</span>}
+                {p.estado === "nuevo" && (p.aprobada
+                  ? <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Muestra aprobada</span>
+                  : <Link href="/estudio/clientes/muestras" className="rounded-md bg-[#fff1d6] px-2 py-0.5 text-[11px] text-[#8a5a00]">Muestra por revisar</Link>)}
                 {p.acepto ? <span className="rounded-md bg-[#17714a] px-2 py-0.5 text-[11px] text-white">Aceptó la propuesta</span>
                   : p.quiere ? <span className="rounded-md bg-[#ff4d2e] px-2 py-0.5 text-[11px] text-white">Quiere su web</span>
                   : p.vistas > 0 && <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Vio su muestra {p.vistas === 1 ? "1 vez" : `${p.vistas} veces`}</span>}
@@ -517,7 +526,8 @@ function Tarjeta({ p, listo, alCambiar, tope }: { p: VistaProspecto; listo: bool
             <select value={p.plantilla} disabled={ocupado} aria-label="Plantilla"
               onChange={(e) => void cambiar({ plantilla: e.target.value }, "Cambiando la plantilla", `Su muestra ahora es «${NOMBRE_PLANTILLA[e.target.value] ?? e.target.value}».`)}
               className={selector}>
-              {Object.entries(NOMBRE_PLANTILLA).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              <optgroup label="De su rubro">{p.opciones.map((v) => <option key={v} value={v}>{NOMBRE_PLANTILLA[v]}</option>)}</optgroup>
+              <optgroup label="Otras">{Object.keys(NOMBRE_PLANTILLA).filter((v) => !(p.opciones as string[]).includes(v)).map((v) => <option key={v} value={v}>{NOMBRE_PLANTILLA[v]}</option>)}</optgroup>
             </select>
             {!p.plantillaElegida && <span className="text-[12px] text-suave">(salió sola; puedes cambiarla)</span>}
             <Link href="/estudio/clientes/plantillas" className="text-[12px] text-medio underline underline-offset-4">Ver las plantillas</Link>

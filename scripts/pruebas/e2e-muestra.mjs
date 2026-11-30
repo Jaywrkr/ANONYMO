@@ -275,6 +275,14 @@ try {
   exigir(rMal?.status() === 404, "un ejemplo que no existe da 404");
   await ej.context().close();
 
+  // 5b · Antes de mandar, se revisan y aprueban las muestras (sistema/136): solo lo aprobado entra a la tanda.
+  await p.goto(`${B}/estudio/clientes/muestras`);
+  for (let i = 0; i < 30 && await p.locator("[data-muestra-revisar] button:has-text('Aprobar')").count(); i++) {
+    await p.locator("[data-muestra-revisar] button:has-text('Aprobar')").first().click();
+    await p.locator("[role=status]:has-text('quedó aprobada')").waitFor({ timeout: 15000 });
+    if (await p.locator("button:has-text('Ver ')").count() && !(await p.locator("[data-muestra-revisar]").count())) await p.locator("button:has-text('Ver ')").click();
+  }
+  exigir(await p.locator("text=No hay muestras por revisar").isVisible(), "se aprueban todas desde «Revisar muestras»");
   // 6a · En computadora, la tanda se despacha con el teclado (sistema/77): S salta sin tocar nada.
   await p.goto(`${B}/estudio/clientes/tanda`);
   const primero = (await p.locator("article h2").innerText()).trim();

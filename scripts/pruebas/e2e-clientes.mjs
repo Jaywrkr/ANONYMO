@@ -98,6 +98,44 @@ try {
 
   await p.reload();
   await p.waitForSelector("ul[aria-label=Negocios] > li");
+  // Revisar las muestras antes de mandarlas (sistema/136): solo lo aprobado entra a la tanda.
+  exigir(await p.locator("li:has-text('Dental Enlace Roto') >> text=Muestra por revisar").isVisible(), "en la lista se ve que su muestra falta revisar");
+  await p.click("nav[aria-label='Partes de clientes'] >> text=Revisar muestras");
+  await p.waitForURL(/clientes\/muestras$/);
+  const porRevisar = await p.locator("[data-muestra-revisar] p.text-\\[16px\\]").allInnerTexts();
+  exigir(porRevisar.length >= 2 && !porRevisar.some((n) => /Sonrisa/.test(n)) && !porRevisar.some((n) => /Vieja/.test(n)), `muestra las de la próxima tanda, sin las ya escritas ni las sin teléfono (${porRevisar.join(", ")})`);
+  const dental = p.locator("[data-muestra-revisar]", { hasText: "Dental" });
+  const marco = dental.locator("iframe");
+  exigir(/\/m\//.test(await marco.getAttribute("src") ?? ""), "cada una se ve como su web, dentro de un celular");
+  const otraPl = dental.locator("button[aria-pressed=false]").first();
+  const nombreOtra = await otraPl.innerText();
+  await otraPl.click();
+  await p.locator(`[role=status]:has-text('ahora va en «${nombreOtra}»')`).waitFor({ timeout: 15000 });
+  exigir(await dental.locator(`button[aria-pressed=true]:has-text('${nombreOtra}')`).isVisible(), "la otra plantilla de su rubro se elige con un toque");
+  await p.goto(`${B}/estudio/clientes/tanda`);
+  const sinAprobadas = await p.locator("text=Falta revisar las muestras").waitFor({ timeout: 15000 }).then(() => true, () => false);
+  if (!sinAprobadas) await p.screenshot({ path: join(capturas, "x-tanda-sin-aprobadas.png") });
+  exigir(sinAprobadas && await p.locator("[data-por-revisar]").isVisible(), "sin aprobadas, la tanda manda a revisar primero");
+  await p.goto(`${B}/estudio/clientes/muestras`);
+  await dental.locator("button:has-text('Aprobar')").click();
+  await p.locator("[role=status]:has-text('quedó aprobada')").waitFor({ timeout: 15000 });
+  exigir(!(await dental.count()), "al aprobarla sale de «Por revisar»");
+  await p.locator("[role=status] button:has-text('Deshacer')").click();
+  await p.locator("[role=status]:has-text('quedó como estaba')").waitFor({ timeout: 15000 });
+  exigir(await dental.count() === 1, "«Deshacer» la devuelve a revisión");
+  await dental.locator("button:has-text('Aprobar')").click();
+  await p.locator("[role=status]:has-text('quedó aprobada')").waitFor({ timeout: 15000 });
+  await p.click("[role=tablist] a[href='?ver=aprobadas']");
+  await p.waitForURL(/ver=aprobadas/);
+  exigir(await p.locator("[data-muestra-revisar]", { hasText: "Dental" }).locator("text=Aprobada por Jay").isVisible(), "dice quién la aprobó");
+  await p.screenshot({ path: join(capturas, "2b-revisar.png"), fullPage: false });
+  await p.goto(`${B}/estudio/clientes/tanda`);
+  const enTandaYa = await p.locator("article h2", { hasText: "Dental Enlace Roto" }).waitFor({ timeout: 15000 }).then(() => true, () => false);
+  if (!enTandaYa) { await p.screenshot({ path: join(capturas, "x-tanda.png"), fullPage: true }); console.log(await p.locator("main").innerText().catch(() => "")); }
+  exigir(enTandaYa, "la aprobada aparece en la tanda");
+  await p.goto(`${B}/estudio/clientes/nuevos`);
+  await p.waitForSelector("ul[aria-label=Negocios] > li");
+
   // La tanda de hoy (sistema/71): abre por defecto, cuenta lo enviado y no propone a quien no tiene teléfono.
   const banda = await p.locator("section[aria-label='La tanda de hoy']").innerText();
   exigir(/1 de 20/.test(banda), `la tanda cuenta lo enviado hoy («${banda.split("\n")[0]}»)`);

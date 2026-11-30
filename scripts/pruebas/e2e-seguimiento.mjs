@@ -23,6 +23,8 @@ const hace = (d) => new Date(Date.now() - d * dia).toISOString();
 const prospecto = (id, nombre, telefono, estado, contactado) => ({
   id, nombre, ciudad: "Cuenca", rubro: "notaría", resenas: 40, estrellas: 4.7, telefono, estado,
   agregado: hace(6), actualizado: hace(contactado ?? 6), historial: contactado === undefined ? [] : [{ cuando: hace(contactado), que: "Pasó a «Contactado»", por: "jay" }],
+  // Su muestra ya está revisada (sistema/136): sin esto no entra a la tanda.
+  ...(estado === "nuevo" ? { aprobada: { cuando: hace(1), por: "luna" } } : {}),
 });
 const lista = {
   actualizado: new Date().toISOString(), firma: "Jay, de Unmake", numero: "099 555 0000",
@@ -170,12 +172,13 @@ try {
   await largo.getByRole("button", { name: "Más", exact: true }).click();
   exigir(await largo.getByLabel("Nombre en su muestra").inputValue() === "Dr. Juan Carlos Avila Carrera", "el estudio propone un nombre corto");
   exigir((await largo.locator("textarea").first().inputValue()).includes("Vi Dr. Juan Carlos Avila Carrera en Google Maps"), "y el mensaje lo usa");
-  for (const pl of ["grafico", "sereno", "mosaico", "revista", "noche"]) {
+  for (const pl of ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"]) {
     await p.evaluate(async (x) => { await fetch("/estudio/clientes/seg-largo", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ plantilla: x }) }); }, pl);
     const v = await (await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage();
     await v.goto(enlaceLargo);
-    const h1 = v.locator("h1");
-    exigir((await h1.innerText()).replace(/\s+/g, " ").toLowerCase() === "dr. juan carlos avila carrera" && (await h1.boundingBox()).height < 330 && await v.evaluate(() => document.documentElement.scrollWidth) <= 392, `en «${pl}» el nombre corto entra bien en celular`);
+    // Desde sistema/135 el titular es la promesa del negocio: el nombre va en la cabecera, entero y sin desbordar.
+    const cab = v.locator("[data-cabecera]").first();
+    exigir((await cab.innerText()).replace(/\s+/g, " ").toLowerCase().includes("dr. juan carlos avila carrera") && await cab.evaluate((e) => e.scrollWidth <= e.clientWidth + 1) && await v.evaluate(() => document.documentElement.scrollWidth) <= 392, `en «${pl}» el nombre corto entra bien en celular`);
     await v.screenshot({ path: join(capturas, `3-nombre-${pl}.png`) });
     await v.context().close();
   }
@@ -186,7 +189,7 @@ try {
   // 4 · La tabla de plantillas cuenta lo enviado.
   await p.goto(`${B}/estudio/clientes/plantillas`);
   const tabla = p.locator("section[aria-label='Cuál funciona mejor']");
-  exigir(await tabla.locator("tbody tr").count() === 5 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las cinco plantillas con lo enviado");
+  exigir(await tabla.locator("tbody tr").count() === 16 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las 16 plantillas con lo enviado");
   exigir(await p.evaluate(() => document.documentElement.scrollWidth) <= 392, "y cabe en celular");
 
   const fuera = await nav.newContext();

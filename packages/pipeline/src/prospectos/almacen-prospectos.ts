@@ -7,6 +7,7 @@ import { leerSuelto, nubeActiva, subirSuelto } from "../nube.ts";
 import { ESTADOS_PROSPECTO, FIRMA_INICIAL, PLANTILLAS_MUESTRA, type EstadoProspecto, type ListaProspectos, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
 import type { Lugar } from "./buscar-lugares.ts";
 import { esColorDeMarca } from "./paleta.ts";
+import { plantillaDe } from "./muestra.ts";
 
 export const CARPETA_PROSPECTOS = "_prospectos";
 const REL = `${CARPETA_PROSPECTOS}/lista/lista.json`;
@@ -81,7 +82,7 @@ export function sumarLugares(l: ListaProspectos, lugares: Lugar[], rubro: string
 /** Los que tienen web y todavía no se revisaron. */
 export const porRevisar = (l: ListaProspectos) => Object.values(l.prospectos).filter((p) => p.web && !p.revision);
 
-export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null }
+export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; aprobar?: boolean }
 
 /** Un precio a mano: dólares enteros, dentro de lo razonable para no mandar un cero de más. */
 export const PRECIO_MIN = 100;
@@ -91,6 +92,7 @@ export const precioValido = (n: unknown): n is number => typeof n === "number" &
 export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
   const ahora = new Date().toISOString();
   const anotar = (que: string) => (p.historial ??= []).push({ cuando: ahora, que, por });
+  const antes = { ...p };
   if (c.estado && c.estado !== p.estado) anotar(`Pasó a «${ESTADOS_PROSPECTO[c.estado]}»`);
   if (c.proyecto && c.proyecto !== p.proyecto) anotar("Se convirtió en pedido");
   if (c.estado) p.estado = c.estado;
@@ -116,6 +118,13 @@ export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
   if (c.quitarFotos && p.fotos) { p.fotos = undefined; delete p.fotosEstudio; anotar("Se quitaron las fotos de su muestra"); }
   if (c.seguimiento && !p.seguimiento) { p.seguimiento = ahora; anotar("Se le mandó el seguimiento"); }
   if (c.plantilla && c.plantilla !== p.plantilla) { p.plantilla = c.plantilla; anotar(`Su muestra pasó a «${PLANTILLAS_MUESTRA[c.plantilla].nombre}»`); }
+  // La revisión de la muestra (sistema/136): si después cambia lo que ve el negocio, vuelve a revisión.
+  const cambiaMuestra = (c.plantilla && c.plantilla !== antes.plantilla) || p.color !== antes.color || p.alias !== antes.alias || p.mensaje !== antes.mensaje || p.fotos !== antes.fotos;
+  if (c.aprobar === true && p.estado === "nuevo") { p.aprobada = { cuando: ahora, por }; anotar("Su muestra quedó aprobada para mandar"); }
+  else if (c.aprobar === false && p.aprobada) { delete p.aprobada; anotar("Su muestra volvió a revisión"); }
+  else if (cambiaMuestra && p.aprobada && p.estado === "nuevo") { delete p.aprobada; anotar("Su muestra cambió: vuelve a revisión"); }
+  // Al escribirle se guarda su plantilla (sistema/136): el enlace que recibió no cambia de cara si después cambia el reparto.
+  if (p.estado !== "nuevo" && antes.estado === "nuevo" && !p.plantilla) p.plantilla = plantillaDe(antes);
   p.actualizado = new Date().toISOString();
   p.por = por;
 }
