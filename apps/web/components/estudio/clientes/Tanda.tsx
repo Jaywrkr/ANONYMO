@@ -112,12 +112,18 @@ export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto
             {actual.motivos.map((m) => <span key={m} className="rounded-md bg-hueso px-2 py-0.5 text-[12px] text-medio">{m}</span>)}
             {actual.buenaFama && <span className="rounded-md bg-[#fff1d6] px-2 py-0.5 text-[12px] text-[#8a5a00]">Muy buena fama</span>}
           </div>
-          <a href={esSeguir ? actual.propuesta : actual.muestra} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-2xl bg-hueso/70 px-4 py-3 text-[14px]">
-            <span><span className="font-medium">{esSeguir ? "Su propuesta" : "Su muestra"}</span> <span className="text-medio">· va en el mensaje</span></span><span aria-hidden>↗</span>
-          </a>
+          {/* En el recordatorio van los dos enlaces (sistema/129): su muestra y su propuesta. */}
+          <div className={`grid gap-2 ${esSeguir ? "grid-cols-2" : ""}`}>
+            <a href={actual.muestra} target="_blank" rel="noreferrer" data-ver-muestra className="flex min-h-12 items-center justify-between rounded-2xl bg-hueso/70 px-4 py-3 text-[14px]">
+              <span><span className="font-medium">Su muestra</span>{!esSeguir && <span className="text-medio"> · va en el mensaje</span>}</span><span aria-hidden>↗</span>
+            </a>
+            {esSeguir && <a href={actual.propuesta} target="_blank" rel="noreferrer" data-ver-propuesta className="flex min-h-12 items-center justify-between rounded-2xl bg-hueso/70 px-4 py-3 text-[14px]">
+              <span className="font-medium">Su propuesta</span><span aria-hidden>↗</span>
+            </a>}
+          </div>
           <div className="rounded-2xl bg-hueso/40 p-4">
             <p className="text-[12px] text-suave">El mensaje</p>
-            <p className={`mt-1 whitespace-pre-line text-[14px] leading-relaxed ${verTodo ? "" : "line-clamp-4"}`}>{esSeguir ? actual.mensajeSeguimiento : actual.mensaje}</p>
+            <p data-mensaje className={`mt-1 whitespace-pre-line break-words text-[14px] leading-relaxed ${verTodo ? "" : "line-clamp-4"}`}>{conEnlaces(esSeguir ? actual.mensajeSeguimiento : actual.mensaje)}</p>
             <button type="button" onClick={() => setVerTodo(!verTodo)} className="mt-1 text-[13px] text-medio underline underline-offset-4">{verTodo ? "Ver menos" : "Ver todo"}</button>
           </div>
         </article>
@@ -143,4 +149,11 @@ export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto
       )}
     </div>
   );
+}
+
+/** Los enlaces del mensaje se pueden tocar (sistema/129): así se revisa la muestra o la propuesta antes de mandarlo. */
+function conEnlaces(t: string) {
+  return t.split(/(https?:\/\/[^\s]+)/g).map((x, i) => (/^https?:\/\//.test(x)
+    ? <a key={i} href={x} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x}</a>
+    : x));
 }

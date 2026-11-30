@@ -36,6 +36,19 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
     }
   }
   const [yendo, setYendo] = useState(false);
+  // Al bajar, la barra se achica a una línea y el asistente a un ícono, para no tapar la web (sistema/129).
+  // Arriba de todo y al final de la página se ve completa.
+  const [compacta, setCompacta] = useState(false);
+  useEffect(() => {
+    const ver = () => {
+      const y = window.scrollY, fin = y + window.innerHeight > document.documentElement.scrollHeight - 280;
+      setCompacta(y > 280 && !fin);
+    };
+    ver();
+    window.addEventListener("scroll", ver, { passive: true });
+    window.addEventListener("resize", ver);
+    return () => { window.removeEventListener("scroll", ver); window.removeEventListener("resize", ver); };
+  }, []);
 
   useEffect(() => {
     const clave = `muestra-vista-${id}`;
@@ -65,18 +78,20 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
   return (
     <>
       {aviso && <p role="status" className="fixed inset-x-4 bottom-32 z-50 mx-auto max-w-md rounded-2xl bg-[#1a1816] px-4 py-3 text-center text-[14px] text-white shadow-lg">{aviso}</p>}
-      <aside aria-label="Sobre esta muestra" className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-3xl bg-[#1a1816] px-5 py-4 text-white shadow-[0_12px_40px_rgba(0,0,0,.25)]">
+      <aside aria-label="Sobre esta muestra" data-barra-muestra={compacta ? "compacta" : "completa"} className={`fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-3xl flex-wrap items-center rounded-3xl bg-[#1a1816] text-white shadow-[0_12px_40px_rgba(0,0,0,.25)] ${compacta ? "gap-2 py-2 pl-5 pr-2" : "gap-3 px-5 py-4"}`}>
         {/* El asistente de demostración (sistema/87): su botón va pegado encima de esta barra. */}
-        <Asistente c={c} lugar="absolute bottom-full right-0 mb-2.5" alQuerer={quiero}
+        <Asistente c={c} lugar="absolute bottom-full right-0 mb-2.5" compacto={compacta} alQuerer={quiero}
           alProbar={() => void fetch(`/m/${id}/vista`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion: "chat" }), keepalive: true }).catch(() => {})} />
-        <p className="min-w-0 basis-full text-[13px] leading-snug text-white/80 sm:flex-1 sm:basis-0">
-          <span className="font-medium text-white">¿Te gusta? Esta puede ser tu web.</span> Lista en {oferta.dias} días · {oferta.precio}. Hecha por Unmake.
-        </p>
+        {compacta
+          ? <p className="min-w-0 flex-1 truncate text-[13px] text-white/80"><span className="font-medium text-white">Tu web</span> · {oferta.precio}</p>
+          : <p className="min-w-0 basis-full text-[13px] leading-snug text-white/80 sm:flex-1 sm:basis-0">
+              <span className="font-medium text-white">¿Te gusta? Esta puede ser tu web.</span> Lista en {oferta.dias} días · {oferta.precio}. Hecha por Unmake.
+            </p>}
         <input ref={entrada} type="file" accept="image/*" multiple hidden aria-label="Elegir fotos" onChange={(e) => void subir(e.target.files)} />
-        <button type="button" onClick={() => entrada.current?.click()} disabled={!!subiendo} className="min-h-11 flex-1 rounded-full px-4 text-[13px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)] disabled:opacity-60 sm:flex-none">
+        <button type="button" onClick={() => entrada.current?.click()} disabled={!!subiendo} hidden={compacta && !subiendo} className="min-h-11 flex-1 rounded-full px-4 text-[13px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)] disabled:opacity-60 sm:flex-none">
           {subiendo || (fotos ? "Cambiar mis fotos" : "Verla con mis fotos")}
         </button>
-        <button type="button" onClick={quiero} disabled={yendo} className="min-h-11 flex-1 rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black disabled:opacity-60 sm:flex-none">
+        <button type="button" onClick={quiero} disabled={yendo} className={`min-h-11 rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black disabled:opacity-60 sm:flex-none ${compacta ? "flex-none" : "flex-1"}`}>
           {yendo ? "Abriendo WhatsApp…" : "Quiero esta web"}
         </button>
       </aside>

@@ -20,7 +20,7 @@ const VARIANTE = { grafico: Grafica, sereno: Serena, mosaico: Mosaico, revista: 
 
 /** `fotos`: las direcciones de las fotos que subió el negocio (sistema/82). Sin fotos, un cielo de color hace de imagen. */
 /** `saludo`: la cortina de entrada con su nombre (sistema/87). Solo en la muestra de verdad, no en los ejemplos del estudio. */
-export function MuestraVariante({ c, fotos = [], saludo = false, barra }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; barra?: ReactNode }) {
+export function MuestraVariante({ c, fotos = [], saludo = false, barra, creditos = [], portada = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; barra?: ReactNode; creditos?: string[]; portada?: boolean }) {
   // Los colores van como variables (sistema/94): así el negocio puede cambiar su color y toda la página cambia al instante.
   const k = kVars;
   const Variante = VARIANTE[c.plantilla];
@@ -29,11 +29,31 @@ export function MuestraVariante({ c, fotos = [], saludo = false, barra }: { c: C
       <EstilosMuestra />
       {saludo && <Saludo c={c} k={k} />}
       <p className="px-5 py-2 text-center text-[12px] leading-snug" style={{ background: "#141414", color: "#f4f4f2" }}>
-        {/* Que es un boceto se dice una sola vez (sistema/94). Quién la hizo lleva a la página de Jay (sistema/90). */}
-        Así podría verse la web de {c.nombre}. Es un boceto: los textos, las fotos y los colores finales los definimos contigo. Hecho por <a href="/jay" target="_blank" rel="noreferrer" className="underline underline-offset-2">Jay Jaramillo</a>, de Unmake.{c.horarioReal ? "" : " El horario es de ejemplo."}
+        {/* Que es un boceto se dice una sola vez (sistema/94). Quién la hizo lleva a la página de Jay (sistema/90). Más corto en sistema/130. */}
+        Así podría verse la web de {c.nombre}. Un boceto de <a href="/jay" target="_blank" rel="noreferrer" className="underline underline-offset-2">Jay Jaramillo</a>, de Unmake: el final lo hacemos contigo.{c.horarioReal ? "" : " El horario es de ejemplo."}
       </p>
       {barra}
-      <Variante c={c} k={k} fotos={fotos} />
+      {/* Con fotos (sistema/130): lo primero que ve es su local, grande, con su nombre encima. */}
+      {portada && fotos[0] && <Portada c={c} foto={fotos[0]} />}
+      <Variante c={c} k={k} fotos={portada && fotos[0] ? fotos.slice(1) : fotos} />
+      {creditos.length > 0 && <p data-creditos className="px-5 pb-40 pt-6 text-center text-[11px] opacity-60">Fotos de ejemplo: {creditos.join(" · ")}.</p>}
     </div>
+  );
+}
+
+/** La portada con su foto (sistema/130): con márgenes, esquinas suaves, su nombre y su nota encima, y un acercamiento lento. */
+function Portada({ c, foto }: { c: ContenidoMuestra; foto: string }) {
+  return (
+    <section data-portada aria-label={c.nombre} className="px-3 pt-3 md:px-6 md:pt-6" style={{ background: "var(--m-fondo-pagina, transparent)" }}>
+      <div className="relative mx-auto aspect-[4/5] max-h-[78svh] w-full max-w-6xl overflow-hidden rounded-[28px] sm:aspect-[16/10] md:aspect-[21/9] md:rounded-[36px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={foto} alt={`${c.nombre}, ${c.ciudad}`} data-foto className="muestra-zoom absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.62) 100%)" }} />
+        <div className="muestra-entra absolute inset-x-0 bottom-0 p-6 text-white md:p-10" style={{ animationDelay: ".5s" }}>
+          <p className="text-[14px] opacity-85">{c.rubro} en {c.ciudad}{c.estrellas ? ` · ★ ${String(c.estrellas).replace(".", ",")} en Google` : ""}</p>
+          <p className="mt-2 max-w-[18ch] text-balance text-[40px] font-semibold leading-[.95] tracking-[-0.03em] md:text-[72px]">{c.nombre}</p>
+        </div>
+      </div>
+    </section>
   );
 }

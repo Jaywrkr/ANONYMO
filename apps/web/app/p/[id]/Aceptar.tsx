@@ -24,20 +24,22 @@ export function Aceptar({ id, nombre, numero, yaAcepto }: { id: string; nombre: 
   }
 
   return (
-    <aside aria-label="Aceptar la propuesta" className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-2xl flex-wrap items-center gap-3 rounded-3xl bg-[#1a1816] px-5 py-4 text-white shadow-[0_12px_40px_rgba(0,0,0,.25)]">
+    <aside aria-label="Aceptar la propuesta" className="fixed inset-x-0 bottom-0 z-40 border-t border-[#F4EFE9]/15 bg-[#0E0C0C]/95 px-6 py-4 pb-[max(16px,env(safe-area-inset-bottom))] text-[#F4EFE9] backdrop-blur md:px-10">
+      <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
       {estado === "listo" ? (
         <>
-          <p role="status" className="min-w-0 flex-1 text-[14px] leading-snug"><span className="font-medium">¡Gracias! Propuesta aceptada.</span> <span className="text-white/75">Te escribimos hoy para el primer pago y empezamos.</span></p>
-          {wa && <a href={wa} className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Escribirnos ahora</a>}
+          <p role="status" className="min-w-0 flex-1 text-[14px] leading-snug"><span className="font-medium">¡Gracias! Propuesta aceptada.</span> <span className="text-[#F4EFE9]/70">Te escribimos hoy para el primer pago y empezamos.</span></p>
+          {wa && <a href={wa} className="inline-flex min-h-12 items-center bg-[#F0602A] px-6 text-[15px] font-medium text-[#0E0C0C]">Escribirnos ahora</a>}
         </>
       ) : (
         <>
-          <p className="min-w-0 flex-1 text-[13px] leading-snug text-white/80"><span className="font-medium text-white">¿Empezamos?</span> Al aceptar te escribimos para el primer pago (50 %).</p>
-          <button type="button" onClick={aceptar} disabled={!!estado} className="min-h-11 rounded-full bg-[#25d366] px-6 text-[14px] font-medium text-black disabled:opacity-60">
+          <p className="min-w-0 flex-1 text-[14px] leading-snug text-[#F4EFE9]/70"><span className="font-medium text-[#F4EFE9]">¿Empezamos?</span> Primer pago: <span className="whitespace-nowrap">50 %</span>, al aceptar.</p>
+          <button type="button" onClick={aceptar} disabled={!!estado} className="min-h-12 bg-[#F0602A] px-6 text-[15px] font-medium text-[#0E0C0C] disabled:opacity-60">
             {estado === "enviando" ? "Aceptando…" : "Aceptar propuesta"}
           </button>
         </>
       )}
+      </div>
     </aside>
   );
 }

@@ -26,7 +26,9 @@ async function leerTexto(): Promise<string | undefined> {
 const desdeTexto = (texto?: string): ListaProspectos => {
   if (!texto) return vacia();
   const l = JSON.parse(texto) as ListaProspectos;
-  return { ...vacia(), ...l, prospectos: l.prospectos ?? {} };
+  // La firma guardada de antes del cambio de nombre decía «ANONYMO» (sistema/129): sale siempre como Unmake.
+  const firma = (l.firma || FIRMA_INICIAL).replace(/anonymo/gi, "Unmake");
+  return { ...vacia(), ...l, firma, prospectos: l.prospectos ?? {} };
 };
 
 export async function leerProspectos(): Promise<ListaProspectos> {
