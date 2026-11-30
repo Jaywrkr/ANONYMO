@@ -28,7 +28,7 @@ const VARIANTE = { sonrisa: Sonrisa, refugio: Refugio, brotes: Brotes, brasa: Br
 
 /** `fotos`: las direcciones de las fotos que subió el negocio (sistema/82). Sin fotos, un cielo de color hace de imagen. */
 /** `saludo`: la cortina de entrada con su nombre (sistema/87). Solo en la muestra de verdad, no en los ejemplos del estudio. */
-export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], portada = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; creditos?: Credito[]; portada?: boolean }) {
+export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], portada = false, enVivo = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; creditos?: Credito[]; portada?: boolean; enVivo?: boolean }) {
   // Los colores van como variables (sistema/94): así el negocio puede cambiar su color y toda la página cambia al instante.
   const k = kVars;
   const Variante = VARIANTE[c.plantilla];
@@ -43,8 +43,8 @@ export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], 
       <Variante c={c} k={k} fotos={conPortada ? fotos.slice(1) : fotos} />
       {/* El crédito a los fotógrafos, con enlace a donde salen las fotos (sistema/131). */}
       {creditos.length > 0 && (
-        <p data-creditos className="relative -mt-28 px-5 pb-28 pt-6 text-center text-[11px]" style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
-          {creditos.map((x, i) => <span key={x.fuente}>{i ? " · " : ""}Fotos de ejemplo de {x.autores.join(", ")} en <a href={x.enlace} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x.fuente}</a></span>)}.
+        <p data-creditos className={`relative px-5 pt-6 text-center text-[11px] ${enVivo ? "pb-8" : "-mt-28 pb-28"}`} style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
+          {creditos.map((x, i) => <span key={x.fuente}>{i ? " · " : ""}{enVivo ? "Fotos" : "Fotos de ejemplo"} de {x.autores.join(", ")} en <a href={x.enlace} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x.fuente}</a></span>)}.
         </p>
       )}
     </div>

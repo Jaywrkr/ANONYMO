@@ -23,6 +23,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id, ruta } = await params;
   if (!/^[a-z0-9_-]+$/.test(id)) return no();
   // Las rutas relativas de la web necesitan un archivo en la dirección: /w/id → /w/id/index.html.
+  // Una web Unmake (sistema/138) vive en /web/<id>: la misma plantilla de su muestra.
+  try { const e0 = await estadoDe(id); if (e0?.plantilla && !ruta?.[0]?.startsWith("_")) return Response.redirect(new URL(`/web/${id}`, req.url), 308); } catch { /* sigue como web del equipo */ }
   if (!ruta?.length) return Response.redirect(new URL(`/w/${id}/index.html`, req.url), 308);
   const r = rutaSegura(ruta.map(decodeURIComponent).join("/"));
   if (!r) return no();

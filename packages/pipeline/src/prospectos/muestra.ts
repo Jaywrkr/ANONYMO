@@ -173,6 +173,8 @@ export interface ContenidoMuestra {
   horarioReal: boolean;
   /** Lo de hoy en Cuenca: «9:00 – 18:00» o «Cerrado». */
   hoy: string;
+  /** Solo en la web en vivo (sistema/138): sus preguntas frecuentes, a la vista y para Google y la IA. */
+  preguntas?: [string, string][];
 }
 
 export const HORARIO_EJEMPLO: [string, string][] = [["Lunes a viernes", "9:00 – 18:00"], ["Sábado", "9:00 – 13:00"]];
@@ -200,6 +202,21 @@ export function agruparHorario(dias?: string[]): [string, string][] | undefined 
 
 /** El día de la semana en Cuenca, lunes = 0. */
 const diaCuenca = (ahora: Date) => (new Date(ahora.toLocaleString("en-US", { timeZone: "America/Guayaquil" })).getDay() + 6) % 7;
+
+const DIAS_SEMANA = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
+/** Las horas de hoy en Cuenca según el horario agrupado («Lunes a viernes», «9:00 – 18:00»). Un día que no aparece está cerrado (sistema/138). */
+export function hoySegun(horario: [string, string][], ahora = new Date()): string {
+  const hoy = diaCuenca(ahora);
+  const limpio = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  for (const [dias, horas] of horario) {
+    const t = limpio(dias);
+    if (/todos los dias|toda la semana|lunes a domingo/.test(t)) return horas;
+    const r = t.match(/(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s+a\s+(lunes|martes|miercoles|jueves|viernes|sabado|domingo)/);
+    if (r && hoy >= DIAS_SEMANA.indexOf(r[1]!) && hoy <= DIAS_SEMANA.indexOf(r[2]!)) return horas;
+    if (!r && t.split(/[^a-z]+/).includes(DIAS_SEMANA[hoy]!)) return horas;
+  }
+  return "Cerrado";
+}
 
 /** Lo que muestra la página: nada inventado sobre el negocio salvo textos de ejemplo, que se dicen como tales. */
 export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMuestra {

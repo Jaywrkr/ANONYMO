@@ -2,8 +2,8 @@ import Link from "next/link";
 import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
-import { archivosSitio, faltaParaIA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
-import { accionWebEnVivo } from "./acciones";
+import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
 import { espacio } from "@/lib/espacio";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
@@ -25,6 +25,15 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   const versiones = versionesSitio(id);
   const { v: vCruda, ok, error } = await searchParams;
   const vivo = leerMiWeb(id);
+  // La web Unmake (sistema/138): si el proyecto viene de una muestra, su web es esa plantilla con sus datos.
+  const plantilla = vivo?.plantilla;
+  const prospecto = !plantilla && !vivo?.activa ? await leerProspectos().then((l) => Object.values(l.prospectos).find((x) => x.proyecto === id), () => undefined) : undefined;
+  const porConfirmar = plantilla ? [
+    !plantilla.contenido.horarioReal && "el horario (es de ejemplo)",
+    !plantilla.contenido.propia && "los servicios (son de ejemplo para su rubro)",
+    !plantilla.fotos.some((f) => f.includes("/fotos/")) && "las fotos (son de ejemplo)",
+    !plantilla.contenido.telefono && "su WhatsApp (no lo tenemos: los botones no llevan a ningún lado)",
+  ].filter(Boolean) as string[] : [];
   const esteMes = vivo ? resumenVisitas(await leerVisitas(id, mesDe())) : undefined;
   const v = versiones.includes(Number(vCruda)) ? Number(vCruda) : versiones[0];
   const tarea = (p.plan.tareas.find((t) => t.endsWith(".vector")) ?? "4.vector") as TareaId;
@@ -65,15 +74,15 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
           </div>
         ) : null}
       </div>
-      {versiones.length > 0 && (
+      {(versiones.length > 0 || plantilla) && (
         <section id="en-vivo" aria-label="Su web en vivo" data-en-vivo className="mt-6 scroll-mt-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="max-w-xl">
               <p className="text-[15px] font-medium">Su web en vivo</p>
               <p className="mt-1 text-[13.5px] text-medio">{vivo?.activa
-                ? <>En línea con la versión {vivo.base}{vivo.base !== versiones[0] ? ` (hay una v${versiones[0]} más nueva)` : ""}. Plan {PLANES[vivo.plan].nombre}: {PLANES[vivo.plan].editaCliente ? "el cliente la cambia él mismo desde «Mi web» en su portal." : "los cambios los hacen ustedes."}</>
+                ? <>{plantilla ? "En línea, hecha desde su muestra" : <>En línea con la versión {vivo.base}{vivo.base !== versiones[0] ? ` (hay una v${versiones[0]} más nueva)` : ""}</>}. Plan {PLANES[vivo.plan].nombre}: {PLANES[vivo.plan].editaCliente ? "el cliente la cambia él mismo desde «Mi web» en su portal." : "los cambios los hacen ustedes."}</>
                 : "Al ponerla en vivo, la versión más nueva queda en una dirección pública y el cliente puede cambiarla desde su portal, según su plan. Nada sale hasta que toques el botón."}</p>
-              {vivo?.activa && <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><a href={`/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-en-vivo className="underline underline-offset-2">Abrir su web ↗</a>{p.portal && <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="underline underline-offset-2">Su «Mi web» ↗</a>}</p>}
+              {vivo?.activa && <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><a href={plantilla ? `/web/${id}` : `/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-en-vivo className="underline underline-offset-2">Abrir su web ↗</a>{p.portal && <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="underline underline-offset-2">Su «Mi web» ↗</a>}</p>}
               {vivo && esteMes && <p className="mt-2 text-[13px]"><Link href={`/estudio/${id}/web/informe`} data-ir-informe className="underline underline-offset-2">Este mes: {esteMes.visita} {esteMes.visita === 1 ? "visita" : "visitas"} · {esteMes.whatsapp} por WhatsApp · {esteMes.llamada} llamadas → informe</Link></p>}
             </div>
             <form action={accionWebEnVivo} className="flex flex-wrap items-center gap-2">
@@ -85,7 +94,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               {vivo?.activa ? (
                 <>
                   <button name="accion" value="plan" data-trabajando="Cambiando el plan…" className="inline-flex min-h-11 items-center rounded-full bg-[#f1ede6] px-4 text-[13px]">Cambiar plan</button>
-                  {vivo.base !== versiones[0] && <button name="accion" value="nueva" data-trabajando="Pasando a la versión nueva…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-4 text-[13px] text-white">Usar la v{versiones[0]}</button>}
+                  {!plantilla && versiones.length > 0 && vivo.base !== versiones[0] && <button name="accion" value="nueva" data-trabajando="Pasando a la versión nueva…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-4 text-[13px] text-white">Usar la v{versiones[0]}</button>}
                   <button name="accion" value="apagar" data-trabajando="Sacando de línea…" className="inline-flex min-h-11 items-center rounded-full px-4 text-[13px] text-[#a33a0b]">Sacar de línea</button>
                 </>
               ) : (
@@ -102,7 +111,29 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
         </section>
       )}
       {e && <ControlCalidad p={p} e={e}/>}
-      {!v ? (
+      {plantilla ? (
+        <section aria-label="Su web Unmake" data-web-plantilla className="mt-6 grid gap-4">
+          <p className="text-[14px] text-medio">Su web es la plantilla «{PLANTILLAS_MUESTRA[plantilla.contenido.plantilla].nombre}» de la muestra que vio, con sus datos. Lo que vio es lo que recibe. <a href={`/web/${id}`} target="_blank" rel="noopener" className="underline underline-offset-2">Abrirla ↗</a></p>
+          {porConfirmar.length > 0 && <p data-por-confirmar className="rounded-2xl bg-[#fff1d6] px-4 py-3 text-[13.5px] text-[#8a5a00]"><span className="font-medium">{vivo?.activa ? "Confirma con el cliente:" : "Antes de ponerla en vivo, confirma con el cliente:"}</span> {porConfirmar.join(", ")}.</p>}
+          {/* Celular y escritorio lado a lado. Sin «sandbox»: el borrador necesita la sesión del estudio para verse. */}
+          <div className="grid items-start gap-4 lg:grid-cols-[390px_minmax(0,1fr)]">
+            <iframe src={`/web/${id}`} title="Su web en celular" loading="lazy" className="h-[760px] w-full max-w-[390px] rounded-[24px] border-0 bg-white shadow-[0_0_0_6px_#1a1816]" />
+            <iframe src={`/web/${id}`} title="Su web en escritorio" loading="lazy" className="hidden h-[760px] w-full rounded-[14px] border-0 bg-white shadow-[0_0_0_1px_rgba(26,24,22,.1)] lg:block" />
+          </div>
+        </section>
+      ) : null}
+      {!plantilla && prospecto && (
+        <section aria-label="Crear su web desde la muestra" data-crear-desde-muestra className="mt-8 rounded-[20px] bg-white p-8 text-center shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
+          <p className={`${serif} text-[28px]`}>Su web sale de la muestra que vio.</p>
+          <p className="mx-auto mt-2 max-w-lg text-[14px] text-medio">La misma plantilla «{PLANTILLAS_MUESTRA[(prospecto.plantilla ?? "nitido")].nombre}», con sus datos, colores y fotos. Queda como borrador hasta que la pongas en vivo; nadie la rehace.</p>
+          <form action={accionWebDeMuestra} className="mt-6">
+            <input type="hidden" name="id" value={id} />
+            <button data-trabajando="Creando su web…" className="inline-flex min-h-12 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Crear su web desde la muestra</button>
+          </form>
+          {(ok || error) && <p role={error ? "alert" : "status"} className={`mt-3 text-[13.5px] ${error ? "text-[#a33a0b]" : "text-[#17714a]"}`}>{error ?? ok}</p>}
+        </section>
+      )}
+      {plantilla ? null : !v ? (
         <div className="mt-8 rounded-[20px] border border-dashed border-borde p-10 text-center">
           <p className={`${serif} text-[28px]`}>Todavía no hay web para ver.</p>
           <p className="mt-1 text-[14px] text-medio">{p.tareas[tarea] === "lista" ? `${a.nombre} entregó antes de que existiera la vista previa: pídele «Rehacer» o un cambio y la entrega llega como web navegable.` : `Aparece aquí cuando ${a.nombre} la construya.`}</p>
