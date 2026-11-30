@@ -167,11 +167,11 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
     colorOrigen: origen,
     ...(origen === "rubro" ? {} : { color }),
     nombre: nombreDe(p),
-    rubro: mayuscula(p.rubro),
+    rubro: mayuscula(rubroPara(nombreDe(p), p.rubro)),
     ciudad: p.ciudad,
     direccion: limpiarDireccion(p.direccion),
     tono,
-    bajada: descripcion && descripcion.length <= 180 ? descripcion : BAJADA[tono](mayuscula(p.rubro), p.ciudad),
+    bajada: descripcion && descripcion.length <= 180 ? descripcion : BAJADA[tono](mayuscula(rubroPara(nombreDe(p), p.rubro)), p.ciudad),
     propia: !!descripcion,
     servicios,
     detalles: pares.map(([, d]) => d),
@@ -320,12 +320,32 @@ export function anotarPropuesta(p: Prospecto, accion: "vista" | "acepto", ahora 
  * suelta, el código postal y el país, que no hacen falta en una web de Cuenca.
  */
 export function limpiarDireccion(d: string | undefined): string {
-  return (d ?? "")
-    .replace(/\s+(y|e)\s*,/gi, ",")
-    .replace(/\s+(y|e)\s*$/i, "")
-    .replace(/,?\s*\b\d{6}\b/g, "")
-    .replace(/,\s*Ecuador\s*$/i, "")
-    .replace(/\s*,\s*,/g, ",")
-    .replace(/\s{2,}/g, " ")
-    .trim().replace(/^,|,$/g, "").trim();
+  let x = (d ?? "").replace(/\s+/g, " ");
+  x = x.replace(/\b(y|e)(\s+\1\b)+/gi, "$1");        // «y y» → «y»
+  x = x.replace(/,\s*(y|e)\s+(?=\S)/gi, " $1 ");        // «Huayna Cápac, y Alfonso» → «Huayna Cápac y Alfonso»
+  x = x.replace(/\s+(y|e)\s*,/gi, ",");                 // «8-21 y, Cuenca» → «8-21, Cuenca»
+  x = x.replace(/\s+(y|e)\s*$/i, "");
+  x = x.replace(/\b\d{6}\b\s*/g, "");                  // código postal
+  x = x.replace(/,\s*Ecuador\s*$/i, "");
+  x = x.replace(/\s*,\s*,/g, ",").replace(/^\s*,|,\s*$/g, "");
+  return x.replace(/\s{2,}/g, " ").replace(/\s+,/g, ",").trim();
+}
+
+/** Las profesiones que cambian si quien atiende es mujer (sistema/129). */
+const FEMENINO: [RegExp, string][] = [
+  [/^dermat[oó]logo/i, "Dermatóloga"], [/^psic[oó]logo/i, "Psicóloga"], [/^odont[oó]logo/i, "Odontóloga"],
+  [/^m[eé]dico/i, "Médica"], [/^abogado/i, "Abogada"], [/^nutricionista/i, "Nutricionista"], [/^ginec[oó]logo/i, "Ginecóloga"],
+  [/^oftalm[oó]logo/i, "Oftalmóloga"], [/^cardi[oó]logo/i, "Cardióloga"], [/^nutri[oó]logo/i, "Nutrióloga"], [/^psiquiatra/i, "Psiquiatra"],
+];
+
+/**
+ * El rubro con el género de quien atiende (sistema/129): Google da «Dermatólogo» aunque el negocio sea «Dra. Karina».
+ * Solo cambia si el nombre lo dice claro (Dra., Doctora, Psicóloga, Lcda., Odontóloga…).
+ */
+export function rubroPara(nombre: string, rubro: string): string {
+  const mujer = /^(dra\b\.?|doctora|psic[oó]loga|lcda\b\.?|licenciada|odont[oó]loga|abogada|ing\.?\s+\S+a\b|m[eé]dica)/i.test(nombre.trim())
+    || /\b(psic[oó]loga|odont[oó]loga|dermat[oó]loga|m[eé]dica|doctora)\b/i.test(nombre);
+  if (!mujer) return rubro;
+  for (const [r, f] of FEMENINO) if (r.test(rubro.trim())) return rubro.trim().replace(/^\S+/, f.split(" ")[0]!);
+  return rubro;
 }
