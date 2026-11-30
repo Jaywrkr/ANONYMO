@@ -65,7 +65,7 @@ try {
   await m.waitForSelector("h1");
   const plantilla = await m.locator("[data-plantilla]").getAttribute("data-plantilla");
   exigir(await variable(m, "--m-fondo") === FONDO_NEUTRO[plantilla], `sin su color, la muestra va en blanco y negro (${plantilla})`);
-  exigir((await m.locator("text=Es un boceto").count()) === 1 && /los textos, las fotos y los colores finales los definimos contigo/.test(await m.locator("[data-muestra] > p").first().innerText()), "dice una sola vez que es un boceto");
+  exigir((await m.locator("text=Un boceto de").count()) === 1 && /el final lo hacemos contigo/.test(await m.locator("[data-muestra] > p").first().innerText()), "dice una sola vez que es un boceto");
   const barra = m.locator("[data-color-muestra]");
   await m.waitForTimeout(2600); // el saludo se va solo
   const caja = await barra.boundingBox();
