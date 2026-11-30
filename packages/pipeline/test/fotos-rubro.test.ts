@@ -24,9 +24,12 @@ test("diez fotos por rubro, sin repetir, enlazadas a Unsplash y con crédito", (
   assert.ok(f.length === 10 && f.every((x) => x.url.startsWith("https://images.unsplash.com/photo-") && x.autor && x.fuente === "Unsplash"));
 });
 
-test("toda muestra nueva sale en «Nítida», en blanco y negro si no se sabe su color", () => {
-  for (const rubro of ["odontólogo", "abogado", "barbería", "taller"]) assert.equal(plantillaDe({ id: `x-${rubro}`, rubro }), "nitido");
-  const c = contenidoMuestra({ id: "a", nombre: "Dra. Ana", rubro: "odontólogo", ciudad: "Cuenca", estado: "nuevo", agregado: "", actualizado: "" });
+test("cada rubro con plantilla pro sale en la suya; los demás, en «Nítida»", () => {
+  assert.equal(plantillaDe({ id: "a", rubro: "Odontólogo" }), "sonrisa");
+  assert.equal(plantillaDe({ id: "b", rubro: "Psicóloga" }), "refugio");
+  for (const rubro of ["abogado", "barbería", "taller", "pediatra"]) assert.equal(plantillaDe({ id: `x-${rubro}`, rubro }), "nitido");
+  assert.equal(plantillaDe({ id: "c", rubro: "Odontólogo", plantilla: "noche" }), "noche", "lo que elige Jay manda");
+  const c = contenidoMuestra({ id: "a", nombre: "Dra. Ana", rubro: "abogada", ciudad: "Cuenca", direccion: "", resenas: 0, estado: "nuevo", agregado: "", actualizado: "" });
   assert.equal(c.plantilla, "nitido");
   assert.equal(c.paleta.fondo, "#FFFFFF");
 });

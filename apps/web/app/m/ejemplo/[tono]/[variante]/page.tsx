@@ -7,13 +7,25 @@ import { ejemploMuestra, TONOS, VARIANTES } from "@/lib/ejemplos-muestra";
 
 export const metadata = { title: "Plantilla de ejemplo — Unmake", robots: { index: false, follow: false } };
 
+/** Negocios ficticios por rubro, para ver cada plantilla con sus textos. */
+const EJEMPLO_RUBRO: Record<string, { nombre: string; rubro: string }> = {
+  odontologia: { nombre: "Clínica Dental Sonrisa", rubro: "Odontólogo" },
+  psicologia: { nombre: "Espacio Raíz Psicología", rubro: "Psicóloga" },
+  dermatologia: { nombre: "Dermaclínica Lumen", rubro: "Dermatóloga" },
+  pediatria: { nombre: "Pediatría Brotes", rubro: "Pediatra" },
+  fisioterapia: { nombre: "Fisio Movimiento", rubro: "Fisioterapia" },
+  medicina: { nombre: "Consultorio Médico Andes", rubro: "Médico especialista" },
+};
+
 export default async function Ejemplo({ params, searchParams }: { params: Promise<{ tono: string; variante: string }>; searchParams: Promise<{ fotos?: string }> }) {
   const { tono, variante } = await params;
   if (!TONOS.includes(tono as Tono) || !VARIANTES.includes(variante as PlantillaMuestra)) notFound();
-  const c = ejemploMuestra(tono as Tono, variante as PlantillaMuestra);
+  // Con «?fotos=psicologia» el negocio de ejemplo también es de ese rubro (sistema/132): así se leen sus textos.
+  const g = (await searchParams).fotos;
+  const c = ejemploMuestra(tono as Tono, variante as PlantillaMuestra, g ? EJEMPLO_RUBRO[g] : undefined);
   // Con «?fotos=odontologia» (o psicologia, pediatria…) se ve con las fotos elegidas de ese rubro (sistema/131).
   const grupo = (await searchParams).fotos;
-  const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeRubro(grupo).slice(0, 4) : [];
+  const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeRubro(grupo).slice(0, 6) : [];
   const creditos = libres.length ? [{ fuente: "Unsplash", enlace: "https://unsplash.com/?utm_source=unmake&utm_medium=referral", autores: [...new Set(libres.map((x) => x.autor))] }] : [];
   // El asistente de demostración también se puede probar en los ejemplos (sistema/87).
   return <><MuestraVariante c={c} fotos={libres.map((x) => x.url)} creditos={creditos} portada /><Asistente c={c} /></>;

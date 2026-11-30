@@ -72,7 +72,7 @@ test("el cobro pide la mitad y la tabla de plantillas cuenta solo lo enviado (si
   const r = resultadosPlantillas([a, b, c]);
   assert.deepEqual(r.sereno, { enviadas: 1, abiertas: 1, quieren: 1, aceptaron: 1 });
   assert.deepEqual(r.grafico, { enviadas: 1, abiertas: 1, quieren: 0, aceptaron: 0 });
-  assert.deepEqual(Object.keys(r).sort(), ["grafico", "mosaico", "nitido", "noche", "revista", "sereno"]);
+  assert.deepEqual(Object.keys(r).sort(), ["grafico", "mosaico", "nitido", "noche", "refugio", "revista", "sereno", "sonrisa"]);
 });
 
 test("el precio a mano manda en la propuesta y el cobro; fuera de rango no entra (sistema/82)", () => {
@@ -182,7 +182,7 @@ test("a cada rubro le tocan solo las plantillas que le sirven (sistema/86)", () 
     assert.ok(PLANTILLAS_DE_RUBRO.legal.includes(plantillaDe({ id: `lugar-${i}`, rubro: "notaría" })));
     assert.ok(PLANTILLAS_DE_RUBRO.belleza.includes(plantillaDe({ id: `lugar-${i}`, rubro: "barbería" })));
   }
-  assert.equal(cuenta.size, PLANTILLAS_DE_RUBRO.salud.length, "se reparten entre todas las de su rubro (desde sistema/131, solo «Nítida»)");
+  assert.equal(cuenta.size, 1, "a un pediatra, mientras no tenga su plantilla pro, le toca «Nítida» (sistema/132)");
   assert.equal(plantillaDe({ id: "x", rubro: "pediatra", plantilla: "noche" }), "noche", "lo que elige Jay manda, aunque no sea de su rubro");
 });
 

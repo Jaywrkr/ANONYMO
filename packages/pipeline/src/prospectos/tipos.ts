@@ -83,8 +83,10 @@ export interface Prospecto {
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */
-export type PlantillaMuestra = "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
+export type PlantillaMuestra = "sonrisa" | "refugio" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
 export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea: string }> = {
+  sonrisa: { nombre: "Sonrisa", idea: "Para odontología. Azul hielo, la foto llena la portada, tratamientos que se abren con su foto, el proceso con una línea que se dibuja y la nota de Google enorme." },
+  refugio: { nombre: "Refugio", idea: "Para psicología. Arena y salvia, una serif de libro enorme, formas orgánicas, tarjetas que se apilan y un ejercicio de respiración." },
   nitido: { nombre: "Nítida", idea: "Retícula precisa, líneas finas, ángulos rectos, dos colores y etiquetas en mono. Una foto grande y un dibujo por servicio." },
   grafico: { nombre: "Color", idea: "Un marco del color de la marca, el nombre enorme, tarjetas redondeadas y un sello con su nota de Google." },
   sereno: { nombre: "Sereno", idea: "Papel claro, una serif suave y grande al centro y la imagen dentro de un arco. Calma y confianza." },
@@ -93,7 +95,7 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
   noche: { nombre: "Noche", idea: "Fondo oscuro con un resplandor del color de la marca y fichas de vidrio. Elegante y nocturna." },
 };
 /** En qué orden se reparten solas. */
-export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 
 export interface ListaProspectos {

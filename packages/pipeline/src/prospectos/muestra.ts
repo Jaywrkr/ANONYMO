@@ -2,6 +2,7 @@
 // Se abre en /m/<id>. Cada vez que el negocio la abre, queda anotado y Jay recibe un aviso.
 import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
+import { grupoFotos } from "./fotos-rubro.ts";
 import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
 import { colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
 export type { Tono } from "./paleta.ts";
@@ -79,16 +80,23 @@ const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Qué plantillas se reparten solas en cada rubro (sistema/86; desde sistema/131, solo «Nítida»). */
 export const PLANTILLAS_DE_RUBRO: Record<Tono, PlantillaMuestra[]> = {
   // Desde sistema/131 todas salen en «Nítida», la que Jay midió contra sus propias webs. Las otras se eligen a mano en el estudio.
-  salud: ["nitido"],
+  salud: ["nitido", "sonrisa", "refugio"],
   legal: ["nitido"],
   belleza: ["nitido"],
   otro: ["nitido"],
 };
 
+/** La plantilla pro de cada rubro (sistema/132). */
+export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = { odontologia: "sonrisa", psicologia: "refugio" };
+
 /** La plantilla elegida, o una fija por negocio, repartida parejo entre las que le sirven a su rubro, para comparar cuál responde mejor. */
 export function plantillaDe(p: Pick<Prospecto, "id" | "plantilla" | "rubro">): PlantillaMuestra {
   if (p.plantilla) return p.plantilla;
-  const opciones = PLANTILLAS_DE_RUBRO[tonoDe(p.rubro)];
+  // Las plantillas pro (sistema/132) van con su rubro; los demás siguen en «Nítida» hasta tener la suya.
+  const g = grupoFotos(p.rubro);
+  if (g && PLANTILLA_PRO[g]) return PLANTILLA_PRO[g]!;
+  const pro = Object.values(PLANTILLA_PRO);
+  const opciones = PLANTILLAS_DE_RUBRO[tonoDe(p.rubro)].filter((x) => !pro.includes(x));
   return opciones[parseInt(createHash("sha256").update(`plantilla:${p.id}`).digest("hex").slice(0, 4), 16) % opciones.length]!;
 }
 
