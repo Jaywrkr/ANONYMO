@@ -2,6 +2,7 @@
 // Se abre en /m/<id>. Cada vez que el negocio la abre, queda anotado y Jay recibe un aviso.
 import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
+import { grupoFotos } from "./fotos-rubro.ts";
 import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
 import { colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
 export type { Tono } from "./paleta.ts";
@@ -53,6 +54,14 @@ const OFICIOS: [RegExp, [string, string][]][] = [
   [/spa|masaj/, [["Masajes", "Relajantes, descontracturantes y deportivos."], ["Faciales", "Limpieza profunda e hidratación."], ["Rituales para dos", "Un regalo que se recuerda."], ["Tarjetas de regalo", "Para quien necesita una pausa."]]],
   [/u[ñn]as|manic/, [["Manicure", "Tradicional, semipermanente y acrílicas."], ["Pedicure", "Cuidado completo para tus pies."], ["Diseños", "A mano, a tu gusto."], ["Cejas y pestañas", "Perfilado, lifting y extensiones."]]],
   [/peluquer|sal[oó]n|belleza|estilis/, [["Corte y peinado", "Para todos los días o para tu evento."], ["Color", "Tintes, mechas y balayage."], ["Tratamientos", "Keratina, hidratación y reparación."], ["Maquillaje", "Social, novias y quinceañeras."]]],
+  // sistema/133: los rubros de las plantillas nuevas.
+  [/guarder|kinder|parvul|preescolar|estimulaci|infantil/, [["Guardería", "De lunes a viernes, con horarios que se acomodan a tu trabajo."], ["Estimulación temprana", "Juegos pensados para cada etapa."], ["Alimentación", "Comida casera y balanceada, todos los días."], ["Reportes a los papás", "Fotos y notas del día por WhatsApp."]]],
+  [/hamburgues|burger|pizz|food ?truck|comida r[aá]pida|sanduch|alitas|hot ?dog|cervecer|tacos/, [["Hamburguesas", "Carne smash a la plancha, pan de la casa."], ["Papas y acompañantes", "Crocantes, con nuestras salsas."], ["Combos", "Para uno o para compartir."], ["A domicilio", "Pide por WhatsApp y llega caliente."]]],
+  [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|hotel|catering/, [["Menú degustación", "Siete tiempos con producto de temporada."], ["Carta", "Platos de autor que cambian con el mercado."], ["Vinos", "Una selección pensada para cada plato."], ["Eventos privados", "Cenas para grupos y celebraciones."]]],
+  [/tatu/, [["Tatuajes a medida", "Diseñamos contigo tu pieza."], ["Retoques", "Para que tu tatuaje se vea como el primer día."], ["Piercing", "Con material esterilizado."], ["Asesoría", "Te ayudamos a decidir tamaño y lugar."]]],
+  [/mec[aá]nic|automotr|lubricad|llanter|enderez/, [["Mantenimiento", "Cambio de aceite, filtros y revisión completa."], ["Diagnóstico", "Escaneo y revisión con equipos actuales."], ["Frenos y suspensión", "Para que manejes tranquilo."], ["Reparaciones", "Presupuesto claro antes de empezar."]]],
+  [/carpinter|muebl|ebanist/, [["Muebles a medida", "Diseñados para tu espacio."], ["Cocinas y closets", "Medimos, diseñamos e instalamos."], ["Restauración", "Le damos otra vida a tus muebles."], ["Puertas y pisos", "Madera bien trabajada que dura."]]],
+  [/construc|remodel|arquitect|electric|plomer|gasfit|pintor|pintura|cerrajer|soldad|vidrier|limpieza/, [["Visita y presupuesto", "Vamos, medimos y te damos un precio claro."], ["Obra y remodelación", "Con plazos que se cumplen."], ["Instalaciones", "Eléctricas, sanitarias y acabados."], ["Mantenimiento", "Para que todo siga funcionando."]]],
   [/gimnas|gym|crossfit|pilates|yoga/, [["Clases", "Horarios desde temprano hasta la noche."], ["Entrenamiento personal", "Un plan hecho para ti."], ["Planes", "Mensual, trimestral y por clase."], ["Primera clase", "Ven a probar sin compromiso."]]],
 ];
 
@@ -76,19 +85,64 @@ const BAJADA: Record<Tono, (rubro: string, ciudad: string) => string> = {
 const GENERICAS = /^(inicio|home|contacto|cont[aá]ctanos|nosotros|qui[eé]nes somos|men[uú]|blog|galer[ií]a|ubicaci[oó]n|bienvenid)/i;
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Qué plantillas le sirven a cada rubro (sistema/86): «Noche» le queda a una barbería y no a un pediatra. */
+/** Qué plantillas se reparten solas en cada rubro (sistema/86; desde sistema/131, solo «Nítida»). */
 export const PLANTILLAS_DE_RUBRO: Record<Tono, PlantillaMuestra[]> = {
-  salud: ["grafico", "sereno", "mosaico"],
-  legal: ["revista", "sereno", "mosaico"],
-  belleza: ["noche", "grafico", "sereno", "revista"],
-  otro: ["grafico", "mosaico", "revista"],
+  // Las que le sirven a cada rubro. Las pro (sistema/132 y 133) se eligen por su rubro exacto (PLANTILLA_PRO); el resto sale en «Nítida».
+  salud: ["nitido", "sonrisa", "refugio", "brotes", "atelier", "pulso"],
+  legal: ["nitido", "toga"],
+  belleza: ["nitido", "atelier", "navaja"],
+  otro: ["nitido", "brasa", "mantel", "taller", "pulso", "brotes"],
 };
 
-/** La plantilla elegida, o una fija por negocio, repartida parejo entre las que le sirven a su rubro, para comparar cuál responde mejor. */
-export function plantillaDe(p: Pick<Prospecto, "id" | "plantilla" | "rubro">): PlantillaMuestra {
+/** La plantilla pro de cada rubro (sistema/132). */
+export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = {
+  odontologia: "sonrisa", medicina: "sonrisa",
+  psicologia: "refugio",
+  guarderia: "brotes", pediatria: "brotes",
+  comida: "brasa",
+  restaurante: "mantel",
+  dermatologia: "atelier", belleza: "atelier",
+  barberia: "navaja",
+  fisioterapia: "pulso", gimnasio: "pulso",
+  legal: "toga",
+  taller: "taller",
+};
+
+/** La segunda opción de cada rubro (sistema/136): las dos se reparten mitad y mitad para saber cuál responde mejor. */
+export const PLANTILLA_ALTERNA: Partial<Record<string, PlantillaMuestra>> = {
+  odontologia: "nitido", medicina: "nitido",
+  psicologia: "sereno",
+  guarderia: "grafico", pediatria: "grafico",
+  comida: "revista",
+  restaurante: "mosaico",
+  dermatologia: "sereno", belleza: "grafico",
+  barberia: "noche",
+  fisioterapia: "sereno", gimnasio: "noche",
+  legal: "nitido",
+  taller: "nitido",
+};
+
+const mitad = (id: string, n: number) => parseInt(createHash("sha256").update(`plantilla:${id}`).digest("hex").slice(0, 4), 16) % n;
+
+/** Las plantillas que le tocan a un rubro, la propia primero (sistema/136). Sin rubro conocido, las de su tono. */
+export function opcionesDe(rubro: string): PlantillaMuestra[] {
+  const g = grupoFotos(rubro);
+  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])];
+  const pro = Object.values(PLANTILLA_PRO);
+  return PLANTILLAS_DE_RUBRO[tonoDe(rubro)].filter((x) => !pro.includes(x));
+}
+
+/**
+ * La plantilla de su muestra: la elegida a mano o, si nadie eligió, una de las dos de su rubro, fija por negocio (sistema/136).
+ * A quien ya se le escribió sin plantilla guardada se le deja la que tenía (la propia de su rubro): su enlace no cambia de cara.
+ * Desde sistema/136 la plantilla se guarda al escribirle, así que eso solo pasa con los de antes.
+ */
+export function plantillaDe(p: Pick<Prospecto, "id" | "plantilla" | "rubro"> & { estado?: Prospecto["estado"] }): PlantillaMuestra {
   if (p.plantilla) return p.plantilla;
-  const opciones = PLANTILLAS_DE_RUBRO[tonoDe(p.rubro)];
-  return opciones[parseInt(createHash("sha256").update(`plantilla:${p.id}`).digest("hex").slice(0, 4), 16) % opciones.length]!;
+  const g = grupoFotos(p.rubro);
+  if (g && PLANTILLA_PRO[g] && p.estado && p.estado !== "nuevo") return PLANTILLA_PRO[g]!;
+  const opciones = opcionesDe(p.rubro);
+  return opciones[mitad(p.id, opciones.length)]!;
 }
 
 export interface ContenidoMuestra {

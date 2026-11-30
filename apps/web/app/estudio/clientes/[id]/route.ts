@@ -29,6 +29,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (c.color !== null && !esColorDeMarca(c.color)) return mal("Ese color no sirve de marca: elige uno con color (ni blanco, ni negro, ni gris).");
     cambio.color = c.color;
   }
+  if (typeof c.aprobar === "boolean") cambio.aprobar = c.aprobar;
   if (typeof c.mensaje === "string" || c.mensaje === null) cambio.mensaje = c.mensaje as string | null;
   try {
     const { lista, valor: x } = await cambiarProspectos((l) => {

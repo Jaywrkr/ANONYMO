@@ -7,13 +7,16 @@ export function armarTanda(lista: VistaProspecto[], tope: number, ahora = new Da
   const hoy = diaCuenca(ahora);
   const enviadosHoy = lista.filter((p) => diaCuenca(p.contactado) === hoy).length;
   const quedan = Math.max(0, tope - enviadosHoy);
-  const propuestos = lista
+  // Los que se le pueden escribir, los mejores primero. Solo van a la tanda los que tienen su muestra aprobada (sistema/136).
+  const listos = lista
     .filter((p) => p.estado === "nuevo" && p.revisada && p.whatsapp && p.puntaje >= 50)
-    .sort((a, b) => b.puntaje - a.puntaje || (b.resenas ?? 0) - (a.resenas ?? 0))
-    .slice(0, quedan);
+    .sort((a, b) => b.puntaje - a.puntaje || (b.resenas ?? 0) - (a.resenas ?? 0));
+  const propuestos = listos.filter((p) => p.aprobada).slice(0, quedan);
+  /** Las muestras que faltan revisar antes de mandarlas, en el mismo orden en que irían. */
+  const porAprobar = listos.filter((p) => !p.aprobada);
   // Los recordatorios (sistema/80) van primero y no cuentan para el tope: son chats que ya existen.
   const seguimientos = lista.filter((p) => p.tocaSeguimiento && p.whatsappSeguimiento).sort((a, b) => (a.contactado ?? "").localeCompare(b.contactado ?? ""));
-  return { hoy, enviadosHoy, quedan, propuestos, seguimientos };
+  return { hoy, enviadosHoy, quedan, propuestos, porAprobar, seguimientos };
 }
 
 /** Los que abrieron su muestra hace menos de media hora: es el momento de llamarlos. */

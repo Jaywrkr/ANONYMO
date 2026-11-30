@@ -78,21 +78,34 @@ export interface Prospecto {
   fotosEstudio?: boolean;
   /** Cuándo se le mandó el seguimiento (sistema/80): un solo recordatorio a los 3 días sin respuesta. */
   seguimiento?: string;
+  /** Quién revisó su muestra y la dio por buena para mandarla (sistema/136). Solo las aprobadas entran a la tanda; si la muestra cambia, vuelve a revisión. */
+  aprobada?: { cuando: string; por: string };
   /** Lo que pasó con su propuesta (sistema/80): cuántas veces la abrió y cuándo tocó «Aceptar». */
   propuesta?: { vistas: number; ultima?: string; acepto?: string };
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */
-export type PlantillaMuestra = "sereno" | "grafico" | "mosaico" | "revista" | "noche";
+export type PlantillaMuestra = "sonrisa" | "refugio" | "brotes" | "brasa" | "mantel" | "atelier" | "navaja" | "pulso" | "toga" | "taller" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
 export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea: string }> = {
-  grafico: { nombre: "Color", idea: "Un marco del color de la marca, el nombre enorme, tarjetas redondeadas y un sello con su nota de Google." },
-  sereno: { nombre: "Sereno", idea: "Papel claro, una serif suave y grande al centro y la imagen dentro de un arco. Calma y confianza." },
-  mosaico: { nombre: "Mosaico", idea: "Todo en fichas redondeadas, como una app: nombre, nota, horario y servicios, cada uno en su ficha." },
-  revista: { nombre: "Revista", idea: "Blanco, negro y el color de la marca. Titular condensado, líneas gruesas y una cinta de servicios que corre." },
-  noche: { nombre: "Noche", idea: "Fondo oscuro con un resplandor del color de la marca y fichas de vidrio. Elegante y nocturna." },
+  sonrisa: { nombre: "Sonrisa", idea: "Para odontología. Azul hielo, la foto llena la portada, tratamientos que se abren con su foto, el proceso con una línea que se dibuja y la nota de Google enorme." },
+  refugio: { nombre: "Refugio", idea: "Para psicología. Arena y salvia, una serif de libro enorme, formas orgánicas, tarjetas que se apilan y un ejercicio de respiración." },
+  brotes: { nombre: "Brotes", idea: "Para pediatría, guarderías y psicología infantil. Juguetona: colores primarios suaves, stickers que giran, fotos tipo polaroid y botones gorditos." },
+  brasa: { nombre: "Brasa", idea: "Para hamburguesas, food trucks, pizzerías y cervecerías. Callejera: letra condensada gigante, negro, mostaza y rojo, fotos dentro del titular." },
+  mantel: { nombre: "Mantel", idea: "Para restaurantes elegantes, vinotecas y hoteles boutique. Serif fina, verde profundo y dorado, portada a pantalla completa y menú enmarcado." },
+  atelier: { nombre: "Atelier", idea: "Para dermatología, estética, salones de belleza, spas y uñas. Editorial de moda: Bodoni, fotos en óvalo y cursivas gigantes." },
+  navaja: { nombre: "Navaja", idea: "Para barberías y estudios de tatuaje. Oscura y de oficio: blanco y negro con bronce, grano de película y lista de servicios tipo pizarra." },
+  pulso: { nombre: "Pulso", idea: "Para gimnasios, crossfit, entrenadores y fisioterapia. Deportiva: letra que se estira, fondo oscuro, verde neón y cortes en diagonal." },
+  toga: { nombre: "Toga", idea: "Para abogados, notarías, contadores y consultoras. Sobria y con autoridad: serif clásica, azul tinta y vino, como una revista jurídica." },
+  taller: { nombre: "Taller", idea: "Para mecánica, construcción, carpintería, electricistas, plomeros y limpieza. Industrial: cuadrícula de plano, naranja de seguridad y un antes y después." },
+  nitido: { nombre: "Nítida", idea: "Póster suizo: papel gris cálido, negro y bloques grandes del color de la marca, la inicial enorme y un índice numerado. Para arquitectos, inmobiliarias, ópticas y consultoras." },
+  grafico: { nombre: "Color", idea: "Gradientes vivos que se mueven, tarjetas de vidrio, letra gruesa con el degradado adentro y fotos que se inclinan. Para marketing, eventos, tiendas y academias." },
+  sereno: { nombre: "Sereno", idea: "Japandi: piedra, mucho blanco, letra finísima, texto vertical y todo entra despacio. Para spa, yoga, interiorismo y hoteles." },
+  mosaico: { nombre: "Mosaico", idea: "Collage artesanal: papel kraft, fotos pegadas con cinta, bordes rasgados y notas a mano. Para pastelerías, floristerías, regalos y fotógrafos." },
+  revista: { nombre: "Revista", idea: "Retro de los 70: sol de franjas, serif gruesa y suave, crema, naranja y mostaza, con grano. Para cafeterías, heladerías y panaderías." },
+  noche: { nombre: "Noche", idea: "Vida nocturna: neón, luz que sigue al cursor, letra ancha que se enciende, líneas de pantalla. Para bares, discotecas, eventos y música." },
 };
 /** En qué orden se reparten solas. */
-export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["grafico", "sereno", "mosaico", "revista", "noche"];
+export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 
 export interface ListaProspectos {

@@ -11,7 +11,7 @@ const BASE: Record<Tono, Pick<Prospecto, "nombre" | "rubro" | "direccion" | "est
 export const TONOS: Tono[] = ["salud", "legal", "belleza", "otro"];
 export const VARIANTES: PlantillaMuestra[] = ORDEN_PLANTILLAS;
 
-export function ejemploMuestra(tono: Tono, plantilla: PlantillaMuestra) {
-  const b = BASE[tono];
+export function ejemploMuestra(tono: Tono, plantilla: PlantillaMuestra, otro?: { nombre: string; rubro: string }) {
+  const b = { ...BASE[tono], ...otro };
   return contenidoMuestra({ ...b, id: `ejemplo-${tono}`, ciudad: "Cuenca", estado: "nuevo", agregado: "", actualizado: "", plantilla, mapa: "https://maps.google.com" });
 }

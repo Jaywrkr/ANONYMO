@@ -1,5 +1,5 @@
 // Ayudas del escritorio de Imán, clientes nuevos (sistema/66).
-import { ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
+import { ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 
 export const mal = (error: string, status = 400) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -64,6 +64,11 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string) {
     /** Su plantilla (sistema/79) y si alguien la eligió a mano. */
     plantilla: plantillaDe(p),
     plantillaElegida: !!p.plantilla,
+    /** Las dos plantillas de su rubro, la propia primero (sistema/136). */
+    opciones: opcionesDe(p.rubro),
+    /** Quién revisó su muestra y cuándo (sistema/136): solo las aprobadas entran a la tanda. */
+    aprobada: p.aprobada?.cuando,
+    aprobadaPor: p.aprobada?.por,
     /** El color de su muestra y de dónde salió (sistema/85): a mano, de su web o de su rubro. */
     color: colorDe(p, tonoDe(p.rubro)).color,
     colorOrigen: colorDe(p, tonoDe(p.rubro)).origen,
@@ -100,9 +105,12 @@ export const vistaLista = (l: ListaProspectos, base: string) => ({
   semana: marcadorSemana(Object.values(l.prospectos), OFERTA.web.precio),
   meta: l.meta ?? META_SEMANA,
   prospectos: Object.values(l.prospectos).map((p) => vistaProspecto(p, l.firma, base)),
+  /** Las 16 plantillas por su nombre (sistema/136), para elegir sin importar el pipeline en el navegador. */
+  plantillas: NOMBRES_PLANTILLA,
 });
+const NOMBRES_PLANTILLA: [string, string][] = ORDEN_PLANTILLAS.map((k) => [k, PLANTILLAS_MUESTRA[k].nombre]);
 export type VistaLista = ReturnType<typeof vistaLista>;
 /** La lista cuando no se pudo leer o todavía no hay nada. */
-export const listaVacia = (): VistaLista => ({ firma: "", numero: "", semana: marcadorSemana([], OFERTA.web.precio), meta: META_SEMANA, prospectos: [] });
+export const listaVacia = (): VistaLista => ({ firma: "", numero: "", semana: marcadorSemana([], OFERTA.web.precio), meta: META_SEMANA, prospectos: [], plantillas: NOMBRES_PLANTILLA });
 
 export const ESTADOS = Object.entries(ESTADOS_PROSPECTO) as [Prospecto["estado"], string][];

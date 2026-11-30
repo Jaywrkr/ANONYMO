@@ -25,7 +25,7 @@ export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto
   const [guardando, setGuardando] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [verTodo, setVerTodo] = useState(false);
-  const { enviadosHoy, quedan } = useMemo(() => armarTanda(lista, tope), [lista, tope]);
+  const { enviadosHoy, quedan, porAprobar } = useMemo(() => armarTanda(lista, tope), [lista, tope]);
   const actual = lista.find((p) => p.id === cola[0]);
   const ocupado = !!guardando;
   const esSeguir = !!actual && seguir.has(actual.id);
@@ -90,13 +90,22 @@ export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto
       </div>
       <AvisosCelular clavePublica={clavePublica} compacto />
 
+      {/* Solo se mandan las muestras aprobadas (sistema/136): si faltan, se ve cuántas y a dónde ir. */}
+      {porAprobar.length > 0 && !lleno && (
+        <Link href="/estudio/clientes/muestras" data-por-revisar className="flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-[#fff1d6] px-4 py-3 text-[14px] text-[#8a5a00]">
+          <span><span className="font-medium">{porAprobar.length} {porAprobar.length === 1 ? "muestra" : "muestras"} por revisar.</span> Solo se mandan las aprobadas.</span><span aria-hidden>→</span>
+        </Link>
+      )}
+
       {aviso && <p role="status" className={`rounded-2xl px-4 py-3 text-[14px] ${aviso.ok ? "bg-[#e6f6ee] text-[#17714a]" : "bg-[#fde8e4] text-[#8a1c0c]"}`}>{aviso.texto}</p>}
 
       {!actual || lleno ? (
         <section aria-label="Tanda terminada" className="rounded-3xl bg-white p-8 text-center shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
-          <p className="text-[22px] font-medium">{lleno ? `Llegaste a los ${tope} de hoy.` : enviadosHoy ? "Tanda lista por hoy." : "No hay a quién escribir."}</p>
-          <p className="mt-2 text-[14px] text-medio">{lleno ? "Mañana sigue: así WhatsApp no bloquea el número." : enviadosHoy ? "Cuando alguien abra su muestra, aparece arriba y te suena el celular." : "Dile a Imán que busque más negocios."}</p>
-          <Link href="/estudio/clientes/nuevos" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Volver a Clientes nuevos</Link>
+          <p className="text-[22px] font-medium">{lleno ? `Llegaste a los ${tope} de hoy.` : porAprobar.length ? "Falta revisar las muestras." : enviadosHoy ? "Tanda lista por hoy." : "No hay a quién escribir."}</p>
+          <p className="mt-2 text-[14px] text-medio">{lleno ? "Mañana sigue: así WhatsApp no bloquea el número." : porAprobar.length ? "Revísenlas y apruébenlas: las aprobadas aparecen aquí para mandarlas." : enviadosHoy ? "Cuando alguien abra su muestra, aparece arriba y te suena el celular." : "Dile a Imán que busque más negocios."}</p>
+          {!lleno && porAprobar.length
+            ? <Link href="/estudio/clientes/muestras" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Revisar muestras</Link>
+            : <Link href="/estudio/clientes/nuevos" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Volver a Clientes nuevos</Link>}
         </section>
       ) : (
         <article aria-label={`Negocio: ${actual.nombre}`} aria-busy={ocupado} className="grid gap-4 rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">

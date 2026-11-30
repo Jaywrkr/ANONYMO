@@ -1,7 +1,7 @@
 // Seguimiento a los 3 días y propuesta con «Aceptar» (sistema/80).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PLANTILLAS_DE_RUBRO, colorDe, colorEnHtml, contraste, esColorDeMarca, paletaDe, pedidoDesdeProspecto, ORDEN_PLANTILLAS, COLOR_RUBRO, nombreCorto, nombreDe, mensajeInicial, anotarFoto, fotoValida, precioDe, precioValido, rutaFoto, agruparHorario, aplicarCambio, anotarPropuesta, contactadoEn, contenidoMuestra, mensajeCobro, mensajeSeguimiento, plantillaDe, resultadosPlantillas, tocaSeguimiento, type Prospecto } from "../src/index.ts";
+import { opcionesDe, colorDe, colorEnHtml, contraste, esColorDeMarca, paletaDe, pedidoDesdeProspecto, ORDEN_PLANTILLAS, COLOR_RUBRO, nombreCorto, nombreDe, mensajeInicial, anotarFoto, fotoValida, precioDe, precioValido, rutaFoto, agruparHorario, aplicarCambio, anotarPropuesta, contactadoEn, contenidoMuestra, mensajeCobro, mensajeSeguimiento, plantillaDe, resultadosPlantillas, tocaSeguimiento, type Prospecto } from "../src/index.ts";
 
 const dia = 24 * 60 * 60 * 1000;
 const base = (x: Partial<Prospecto> = {}): Prospecto => ({
@@ -47,7 +47,7 @@ test("abrir y aceptar la propuesta queda anotado; aceptar pasa a «Respondió» 
   const c = base({ estado: "reunion" });
   anotarPropuesta(c, "acepto");
   assert.equal(c.estado, "reunion", "si ya estaba más adelante, no retrocede");
-  assert.ok(PLANTILLAS_DE_RUBRO.salud.includes(plantillaDe(p)));
+  assert.ok(opcionesDe(p.rubro).includes(plantillaDe(p)));
 });
 
 test("el horario de Google se agrupa y la muestra dice lo de hoy (sistema/81)", () => {
@@ -72,7 +72,7 @@ test("el cobro pide la mitad y la tabla de plantillas cuenta solo lo enviado (si
   const r = resultadosPlantillas([a, b, c]);
   assert.deepEqual(r.sereno, { enviadas: 1, abiertas: 1, quieren: 1, aceptaron: 1 });
   assert.deepEqual(r.grafico, { enviadas: 1, abiertas: 1, quieren: 0, aceptaron: 0 });
-  assert.deepEqual(Object.keys(r).sort(), ["grafico", "mosaico", "noche", "revista", "sereno"]);
+  assert.deepEqual(Object.keys(r).sort(), ["atelier", "brasa", "brotes", "grafico", "mantel", "mosaico", "navaja", "nitido", "noche", "pulso", "refugio", "revista", "sereno", "sonrisa", "taller", "toga"]);
 });
 
 test("el precio a mano manda en la propuesta y el cobro; fuera de rango no entra (sistema/82)", () => {
@@ -165,7 +165,7 @@ test("cada plantilla saca de cualquier color una paleta que se lee (sistema/85)"
 test("el pedido parte de la muestra que el cliente ya vio (sistema/85)", () => {
   const p = base({ plantilla: "revista", color: "#C2185B", fotos: 2, precio: 450, horario: Array(7).fill("x: 9:00–18:00"), propuesta: { vistas: 1, acepto: "2026-11-03T00:00:00Z" }, mapa: "https://maps.google.com/?cid=1" });
   const t = pedidoDesdeProspecto(p, new Date("2026-11-16T17:00:00Z"), "https://estudio.example");
-  for (const parte of ["PARTE DE SU MUESTRA", "Plantilla «Revista»", "titular condensado", "el color de su marca", "Ortodoncia", "Lunes a domingo 9:00 – 18:00", "https://estudio.example/m/clinica-dental-sonrisa-", "/fotos/1 , https://estudio.example/m/", "450 dólares + IVA", "Ya aceptó la propuesta", "Av. Solano 1-23"]) assert.ok(t.includes(parte), `falta «${parte}» en:\n${t}`);
+  for (const parte of ["PARTE DE SU MUESTRA", "Plantilla «Revista»", "sol de franjas", "el color de su marca", "Ortodoncia", "Lunes a domingo 9:00 – 18:00", "https://estudio.example/m/clinica-dental-sonrisa-", "/fotos/1 , https://estudio.example/m/", "450 dólares + IVA", "Ya aceptó la propuesta", "Av. Solano 1-23"]) assert.ok(t.includes(parte), `falta «${parte}» en:\n${t}`);
   const sin = pedidoDesdeProspecto(base());
   assert.match(sin, /todavía no sabemos su color/);
   assert.match(sin, /pídele 3/);
@@ -173,16 +173,16 @@ test("el pedido parte de la muestra que el cliente ya vio (sistema/85)", () => {
   assert.ok(sin.length < 1900, "cabe en la dirección del pedido");
 });
 
-test("a cada rubro le tocan solo las plantillas que le sirven (sistema/86)", () => {
+test("a cada rubro le tocan solo las plantillas que le sirven (sistema/86 y 136)", () => {
   const cuenta = new Set<string>();
   for (let i = 0; i < 60; i++) {
     const pl = plantillaDe({ id: `lugar-${i}`, rubro: "pediatra" });
-    assert.ok(PLANTILLAS_DE_RUBRO.salud.includes(pl), `a un pediatra no le toca «${pl}»`);
+    assert.ok(["brotes", "grafico"].includes(pl), `a un pediatra no le toca «${pl}»`);
     cuenta.add(pl);
-    assert.ok(PLANTILLAS_DE_RUBRO.legal.includes(plantillaDe({ id: `lugar-${i}`, rubro: "notaría" })));
-    assert.ok(PLANTILLAS_DE_RUBRO.belleza.includes(plantillaDe({ id: `lugar-${i}`, rubro: "barbería" })));
+    assert.ok(["toga", "nitido"].includes(plantillaDe({ id: `lugar-${i}`, rubro: "notaría" })));
+    assert.ok(["navaja", "noche"].includes(plantillaDe({ id: `lugar-${i}`, rubro: "barbería" })));
   }
-  assert.equal(cuenta.size, 3, "se reparten entre todas las de su rubro");
+  assert.equal(cuenta.size, 2, "a un pediatra le tocan sus dos, mitad y mitad");
   assert.equal(plantillaDe({ id: "x", rubro: "pediatra", plantilla: "noche" }), "noche", "lo que elige Jay manda, aunque no sea de su rubro");
 });
 

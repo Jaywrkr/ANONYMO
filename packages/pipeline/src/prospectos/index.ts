@@ -10,3 +10,4 @@ export * from "./nombre.ts";
 export * from "./paleta.ts";
 export * from "./asistente-demo.ts";
 export * from "./embudo.ts";
+export * from "./fotos-rubro.ts";

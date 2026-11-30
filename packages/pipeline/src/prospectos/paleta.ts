@@ -84,43 +84,39 @@ export function colorDe(p: Pick<Prospecto, "color" | "colorCliente" | "revision"
 }
 
 /** Las paletas afinadas a mano de «Color» y «Sereno» para el color de cada rubro (sistema/84). */
-const AFINADAS: Partial<Record<PlantillaMuestra, Record<Tono, Paleta>>> = {
-  grafico: {
-    salud: { fondo: "#F3FAF7", tinta: "#07302F", bloque: "#0B5D5A", sobreBloque: "#E9FFF8", acento: "#FFD23F", sobreAcento: "#07302F", suave: "#D6F0E7", texto: "#3F5F5C", linea: "#07302F22", cielo: ["#9FF0D2", "#16A39A", "#FFE48A"] },
-    legal: { fondo: "#F4F5F8", tinta: "#0F1B38", bloque: "#172B5E", sobreBloque: "#EEF2FF", acento: "#F2B84B", sobreAcento: "#0F1B38", suave: "#DCE2F2", texto: "#47506A", linea: "#0F1B3822", cielo: ["#9DB4FF", "#2B48A8", "#F7D38A"] },
-    belleza: { fondo: "#FFF5F1", tinta: "#3A0F23", bloque: "#7A1E46", sobreBloque: "#FFECE6", acento: "#FFB38A", sobreAcento: "#3A0F23", suave: "#FBDDD6", texto: "#6E4553", linea: "#3A0F2322", cielo: ["#FFB7C8", "#C2456F", "#FFD9A8"] },
-    otro: { fondo: "#F3F6FB", tinta: "#0B1740", bloque: "#1E3FCF", sobreBloque: "#EEF3FF", acento: "#B9F3C8", sobreAcento: "#0B1740", suave: "#DBE4FA", texto: "#46507A", linea: "#0B174022", cielo: ["#A9C0FF", "#3558E6", "#C9F7D6"] },
-  },
-  sereno: {
-    salud: { fondo: "#F1F5F1", tinta: "#1C2B27", bloque: "#3C6B5C", sobreBloque: "#F1F5F1", acento: "#1C2B27", sobreAcento: "#F1F5F1", suave: "#DFE9E1", texto: "#56665F", linea: "#1C2B2726", cielo: ["#D6E8DA", "#8FBFA9", "#F4E6C3"] },
-    legal: { fondo: "#F2F2EE", tinta: "#22241F", bloque: "#5A5B3A", sobreBloque: "#F2F2EE", acento: "#22241F", sobreAcento: "#F2F2EE", suave: "#E3E3D9", texto: "#5E6056", linea: "#22241F26", cielo: ["#DCDAC6", "#A5A680", "#EFE6CF"] },
-    belleza: { fondo: "#F8F1EF", tinta: "#30211F", bloque: "#8F4B55", sobreBloque: "#F8F1EF", acento: "#30211F", sobreAcento: "#F8F1EF", suave: "#F0DEDA", texto: "#6C5753", linea: "#30211F26", cielo: ["#F3D2CC", "#D49AA0", "#F7E5D3"] },
-    otro: { fondo: "#F0F3F5", tinta: "#1C2328", bloque: "#3D5868", sobreBloque: "#F0F3F5", acento: "#1C2328", sobreAcento: "#F0F3F5", suave: "#DEE5EA", texto: "#55626B", linea: "#1C232826", cielo: ["#CFDDE5", "#93AEBD", "#ECE4D2"] },
-  },
-};
+const AFINADAS: Partial<Record<PlantillaMuestra, Record<Tono, Paleta>>> = {};
 
 /** La receta de cada plantilla: de un color de marca, su paleta completa. */
+/** Las plantillas pro nuevas (sistema/133) guardan su base y ponen el color de la marca donde va el acento. */
+const conMarca = (base: () => Paleta, clave: "acento" | "bloque", l: number) => (h: number, s: number): Paleta => {
+  const b = base();
+  const col = hsl(h, Math.min(0.9, Math.max(0.5, s)), l);
+  return clave === "acento" ? { ...b, acento: col, sobreAcento: sobre(col, "#FFFFFF", "#111111") } : { ...b, bloque: col, sobreBloque: sobre(col, "#FFFFFF", "#111111") };
+};
+
 const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
-  grafico: (h, s) => {
-    const tinta = hsl(h, 0.55, 0.11), bloque = hsl(h, Math.min(0.85, Math.max(0.5, s)), 0.24), acento = hsl(h + 200, 0.92, 0.72);
-    return { fondo: hsl(h, 0.4, 0.97), tinta, bloque, sobreBloque: hsl(h, 0.7, 0.96), acento, sobreAcento: tinta, suave: hsl(h, 0.38, 0.9), texto: hsl(h, 0.2, 0.34), linea: tinta + "22", cielo: [hsl(h, 0.78, 0.8), hsl(h, 0.66, 0.42), hsl(h + 200, 0.9, 0.8)] };
+  brotes: conMarca(() => NEUTRAS.brotes, "bloque", 0.6),
+  brasa: conMarca(() => NEUTRAS.brasa, "bloque", 0.5),
+  mantel: conMarca(() => NEUTRAS.mantel, "acento", 0.62),
+  atelier: conMarca(() => NEUTRAS.atelier, "acento", 0.45),
+  navaja: conMarca(() => NEUTRAS.navaja, "acento", 0.64),
+  pulso: conMarca(() => NEUTRAS.pulso, "acento", 0.6),
+  toga: conMarca(() => NEUTRAS.toga, "acento", 0.32),
+  taller: conMarca(() => NEUTRAS.taller, "acento", 0.36),
+  sonrisa: (h, s) => {
+    const tinta = hsl(h, 0.5, 0.09), acento = hsl(h, Math.min(0.85, Math.max(0.55, s)), 0.46);
+    return { fondo: hsl(h, 0.3, 0.955), tinta, bloque: hsl(h, 0.45, 0.13), sobreBloque: hsl(h, 0.35, 0.94), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(h, 0.3, 0.9), texto: hsl(h, 0.15, 0.35), linea: tinta + "1F", cielo: [hsl(h, 0.5, 0.85), hsl(h, 0.5, 0.55), hsl(h, 0.3, 0.95)] };
   },
-  sereno: (h, s) => {
-    const fondo = hsl(h, 0.14, 0.95), tinta = hsl(h, 0.22, 0.14);
-    return { fondo, tinta, bloque: hsl(h, Math.min(0.4, Math.max(0.22, s * 0.6)), 0.36), sobreBloque: fondo, acento: tinta, sobreAcento: fondo, suave: hsl(h, 0.18, 0.89), texto: hsl(h, 0.09, 0.38), linea: tinta + "26", cielo: [hsl(h, 0.32, 0.87), hsl(h, 0.3, 0.66), hsl(44, 0.55, 0.86)] };
+  refugio: (h, s) => {
+    const tinta = hsl(h, 0.12, 0.15), acento = hsl(h, Math.min(0.5, Math.max(0.25, s * 0.7)), 0.5);
+    return { fondo: hsl(38, 0.3, 0.93), tinta, bloque: hsl(h, 0.18, 0.24), sobreBloque: hsl(38, 0.3, 0.93), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(38, 0.25, 0.87), texto: hsl(30, 0.08, 0.38), linea: tinta + "22", cielo: [hsl(h, 0.25, 0.8), hsl(h, 0.2, 0.55), hsl(38, 0.3, 0.9)] };
   },
-  mosaico: (h, s) => {
-    const tinta = hsl(h, 0.45, 0.1), bloque = hsl(h, Math.min(0.85, Math.max(0.55, s)), 0.4), acento = hsl(h + 160, 0.85, 0.74);
-    return { fondo: hsl(h, 0.3, 0.985), tinta, bloque, sobreBloque: sobre(bloque, "#FFFFFF", tinta), acento, sobreAcento: tinta, suave: hsl(h, 0.28, 0.91), texto: hsl(h, 0.16, 0.36), linea: tinta + "1F", cielo: [hsl(h, 0.8, 0.8), hsl(h, 0.7, 0.5), hsl(h + 160, 0.85, 0.8)] };
-  },
-  revista: (h, s) => {
-    const tinta = hsl(h, 0.12, 0.07), bloque = hsl(h, Math.min(0.9, Math.max(0.65, s)), 0.46);
-    return { fondo: hsl(h, 0.08, 0.985), tinta, bloque, sobreBloque: sobre(bloque, "#FFFFFF", tinta), acento: tinta, sobreAcento: hsl(h, 0.08, 0.985), suave: hsl(h, 0.1, 0.93), texto: hsl(h, 0.06, 0.36), linea: tinta, cielo: [hsl(h, 0.85, 0.7), hsl(h, 0.8, 0.46), hsl(h + 30, 0.9, 0.62)] };
-  },
-  noche: (h, s) => {
-    const fondo = hsl(h, 0.3, 0.06), acento = hsl(h, Math.min(0.95, Math.max(0.7, s)), 0.7);
-    return { fondo, tinta: hsl(h, 0.35, 0.95), bloque: hsl(h, 0.4, 0.13), sobreBloque: hsl(h, 0.35, 0.95), acento, sobreAcento: fondo, suave: hsl(h, 0.3, 0.1), texto: hsl(h, 0.16, 0.68), linea: "#FFFFFF24", cielo: [hsl(h, 0.9, 0.58), hsl(h, 0.55, 0.12), hsl(h + 70, 0.85, 0.55)] };
-  },
+  nitido: (h, s) => { const b = conMarca(() => NEUTRAS.nitido, "acento", 0.44)(h, s); return { ...b, bloque: b.acento, sobreBloque: b.sobreAcento }; },
+  grafico: conMarca(() => NEUTRAS.grafico, "bloque", 0.5),
+  sereno: conMarca(() => NEUTRAS.sereno, "acento", 0.38),
+  mosaico: conMarca(() => NEUTRAS.mosaico, "acento", 0.36),
+  revista: conMarca(() => NEUTRAS.revista, "bloque", 0.36),
+  noche: conMarca(() => NEUTRAS.noche, "acento", 0.62),
 };
 
 /** Si un texto no llega a leerse bien sobre su fondo (4,5 a 1), se cambia por blanco o casi negro, el que mejor se lea. */
@@ -138,11 +134,23 @@ export function paletaDe(plantilla: PlantillaMuestra, tono: Tono, color?: string
 
 /** Las muestras sin color propio (sistema/94): blanco, negro y gris, diseñadas a propósito. Un color equivocado molesta más que ninguno. */
 export const NEUTRAS: Record<PlantillaMuestra, Paleta> = {
-  grafico: { fondo: "#F4F4F2", tinta: "#111111", bloque: "#1A1A1A", sobreBloque: "#F4F4F2", acento: "#FFFFFF", sobreAcento: "#111111", suave: "#E6E6E2", texto: "#4A4A47", linea: "#11111122", cielo: ["#E2E2DE", "#6E6E6A", "#F7F7F5"] },
-  sereno: { fondo: "#F3F3F1", tinta: "#1A1A19", bloque: "#3A3A38", sobreBloque: "#F3F3F1", acento: "#1A1A19", sobreAcento: "#F3F3F1", suave: "#E4E4E0", texto: "#5A5A57", linea: "#1A1A1926", cielo: ["#E4E4E0", "#A6A6A1", "#F1F1EE"] },
-  mosaico: { fondo: "#FAFAF9", tinta: "#0F0F0F", bloque: "#2A2A29", sobreBloque: "#FFFFFF", acento: "#DADAD5", sobreAcento: "#0F0F0F", suave: "#EDEDEA", texto: "#4E4E4B", linea: "#0F0F0F1F", cielo: ["#DCDCD8", "#7A7A76", "#F0F0EC"] },
-  revista: { fondo: "#FAFAF8", tinta: "#0D0D0D", bloque: "#0D0D0D", sobreBloque: "#FAFAF8", acento: "#0D0D0D", sobreAcento: "#FAFAF8", suave: "#ECECE8", texto: "#4F4F4C", linea: "#0D0D0D", cielo: ["#CFCFCB", "#5E5E5A", "#EAEAE6"] },
-  noche: { fondo: "#0C0C0C", tinta: "#F2F2F0", bloque: "#1A1A1A", sobreBloque: "#F2F2F0", acento: "#F2F2F0", sobreAcento: "#0C0C0C", suave: "#151515", texto: "#A3A3A0", linea: "#FFFFFF24", cielo: ["#5A5A58", "#141414", "#8A8A86"] },
+  brotes: { fondo: "#FFF7EC", tinta: "#1E1B4B", bloque: "#FF6B4A", sobreBloque: "#1E1B4B", acento: "#FFC83D", sobreAcento: "#1E1B4B", suave: "#FFE9CF", texto: "#4B4763", linea: "#1E1B4B22", cielo: ["#8FD3FF", "#B79CFF", "#7EE2B8"] },
+  brasa: { fondo: "#121110", tinta: "#F6EFE3", bloque: "#C9281C", sobreBloque: "#FFFFFF", acento: "#FFC21A", sobreAcento: "#121110", suave: "#1E1C1A", texto: "#B9AFA2", linea: "#F6EFE324", cielo: ["#3A2A20", "#E2382B", "#FFC21A"] },
+  mantel: { fondo: "#111D18", tinta: "#EFE8DA", bloque: "#172A22", sobreBloque: "#EFE8DA", acento: "#C9A96A", sobreAcento: "#111D18", suave: "#16261F", texto: "#ABA594", linea: "#EFE8DA22", cielo: ["#2B3D33", "#55705F", "#C9A96A"] },
+  atelier: { fondo: "#F6EEE9", tinta: "#2B1B18", bloque: "#3B2521", sobreBloque: "#F6EEE9", acento: "#A4544A", sobreAcento: "#FFFFFF", suave: "#EEDFD7", texto: "#75615B", linea: "#2B1B1822", cielo: ["#EBCFC4", "#C9958A", "#F6EEE9"] },
+  navaja: { fondo: "#0F0E0D", tinta: "#EDE6DA", bloque: "#1A1816", sobreBloque: "#EDE6DA", acento: "#C2953F", sobreAcento: "#0F0E0D", suave: "#171513", texto: "#A1998D", linea: "#EDE6DA22", cielo: ["#2A2622", "#5A5148", "#C2953F"] },
+  pulso: { fondo: "#0B0C0E", tinta: "#F4F5F2", bloque: "#15171B", sobreBloque: "#F4F5F2", acento: "#C6F432", sobreAcento: "#0B0C0E", suave: "#121418", texto: "#9EA2A8", linea: "#F4F5F222", cielo: ["#1E2228", "#3B4148", "#C6F432"] },
+  toga: { fondo: "#F5F1E8", tinta: "#14213D", bloque: "#14213D", sobreBloque: "#F5F1E8", acento: "#7A1F2B", sobreAcento: "#F5F1E8", suave: "#EAE3D3", texto: "#575D6B", linea: "#14213D24", cielo: ["#D8D2C2", "#8A93A8", "#F5F1E8"] },
+  taller: { fondo: "#E8E6E1", tinta: "#151515", bloque: "#1E1E1E", sobreBloque: "#E8E6E1", acento: "#FF5A1F", sobreAcento: "#151515", suave: "#DAD7D0", texto: "#55534F", linea: "#15151526", cielo: ["#C9C6BF", "#7A7770", "#FF5A1F"] },
+  // Las plantillas pro (sistema/132) traen sus colores pensados para su rubro, no blanco y negro.
+  sonrisa: { fondo: "#EEF3F6", tinta: "#0A1A26", bloque: "#0E2433", sobreBloque: "#E8F1F6", acento: "#2563EB", sobreAcento: "#FFFFFF", suave: "#DCE7EE", texto: "#4A5D6B", linea: "#0A1A261F", cielo: ["#CFE3EF", "#7FA9C4", "#F2F7FA"] },
+  refugio: { fondo: "#F2ECE3", tinta: "#2A2520", bloque: "#3B4536", sobreBloque: "#F2ECE3", acento: "#8C9B7C", sobreAcento: "#1F1B17", suave: "#E6DDD0", texto: "#6B625A", linea: "#2A252022", cielo: ["#D9DFCF", "#9AA88A", "#F2ECE3"] },
+  nitido: { fondo: "#F2F0EB", tinta: "#111111", bloque: "#D42D17", sobreBloque: "#FFFFFF", acento: "#D42D17", sobreAcento: "#FFFFFF", suave: "#E4E1DA", texto: "#55524C", linea: "#11111124", cielo: ["#E4E1DA", "#8A867E", "#F2F0EB"] },
+  grafico: { fondo: "#F6F2FF", tinta: "#1A1033", bloque: "#6234F0", sobreBloque: "#FFFFFF", acento: "#FF4FA3", sobreAcento: "#1A1033", suave: "#ECE5FF", texto: "#585070", linea: "#1A103322", cielo: ["#FFB86B", "#6D3BFF", "#2EE6D6"] },
+  sereno: { fondo: "#EFEBE4", tinta: "#2B2A27", bloque: "#D9D2C5", sobreBloque: "#2B2A27", acento: "#6E5F4B", sobreAcento: "#FFFFFF", suave: "#E6E0D6", texto: "#625E57", linea: "#2B2A2722", cielo: ["#DCD5C8", "#A99E8C", "#EFEBE4"] },
+  mosaico: { fondo: "#F1E7D6", tinta: "#2A211B", bloque: "#2F4A3A", sobreBloque: "#F7EEDD", acento: "#C04A27", sobreAcento: "#FFFFFF", suave: "#FBF4E7", texto: "#65574A", linea: "#2A211B22", cielo: ["#E8D5B5", "#9C7A55", "#FBF4E7"] },
+  revista: { fondo: "#F6E8D0", tinta: "#3B1F10", bloque: "#B8441A", sobreBloque: "#FFF3E2", acento: "#F2B33D", sobreAcento: "#3B1F10", suave: "#EFD9B5", texto: "#6B4731", linea: "#3B1F1024", cielo: ["#7A3B1F", "#E2622B", "#F2B33D"] },
+  noche: { fondo: "#07060B", tinta: "#F3F0FF", bloque: "#13101C", sobreBloque: "#F3F0FF", acento: "#FF2E88", sobreAcento: "#07060B", suave: "#0F0D16", texto: "#A59FB8", linea: "#F3F0FF1F", cielo: ["#7B2FFF", "#FF2E88", "#00E0FF"] },
 };
 
 /** La paleta de una muestra: con un color de marca, la de ese color; sin color, la neutra. Corre también en el celular del cliente. */
