@@ -34,7 +34,7 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </div>
             <div className="mx-auto mt-12 grid max-w-xl grid-cols-2 gap-2.5 text-left md:mt-16">
               <div className="muestra-entra rounded-[22px] px-5 py-4" style={{ ...vidrio, animationDelay: ".15s" }}>
-                <p className="flex items-center gap-2 text-[13px]" style={{ color: k.texto }}><span className="h-2 w-2 rounded-full" style={{ background: c.hoy === "Cerrado" ? "#ff6b5e" : "#3ddc84", boxShadow: `0 0 10px ${c.hoy === "Cerrado" ? "#ff6b5e" : "#3ddc84"}` }} />{c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
+                <p className="flex items-center gap-2 text-[13px]" style={{ color: k.texto }}><span className="h-2 w-2 rounded-full" style={{ background: !c.horarioReal ? "#a39a92" : c.hoy === "Cerrado" ? "#ff6b5e" : "#3ddc84", boxShadow: `0 0 10px ${!c.horarioReal ? "#a39a92" : c.hoy === "Cerrado" ? "#ff6b5e" : "#3ddc84"}` }} />{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
                 <p style={serif} className="mt-1 text-[28px] leading-tight">{c.hoy}</p>
               </div>
               {c.estrellas ? (

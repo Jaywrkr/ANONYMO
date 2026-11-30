@@ -35,7 +35,7 @@ export function Serena({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <section className="relative mx-auto mt-12 w-[78%] max-w-[440px] md:mt-16">
         <Cielo colores={k.cielo} foto={fotos[0]} alt={c.nombre} className="aspect-[3/4] rounded-t-full rounded-b-[28px]" />
         <div className="muestra-entra absolute -left-[12%] bottom-10 rounded-[18px] px-4 py-3 text-left shadow-[0_14px_40px_rgba(0,0,0,.10)]" style={{ background: k.fondo, animationDelay: ".2s" }}>
-          <p className="text-[12px]" style={{ color: k.texto }}>{c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
+          <p className="text-[12px]" style={{ color: k.texto }}>{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
           <p style={serif} className="text-[22px] leading-tight">{c.hoy}</p>
         </div>
         {c.estrellas ? (

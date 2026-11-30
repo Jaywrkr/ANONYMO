@@ -36,10 +36,10 @@ export function Grafica({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
 
         {/* El cielo (o su foto) con fichas flotando: lo que se sabe de verdad del negocio */}
         <section className="relative px-2.5 pb-2.5 md:px-4 md:pb-4">
-          <Cielo colores={k.cielo} foto={fotos[0]} alt={c.nombre} className="aspect-[4/5] rounded-[22px] sm:aspect-[16/9] md:rounded-[30px] lg:aspect-[21/9]" />
+          <Cielo colores={k.cielo} foto={fotos[0]} alt={c.nombre} className={`${fotos[0] ? "aspect-[4/5]" : "aspect-[16/9]"} rounded-[22px] sm:aspect-[16/9] md:rounded-[30px] lg:aspect-[21/9]`} />
           <div className="pointer-events-none absolute inset-x-5 bottom-6 flex flex-wrap items-end justify-between gap-3 md:inset-x-10 md:bottom-10">
             <div className="muestra-entra rounded-[20px] px-4 py-3 text-left shadow-[0_10px_30px_rgba(0,0,0,.12)]" style={{ background: k.fondo, ["--giro" as string]: "-3deg", animationDelay: ".15s" }}>
-              <p className="flex items-center gap-2 text-[13px] font-medium"><span className="h-2 w-2 rounded-full" style={{ background: c.hoy === "Cerrado" ? "#d1483b" : "#21b866" }} />{c.hoy === "Cerrado" ? "Hoy cerrado" : "Abierto hoy"}</p>
+              <p className="flex items-center gap-2 text-[13px] font-medium"><span className="h-2 w-2 rounded-full" style={{ background: !c.horarioReal ? "#a39a92" : c.hoy === "Cerrado" ? "#d1483b" : "#21b866" }} />{!c.horarioReal ? "Horario de atención" : c.hoy === "Cerrado" ? "Hoy cerrado" : "Abierto hoy"}</p>
               {c.hoy !== "Cerrado" && <p style={titular} className="mt-0.5 text-[20px] font-bold tracking-[-0.02em]">{c.hoy}</p>}
             </div>
             {c.direccion ? (

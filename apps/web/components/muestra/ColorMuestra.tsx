@@ -62,7 +62,7 @@ export function ColorMuestra({ id, plantilla, tono, inicial }: { id: string; pla
   const circulo = "grid h-9 w-9 shrink-0 place-items-center rounded-full transition-transform active:scale-90";
   const marcado = (c: string | null) => (elegido === c ? "0 0 0 2px #fff, 0 0 0 4px #141414" : "inset 0 0 0 1px rgba(0,0,0,.12)");
   return (
-    <div data-color-muestra className="sticky top-0 z-30 border-b border-black/10 bg-white/95 px-3 py-2 text-[#141414] backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <div data-color-muestra className="relative z-30 border-b border-black/10 bg-white/95 px-3 py-2 text-[#141414] backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto flex max-w-5xl items-center gap-3">
         <p className="shrink-0 text-[13px] font-medium leading-tight">Pruébala<br className="sm:hidden" /> con tu color</p>
         <div role="radiogroup" aria-label="Color de tu web" className="-my-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-1.5 [scrollbar-width:none]">

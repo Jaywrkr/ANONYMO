@@ -28,7 +28,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         </section>
 
-        <Cielo colores={k.cielo} foto={fotos[0]} alt={c.nombre} className={`col-span-2 aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto ${ficha}`} />
+        <Cielo colores={k.cielo} foto={fotos[0]} alt={c.nombre} className={`col-span-2 ${fotos[0] ? "aspect-[4/3]" : "aspect-[2/1]"} md:col-span-2 md:row-span-2 md:aspect-auto ${ficha}`} />
 
         {c.estrellas ? (
           <section className={`flex flex-col justify-between p-5 md:col-span-2 md:p-7 ${ficha}`} style={{ background: k.bloque, color: k.sobreBloque }} aria-label="Reseñas">
@@ -41,7 +41,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         ) : null}
 
         <section className={`flex flex-col justify-between p-5 md:col-span-2 md:p-7 ${c.estrellas ? "" : "col-span-2"} ${ficha}`} style={{ background: k.fondo }} aria-label="Horario de hoy">
-          <p className="flex items-center gap-2 text-[13px] font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c.hoy === "Cerrado" ? "#d1483b" : "#21b866" }} />{c.hoy === "Cerrado" ? "Hoy cerrado" : "Abierto hoy"}</p>
+          <p className="flex items-center gap-2 text-[13px] font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{ background: !c.horarioReal ? "#a39a92" : c.hoy === "Cerrado" ? "#d1483b" : "#21b866" }} />{!c.horarioReal ? "Horario de atención" : c.hoy === "Cerrado" ? "Hoy cerrado" : "Abierto hoy"}</p>
           <p style={titular} className="mt-8 text-[21px] font-bold leading-[1.05] tracking-[-0.03em] md:text-[32px]">{c.hoy === "Cerrado" ? "Te esperamos mañana" : c.hoy}</p>
         </section>
 
@@ -60,7 +60,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <article key={s} className={`flex min-h-[176px] flex-col justify-between p-5 md:min-h-[240px] md:p-7 ${ficha}`} style={{ background: i === 1 ? k.tinta : k.fondo, color: i === 1 ? k.fondo : k.tinta }}>
               <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: i === 1 ? k.acento : k.bloque }} />
               <div>
-                <p style={titular} className="hyphens-auto break-words text-[19px] font-bold leading-[1.05] tracking-[-0.02em] md:text-[26px]" lang="es">{s}</p>
+                <p style={titular} className={`${Math.max(...s.split(" ").map((w) => w.length)) > 12 ? "text-[15px]" : "text-[17px]"} [hyphens:none] [overflow-wrap:normal] font-bold leading-[1.05] tracking-[-0.02em] md:text-[26px]`} lang="es">{s}</p>
                 <p className="mt-2 text-[13px] leading-snug opacity-75 md:text-[14px]">{c.detalles[i] || "Escríbenos y te contamos."}</p>
               </div>
             </article>

@@ -38,7 +38,7 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <section className="relative">
         <Cielo colores={k.cielo} foto={fotos[0]} alt={c.nombre} className="aspect-[5/4] sm:aspect-[16/7]" />
         <div className="absolute bottom-0 left-0 px-5 py-4 md:px-8 md:py-5" style={{ background: k.fondo }}>
-          <p className="text-[13px]" style={{ color: k.texto }}>{c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
+          <p className="text-[13px]" style={{ color: k.texto }}>{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
           <p style={titular} className="text-[38px]  leading-none tracking-[0em] md:text-[52px]">{c.hoy}</p>
         </div>
       </section>

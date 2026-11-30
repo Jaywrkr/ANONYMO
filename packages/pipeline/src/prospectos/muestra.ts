@@ -169,7 +169,7 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
     nombre: nombreDe(p),
     rubro: mayuscula(p.rubro),
     ciudad: p.ciudad,
-    direccion: p.direccion,
+    direccion: limpiarDireccion(p.direccion),
     tono,
     bajada: descripcion && descripcion.length <= 180 ? descripcion : BAJADA[tono](mayuscula(p.rubro), p.ciudad),
     propia: !!descripcion,
@@ -313,4 +313,19 @@ export function anotarPropuesta(p: Prospecto, accion: "vista" | "acepto", ahora 
   pr.ultima = ahora.toISOString();
   if (nueva) (p.historial ??= []).push({ cuando: ahora.toISOString(), que: "Abrió su propuesta" });
   return { avisar: nueva };
+}
+
+/**
+ * La dirección como se lee (sistema/129). Google a veces la corta a medias («Tarqui 8-21 y, Cuenca»): se quita la «y»
+ * suelta, el código postal y el país, que no hacen falta en una web de Cuenca.
+ */
+export function limpiarDireccion(d: string | undefined): string {
+  return (d ?? "")
+    .replace(/\s+(y|e)\s*,/gi, ",")
+    .replace(/\s+(y|e)\s*$/i, "")
+    .replace(/,?\s*\b\d{6}\b/g, "")
+    .replace(/,\s*Ecuador\s*$/i, "")
+    .replace(/\s*,\s*,/g, ",")
+    .replace(/\s{2,}/g, " ")
+    .trim().replace(/^,|,$/g, "").trim();
 }
