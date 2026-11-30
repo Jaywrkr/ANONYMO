@@ -144,5 +144,29 @@ function Una({ x, e, k, fotos }: { x: Extra; e: EstiloExtras; k: Paleta; fotos: 
 /** Las secciones propias del rubro del negocio, en el estilo de la plantilla. */
 export function Extras({ c, k, fotos = [], e }: { c: ContenidoMuestra; k: Paleta; fotos?: string[]; e: EstiloExtras }) {
   const xs = EXTRAS[grupoDe(c.rubro)];
-  return <div data-extras>{xs.map((x) => <Una key={x.titulo} x={x} e={e} k={k} fotos={fotos} />)}</div>;
+  return (
+    <div data-extras>
+      {xs.map((x) => <Una key={x.titulo} x={x} e={e} k={k} fotos={fotos} />)}
+      {c.preguntas?.length ? <Preguntas q={c.preguntas} e={e} k={k} /> : null}
+    </div>
+  );
+}
+
+/** Las preguntas frecuentes de la web en vivo (sistema/138), con el estilo de la plantilla. Las mismas que leen Google y la IA. */
+function Preguntas({ q, e, k }: { q: [string, string][]; e: EstiloExtras; k: Paleta }) {
+  const r = `${e.radio}px`;
+  return (
+    <Bloque x={{ tipo: "lista", titulo: "Preguntas frecuentes", items: [] } as unknown as Extra} e={e} k={k}>
+      <div data-preguntas className="grid gap-3">
+        {q.map(([p, resp]) => (
+          <details key={p} data-rev className="group px-5 py-4 md:px-6" style={{ background: e.tarjeta.fondo, color: e.tarjeta.texto, borderRadius: r, boxShadow: e.tarjeta.borde ? `inset 0 0 0 1px ${e.tarjeta.borde}` : undefined }}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[18px] leading-snug [&::-webkit-details-marker]:hidden" style={e.nombre ?? e.titulo}>
+              {p}<span aria-hidden className="shrink-0 text-[24px] leading-none transition group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-2 max-w-[60ch] text-[16px] leading-relaxed opacity-80">{resp}</p>
+          </details>
+        ))}
+      </div>
+    </Bloque>
+  );
 }

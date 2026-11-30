@@ -9,6 +9,20 @@ import { aplicarCambios, editablesDe, fotosDe, type CambiosPagina, type Pregunta
 import { PLANES, type PlanMensual } from "./oferta.ts";
 import { numeroInternacional } from "./prospectos/puntaje.ts";
 import { archivosSitio, rutaSitio, versionesSitio } from "./sitio.ts";
+import type { ContenidoMuestra } from "./prospectos/muestra.ts";
+
+/**
+ * La web Unmake (sistema/138): la misma plantilla de la muestra que el cliente vio, con sus datos.
+ * No la rehace nadie: lo que vio es lo que recibe. Sus datos se cambian aquí y la web se actualiza sola.
+ */
+export interface WebPlantilla {
+  /** El negocio de Imán del que salió. */
+  prospecto: string;
+  contenido: ContenidoMuestra;
+  /** Las fotos, en el orden en que las usa la plantilla. */
+  fotos: string[];
+  creditos?: { fuente: string; autores: string[]; enlace: string }[];
+}
 
 export type QuienMiWeb = "cliente" | "jay" | "luna";
 export interface PasoMiWeb { cuando: string; quien: QuienMiWeb; que: string; antes?: Pick<EstadoMiWeb, "paginas"> }
@@ -21,6 +35,8 @@ export interface EstadoMiWeb {
   plan: PlanMensual;
   paginas: Record<string, CambiosPagina>;
   asistente: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string };
+  /** Si es una web Unmake hecha desde su muestra (sistema/138). Sin esto, es una web del equipo en HTML. */
+  plantilla?: WebPlantilla;
   historia: PasoMiWeb[];
   creado: string;
   actualizado: string;
@@ -47,14 +63,27 @@ const paso = (e: EstadoMiWeb, quien: QuienMiWeb, que: string, conAntes = false) 
 
 /** Pone la web en vivo con la versión más nueva del equipo. Solo Jay o Luna: publicar es decisión de ellos. */
 export function activarMiWeb(id: string, quien: "jay" | "luna", plan: PlanMensual = "cuidado"): EstadoMiWeb {
-  const v = versionesSitio(id)[0];
-  if (!v) throw new Error("Este proyecto todavía no tiene web: el equipo tiene que construirla primero.");
+  const v = versionesSitio(id)[0] ?? (leerMiWeb(id)?.plantilla ? 0 : undefined);
+  if (v === undefined) throw new Error("Este proyecto todavía no tiene web: el equipo tiene que construirla primero.");
   const ahora = new Date().toISOString();
   const e = leerMiWeb(id) ?? { base: v, negocio: leerProyecto(id).pedido.cliente, activa: true, plan, paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora };
   const era = e.activa && e.historia.length;
   e.activa = true;
   e.plan = plan;
-  paso(e, quien, era ? `Cambió el plan a ${PLANES[plan].nombre}` : `Puso la web en vivo (versión ${e.base}, plan ${PLANES[plan].nombre})`);
+  paso(e, quien, era ? `Cambió el plan a ${PLANES[plan].nombre}` : e.plantilla ? `Puso su web en vivo (plan ${PLANES[plan].nombre})` : `Puso la web en vivo (versión ${e.base}, plan ${PLANES[plan].nombre})`);
+  return guardar(id, e);
+}
+
+/** Crea la web Unmake desde la muestra (sistema/138). Queda en borrador: no sale hasta que Jay o Luna la ponen en vivo. */
+export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: "jay" | "luna"): EstadoMiWeb {
+  const ya = leerMiWeb(id);
+  if (ya?.plantilla) throw new Error("Este proyecto ya tiene su web hecha desde la muestra.");
+  if (ya?.activa) throw new Error("Este proyecto ya tiene una web en vivo hecha por el equipo.");
+  const ahora = new Date().toISOString();
+  // Lo que era de ejemplo en la muestra ya no lo es: la web dice lo que el cliente confirme (se cambia en su panel).
+  const contenido: ContenidoMuestra = { ...w.contenido };
+  const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: "cuidado", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido } };
+  paso(e, quien, `Creó su web desde la muestra (plantilla «${contenido.plantilla}»)`);
   return guardar(id, e);
 }
 

@@ -2,8 +2,9 @@
 // Es pública (llega por WhatsApp), no se indexa y no muestra nada interno: ni puntaje, ni notas, ni lo que falla en su web.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buscarPorMuestra, contenidoMuestra, fotosDeRubro, fotosLibres, avisarUso, idMuestraValido, leerProspectos, FOTOS_MAX, numeroInternacional, OFERTA, precio, precioDe, rotar } from "@anonymo/pipeline";
-import { MuestraVariante, type Credito } from "@/components/muestra/MuestraVariante";
+import { buscarPorMuestra, contenidoMuestra, idMuestraValido, leerProspectos, FOTOS_MAX, numeroInternacional, OFERTA, precio, precioDe } from "@anonymo/pipeline";
+import { fotosDeMuestra } from "@/lib/web-unmake";
+import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { portalActivo } from "@/lib/estudio";
 import { Visto } from "./Visto";
 
@@ -16,20 +17,9 @@ async function cargar(id: string) {
   const l = await leerProspectos();
   const p = buscarPorMuestra(l.prospectos, id);
   if (!p || p.estado === "descartado") return undefined;
-  // El sello de tiempo hace que el navegador pida la foto nueva cuando el negocio la cambia.
-  const sello = encodeURIComponent(p.actualizado.slice(0, 19));
-  const propias = Array.from({ length: Math.min(p.fotos ?? 0, FOTOS_MAX) }, (_, i) => `/m/${id}/fotos/${i + 1}?v=${sello}`);
-  // Sin fotos suyas: fotos de ejemplo de su rubro, elegidas a mano (sistema/131; las de Google Maps se veían mal).
-  // Si su rubro no tiene fotos elegidas, las de la búsqueda de Unsplash.
-  let fotos = propias, creditos: Credito[] = [];
-  if (!propias.length) {
-    const elegidas = fotosDeRubro(p.rubro);
-    const extra = rotar(elegidas.length ? elegidas : await fotosLibres(p.rubro).catch(() => []), id).slice(0, 10);
-    fotos = extra.map((x) => x.url);
-    if (extra.length) creditos = [{ fuente: extra[0]!.fuente, enlace: extra[0]!.fuente === "Unsplash" ? "https://unsplash.com/?utm_source=unmake&utm_medium=referral" : "https://www.pexels.com", autores: [...new Set(extra.map((x) => x.autor))] }];
-    avisarUso(extra);
-  }
-  return { c: contenidoMuestra(p), numero: numeroInternacional(l.numero), monto: precioDe(p, OFERTA.web.precio), fotos, creditos, propias: propias.length };
+  // Sus fotos o las elegidas para su rubro (sistema/131); lo mismo usa su web final (sistema/138).
+  const { fotos, creditos, propias } = await fotosDeMuestra(p);
+  return { c: contenidoMuestra(p), numero: numeroInternacional(l.numero), monto: precioDe(p, OFERTA.web.precio), fotos, creditos, propias };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

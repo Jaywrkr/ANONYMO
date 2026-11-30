@@ -197,6 +197,43 @@ try {
   exigir((await p.inputValue("textarea[name=notas]")) === "Prefiere que lo llamen en la tarde.", "las notas quedan guardadas en la nube");
   exigir(await p.locator("section[aria-labelledby=t-datos] dl").getByText("Prefiere que lo llamen en la tarde.").waitFor({ timeout: 10000 }).then(() => true, () => false), "y se leen sin abrir el formulario");
   await p.screenshot({ path: join(capturas, "5-ficha.png"), fullPage: true });
+
+  // La web final sale de la muestra (sistema/138): la misma plantilla, con sus datos, en borrador hasta ponerla en vivo.
+  await p.goto(`${B}/estudio/sonrisa-sin-web/web`);
+  await p.locator("button:has-text('Crear su web desde la muestra')").click();
+  await p.waitForURL(/ok=/, { timeout: 30000 });
+  exigir(await p.locator("[data-web-plantilla]").isVisible(), "crea su web desde la muestra, sin que nadie la rehaga");
+  exigir(/confirma con el cliente/.test(await p.locator("[data-por-confirmar]").innerText()), "y dice qué falta confirmar con el cliente");
+  // Un celular de verdad: los navegadores automáticos cuentan como robots y no suman visitas.
+  const web = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1" });
+  const w = await web.newPage();
+  w.on("pageerror", (e) => fallas.push(`error en la web: ${e.message}`));
+  exigir((await w.goto(`${B}/web/sonrisa-sin-web`))?.status() === 404, "en borrador no es pública");
+  await p.locator("#en-vivo button:has-text('Poner en vivo')").click();
+  await p.waitForURL(/ok=Su(%20|\+)web(%20|\+)est%C3%A1(%20|\+)en(%20|\+)vivo/, { timeout: 30000 });
+  exigir((await w.goto(`${B}/web/sonrisa-sin-web`))?.status() === 200, "en vivo es pública");
+  const ld = (await w.locator("script[type='application/ld+json']").allTextContents()).join("\n");
+  exigir(/"@type":"Dentist"/.test(ld) && /"name":"Sonrisa Sin Web"/.test(ld) && /"telephone":"099 000 0003"/.test(ld) && /FAQPage/.test(ld), "lleva los datos del negocio y sus preguntas para Google y la IA");
+  exigir(/Sonrisa Sin Web · Odontólogo en Cuenca/.test(await w.title()) && !(await w.locator("meta[name=robots][content*=noindex]").count()), "con su título y Google la puede indexar");
+  exigir(!(await w.locator("[data-barra-muestra]").count()) && !(await w.locator("[data-saludo]").count()) && await w.locator("[data-plantilla]").count() === 1, "es su web: sin la barra ni el saludo de la muestra");
+  exigir(await w.locator("[data-preguntas] details").count() >= 2, "con preguntas frecuentes a la vista");
+  await web.route("https://wa.me/**", (r) => r.fulfill({ status: 200, body: "whatsapp falso" }));
+  const [chatWa] = await Promise.all([web.waitForEvent("page"), w.locator("[data-demo]").first().click()]);
+  await chatWa.waitForURL(/wa\.me/, { timeout: 10000 }).catch(() => {});
+  exigir(chatWa.url().startsWith("https://wa.me/593990000003"), `sus botones abren su WhatsApp de verdad (${chatWa.url().slice(0, 40)})`);
+  await chatWa.close();
+  const archivos = await w.evaluate(async () => Promise.all(["llms.txt", "robots.txt", "sitemap.xml"].map(async (f) => { const r = await fetch(`/web/sonrisa-sin-web/${f}`); return [r.status, await r.text()]; })));
+  exigir(archivos[0][0] === 200 && /# Sonrisa Sin Web/.test(archivos[0][1]) && /Teléfono y WhatsApp: 099 000 0003/.test(archivos[0][1]), "tiene su resumen para la IA (llms.txt)");
+  exigir(archivos[1][0] === 200 && /User-agent: GPTBot\nAllow: \//.test(archivos[1][1]) && /ClaudeBot/.test(archivos[1][1]), "deja leerla a la IA (robots.txt)");
+  exigir(archivos[2][0] === 200 && /<loc>[^<]*\/web\/sonrisa-sin-web<\/loc>/.test(archivos[2][1]), "y tiene su mapa del sitio");
+  const viejo = await w.evaluate(async () => (await fetch("/w/sonrisa-sin-web/index.html", { redirect: "manual" })).status);
+  exigir(viejo === 308 || viejo === 0, `su dirección de antes lleva a la nueva (${viejo})`);
+  await w.waitForTimeout(1200);
+  await w.screenshot({ path: join(capturas, "6-web-final.png") });
+  await p.goto(`${B}/estudio/sonrisa-sin-web/web`);
+  exigir(await p.locator("text=/Este mes: 1 visita/").waitFor({ timeout: 15000 }).then(() => true, () => false), "y su visita ya cuenta para el informe del mes");
+  await p.screenshot({ path: join(capturas, "6b-estudio-web.png"), fullPage: true });
+  await web.close();
   await p.goto(`${B}/estudio/clientes/nuevos`);
   if (!(await p.locator("#filtros-iman").count())) await p.click("button[aria-controls=filtros-iman]"); await p.selectOption("select[aria-label='Qué negocios']", "todos");
   const ya = p.locator("li:has-text('Sonrisa Sin Web')");

@@ -2,7 +2,8 @@
 // La web en vivo del cliente (sistema/98): solo Jay o Luna la ponen en vivo, cambian su plan o la sacan de línea.
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { activarMiWeb, apagarMiWeb, esPlan, PLANES, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
+import { activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, esPlan, leerProspectos, PLANES, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
+import { fotosDeMuestra } from "@/lib/web-unmake";
 import { exigirEstudio } from "@/lib/estudio";
 import { conNube } from "@/lib/nube";
 
@@ -30,4 +31,21 @@ export async function accionWebEnVivo(f: FormData) {
   }
   revalidatePath(`/estudio/${id}/web`);
   redirect(`/estudio/${id}/web?ok=${encodeURIComponent(aviso)}#en-vivo`, RedirectType.replace);
+}
+
+/** La web Unmake desde su muestra (sistema/138): la misma plantilla que vio el cliente, con sus datos. Queda en borrador. */
+export async function accionWebDeMuestra(f: FormData) {
+  const yo = await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  try {
+    const p = Object.values((await leerProspectos()).prospectos).find((x) => x.proyecto === id);
+    if (!p) throw new Error("Este proyecto no viene de una muestra de Imán.");
+    const { fotos, creditos } = await fotosDeMuestra(p);
+    await conNube([id], () => { crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos, creditos }, yo); });
+  } catch (e) {
+    redirect(`/estudio/${id}/web?error=${encodeURIComponent((e as Error).message)}`, RedirectType.replace);
+  }
+  revalidatePath(`/estudio/${id}/web`);
+  redirect(`/estudio/${id}/web?ok=${encodeURIComponent("Su web está lista como borrador. Revísala y ponla en vivo.")}#en-vivo`, RedirectType.replace);
 }
