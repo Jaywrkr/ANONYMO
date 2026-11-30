@@ -26,6 +26,14 @@ export const largoDe = (nombre: string) => (nombre.length > 34 ? 2 : nombre.leng
 
 /** La letra de los titulares de cada plantilla (sistema/87): cada una tiene la suya, para que las cinco no se parezcan. */
 export const TITULAR: Record<PlantillaMuestra, { fontFamily: string; fontVariationSettings?: string; fontWeight?: number; textTransform?: "uppercase" }> = {
+  brotes: { fontFamily: "'Fredoka Variable', sans-serif" },
+  brasa: { fontFamily: "'Anton', Impact, sans-serif", textTransform: "uppercase" },
+  mantel: { fontFamily: "'Cormorant Garamond Variable', Georgia, serif" },
+  atelier: { fontFamily: "'Bodoni Moda Variable', Didot, serif" },
+  navaja: { fontFamily: "'Oswald Variable', 'Arial Narrow', sans-serif", textTransform: "uppercase" },
+  pulso: { fontFamily: "'Archivo Variable', 'Arial Black', sans-serif", textTransform: "uppercase" },
+  toga: { fontFamily: "'Libre Caslon Text', Georgia, serif" },
+  taller: { fontFamily: "'Familjen Grotesk Variable', Arial, sans-serif" },
   sonrisa: { fontFamily: "'Manrope Variable', 'Helvetica Neue', Arial, sans-serif" },
   refugio: { fontFamily: "'Newsreader Variable', Georgia, serif", fontWeight: 300 },
   nitido: { fontFamily: "var(--font-geist-sans), 'Helvetica Neue', Arial, sans-serif" },

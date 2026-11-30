@@ -2,18 +2,12 @@
 // y que el final se hace con el negocio. Nada de esto inventa datos del negocio: ni reseñas, ni años, ni nombres.
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 
-export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "pediatria" | "fisioterapia" | "medicina" | "general";
+import { grupoFotos } from "@anonymo/pipeline";
 
-const RUBROS: [RegExp, Grupo][] = [
-  [/odont|dent|ortodon|endodon|implant|sonris/, "odontologia"],
-  [/dermat|piel|estetic|cosmet/, "dermatologia"],
-  [/psic|terapeut|mental/, "psicologia"],
-  [/pediat|nino|infantil|neonat/, "pediatria"],
-  [/fisio|rehabil|kinesi|quiropr|osteop/, "fisioterapia"],
-  [/medic|clinic|doctor|salud|consultorio|ginec|cardio|nutri|oftalm/, "medicina"],
-];
-export const grupoDe = (rubro: string): Grupo =>
-  RUBROS.find(([re]) => re.test(rubro.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()))?.[1] ?? "general";
+export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
+
+/** El grupo del rubro: el mismo que elige sus fotos (fotos-rubro.ts), para que fotos y textos nunca se contradigan. */
+export const grupoDe = (rubro: string): Grupo => (grupoFotos(rubro) as Grupo | undefined) ?? "general";
 
 export interface TextosPro {
   /** La frase grande de la portada. */
@@ -105,6 +99,70 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Agenda", "Por WhatsApp."], ["Consulta", "Con tiempo para tus preguntas."], ["Seguimiento", "Te escribimos para saber cómo sigues."]],
     preguntas: [["¿Atienden con seguro?", "Escríbenos y te decimos cuáles aceptamos."], ["¿Hacen exámenes aquí?", "Te indicamos dónde y te ayudamos a leer los resultados."]],
     cierre: "Agenda tu consulta",
+  },
+  guarderia: {
+    promesa: "Aquí juegan, aprenden y se sienten en casa.",
+    intro: "Un lugar seguro, lleno de color y con gente que ama lo que hace. Cada día tiene juego, aprendizaje, comida casera y muchas risas.",
+    motivos: ["Juego libre", "Música", "Arte", "Cuentos", "Movimiento", "Huerto", "Inglés", "Siestas", "Comida casera"],
+    proceso: [["Visítanos", "Conoce el lugar y a las profes, sin compromiso."], ["Un día de prueba", "Tu peque viene a jugar y tú ves cómo le va."], ["Empezamos", "Con una adaptación suave, a su ritmo."]],
+    preguntas: [["¿Desde qué edad reciben?", "Desde los 12 meses hasta los 5 años."], ["¿Puedo ver cómo está durante el día?", "Te mandamos fotos y notas por WhatsApp."], ["¿Qué comen?", "Comida casera y balanceada, preparada aquí cada día."], ["¿Qué horarios tienen?", "Medio tiempo y tiempo completo, de lunes a viernes."]],
+    cierre: "Ven a conocernos",
+  },
+  gimnasio: {
+    promesa: "Entrena con un plan. Mira el cambio.",
+    intro: "Sin máquinas de adorno ni rutinas copiadas. Te evaluamos, te armamos un plan y te acompañamos hasta que lo logres.",
+    motivos: ["Fuerza", "Funcional", "Cardio", "Movilidad", "Pérdida de peso", "Rendimiento", "Clases grupales", "Personalizado"],
+    proceso: [["Evaluación", "Medimos dónde estás y a dónde quieres llegar."], ["Tu plan", "Rutina y frecuencia a tu medida."], ["Seguimiento", "Medimos cada mes y ajustamos."]],
+    preguntas: [["¿Tienen clase de prueba?", "Sí, la primera clase es gratis."], ["¿Necesito experiencia?", "No. Empiezas a tu nivel y subes con nosotros."], ["¿Qué horarios tienen?", "Desde temprano en la mañana hasta la noche."], ["¿Hay planes mensuales?", "Sí, mensual, trimestral y por clases sueltas."]],
+    cierre: "Agenda tu clase gratis",
+  },
+  comida: {
+    promesa: "Hecho al momento. Comido en segundos.",
+    intro: "Carne fresca, pan de la casa y salsas que no vas a encontrar en otro lado. Nada se prepara antes de que lo pidas.",
+    motivos: ["Smash burgers", "Papas crocantes", "Alitas", "Salsas de la casa", "Combos", "Para compartir", "A domicilio"],
+    proceso: [["Pide", "Por WhatsApp o en el local."], ["Lo hacemos", "Al momento, a la plancha."], ["Disfruta", "Caliente, en la mesa o en tu casa."]],
+    preguntas: [["¿Hacen entregas?", "Sí, a domicilio en la ciudad. Pide por WhatsApp."], ["¿Tienen opción vegetariana?", "Sí, nuestra hamburguesa de lentejas y champiñones."], ["¿Reciben grupos?", "Sí, escríbenos y te guardamos la mesa."]],
+    cierre: "Pide ahora",
+  },
+  restaurante: {
+    promesa: "Una mesa para recordar.",
+    intro: "Cocina de autor con producto de temporada, una carta de vinos pensada para cada plato y un servicio que se adelanta a lo que necesitas.",
+    motivos: ["Menú degustación", "Producto local", "Vinos", "Cenas privadas", "Aniversarios", "Cocina de autor"],
+    proceso: [["Reserva", "Escoge día, hora y número de personas."], ["Te recibimos", "Una mesa lista y una copa de bienvenida."], ["La experiencia", "Siete tiempos que cuentan una historia."]],
+    preguntas: [["¿Es necesario reservar?", "Te lo recomendamos, sobre todo de jueves a sábado."], ["¿Tienen opciones vegetarianas?", "Sí, avísanos al reservar y adaptamos el menú."], ["¿Hacen eventos privados?", "Sí, para grupos desde 10 personas."], ["¿Hay código de vestimenta?", "Casual elegante."]],
+    cierre: "Reserva tu mesa",
+  },
+  barberia: {
+    promesa: "Corte fino. Barba perfecta. Sin apuro.",
+    intro: "Tijera, navaja y toalla caliente. Un rato para ti, con buena música y alguien que sabe lo que hace.",
+    motivos: ["Corte clásico", "Fade", "Barba", "Navaja", "Toalla caliente", "Cejas", "Diseños"],
+    proceso: [["Reserva", "Escoge tu hora por WhatsApp."], ["Siéntate", "Te recibimos con un café o una cerveza."], ["Sal nuevo", "Corte, barba y estilo para la semana."]],
+    preguntas: [["¿Atienden sin cita?", "Sí, pero con cita no esperas."], ["¿Cuánto dura un corte?", "Unos 40 minutos; con barba, una hora."], ["¿Venden productos?", "Ceras, aceites y bálsamos para la barba."]],
+    cierre: "Reserva tu silla",
+  },
+  belleza: {
+    promesa: "Tu mejor versión, con manos expertas.",
+    intro: "Técnicas actuales, productos que cuidan tu piel y tu cabello, y un espacio pensado para que te relajes desde que entras.",
+    motivos: ["Color", "Corte", "Peinados", "Uñas", "Cejas", "Pestañas", "Faciales", "Novias"],
+    proceso: [["Reserva", "Escoge tu turno por WhatsApp."], ["Asesoría", "Te escuchamos y te proponemos lo que mejor te queda."], ["Tu momento", "Llegas, te relajas y sales como querías."]],
+    preguntas: [["¿Atienden novias?", "Sí, con prueba de peinado y maquillaje antes del día."], ["¿Qué productos usan?", "Marcas profesionales que cuidan tu piel y tu cabello."], ["¿Puedo reservar para un grupo?", "Sí, escríbenos y armamos el horario."]],
+    cierre: "Reserva tu turno",
+  },
+  legal: {
+    promesa: "Su caso, en manos de quien lo conoce a fondo.",
+    intro: "Le explicamos su situación con claridad, le decimos qué hacer y cuánto cuesta desde la primera reunión. Sin letra pequeña.",
+    motivos: ["Familia", "Laboral", "Contratos", "Empresas", "Propiedades", "Herencias", "Tributario", "Penal"],
+    proceso: [["Primera reunión", "Escuchamos su caso y revisamos los documentos."], ["Estrategia", "Le decimos qué opciones tiene, plazos y costos."], ["Acompañamiento", "Le informamos cada avance hasta el final."]],
+    preguntas: [["¿Cuánto cuesta la primera consulta?", "Se lo decimos antes de agendar."], ["¿Atienden en línea?", "Sí, por videollamada si no puede venir."], ["¿Cuánto tarda un trámite?", "Depende del caso; le damos un plazo realista desde el inicio."], ["¿Llevan casos fuera de la ciudad?", "Sí, en todo el país."]],
+    cierre: "Agende su reunión",
+  },
+  taller: {
+    promesa: "Bien hecho, a tiempo y con precio claro.",
+    intro: "Le damos un presupuesto por escrito antes de empezar y cumplimos el plazo. Trabajo garantizado, sin sorpresas.",
+    motivos: ["Presupuesto gratis", "Garantía", "Materiales de calidad", "Plazos claros", "Visita a domicilio", "Factura"],
+    proceso: [["Visita", "Vamos, medimos y vemos qué necesita."], ["Presupuesto", "Por escrito, con plazos y materiales."], ["Trabajo", "Ordenado, limpio y a tiempo."], ["Garantía", "Si algo falla, volvemos."]],
+    preguntas: [["¿El presupuesto tiene costo?", "No, la visita y el presupuesto son gratis."], ["¿Dan garantía?", "Sí, por escrito en cada trabajo."], ["¿Trabajan fuera de la ciudad?", "Sí, en toda la provincia."]],
+    cierre: "Pide tu presupuesto",
   },
   general: {
     promesa: "Hacemos bien nuestro trabajo, y nuestros clientes vuelven.",

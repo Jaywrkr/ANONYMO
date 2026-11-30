@@ -4,6 +4,7 @@
 // - [data-progreso]: recibe --p de 0 a 1 según cuánto se ha recorrido (líneas que se dibujan, palabras que se encienden).
 // - [data-cuenta="4.9"]: el número sube cuando se ve.
 // - [data-cabecera]: recibe data-bajo="1" al bajar un poco (la cabecera cambia de fondo).
+// - [data-progreso="salida"]: --p de 0 a 1 mientras la sección se va por arriba (la portada).
 // - [data-progreso="fijo"]: --p según lo recorrido mientras la sección está fija (galería que se desliza de lado).
 // - [data-paralaje="0.12"]: se mueve más lento que la página.
 // - [data-iman]: en escritorio, el botón se acerca al cursor.
@@ -57,7 +58,7 @@ export function Movimiento() {
         else el.dataset.visto = "1";
         obs.unobserve(el);
       }
-    }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px -10% 0px" });
     revs.forEach((el) => obs.observe(el));
     cuentas.forEach((el) => obs.observe(el));
 
@@ -67,6 +68,7 @@ export function Movimiento() {
       const alto = innerHeight;
       for (const el of progresos) {
         const r = el.getBoundingClientRect();
+        if (el.dataset.progreso === "salida") { el.style.setProperty("--p", String(Math.max(0, Math.min(1, -r.top / Math.max(1, r.height * 0.8))))); continue; }
         if (el.dataset.progreso === "fijo") { el.style.setProperty("--p", String(Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - alto))))); continue; }
         // 0 cuando su borde de arriba entra por abajo; 1 cuando su borde de abajo pasa por el 60 % de la pantalla.
         const p = (alto - r.top) / (r.height + alto * 0.4);

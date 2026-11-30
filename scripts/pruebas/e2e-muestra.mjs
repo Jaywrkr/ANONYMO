@@ -117,7 +117,8 @@ try {
   const m = await negocio.newPage();
   m.on("pageerror", (e) => fallas.push(`error en la muestra: ${e.message}`));
   await m.goto(enlace);
-  exigir((await m.locator("h1").innerText()) === "Barbería Don Bigote", "la muestra lleva el nombre del negocio");
+  // Las plantillas pro (sistema/132) abren con su promesa; el nombre va en la cabecera.
+  exigir((await m.locator("header").first().innerText()).toLowerCase().includes("barbería don bigote") || (await m.locator("h1").innerText()) === "Barbería Don Bigote", "la muestra lleva el nombre del negocio");
   exigir(/Así podría verse la web de Barbería Don Bigote\. Un boceto de Jay Jaramillo, de Unmake: el final lo hacemos contigo/.test(await m.locator("[data-plantilla] > p").first().innerText()) && await m.locator("[data-plantilla] > p a[href='/jay']").count() === 1, "dice que es una idea, quién la hizo y enlaza a su página");
   // La página de Jay (sistema/90): quién escribe, con foto, reconocimientos comprobables y trabajos.
   const j = await negocio.newPage();
@@ -147,7 +148,7 @@ try {
   await m.screenshot({ path: join(capturas, "0-saludo.png") });
   exigir(await saludo.evaluate((e) => getComputedStyle(e).pointerEvents === "none"), "y el saludo no tapa los toques");
   exigir(await esperarAvisos(2) && avisos[1].bytes > 0, "al abrirla suena el celular de Jay");
-  await m.locator("button:has-text('Agendar por WhatsApp')").first().click();
+  await m.locator("[data-muestra] button[data-demo]").first().click();
   exigir(await espera(m.locator("[role=status]:has-text('este botón abrirá tu WhatsApp')"), 3000), "los botones de ejemplo explican qué harán");
   await m.screenshot({ path: join(capturas, "1-muestra.png"), fullPage: true });
   await m.reload();
@@ -164,18 +165,18 @@ try {
   // 4b · El negocio pone sus fotos y la muestra se rehace con ellas (sistema/82).
   // Sin fotos suyas, la muestra abre con fotos de ejemplo de Unsplash, nunca con las de Google Maps (sistema/131), con su crédito.
   const fotosG = await m.locator("img[data-foto]").evaluateAll((xs) => xs.map((i) => i.getAttribute("src")));
-  exigir(fotosG.length >= 2 && fotosG.every((u) => /\/img\/u\d\.jpg/.test(u ?? "")), `sin fotos suyas, la muestra usa fotos de ejemplo de Unsplash y no las de Google (${fotosG.join(", ")})`);
-  exigir(/Fotos de ejemplo de Fotógrafa \d.* en Unsplash/.test(await m.locator("[data-creditos]").innerText()) && /unsplash\.com/.test(await m.locator("[data-creditos] a").getAttribute("href")), "y les da el crédito con enlace a Unsplash");
+  exigir(fotosG.length >= 2 && fotosG.every((u) => /^https:\/\/images\.unsplash\.com\/photo-/.test(u ?? "")), `sin fotos suyas, la muestra usa las fotos elegidas de su rubro en Unsplash y no las de Google (${fotosG.join(", ")})`);
+  exigir(/Fotos de ejemplo de .+ en Unsplash/.test(await m.locator("[data-creditos]").innerText()) && /unsplash\.com/.test(await m.locator("[data-creditos] a").getAttribute("href")), "y les da el crédito con enlace a Unsplash");
   // Otro negocio del mismo rubro: las mismas fotos libres, pero en otro orden.
   const enlace2 = await p.locator("ul[aria-label=Negocios] > li", { hasText: "Barbería La Navaja" }).locator("a:has-text('Muestra ↗')").getAttribute("href");
   // Se lee el HTML sin abrirla en un navegador: así no cuenta como vista ni avisa.
   const html2 = await m.evaluate((u) => fetch(u).then((r) => r.text()), enlace2);
-  exigir(/\/img\/u\d\.jpg/.test(html2) && /Fotógrafa/.test(html2) && !/\/g\/\d/.test(html2), "otro negocio también usa fotos libres de Unsplash, con su crédito");
+  exigir(/images\.unsplash\.com\/photo-/.test(html2) && /en <a[^>]*>Unsplash/.test(html2) && !/\/g\/\d/.test(html2), "otro negocio del rubro también usa las fotos elegidas, con su crédito");
   await new Promise((r) => setTimeout(r, 800));
-  exigir(descargas.length >= 1, `y le avisa a Unsplash que las usó (${descargas.length})`);
+  // Las fotos elegidas a mano se enlazan directo (sistema/133): no hace falta avisar a la API de Unsplash.
   await m.setInputFiles("input[aria-label='Elegir fotos']", ["scripts/pruebas/imagen.png", "scripts/pruebas/imagen.png"]);
   exigir(await espera(m.locator("[role=status]:has-text('tus 2 fotos ya están en la página')")), "subir fotos dice qué pasó");
-  exigir(await espera(m.locator("img[data-foto]").nth(1)), "y la muestra ya las enseña");
+  exigir(await espera(m.locator("img[data-foto][src*='/fotos/']").first()), "y la muestra ya las enseña");
   await m.waitForSelector("img[data-foto][src*='/fotos/']", { timeout: 10000 }).catch(() => {});
   const foto = await m.evaluate(async () => { const r = await fetch(document.querySelector("img[data-foto][src*='/fotos/']").src); return { s: r.status, t: r.headers.get("content-type"), n: (await r.arrayBuffer()).byteLength }; });
   exigir(foto.s === 200 && foto.t === "image/jpeg" && foto.n > 3000 && foto.n < 1_500_000, `la foto llega achicada y en JPEG (${foto.n} bytes)`);
@@ -264,7 +265,7 @@ try {
   exigir(await m2.evaluate(() => document.documentElement.scrollWidth) <= 1300, "y no se desborda");
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
-  exigir(await p.locator("iframe").count() === 8, "la página de plantillas muestra las 8 (con «Sonrisa», «Refugio» y «Nítida»)");
+  exigir(await p.locator("iframe").count() === 16, "la página de plantillas muestra las 16 (las 10 pro, «Nítida» y las 5 de antes)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);

@@ -83,10 +83,18 @@ export interface Prospecto {
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */
-export type PlantillaMuestra = "sonrisa" | "refugio" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
+export type PlantillaMuestra = "sonrisa" | "refugio" | "brotes" | "brasa" | "mantel" | "atelier" | "navaja" | "pulso" | "toga" | "taller" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
 export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea: string }> = {
   sonrisa: { nombre: "Sonrisa", idea: "Para odontología. Azul hielo, la foto llena la portada, tratamientos que se abren con su foto, el proceso con una línea que se dibuja y la nota de Google enorme." },
   refugio: { nombre: "Refugio", idea: "Para psicología. Arena y salvia, una serif de libro enorme, formas orgánicas, tarjetas que se apilan y un ejercicio de respiración." },
+  brotes: { nombre: "Brotes", idea: "Para pediatría, guarderías y psicología infantil. Juguetona: colores primarios suaves, stickers que giran, fotos tipo polaroid y botones gorditos." },
+  brasa: { nombre: "Brasa", idea: "Para hamburguesas, food trucks, pizzerías y cervecerías. Callejera: letra condensada gigante, negro, mostaza y rojo, fotos dentro del titular." },
+  mantel: { nombre: "Mantel", idea: "Para restaurantes elegantes, vinotecas y hoteles boutique. Serif fina, verde profundo y dorado, portada a pantalla completa y menú enmarcado." },
+  atelier: { nombre: "Atelier", idea: "Para dermatología, estética, salones de belleza, spas y uñas. Editorial de moda: Bodoni, fotos en óvalo y cursivas gigantes." },
+  navaja: { nombre: "Navaja", idea: "Para barberías y estudios de tatuaje. Oscura y de oficio: blanco y negro con bronce, grano de película y lista de servicios tipo pizarra." },
+  pulso: { nombre: "Pulso", idea: "Para gimnasios, crossfit, entrenadores y fisioterapia. Deportiva: letra que se estira, fondo oscuro, verde neón y cortes en diagonal." },
+  toga: { nombre: "Toga", idea: "Para abogados, notarías, contadores y consultoras. Sobria y con autoridad: serif clásica, azul tinta y vino, como una revista jurídica." },
+  taller: { nombre: "Taller", idea: "Para mecánica, construcción, carpintería, electricistas, plomeros y limpieza. Industrial: cuadrícula de plano, naranja de seguridad y un antes y después." },
   nitido: { nombre: "Nítida", idea: "Retícula precisa, líneas finas, ángulos rectos, dos colores y etiquetas en mono. Una foto grande y un dibujo por servicio." },
   grafico: { nombre: "Color", idea: "Un marco del color de la marca, el nombre enorme, tarjetas redondeadas y un sello con su nota de Google." },
   sereno: { nombre: "Sereno", idea: "Papel claro, una serif suave y grande al centro y la imagen dentro de un arco. Calma y confianza." },
@@ -95,7 +103,7 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
   noche: { nombre: "Noche", idea: "Fondo oscuro con un resplandor del color de la marca y fichas de vidrio. Elegante y nocturna." },
 };
 /** En qué orden se reparten solas. */
-export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 
 export interface ListaProspectos {
