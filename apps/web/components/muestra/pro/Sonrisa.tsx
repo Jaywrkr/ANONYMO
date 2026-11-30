@@ -135,7 +135,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             {palabras.map((p, i) => <span key={i} style={{ ["--i" as string]: i } as CSSProperties}>{p} </span>)}
           </p>
         </div>
-        <dl className="mt-16 grid gap-px overflow-hidden rounded-[24px] sm:grid-cols-3 md:mt-24" style={{ background: k.linea }}>
+        <dl className={`mt-16 grid gap-px overflow-hidden rounded-[24px] ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"} md:mt-24`} style={{ background: k.linea }}>
           {[
             ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google", true] as const, [String(c.resenas), "personas nos calificaron", true] as const] : []),
             ["1", "minuto para agendar desde tu celular", true] as const,
@@ -210,10 +210,10 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="mx-auto grid max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px] lg:grid-cols-2" style={{ background: k.suave }}>
           <div data-rev="foto" className="aspect-[4/5] lg:aspect-auto lg:min-h-[640px]"><Img src={f(3)} alt="Equipo" /></div>
           <div className="flex flex-col justify-between gap-10 p-7 md:p-14">
-            <p style={{ ...serif, color: k.texto }} className="text-[24px]">Quién te atiende</p>
+            <p style={{ ...serif, color: k.texto }} className="text-[24px]">{t.equipo.titulo}</p>
             <div>
-              <h2 data-rev className="text-[clamp(36px,4.6vw,68px)] font-semibold leading-[.98] tracking-[-0.05em]">Aquí va tu equipo, con su nombre y su historia.</h2>
-              <p data-rev className="mt-6 max-w-[42ch] text-[18px] leading-relaxed" style={{ color: k.texto }}>Lo que más tranquiliza a un paciente es saber quién lo va a atender. En la web final ponemos tu foto, tu especialidad y por qué haces lo que haces.</p>
+              <h2 data-rev className="text-[clamp(36px,4.6vw,68px)] font-semibold leading-[.98] tracking-[-0.05em]">{t.equipo.frase}</h2>
+              <p data-rev className="mt-6 max-w-[42ch] text-[18px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {["Especialidad", "Años de experiencia", "Dónde estudiaste", "Por qué lo haces"].map((x) => <span key={x} className="rounded-full px-4 py-2 text-[13px] font-semibold" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>{x}</span>)}

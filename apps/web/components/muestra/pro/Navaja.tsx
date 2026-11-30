@@ -14,7 +14,6 @@ import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 const oswald: CSSProperties = { fontFamily: "'Oswald Variable', 'Arial Narrow', sans-serif", fontWeight: 600, textTransform: "uppercase" };
 const mono: CSSProperties = { fontFamily: "'Space Mono', ui-monospace, monospace" };
 const GRANO = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>\")";
-const MINUTOS = ["40 min", "30 min", "60 min", "20 min", "45 min", "30 min"];
 
 /** El poste de barbero, con sus franjas que suben. */
 function Poste({ acento, className = "" }: { acento: string; className?: string }) {
@@ -79,7 +78,7 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
               <circle cx="100" cy="100" r="98" fill={k.fondo} stroke={k.acento} strokeWidth="2" />
               <text style={{ ...mono, fontSize: 15, letterSpacing: 3, fill: k.tinta }}><textPath href="#nv-c" textLength="476" lengthAdjust="spacing">{`${c.rubro.toUpperCase()} · ${c.ciudad.toUpperCase()} · `.repeat(2)}</textPath></text>
             </svg>
-            <p style={{ ...oswald, color: k.acento }} className="relative text-center leading-none">{c.estrellas ? <><span className="block text-[36px] md:text-[44px]">{nota(c.estrellas)}</span><span className="text-[11px] tracking-[.14em]">Google</span></> : <span className="text-[26px]">Desde hoy</span>}</p>
+            <p style={{ ...oswald, color: k.acento }} className="relative text-center leading-none">{c.estrellas ? <><span className="block text-[36px] md:text-[44px]">{nota(c.estrellas)}</span><span className="text-[11px] tracking-[.14em]">Google</span></> : <span className="text-[22px]">{c.ciudad}</span>}</p>
           </div>
         </div>
       </section>
@@ -98,12 +97,11 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         <ul className="mt-14">
           {c.servicios.map((s, i) => (
             <li key={s} data-rev className="py-6" style={v({ borderBottom: `1px solid ${k.linea}`, "--d": `${i * 0.08}s` })}>
-              <div className="flex items-baseline"><span style={oswald} className="text-[clamp(26px,3.4vw,44px)] leading-none">{s}</span><span className="nv-puntos" /><span className="text-[14px]" style={{ color: k.acento }}>{MINUTOS[i % 6]}</span></div>
+              <div className="flex items-baseline"><span style={oswald} className="text-[clamp(26px,3.4vw,44px)] leading-none">{s}</span><span className="nv-puntos" /><button type="button" data-demo className="text-[13px] uppercase tracking-[.14em] underline underline-offset-4" style={{ color: k.acento }}>Reservar</button></div>
               <p className="mt-2 text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Hecho con calma y buen pulso."}</p>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-[12px]" style={{ color: k.texto }}>Tiempos de ejemplo</p>
       </section>
 
       {/* El texto que se enciende. */}

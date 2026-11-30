@@ -25,15 +25,17 @@ const EJEMPLO_RUBRO: Record<string, { nombre: string; rubro: string }> = {
   taller: { nombre: "Carpintería El Roble", rubro: "Carpintería" },
 };
 
-export default async function Ejemplo({ params, searchParams }: { params: Promise<{ tono: string; variante: string }>; searchParams: Promise<{ fotos?: string }> }) {
+export default async function Ejemplo({ params, searchParams }: { params: Promise<{ tono: string; variante: string }>; searchParams: Promise<{ fotos?: string; nota?: string }> }) {
   const { tono, variante } = await params;
   if (!TONOS.includes(tono as Tono) || !VARIANTES.includes(variante as PlantillaMuestra)) notFound();
   // Con «?fotos=psicologia» el negocio de ejemplo también es de ese rubro (sistema/132): así se leen sus textos.
   const g = (await searchParams).fotos;
-  const c = ejemploMuestra(tono as Tono, variante as PlantillaMuestra, g ? EJEMPLO_RUBRO[g] : undefined);
+  const base = ejemploMuestra(tono as Tono, variante as PlantillaMuestra, g ? EJEMPLO_RUBRO[g] : undefined);
+  // Con «?nota=0», como un negocio sin nota en Google (sistema/134): para ver que ninguna sección quede vacía.
+  const c = (await searchParams).nota === "0" ? { ...base, estrellas: undefined, resenas: 0 } : base;
   // Con «?fotos=odontologia» (o psicologia, pediatria…) se ve con las fotos elegidas de ese rubro (sistema/131).
   const grupo = (await searchParams).fotos;
-  const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeGrupo(grupo).slice(0, 6) : [];
+  const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeGrupo(grupo).slice(0, 10) : [];
   const creditos = libres.length ? [{ fuente: "Unsplash", enlace: "https://unsplash.com/?utm_source=unmake&utm_medium=referral", autores: [...new Set(libres.map((x) => x.autor))] }] : [];
   // El asistente de demostración también se puede probar en los ejemplos (sistema/87).
   return <><MuestraVariante c={c} fotos={libres.map((x) => x.url)} creditos={creditos} portada saludo={!!g} /><Asistente c={c} /></>;

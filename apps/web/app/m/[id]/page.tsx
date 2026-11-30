@@ -25,7 +25,7 @@ async function cargar(id: string) {
   let fotos = propias, creditos: Credito[] = [];
   if (!propias.length) {
     const elegidas = fotosDeRubro(p.rubro);
-    const extra = rotar(elegidas.length ? elegidas : await fotosLibres(p.rubro).catch(() => []), id).slice(0, 6);
+    const extra = rotar(elegidas.length ? elegidas : await fotosLibres(p.rubro).catch(() => []), id).slice(0, 10);
     fotos = extra.map((x) => x.url);
     if (extra.length) creditos = [{ fuente: extra[0]!.fuente, enlace: extra[0]!.fuente === "Unsplash" ? "https://unsplash.com/?utm_source=unmake&utm_medium=referral" : "https://www.pexels.com", autores: [...new Set(extra.map((x) => x.autor))] }];
     avisarUso(extra);

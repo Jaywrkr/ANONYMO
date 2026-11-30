@@ -60,7 +60,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         <div className="h-px" style={{ background: k.tinta }} />
         <div className="grid gap-12 pt-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16 md:pt-16">
           <div>
-            <h1 style={caslon} className="tg-aparece text-[clamp(44px,6.4vw,100px)] leading-[1.02] tracking-[-0.02em]">
+            <h1 style={caslon} className="tg-aparece text-[clamp(42px,5.6vw,88px)] leading-[1.02] tracking-[-0.02em]">
               <span className="float-left mr-3 mt-[.06em] text-[2.6em] leading-[.78]" style={{ ...caslon, fontWeight: 700, color: k.acento }}>{capital}</span>{resto.join("")}
             </h1>
             <p className="tg-aparece clear-both mt-8 max-w-[46ch] text-[18px] leading-[1.7]" style={{ color: k.texto, animationDelay: tras(0.4) }}>{t.intro}</p>
@@ -161,10 +161,10 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
       {/* Quién le atiende. */}
       <section className="mx-auto max-w-[1320px] px-5 py-24 md:px-10 md:py-36">
         <div className="grid gap-10 border-y py-14 md:grid-cols-[1fr_1.4fr] md:gap-20" style={{ borderColor: k.tinta }}>
-          <p style={caslon} className="text-[clamp(34px,3.8vw,56px)] leading-[1.05]">Quién le atiende</p>
+          <p style={caslon} className="text-[clamp(34px,3.8vw,56px)] leading-[1.05]">{t.equipo.titulo}</p>
           <div>
-            <p data-rev style={cursiva} className="text-[clamp(24px,2.4vw,34px)] leading-[1.3]">Aquí va el nombre, la formación y la trayectoria de cada profesional del estudio.</p>
-            <p data-rev className="mt-5 text-[17px] leading-[1.7]" style={{ color: k.texto }}>Un cliente elige a la persona, no al logo. En la web final ponemos su foto, sus títulos y los casos en los que tiene experiencia.</p>
+            <p data-rev style={cursiva} className="text-[clamp(24px,2.4vw,34px)] leading-[1.3]">{t.equipo.frase}</p>
+            <p data-rev className="mt-5 text-[17px] leading-[1.7]" style={{ color: k.texto }}>{t.equipo.detalle}</p>
             {c.estrellas ? <p className="mt-8 text-[15px]" style={{ color: k.texto }}><span style={caslon} className="text-[40px]" ><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></span> de 5 · {c.resenas} opiniones en Google</p> : null}
           </div>
         </div>

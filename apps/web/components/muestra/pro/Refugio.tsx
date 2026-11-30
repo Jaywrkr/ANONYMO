@@ -180,9 +180,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="grid items-center gap-10 rounded-[32px] p-7 md:grid-cols-[auto_1fr] md:gap-16 md:rounded-[48px] md:p-14" style={{ background: k.suave }}>
           <div data-rev className="mx-auto aspect-square w-[220px] overflow-hidden rounded-full md:w-[300px]"><Img src={f(5)} alt="Quién te atiende" /></div>
           <div>
-            <p className="text-[15px]" style={{ color: k.texto }}>Quién te va a escuchar</p>
-            <p data-rev style={libro} className="mt-4 text-[clamp(32px,3.8vw,54px)] leading-[1.05] tracking-[-0.025em]">Aquí va tu nombre, tu enfoque y por qué elegiste acompañar a otros.</p>
-            <p data-rev className="mt-5 max-w-[46ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>Quien busca terapia quiere saber con quién va a hablar antes de escribir. En la web final contamos tu historia con tus palabras.</p>
+            <p className="text-[15px]" style={{ color: k.texto }}>{t.equipo.titulo}</p>
+            <p data-rev style={libro} className="mt-4 text-[clamp(32px,3.8vw,54px)] leading-[1.05] tracking-[-0.025em]">{t.equipo.frase}</p>
+            <p data-rev className="mt-5 max-w-[46ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
           </div>
         </div>
       </section>

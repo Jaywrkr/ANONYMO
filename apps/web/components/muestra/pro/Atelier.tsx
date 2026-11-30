@@ -100,7 +100,7 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
         {c.servicios.map((s, i) => (
           <div key={s} data-rev className="at-fila relative grid gap-4 border-t py-8 md:grid-cols-[80px_1.3fr_1fr_auto] md:items-center md:gap-10 md:py-10" style={{ borderColor: k.tinta }}>
-            <span className="text-[13px] tracking-[.2em]" style={{ color: k.texto }}>{String(i + 1).padStart(2, "0")}</span>
+            <span className="flex items-center gap-4 text-[13px] tracking-[.2em]" style={{ color: k.texto }}>{String(i + 1).padStart(2, "0")}<span className="relative block aspect-[3/4] w-14 overflow-hidden rounded-[50%] md:hidden"><Img src={f(i + 2)} alt="" /></span></span>
             <p style={bodoni} className="at-nombre text-[clamp(32px,4vw,58px)] leading-[1]">{s}</p>
             <p className="max-w-[40ch] text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Hecho a tu medida, con calma."}</p>
             <button type="button" data-demo className={`${boton} justify-self-start`} style={{ boxShadow: `inset 0 0 0 1px ${k.tinta}` }}>Reservar</button>
@@ -140,9 +140,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       {/* Quién te atiende. */}
       <section className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:grid-cols-2 md:px-10">
         <div>
-          <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>Quién te atiende</p>
-          <p data-rev style={bodoni} className="mt-6 text-[clamp(34px,4vw,60px)] leading-[1.05]">Aquí va tu nombre, tu formación y lo que hace <span style={italica}>único</span> tu trabajo.</p>
-          <p data-rev className="mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>Tus clientas vuelven por ti. En la web final contamos tu historia, tu técnica y tus marcas favoritas.</p>
+          <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>{t.equipo.titulo}</p>
+          <p data-rev style={bodoni} className="mt-6 text-[clamp(34px,4vw,60px)] leading-[1.05]">{t.equipo.frase}</p>
+          <p data-rev className="mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
         </div>
         {c.estrellas ? (
           <div className="text-center md:text-right">

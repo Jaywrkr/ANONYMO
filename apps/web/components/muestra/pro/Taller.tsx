@@ -150,10 +150,10 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
 
       {/* Nota de Google y equipo. */}
       <section className="mx-auto grid max-w-[1360px] gap-4 px-5 py-24 md:grid-cols-2 md:px-8 md:py-32">
-        <div className="p-8 md:p-12" style={{ background: k.tinta, color: k.fondo }}>
-          <p className="text-[12px] uppercase" style={{ ...mono, color: k.acento }}>Quién hace el trabajo</p>
-          <p data-rev className="mt-6 text-[clamp(30px,3.4vw,48px)] font-bold leading-[1.02] tracking-[-0.03em]">Aquí va tu equipo, con sus años de oficio.</p>
-          <p data-rev className="mt-5 max-w-[42ch] text-[17px] leading-relaxed opacity-75">La gente contrata a quien le da confianza. En la web final ponemos sus fotos, su experiencia y los trabajos que más les enorgullecen.</p>
+        <div className={`p-8 md:p-12 ${c.estrellas ? "" : "md:col-span-2"}`} style={{ background: k.tinta, color: k.fondo }}>
+          <p className="text-[12px] uppercase" style={{ ...mono, color: k.acento }}>{t.equipo.titulo}</p>
+          <p data-rev className="mt-6 text-[clamp(30px,3.4vw,48px)] font-bold leading-[1.02] tracking-[-0.03em]">{t.equipo.frase}</p>
+          <p data-rev className="mt-5 max-w-[42ch] text-[17px] leading-relaxed opacity-75">{t.equipo.detalle}</p>
         </div>
         {c.estrellas ? (
           <div className="flex flex-col justify-between p-8 md:p-12" style={{ boxShadow: `inset 0 0 0 2px ${k.tinta}` }}>

@@ -61,7 +61,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       {/* Portada: titular gigante con una foto metida entre las palabras. */}
       <section id="inicio" className="relative mx-auto max-w-[1400px] px-5 pb-10 pt-6 md:px-8 md:pt-10">
-        <h1 style={grito} className="text-[clamp(56px,12.5vw,210px)] leading-[.86] tracking-[-0.01em]">
+        <h1 style={grito} className="text-[clamp(54px,10.5vw,176px)] leading-[.86] tracking-[-0.01em]">
           <span className="bz-linea"><span style={{ animationDelay: tras(0.1) }}>{l1} <span className="bz-ventana" style={{ animationDelay: tras(0.7) }}><Img src={f(0)} alt="" /></span></span></span>
           <span className="bz-linea"><span style={{ animationDelay: tras(0.22), color: k.acento }}>{resto1.join(" ")}</span></span>
           {f2 ? <span className="bz-linea"><span style={{ animationDelay: tras(0.34) }} className="bz-hueca">{f2}</span></span> : null}
@@ -118,11 +118,11 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       {/* El texto que se enciende, sobre rojo. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
         <Luz texto={t.intro} className="bz-luz mx-auto max-w-[1200px] text-[clamp(40px,6.4vw,104px)] leading-[.92]" style={grito} />
-        <div className="mx-auto mt-14 grid max-w-[1200px] gap-6 sm:grid-cols-3">
+        <div className={`mx-auto mt-14 grid max-w-[1200px] gap-6 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {[
             ...(c.estrellas ? [[nota(c.estrellas), "★ en Google"], [String(c.resenas), "reseñas"]] : []),
-            ["0", "cosas preparadas antes de que pidas"],
-            ["15 min", "y está en tu mesa"],
+            ["1 min", "para pedir por WhatsApp"],
+            [String(c.servicios.length), "cosas en la carta"],
           ].slice(0, 3).map(([n, x], i) => (
             <div key={x} data-rev className="pt-5" style={v({ borderTop: `2px solid ${k.sobreBloque}`, "--d": `${i * 0.1}s` })}>
               <p style={{ ...grito, color: k.acento }} className="text-[clamp(64px,8vw,120px)] leading-none">{n}</p>

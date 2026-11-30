@@ -54,7 +54,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.1) 40%, rgba(0,0,0,.75))" }} />
         <div className="relative mx-auto flex min-h-[calc(100svh-1rem)] max-w-[1400px] flex-col justify-end px-5 pb-24 md:px-8 md:pb-32">
           <p className="pu-entra text-[13px] font-bold uppercase tracking-[.16em]" style={{ color: k.acento, animationDelay: tras(0.1) }}>{c.rubro} · {c.ciudad}</p>
-          <h1 className="pu-estira mt-4 text-[clamp(52px,11vw,190px)] leading-[.84] tracking-[-0.02em]" style={{ ...ancha(125, 900), fontStretch: undefined }}>
+          <h1 className="pu-estira mt-4 text-[clamp(48px,8.6vw,148px)] leading-[.86] tracking-[-0.02em]" style={{ ...ancha(125, 900), fontStretch: undefined }}>
             {t.promesa.split(". ").map((x, i) => <span key={i} className="pu-entra block" style={{ animationDelay: tras(0.2 + i * 0.15), color: i ? k.acento : "#fff" }}>{x.replace(/\.$/, "")}{i ? "" : "."}</span>)}
           </h1>
           <div className="pu-entra mt-10 flex flex-wrap items-center gap-4" style={{ animationDelay: tras(0.6) }}>
@@ -65,7 +65,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </section>
 
       {/* Números que suben. */}
-      <section className="mx-auto grid max-w-[1400px] gap-px px-5 py-16 sm:grid-cols-3 md:px-8 md:py-24">
+      <section className={`mx-auto grid max-w-[1400px] gap-px px-5 py-16 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"} md:px-8 md:py-24`}>
         {[
           ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google"], [String(c.resenas), "personas nos calificaron"]] : []),
           ["1", "clase de prueba gratis"],
@@ -136,9 +136,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <section className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 md:grid-cols-2 md:px-8">
         <div data-rev className="pu-duo relative aspect-[4/5] overflow-hidden" style={corte}><Img src={f(1)} alt="Quién te entrena" /></div>
         <div>
-          <p className="text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: k.acento }}>Quién te entrena</p>
-          <p data-rev style={ancha(110, 900)} className="mt-5 text-[clamp(36px,4.6vw,72px)] leading-[.9]">Aquí van tus entrenadores y sus certificaciones.</p>
-          <p data-rev className="mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>La gente se queda por el entrenador. En la web final ponemos sus fotos, su especialidad y los resultados que han logrado.</p>
+          <p className="text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: k.acento }}>{t.equipo.titulo}</p>
+          <p data-rev style={ancha(110, 900)} className="mt-5 text-[clamp(36px,4.6vw,72px)] leading-[.9]">{t.equipo.frase}</p>
+          <p data-rev className="mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
         </div>
       </section>
 

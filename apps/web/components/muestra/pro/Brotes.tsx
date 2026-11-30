@@ -108,7 +108,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       {/* Presentación y números en tarjetas de colores inclinadas. */}
       <section className="mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-32">
         <Luz texto={t.intro} className="br-luz max-w-[24ch] text-[clamp(30px,4.6vw,64px)] leading-[1.08] tracking-[-0.01em]" style={redonda} />
-        <div className="mt-14 grid gap-5 sm:grid-cols-3">
+        <div className={`mt-14 grid gap-5 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {[
             ...(c.estrellas ? [[nota(c.estrellas), "de 5 en Google"], [String(c.resenas), "familias nos calificaron"]] : []),
             ["1 min", "para agendar por WhatsApp"],
@@ -178,9 +178,9 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         <div className="relative overflow-hidden rounded-[40px] p-8 md:p-14" style={{ background: k.suave }}>
           <Forma tipo={4} color={k.acento} className="absolute -right-4 bottom-6 h-24 w-24" />
           <Forma tipo={0} color={k.cielo[0]} className="absolute right-24 top-8 h-12 w-12" style={{ animationDelay: "-3s" }} />
-          <p className="text-[15px] font-extrabold" style={{ color: k.bloque }}>Quién los cuida</p>
-          <p data-rev style={redonda} className="mt-4 max-w-[22ch] text-[clamp(32px,4.4vw,58px)] leading-[1.02]">Aquí van las caras y los nombres de tu equipo.</p>
-          <p data-rev className="mt-5 max-w-[46ch] text-[18px] font-semibold leading-relaxed" style={{ color: k.texto }}>Lo primero que un papá quiere saber es quién va a estar con su hijo. En la web final ponemos sus fotos, su formación y lo que más les gusta de su trabajo.</p>
+          <p className="text-[15px] font-extrabold" style={{ color: k.bloque }}>{t.equipo.titulo}</p>
+          <p data-rev style={redonda} className="mt-4 max-w-[22ch] text-[clamp(32px,4.4vw,58px)] leading-[1.02]">{t.equipo.frase}</p>
+          <p data-rev className="mt-5 max-w-[46ch] text-[18px] font-semibold leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
         </div>
       </section>
 

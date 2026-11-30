@@ -21,6 +21,10 @@ export interface TextosPro {
   preguntas: [string, string][];
   /** El cierre. */
   cierre: string;
+  /** El bloque del equipo: dónde irá la gente de verdad del negocio. */
+  equipo: { titulo: string; frase: string; detalle: string };
+  /** Platos de ejemplo para la carta (restaurantes). */
+  platos?: [string, string][];
 }
 
 export const TEXTOS: Record<Grupo, TextosPro> = {
@@ -41,6 +45,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
       ["¿Atienden a niños?", "Sí, desde su primera visita. Les explicamos todo con paciencia y sin miedo."],
     ],
     cierre: "Agenda tu revisión",
+    equipo: { titulo: "Quién te atiende", frase: "Tu odontólogo, con nombre, cara y especialidad.", detalle: "En la web final va tu foto, dónde estudiaste y por qué haces lo que haces. Es lo que más tranquiliza a un paciente antes de su primera cita." },
   },
   psicologia: {
     promesa: "Un espacio para hablar con calma.",
@@ -58,6 +63,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
       ["¿Cómo sé si necesito terapia?", "Si algo te pesa y no sabes con quién hablarlo, ya es un buen motivo para escribir."],
     ],
     cierre: "Da el primer paso",
+    equipo: { titulo: "Quién te va a escuchar", frase: "Tu nombre, tu enfoque y por qué elegiste acompañar a otros.", detalle: "Quien busca terapia quiere saber con quién va a hablar antes de escribir. Aquí va tu historia, con tus palabras." },
   },
   dermatologia: {
     promesa: "Piel sana, con criterio médico.",
@@ -75,6 +81,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
       ["¿Cuánto tarda en verse un resultado?", "Depende del caso; te damos un tiempo realista desde la primera cita."],
     ],
     cierre: "Agenda tu consulta",
+    equipo: { titulo: "Quién te atiende", frase: "Tu especialista, con su formación y su forma de trabajar.", detalle: "En la web final van tu foto, tus estudios y los tratamientos que mejor dominas." },
   },
   pediatria: {
     promesa: "Crecer sano, con alguien que conoce a tu hijo.",
@@ -83,6 +90,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Agenda", "Por WhatsApp, a la hora que te sirva."], ["Consulta", "Con tiempo y sin apuro."], ["Seguimiento", "Te acompañamos entre controles."]],
     preguntas: [["¿Atienden urgencias?", "Escríbenos y te decimos qué hacer y cuándo venir."], ["¿Llevan el carné de vacunas?", "Sí, te avisamos cuando toca la siguiente."]],
     cierre: "Agenda su control",
+    equipo: { titulo: "Quién cuida a tu hijo", frase: "El pediatra que va a conocer a tu familia.", detalle: "Los papás eligen a la persona. Aquí van tu foto, tu formación y cómo tratas a los más pequeños." },
   },
   fisioterapia: {
     promesa: "Vuelve a moverte sin dolor.",
@@ -91,6 +99,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Evaluación", "Vemos cómo te mueves y de dónde viene el dolor."], ["Plan", "Sesiones y ejercicios a tu medida."], ["Alta", "Te vas con una rutina para no volver a lesionarte."]],
     preguntas: [["¿Necesito orden médica?", "No es obligatoria; si la tienes, tráela."], ["¿Cuántas sesiones necesito?", "Te lo decimos después de la evaluación."]],
     cierre: "Agenda tu evaluación",
+    equipo: { titulo: "Quién te trata", frase: "Tu fisioterapeuta, con su especialidad.", detalle: "En la web final van su foto, su formación y los casos que más atiende: deportistas, espalda, recuperación después de cirugía." },
   },
   medicina: {
     promesa: "Te atendemos con tiempo y te explicamos todo.",
@@ -99,6 +108,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Agenda", "Por WhatsApp."], ["Consulta", "Con tiempo para tus preguntas."], ["Seguimiento", "Te escribimos para saber cómo sigues."]],
     preguntas: [["¿Atienden con seguro?", "Escríbenos y te decimos cuáles aceptamos."], ["¿Hacen exámenes aquí?", "Te indicamos dónde y te ayudamos a leer los resultados."]],
     cierre: "Agenda tu consulta",
+    equipo: { titulo: "Quién te atiende", frase: "Tu médico, con su especialidad y su trayectoria.", detalle: "En la web final van tu foto, tu formación y los casos que más atiendes." },
   },
   guarderia: {
     promesa: "Aquí juegan, aprenden y se sienten en casa.",
@@ -107,6 +117,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Visítanos", "Conoce el lugar y a las profes, sin compromiso."], ["Un día de prueba", "Tu peque viene a jugar y tú ves cómo le va."], ["Empezamos", "Con una adaptación suave, a su ritmo."]],
     preguntas: [["¿Desde qué edad reciben?", "Desde los 12 meses hasta los 5 años."], ["¿Puedo ver cómo está durante el día?", "Te mandamos fotos y notas por WhatsApp."], ["¿Qué comen?", "Comida casera y balanceada, preparada aquí cada día."], ["¿Qué horarios tienen?", "Medio tiempo y tiempo completo, de lunes a viernes."]],
     cierre: "Ven a conocernos",
+    equipo: { titulo: "Quién los cuida", frase: "Las profes, con sus caras y sus nombres.", detalle: "Lo primero que un papá quiere saber es quién va a estar con su hijo. Aquí van sus fotos, su formación y lo que más les gusta de su trabajo." },
   },
   gimnasio: {
     promesa: "Entrena con un plan. Mira el cambio.",
@@ -115,6 +126,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Evaluación", "Medimos dónde estás y a dónde quieres llegar."], ["Tu plan", "Rutina y frecuencia a tu medida."], ["Seguimiento", "Medimos cada mes y ajustamos."]],
     preguntas: [["¿Tienen clase de prueba?", "Sí, la primera clase es gratis."], ["¿Necesito experiencia?", "No. Empiezas a tu nivel y subes con nosotros."], ["¿Qué horarios tienen?", "Desde temprano en la mañana hasta la noche."], ["¿Hay planes mensuales?", "Sí, mensual, trimestral y por clases sueltas."]],
     cierre: "Agenda tu clase gratis",
+    equipo: { titulo: "Quién te entrena", frase: "Tus entrenadores y sus certificaciones.", detalle: "La gente se queda por el entrenador. Aquí van sus fotos, su especialidad y los resultados que han logrado." },
   },
   comida: {
     promesa: "Hecho al momento. Comido en segundos.",
@@ -123,6 +135,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Pide", "Por WhatsApp o en el local."], ["Lo hacemos", "Al momento, a la plancha."], ["Disfruta", "Caliente, en la mesa o en tu casa."]],
     preguntas: [["¿Hacen entregas?", "Sí, a domicilio en la ciudad. Pide por WhatsApp."], ["¿Tienen opción vegetariana?", "Sí, nuestra hamburguesa de lentejas y champiñones."], ["¿Reciben grupos?", "Sí, escríbenos y te guardamos la mesa."]],
     cierre: "Pide ahora",
+    equipo: { titulo: "Quién cocina", frase: "La gente detrás de la plancha.", detalle: "Aquí va su historia: cómo empezó, quién cocina y por qué lo hacen así." },
   },
   restaurante: {
     promesa: "Una mesa para recordar.",
@@ -131,6 +144,8 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Reserva", "Escoge día, hora y número de personas."], ["Te recibimos", "Una mesa lista y una copa de bienvenida."], ["La experiencia", "Siete tiempos que cuentan una historia."]],
     preguntas: [["¿Es necesario reservar?", "Te lo recomendamos, sobre todo de jueves a sábado."], ["¿Tienen opciones vegetarianas?", "Sí, avísanos al reservar y adaptamos el menú."], ["¿Hacen eventos privados?", "Sí, para grupos desde 10 personas."], ["¿Hay código de vestimenta?", "Casual elegante."]],
     cierre: "Reserva tu mesa",
+    equipo: { titulo: "La cocina", frase: "El chef y su forma de entender el producto.", detalle: "Aquí va la historia de quien está detrás de cada plato: de dónde viene, qué lo inspira y con quién trabaja." },
+    platos: [["Pan de masa madre", "Mantequilla ahumada y sal de Salinas."], ["Ceviche de pesca del día", "Leche de tigre de maracuyá, camote y cebolla encurtida."], ["Locro de papa nativa", "Queso de Cañar, aguacate y aceite de ají."], ["Trucha de Cajas", "Mantequilla de hierbas, puré de mashua y berros."], ["Cordero lento", "Doce horas al horno, jugo de mortiño y raíces."], ["Chocolate de Esmeraldas", "Cacao 70 %, sal y helado de babaco."]],
   },
   barberia: {
     promesa: "Corte fino. Barba perfecta. Sin apuro.",
@@ -139,6 +154,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Reserva", "Escoge tu hora por WhatsApp."], ["Siéntate", "Te recibimos con un café o una cerveza."], ["Sal nuevo", "Corte, barba y estilo para la semana."]],
     preguntas: [["¿Atienden sin cita?", "Sí, pero con cita no esperas."], ["¿Cuánto dura un corte?", "Unos 40 minutos; con barba, una hora."], ["¿Venden productos?", "Ceras, aceites y bálsamos para la barba."]],
     cierre: "Reserva tu silla",
+    equipo: { titulo: "Quién te corta", frase: "Los barberos, con su estilo y su silla.", detalle: "La gente vuelve por su barbero. Aquí van sus fotos, su especialidad y su Instagram." },
   },
   belleza: {
     promesa: "Tu mejor versión, con manos expertas.",
@@ -147,6 +163,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Reserva", "Escoge tu turno por WhatsApp."], ["Asesoría", "Te escuchamos y te proponemos lo que mejor te queda."], ["Tu momento", "Llegas, te relajas y sales como querías."]],
     preguntas: [["¿Atienden novias?", "Sí, con prueba de peinado y maquillaje antes del día."], ["¿Qué productos usan?", "Marcas profesionales que cuidan tu piel y tu cabello."], ["¿Puedo reservar para un grupo?", "Sí, escríbenos y armamos el horario."]],
     cierre: "Reserva tu turno",
+    equipo: { titulo: "Quién te atiende", frase: "Tu estilista, con su técnica y sus marcas favoritas.", detalle: "Tus clientas vuelven por ti. Aquí va tu historia, tu formación y tus mejores trabajos." },
   },
   legal: {
     promesa: "Su caso, en manos de quien lo conoce a fondo.",
@@ -155,6 +172,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Primera reunión", "Escuchamos su caso y revisamos los documentos."], ["Estrategia", "Le decimos qué opciones tiene, plazos y costos."], ["Acompañamiento", "Le informamos cada avance hasta el final."]],
     preguntas: [["¿Cuánto cuesta la primera consulta?", "Se lo decimos antes de agendar."], ["¿Atienden en línea?", "Sí, por videollamada si no puede venir."], ["¿Cuánto tarda un trámite?", "Depende del caso; le damos un plazo realista desde el inicio."], ["¿Llevan casos fuera de la ciudad?", "Sí, en todo el país."]],
     cierre: "Agende su reunión",
+    equipo: { titulo: "Quién le atiende", frase: "Cada profesional del estudio, con su formación y trayectoria.", detalle: "Un cliente elige a la persona, no al logo. Aquí van su foto, sus títulos y los casos en los que tiene experiencia." },
   },
   taller: {
     promesa: "Bien hecho, a tiempo y con precio claro.",
@@ -163,6 +181,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Visita", "Vamos, medimos y vemos qué necesita."], ["Presupuesto", "Por escrito, con plazos y materiales."], ["Trabajo", "Ordenado, limpio y a tiempo."], ["Garantía", "Si algo falla, volvemos."]],
     preguntas: [["¿El presupuesto tiene costo?", "No, la visita y el presupuesto son gratis."], ["¿Dan garantía?", "Sí, por escrito en cada trabajo."], ["¿Trabajan fuera de la ciudad?", "Sí, en toda la provincia."]],
     cierre: "Pide tu presupuesto",
+    equipo: { titulo: "Quién hace el trabajo", frase: "Tu equipo, con sus años de oficio.", detalle: "La gente contrata a quien le da confianza. Aquí van sus fotos, su experiencia y los trabajos que más les enorgullecen." },
   },
   general: {
     promesa: "Hacemos bien nuestro trabajo, y nuestros clientes vuelven.",
@@ -171,6 +190,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     proceso: [["Escríbenos", "Por WhatsApp."], ["Te respondemos", "El mismo día."], ["Manos a la obra", "Con tiempos claros."]],
     preguntas: [["¿Cómo agendo?", "Por WhatsApp, en un minuto."]],
     cierre: "Escríbenos",
+    equipo: { titulo: "Quiénes somos", frase: "La gente detrás del negocio.", detalle: "Aquí va su historia: cómo empezaron y por qué hacen lo que hacen." },
   },
 };
 

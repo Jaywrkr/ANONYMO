@@ -106,11 +106,11 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <h2 style={cursiva} className="mt-5 text-[clamp(46px,6vw,80px)] leading-none">Esta temporada</h2>
           <div className="mt-6"><Adorno color={k.acento} /></div>
           <ol className="mt-10 grid gap-8">
-            {[...c.servicios, ...t.motivos].slice(0, 6).map((s, i) => (
-              <li key={s + i} data-rev style={v({ "--d": `${i * 0.08}s` })}>
+            {(t.platos ?? c.servicios.map((s, i): [string, string] => [s, c.detalles[i] ?? ""])).slice(0, 6).map(([s, d], i) => (
+              <li key={s} data-rev style={v({ "--d": `${i * 0.08}s` })}>
                 <p className={etiqueta} style={{ color: k.acento }}>{ROMANOS[i]}</p>
                 <p style={fina} className="mt-2 text-[28px] leading-tight md:text-[32px]">{s}</p>
-                {c.detalles[i] ? <p className="mx-auto mt-1 max-w-[40ch] text-[15px]" style={{ color: "color-mix(in srgb, var(--m-sobreBloque) 70%, transparent)" }}>{c.detalles[i]}</p> : null}
+                {d ? <p className="mx-auto mt-1 max-w-[40ch] text-[15px]" style={{ color: "color-mix(in srgb, var(--m-sobreBloque) 70%, transparent)" }}>{d}</p> : null}
               </li>
             ))}
           </ol>
