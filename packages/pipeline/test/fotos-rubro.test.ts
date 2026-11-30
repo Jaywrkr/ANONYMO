@@ -56,7 +56,7 @@ test("solo se manda lo aprobado: aprobar, y si la muestra cambia vuelve a revisi
   aplicarCambio(p, { plantilla: p.plantilla === "noche" ? "navaja" : "noche" }, "jay");
   assert.equal(p.aprobada, undefined, "otra plantilla vuelve a revisión");
   aplicarCambio(p, { plantilla: "noche", aprobar: true }, "jay");
-  assert.equal(p.aprobada?.por, "jay", "cambiar y aprobar a la vez queda aprobada");
+  assert.equal((p as Prospecto).aprobada?.por, "jay", "cambiar y aprobar a la vez queda aprobada");
   aplicarCambio(p, { mensaje: "Hola" }, "jay");
   assert.equal(p.aprobada, undefined, "otro mensaje vuelve a revisión");
   const q: Prospecto = { ...p, id: "w", plantilla: undefined, aprobada: undefined };
