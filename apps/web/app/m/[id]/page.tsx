@@ -2,7 +2,7 @@
 // Es pública (llega por WhatsApp), no se indexa y no muestra nada interno: ni puntaje, ni notas, ni lo que falla en su web.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buscarPorMuestra, contenidoMuestra, fotosDelLugar, fotosLibres, idMuestraValido, leerProspectos, FOTOS_MAX, nombreDe, numeroInternacional, OFERTA, precio, precioDe, rotar } from "@anonymo/pipeline";
+import { buscarPorMuestra, contenidoMuestra, fotosDelLugar, fotosLibres, avisarUso, idMuestraValido, leerProspectos, FOTOS_MAX, nombreDe, numeroInternacional, OFERTA, precio, precioDe, rotar } from "@anonymo/pipeline";
 import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { ColorMuestra } from "@/components/muestra/ColorMuestra";
 import { portalActivo } from "@/lib/estudio";
@@ -29,8 +29,9 @@ async function cargar(id: string) {
     fotos = [...deGoogle, ...extra.map((x) => x.url)];
     creditos = [
       ...(deGoogle.length ? [`Google Maps${google.slice(0, deGoogle.length).some((g) => g.autor) ? ` (${[...new Set(google.slice(0, deGoogle.length).map((g) => g.autor).filter(Boolean))].slice(0, 3).join(", ")})` : ""}`] : []),
-      ...(extra.length ? [`Pexels (${[...new Set(extra.map((x) => x.autor))].join(", ")})`] : []),
+      ...(extra.length ? [`${extra[0]!.fuente} (${[...new Set(extra.map((x) => x.autor))].join(", ")})`] : []),
     ];
+    avisarUso(extra);
   }
   return { c: contenidoMuestra(p), numero: numeroInternacional(l.numero), monto: precioDe(p, OFERTA.web.precio), fotos, creditos, propias: propias.length };
 }
