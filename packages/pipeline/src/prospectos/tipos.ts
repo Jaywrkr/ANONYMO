@@ -83,8 +83,9 @@ export interface Prospecto {
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */
-export type PlantillaMuestra = "sereno" | "grafico" | "mosaico" | "revista" | "noche";
+export type PlantillaMuestra = "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
 export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea: string }> = {
+  nitido: { nombre: "Nítida", idea: "Retícula precisa, líneas finas, ángulos rectos, dos colores y etiquetas en mono. Una foto grande y un dibujo por servicio." },
   grafico: { nombre: "Color", idea: "Un marco del color de la marca, el nombre enorme, tarjetas redondeadas y un sello con su nota de Google." },
   sereno: { nombre: "Sereno", idea: "Papel claro, una serif suave y grande al centro y la imagen dentro de un arco. Calma y confianza." },
   mosaico: { nombre: "Mosaico", idea: "Todo en fichas redondeadas, como una app: nombre, nota, horario y servicios, cada uno en su ficha." },
@@ -92,7 +93,7 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
   noche: { nombre: "Noche", idea: "Fondo oscuro con un resplandor del color de la marca y fichas de vidrio. Elegante y nocturna." },
 };
 /** En qué orden se reparten solas. */
-export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["grafico", "sereno", "mosaico", "revista", "noche"];
+export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 
 export interface ListaProspectos {

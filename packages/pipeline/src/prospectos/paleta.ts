@@ -101,6 +101,10 @@ const AFINADAS: Partial<Record<PlantillaMuestra, Record<Tono, Paleta>>> = {
 
 /** La receta de cada plantilla: de un color de marca, su paleta completa. */
 const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
+  nitido: (h, s) => {
+    const tinta = hsl(h, 0.2, 0.07), bloque = hsl(h, Math.min(0.85, Math.max(0.45, s)), 0.36);
+    return { fondo: hsl(h, 0.1, 0.985), tinta, bloque, sobreBloque: sobre(bloque, "#FFFFFF", tinta), acento: bloque, sobreAcento: sobre(bloque, "#FFFFFF", tinta), suave: hsl(h, 0.14, 0.95), texto: hsl(h, 0.07, 0.36), linea: tinta + "1F", cielo: [hsl(h, 0.4, 0.86), hsl(h, 0.45, 0.5), hsl(h, 0.2, 0.94)] };
+  },
   grafico: (h, s) => {
     const tinta = hsl(h, 0.55, 0.11), bloque = hsl(h, Math.min(0.85, Math.max(0.5, s)), 0.24), acento = hsl(h + 200, 0.92, 0.72);
     return { fondo: hsl(h, 0.4, 0.97), tinta, bloque, sobreBloque: hsl(h, 0.7, 0.96), acento, sobreAcento: tinta, suave: hsl(h, 0.38, 0.9), texto: hsl(h, 0.2, 0.34), linea: tinta + "22", cielo: [hsl(h, 0.78, 0.8), hsl(h, 0.66, 0.42), hsl(h + 200, 0.9, 0.8)] };
@@ -138,6 +142,7 @@ export function paletaDe(plantilla: PlantillaMuestra, tono: Tono, color?: string
 
 /** Las muestras sin color propio (sistema/94): blanco, negro y gris, diseñadas a propósito. Un color equivocado molesta más que ninguno. */
 export const NEUTRAS: Record<PlantillaMuestra, Paleta> = {
+  nitido: { fondo: "#FFFFFF", tinta: "#0A0A0A", bloque: "#0A0A0A", sobreBloque: "#FFFFFF", acento: "#0A0A0A", sobreAcento: "#FFFFFF", suave: "#F4F4F3", texto: "#5C5C59", linea: "#0A0A0A1F", cielo: ["#E4E4E1", "#8A8A86", "#F4F4F2"] },
   grafico: { fondo: "#F4F4F2", tinta: "#111111", bloque: "#1A1A1A", sobreBloque: "#F4F4F2", acento: "#FFFFFF", sobreAcento: "#111111", suave: "#E6E6E2", texto: "#4A4A47", linea: "#11111122", cielo: ["#E2E2DE", "#6E6E6A", "#F7F7F5"] },
   sereno: { fondo: "#F3F3F1", tinta: "#1A1A19", bloque: "#3A3A38", sobreBloque: "#F3F3F1", acento: "#1A1A19", sobreAcento: "#F3F3F1", suave: "#E4E4E0", texto: "#5A5A57", linea: "#1A1A1926", cielo: ["#E4E4E0", "#A6A6A1", "#F1F1EE"] },
   mosaico: { fondo: "#FAFAF9", tinta: "#0F0F0F", bloque: "#2A2A29", sobreBloque: "#FFFFFF", acento: "#DADAD5", sobreAcento: "#0F0F0F", suave: "#EDEDEA", texto: "#4E4E4B", linea: "#0F0F0F1F", cielo: ["#DCDCD8", "#7A7A76", "#F0F0EC"] },

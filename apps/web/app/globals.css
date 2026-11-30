@@ -113,6 +113,8 @@ html[data-quieto] .campana { animation: none; }
 }
 /* Ajustes del estudio sobre estilos globales (fuera de capa, para ganarles). */
 html:has(.estudio-marco) body::after { opacity: .04; }
+/* «Nítida» (sistema/131) es limpia: sin el grano de Unmake encima. */
+html:has([data-plantilla="nitido"]) body::after { display: none; }
 .estudio-marco .entrega h2 { font-family: var(--font-serif); text-transform: none; font-size: 38px; line-height: 1.02; letter-spacing: -.01em; }
 .estudio-marco .entrega h3 { font-size: 18px; }
 .estudio-marco .entrega th { font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--color-suave); }

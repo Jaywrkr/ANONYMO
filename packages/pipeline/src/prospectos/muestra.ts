@@ -76,12 +76,13 @@ const BAJADA: Record<Tono, (rubro: string, ciudad: string) => string> = {
 const GENERICAS = /^(inicio|home|contacto|cont[aá]ctanos|nosotros|qui[eé]nes somos|men[uú]|blog|galer[ií]a|ubicaci[oó]n|bienvenid)/i;
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Qué plantillas le sirven a cada rubro (sistema/86): «Noche» le queda a una barbería y no a un pediatra. */
+/** Qué plantillas se reparten solas en cada rubro (sistema/86; desde sistema/131, solo «Nítida»). */
 export const PLANTILLAS_DE_RUBRO: Record<Tono, PlantillaMuestra[]> = {
-  salud: ["grafico", "sereno", "mosaico"],
-  legal: ["revista", "sereno", "mosaico"],
-  belleza: ["noche", "grafico", "sereno", "revista"],
-  otro: ["grafico", "mosaico", "revista"],
+  // Desde sistema/131 todas salen en «Nítida», la que Jay midió contra sus propias webs. Las otras se eligen a mano en el estudio.
+  salud: ["nitido"],
+  legal: ["nitido"],
+  belleza: ["nitido"],
+  otro: ["nitido"],
 };
 
 /** La plantilla elegida, o una fija por negocio, repartida parejo entre las que le sirven a su rubro, para comparar cuál responde mejor. */

@@ -17,7 +17,7 @@ const exigir = (ok, texto) => { console.log(`${ok ? "✓" : "✗"} ${texto}`); i
 const espera = (loc, ms = 20000) => loc.waitFor({ timeout: ms }).then(() => true, () => false);
 
 // Los fondos de las muestras en blanco y negro (paleta.ts, NEUTRAS).
-const FONDO_NEUTRO = { grafico: "#F4F4F2", sereno: "#F3F3F1", mosaico: "#FAFAF9", revista: "#FAFAF8", noche: "#0C0C0C" };
+const FONDO_NEUTRO = { nitido: "#FFFFFF", grafico: "#F4F4F2", sereno: "#F3F3F1", mosaico: "#FAFAF9", revista: "#FAFAF8", noche: "#0C0C0C" };
 const LUGARES = [
   { id: "color-uno", displayName: { text: "Consultorio Dental Prisma" }, rating: 4.8, userRatingCount: 90, nationalPhoneNumber: "099 222 0001", googleMapsUri: "https://maps.google.com/?cid=21", formattedAddress: "Av. Solano 2-10, Cuenca" },
 ];

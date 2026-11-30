@@ -162,16 +162,15 @@ try {
   exigir(await p.locator("ul[aria-label=Negocios] li", { hasText: "Barbería Don Bigote" }).locator("text=Vio su muestra 1 vez").count() === 1, "la tarjeta dice que vio su muestra");
 
   // 4b · El negocio pone sus fotos y la muestra se rehace con ellas (sistema/82).
-  // Sin fotos suyas, la muestra abre con las fotos del negocio en Google Maps (sistema/130), con su crédito.
+  // Sin fotos suyas, la muestra abre con fotos de ejemplo de Unsplash, nunca con las de Google Maps (sistema/131), con su crédito.
   const fotosG = await m.locator("img[data-foto]").evaluateAll((xs) => xs.map((i) => i.getAttribute("src")));
-  exigir(fotosG.length >= 2 && fotosG.every((u) => /\/g\/\d$/.test(u ?? "")), `sin fotos suyas, la muestra usa sus fotos de Google Maps (${fotosG.join(", ")})`);
-  const g1 = await m.evaluate(async (u) => { const r = await fetch(u, { redirect: "manual" }); return r.type === "opaqueredirect" || r.status === 302 || r.ok; }, fotosG[0]);
-  exigir(g1 && /Fotos de ejemplo: Google Maps \(Barbería Don Bigote/.test(await m.locator("[data-creditos]").innerText()), "la foto de Google llega y se le da el crédito");
-  // Un negocio sin fotos en Google: fotos libres de su rubro (Unsplash), con su crédito.
+  exigir(fotosG.length >= 2 && fotosG.every((u) => /\/img\/u\d\.jpg/.test(u ?? "")), `sin fotos suyas, la muestra usa fotos de ejemplo de Unsplash y no las de Google (${fotosG.join(", ")})`);
+  exigir(/Fotos de ejemplo de Fotógrafa \d.* en Unsplash/.test(await m.locator("[data-creditos]").innerText()) && /unsplash\.com/.test(await m.locator("[data-creditos] a").getAttribute("href")), "y les da el crédito con enlace a Unsplash");
+  // Otro negocio del mismo rubro: las mismas fotos libres, pero en otro orden.
   const enlace2 = await p.locator("ul[aria-label=Negocios] > li", { hasText: "Barbería La Navaja" }).locator("a:has-text('Muestra ↗')").getAttribute("href");
   // Se lee el HTML sin abrirla en un navegador: así no cuenta como vista ni avisa.
   const html2 = await m.evaluate((u) => fetch(u).then((r) => r.text()), enlace2);
-  exigir(/\/img\/u\d\.jpg/.test(html2) && /Unsplash \(Fotógrafa/.test(html2), "sin fotos en Google, usa fotos libres de Unsplash de su rubro con su crédito");
+  exigir(/\/img\/u\d\.jpg/.test(html2) && /Fotógrafa/.test(html2) && !/\/g\/\d/.test(html2), "otro negocio también usa fotos libres de Unsplash, con su crédito");
   await new Promise((r) => setTimeout(r, 800));
   exigir(descargas.length >= 1, `y le avisa a Unsplash que las usó (${descargas.length})`);
   await m.setInputFiles("input[aria-label='Elegir fotos']", ["scripts/pruebas/imagen.png", "scripts/pruebas/imagen.png"]);
@@ -265,7 +264,7 @@ try {
   exigir(await m2.evaluate(() => document.documentElement.scrollWidth) <= 1300, "y no se desborda");
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
-  exigir(await p.locator("iframe").count() === 5, "la página de plantillas muestra las 5");
+  exigir(await p.locator("iframe").count() === 6, "la página de plantillas muestra las 6 (con «Nítida»)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);

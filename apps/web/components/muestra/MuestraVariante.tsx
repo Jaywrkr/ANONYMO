@@ -10,20 +10,26 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { kVars, varsDe } from "./colores";
 import { EstilosMuestra } from "./Cielo";
 import { Serena } from "./Serena";
+import { Nitida } from "./Nitida";
 import { Grafica } from "./Grafica";
 import { Mosaico } from "./Mosaico";
 import { Revista } from "./Revista";
 import { Noche } from "./Noche";
 import { Saludo } from "./Saludo";
 
-const VARIANTE = { grafico: Grafica, sereno: Serena, mosaico: Mosaico, revista: Revista, noche: Noche } as const;
+/** Quién hizo las fotos de ejemplo y dónde están. */
+export interface Credito { fuente: string; autores: string[]; enlace: string }
+
+const VARIANTE = { nitido: Nitida, grafico: Grafica, sereno: Serena, mosaico: Mosaico, revista: Revista, noche: Noche } as const;
 
 /** `fotos`: las direcciones de las fotos que subió el negocio (sistema/82). Sin fotos, un cielo de color hace de imagen. */
 /** `saludo`: la cortina de entrada con su nombre (sistema/87). Solo en la muestra de verdad, no en los ejemplos del estudio. */
-export function MuestraVariante({ c, fotos = [], saludo = false, barra, creditos = [], portada = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; barra?: ReactNode; creditos?: string[]; portada?: boolean }) {
+export function MuestraVariante({ c, fotos = [], saludo = false, barra, creditos = [], portada = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; barra?: ReactNode; creditos?: Credito[]; portada?: boolean }) {
   // Los colores van como variables (sistema/94): así el negocio puede cambiar su color y toda la página cambia al instante.
   const k = kVars;
   const Variante = VARIANTE[c.plantilla];
+  // «Nítida» ya abre con su foto grande: no lleva la portada aparte.
+  const conPortada = portada && !!fotos[0] && c.plantilla !== "nitido";
   return (
     <div className="font-sans" data-plantilla={c.plantilla} data-muestra style={varsDe(c.paleta)}>
       <EstilosMuestra />
@@ -34,9 +40,14 @@ export function MuestraVariante({ c, fotos = [], saludo = false, barra, creditos
       </p>
       {barra}
       {/* Con fotos (sistema/130): lo primero que ve es su local, grande, con su nombre encima. */}
-      {portada && fotos[0] && <Portada c={c} foto={fotos[0]} />}
-      <Variante c={c} k={k} fotos={portada && fotos[0] ? fotos.slice(1) : fotos} />
-      {creditos.length > 0 && <p data-creditos className="px-5 pb-40 pt-6 text-center text-[11px] opacity-60">Fotos de ejemplo: {creditos.join(" · ")}.</p>}
+      {conPortada && <Portada c={c} foto={fotos[0]!} />}
+      <Variante c={c} k={k} fotos={conPortada ? fotos.slice(1) : fotos} />
+      {/* El crédito a los fotógrafos, con enlace a donde salen las fotos (sistema/131). */}
+      {creditos.length > 0 && (
+        <p data-creditos className="relative -mt-28 px-5 pb-40 pt-6 text-center text-[11px]" style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
+          {creditos.map((x, i) => <span key={x.fuente}>{i ? " · " : ""}Fotos de ejemplo de {x.autores.join(", ")} en <a href={x.enlace} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x.fuente}</a></span>)}.
+        </p>
+      )}
     </div>
   );
 }
