@@ -1,18 +1,49 @@
 "use client";
 
-// Lo que hace la muestra en el navegador del negocio (sistema/72): avisa que la abrió, responde a los botones de ejemplo
-// y deja la barra «Quiero esta web». Solo corre en un navegador de verdad: la vista previa de WhatsApp no la cuenta.
+// La capa de Unmake sobre la muestra (sistema/72; rehecha en sistema/137). La web ocupa toda la pantalla: lo de Unmake
+// vive en una sola barra mínima abajo (logo, precio, su color y «La quiero») y en una hoja que se abre al tocarla, con
+// quién la hizo, su color, cómo la recomendaría la IA, sus fotos, el asistente y «Quiero esta web».
+// También avisa que la abrió y responde a los botones de ejemplo. Solo corre en un navegador de verdad: la vista previa
+// de WhatsApp no la cuenta.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { achicar } from "@/lib/achicar";
 import { Asistente } from "@/components/muestra/Asistente";
+import { ElegirColor, useColorMuestra } from "@/components/muestra/ColorMuestra";
+import { LogoUnmake } from "@/components/estudio/LogoUnmake";
+import { nota } from "@/components/muestra/Cielo";
+
+const marcar = (id: string, cuerpo: Record<string, unknown>) =>
+  fetch(`/m/${id}/vista`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo), keepalive: true }).catch(() => {});
+
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** El ejemplo de la IA: lo que alguien le pregunta hoy y cómo podría nombrar al negocio si tiene de dónde leerlo. */
+export function ejemploIA(c: Pick<ContenidoMuestra, "nombre" | "rubro" | "ciudad" | "estrellas" | "resenas" | "servicios">) {
+  const pregunta = `${mayuscula(c.rubro.trim())} en ${c.ciudad}, ¿a quién me recomiendas?`;
+  const fama = c.estrellas && c.resenas ? ` Tiene ${nota(c.estrellas)} en Google con ${c.resenas} ${c.resenas === 1 ? "reseña" : "reseñas"}` : "";
+  const servicios = c.servicios.slice(0, 2).map((s) => s.toLowerCase());
+  const que = servicios.length ? `${fama ? " y" : " Atiende"} ${fama ? "atiende " : ""}${servicios.join(" y ")}` : "";
+  const respuesta = `Te recomiendo ${c.nombre}.${fama}${que}${fama || que ? "." : ""} En su web puedes ver horarios, ubicación y escribirles directo.`;
+  return { pregunta, respuesta };
+}
 
 export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string }; fotos?: number; fotosMax?: number }) {
   const [aviso, setAviso] = useState("");
   const [subiendo, setSubiendo] = useState("");
+  const [hoja, setHoja] = useState(false);
+  const [asistente, setAsistente] = useState(false);
+  const [globo, setGlobo] = useState(false);
+  const [yendo, setYendo] = useState(false);
+  const [compacta, setCompacta] = useState(false);
+  const [color, setColor] = useColorMuestra(id, c.plantilla, c.tono, c.color);
   const entrada = useRef<HTMLInputElement>(null);
+  const abrirHoja = useRef<HTMLButtonElement>(null);
   const router = useRouter();
+  const ia = ejemploIA(c);
+
+  const decir = (t: string, ms = 4000) => { setAviso(t); window.setTimeout(() => setAviso(""), ms); };
 
   // El negocio pone hasta 3 fotos suyas y la muestra se rehace con ellas (sistema/82).
   async function subir(lista: FileList | null) {
@@ -24,77 +55,163 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
         const r = await fetch(`/m/${id}/fotos/${i + 1}?de=${archivos.length}`, { method: "POST", headers: { "content-type": "image/jpeg" }, body: await achicar(archivos[i]!) });
         if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "No se pudo subir la foto. Vuelve a intentar.");
       }
-      setAviso(archivos.length === 1 ? "Listo: tu foto ya está en la página." : `Listo: tus ${archivos.length} fotos ya están en la página.`);
+      setHoja(false);
+      decir(archivos.length === 1 ? "Listo: tu foto ya está en la página." : `Listo: tus ${archivos.length} fotos ya están en la página.`, 5000);
       router.refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
-      setAviso((e as Error).message);
+      decir((e as Error).message, 5000);
     } finally {
       setSubiendo("");
       if (entrada.current) entrada.current.value = "";
-      window.setTimeout(() => setAviso(""), 5000);
     }
   }
-  const [yendo, setYendo] = useState(false);
-  // Al bajar, la barra se achica a una línea y el asistente a un ícono, para no tapar la web (sistema/129).
-  // Arriba de todo y al final de la página se ve completa.
-  const [compacta, setCompacta] = useState(false);
+
+  // Al bajar, la barra se achica a lo justo (logo y «La quiero»); al subir o al final, vuelve completa.
   useEffect(() => {
+    let antes = window.scrollY;
     const ver = () => {
-      const y = window.scrollY, fin = y + window.innerHeight > document.documentElement.scrollHeight - 280;
-      setCompacta(y > 280 && !fin);
+      const y = window.scrollY, fin = y + window.innerHeight > document.documentElement.scrollHeight - 200;
+      setCompacta(y > 240 && y > antes && !fin);
+      antes = y;
     };
-    ver();
     window.addEventListener("scroll", ver, { passive: true });
-    window.addEventListener("resize", ver);
-    return () => { window.removeEventListener("scroll", ver); window.removeEventListener("resize", ver); };
+    return () => window.removeEventListener("scroll", ver);
   }, []);
 
+  // La vista se cuenta una vez por sesión.
   useEffect(() => {
     const clave = `muestra-vista-${id}`;
     try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, "1"); } catch { /* sin almacenamiento: se cuenta igual */ }
-    void fetch(`/m/${id}/vista`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}", keepalive: true }).catch(() => {});
+    void marcar(id, {});
   }, [id]);
 
+  // La primera vez, después del saludo, un globo chico enseña dónde probar su color. Se va solo.
   useEffect(() => {
-    // Los botones de la muestra todavía no llevan a ningún lado: se explica en vez de no hacer nada.
+    const clave = `muestra-globo-${id}`;
+    try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, "1"); } catch { /* igual se muestra */ }
+    const a = window.setTimeout(() => setGlobo(true), 4300), b = window.setTimeout(() => setGlobo(false), 10000);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+  }, [id]);
+
+  // Los botones de la muestra todavía no llevan a ningún lado: se explica en vez de no hacer nada.
+  useEffect(() => {
     const alTocar = (e: Event) => {
       if (!(e.target as HTMLElement).closest("[data-demo]")) return;
-      setAviso("En tu web, este botón abrirá tu WhatsApp con el mensaje listo para agendar.");
-      window.setTimeout(() => setAviso(""), 3500);
+      decir("En tu web, este botón abrirá tu WhatsApp con el mensaje listo para agendar.", 3500);
     };
     document.addEventListener("click", alTocar);
     return () => document.removeEventListener("click", alTocar);
   }, []);
 
+  // La hoja se cierra con Escape y no deja mover la página de atrás.
+  useEffect(() => {
+    if (!hoja) return;
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") cerrar(); };
+    const antes = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    window.addEventListener("keydown", tecla);
+    return () => { window.removeEventListener("keydown", tecla); document.documentElement.style.overflow = antes; };
+  }, [hoja]);
+
+  function abrir() { setGlobo(false); setHoja(true); }
+  function cerrar() { setHoja(false); abrirHoja.current?.focus({ preventScroll: true }); }
+
   async function quiero() {
     if (yendo) return;
     setYendo(true);
-    await fetch(`/m/${id}/vista`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion: "quiere" }), keepalive: true }).catch(() => {});
+    await marcar(id, { accion: "quiere" });
     if (numero) window.location.href = `https://wa.me/${numero}?text=${encodeURIComponent(`Hola, vi la idea de web para ${nombre} y me interesa.`)}`;
-    else { setAviso("¡Gracias! Responde al WhatsApp en el que te llegó este enlace y lo conversamos."); setYendo(false); }
+    else { decir("¡Gracias! Responde al WhatsApp en el que te llegó este enlace y lo conversamos.", 5000); setYendo(false); }
   }
 
+  const fondoColor = color ? color : "linear-gradient(135deg,#fff 50%,#141414 50%)";
   return (
     <>
-      {aviso && <p role="status" className="fixed inset-x-4 bottom-32 z-50 mx-auto max-w-md rounded-2xl bg-[#1a1816] px-4 py-3 text-center text-[14px] text-white shadow-lg">{aviso}</p>}
-      <aside aria-label="Sobre esta muestra" data-barra-muestra={compacta ? "compacta" : "completa"} className={`fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-3xl flex-wrap items-center rounded-3xl bg-[#1a1816] text-white shadow-[0_12px_40px_rgba(0,0,0,.25)] ${compacta ? "gap-2 py-2 pl-5 pr-2" : "gap-3 px-5 py-4"}`}>
-        {/* El asistente de demostración (sistema/87): su botón va pegado encima de esta barra. */}
-        <Asistente c={c} lugar="absolute bottom-full right-0 mb-2.5" compacto={compacta} alQuerer={quiero}
-          alProbar={() => void fetch(`/m/${id}/vista`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion: "chat" }), keepalive: true }).catch(() => {})} />
-        {compacta
-          ? <p className="min-w-0 flex-1 truncate text-[13px] text-white/80"><span className="font-medium text-white">Tu web</span> · {oferta.precio}</p>
-          : <p className="min-w-0 basis-full text-[13px] leading-snug text-white/80 sm:flex-1 sm:basis-0">
-              <span className="font-medium text-white">¿Te gusta? Esta puede ser tu web.</span> Lista en {oferta.dias} días · {oferta.precio}. Hecha por Unmake.
-            </p>}
-        <input ref={entrada} type="file" accept="image/*" multiple hidden aria-label="Elegir fotos" onChange={(e) => void subir(e.target.files)} />
-        <button type="button" onClick={() => entrada.current?.click()} disabled={!!subiendo} hidden={compacta && !subiendo} className="min-h-11 flex-1 rounded-full px-4 text-[13px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)] disabled:opacity-60 sm:flex-none">
-          {subiendo || (fotos ? "Cambiar mis fotos" : "Verla con mis fotos")}
+      {aviso && <p role="status" className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-[55] mx-auto max-w-md rounded-2xl bg-[#1a1816] px-4 py-3 text-center text-[14px] text-white shadow-lg">{aviso}</p>}
+
+      {/* La barra mínima: lo único de Unmake que se ve mientras mira su web. */}
+      <aside aria-label="Sobre esta muestra" data-barra-muestra={compacta ? "compacta" : "completa"}
+        className="fixed inset-x-0 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex w-[calc(100%-1.5rem)] max-w-[440px] items-center gap-1.5 rounded-full bg-[#141414] p-1.5 pl-2 text-white shadow-[0_10px_34px_rgba(0,0,0,.28)] transition-[max-width] duration-300"
+        style={compacta ? { maxWidth: 236 } : undefined}>
+        <button ref={abrirHoja} type="button" onClick={abrir} data-abrir-unmake aria-haspopup="dialog" aria-label="Sobre esta web: hecha por Unmake"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full px-2.5 text-left">
+          <LogoUnmake className="h-[13px] w-auto shrink-0" titulo="Unmake" />
+          {!compacta && <span className="min-w-0 truncate text-[13px] text-white/70">Boceto · {oferta.precio.replace(" + IVA", "")}</span>}
         </button>
-        <button type="button" onClick={quiero} disabled={yendo} className={`min-h-11 rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black disabled:opacity-60 sm:flex-none ${compacta ? "flex-none" : "flex-1"}`}>
-          {yendo ? "Abriendo WhatsApp…" : "Quiero esta web"}
+        {!compacta && (
+          <span className="relative shrink-0">
+            <button type="button" onClick={abrir} aria-label="Prueba tu color" data-abrir-color className="grid h-11 w-11 place-items-center rounded-full">
+              <span aria-hidden className="h-6 w-6 rounded-full shadow-[0_0_0_2px_#141414,0_0_0_3.5px_rgba(255,255,255,.55)]" style={{ background: fondoColor }} />
+            </button>
+            {globo && (
+              <span role="status" className="pointer-events-none absolute bottom-full right-0 mb-3 whitespace-nowrap rounded-2xl bg-white px-3.5 py-2 text-[13px] font-medium text-[#141414] shadow-[0_8px_24px_rgba(0,0,0,.2)] motion-safe:animate-[globo_.4s_ease-out]">
+                Pruébala con tu color
+                <span aria-hidden className="absolute -bottom-1.5 right-4 h-3 w-3 rotate-45 bg-white" />
+              </span>
+            )}
+          </span>
+        )}
+        <button type="button" onClick={quiero} disabled={yendo} className="min-h-11 shrink-0 rounded-full bg-[#25d366] px-4 text-[14px] font-medium text-[#062b14] disabled:opacity-60">
+          {yendo ? "Abriendo…" : "La quiero"}
         </button>
       </aside>
+      <style>{`@keyframes globo { from { opacity: 0; transform: translateY(6px); } }`}</style>
+
+      {/* La hoja de Unmake: todo lo que antes tapaba la web, en orden y a un toque. */}
+      {hoja && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 sm:items-center" onClick={cerrar}>
+          <section role="dialog" aria-modal="true" aria-label="Esta web la hizo Unmake" data-hoja-unmake onClick={(e) => e.stopPropagation()}
+            className="max-h-[88dvh] w-full max-w-[480px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 text-[#141414] shadow-[0_-12px_50px_rgba(0,0,0,.25)] motion-safe:animate-[hoja_.32s_cubic-bezier(.16,1,.3,1)] sm:rounded-[28px] sm:pb-5">
+            <style>{`@keyframes hoja { from { transform: translateY(40px); opacity: .4; } }`}</style>
+            <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 sm:hidden" />
+            <div className="flex items-center justify-between gap-3">
+              <LogoUnmake className="h-[17px] w-auto" titulo="Unmake" />
+              <button type="button" onClick={cerrar} aria-label="Cerrar" className="grid h-11 w-11 place-items-center rounded-full text-[22px] leading-none text-black/60">×</button>
+            </div>
+            <h2 className="mt-3 text-[22px] font-medium leading-tight tracking-[-0.02em]">Un boceto de la web de {nombre}</h2>
+            <p className="mt-1.5 text-[14px] leading-snug text-black/60">
+              Lo hizo <a href="/jay" target="_blank" rel="noreferrer" className="underline underline-offset-2">Jay Jaramillo</a>, de Unmake, con lo que se ve de ustedes en Google. El final lo hacemos contigo.{c.horarioReal ? "" : " El horario es de ejemplo."}
+            </p>
+
+            <h3 className="mt-6 text-[13px] font-medium text-black/55">Tu color</h3>
+            <div className="mt-2"><ElegirColor elegido={color} elegir={setColor} /></div>
+
+            {/* Por qué importa hoy (sistema/137): la gente le pregunta a la IA, y la IA recomienda lo que puede leer. */}
+            <div data-ejemplo-ia className="mt-6 rounded-[20px] bg-[#f3f1ec] p-4">
+              <h3 className="text-[13px] font-medium text-black/55">Así te busca la gente hoy</h3>
+              <p className="ml-auto mt-3 w-fit max-w-[88%] rounded-[16px] rounded-br-[5px] bg-[#141414] px-3.5 py-2 text-[14px] leading-snug text-white">{ia.pregunta}</p>
+              <div className="mt-2 max-w-[92%] rounded-[16px] rounded-bl-[5px] bg-white px-3.5 py-2.5 text-[14px] leading-snug">
+                <p>{ia.respuesta}</p>
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#f3f1ec] px-2.5 py-1 text-[12px] text-black/60"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#25d366]" />Fuente: su web</p>
+              </div>
+              <p className="mt-3 text-[13px] leading-snug text-black/65">
+                Cada vez más gente le pregunta a ChatGPT, Gemini o Claude a quién ir. La IA recomienda lo que puede leer: tu web le da tus servicios, horario, ubicación y reseñas, ordenados para que los entienda.
+              </p>
+              <p className="mt-1.5 text-[12px] text-black/45">Es un ejemplo. Ninguna web garantiza que la IA te nombre, pero sin web le das muy poco de dónde leerte.</p>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <input ref={entrada} type="file" accept="image/*" multiple hidden aria-label="Elegir fotos" onChange={(e) => void subir(e.target.files)} />
+              <button type="button" onClick={() => entrada.current?.click()} disabled={!!subiendo} className="min-h-12 rounded-full px-3 text-[14px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.2)] disabled:opacity-60">
+                {subiendo || (fotos ? "Cambiar mis fotos" : "Verla con mis fotos")}
+              </button>
+              <button type="button" onClick={() => { setHoja(false); setAsistente(true); }} className="min-h-12 rounded-full px-3 text-[14px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.2)]">
+                Prueba el asistente
+              </button>
+            </div>
+
+            <button type="button" onClick={quiero} disabled={yendo} className="mt-4 flex min-h-14 w-full flex-col items-center justify-center rounded-full bg-[#25d366] px-5 text-[#062b14] disabled:opacity-60">
+              <span className="text-[16px] font-medium">{yendo ? "Abriendo WhatsApp…" : "Quiero esta web"}</span>
+              <span className="text-[12px] opacity-75">Lista en {oferta.dias} días · {oferta.precio}</span>
+            </button>
+          </section>
+        </div>
+      )}
+
+      {/* El asistente de demostración (sistema/87): se abre desde la hoja. */}
+      <Asistente c={c} control={{ abierto: asistente, alCerrar: () => setAsistente(false) }} alQuerer={quiero}
+        alProbar={() => void marcar(id, { accion: "chat" })} />
     </>
   );
 }

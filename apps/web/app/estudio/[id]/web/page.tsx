@@ -2,7 +2,7 @@ import Link from "next/link";
 import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
-import { archivosSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { archivosSitio, faltaParaIA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
 import { accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
 import { espacio } from "@/lib/espacio";
@@ -33,6 +33,9 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   const archivos = v ? archivosSitio(id, v) : [];
   const paginas = archivos.filter((x) => x.ruta.endsWith(".html")).map((x) => x.ruta);
   const base = v ? urlSitio(id, v, "").replace(/\/$/, "") : "";
+  // Lista para Google y para la IA (sistema/137): lo que le falta a esta versión, revisado en sus archivos.
+  const textos = Object.fromEntries(archivos.filter((x) => /\.(html|txt|xml|json)$/i.test(x.ruta)).map((x) => [x.ruta, leerArchivoSitio(id, v!, x.ruta)?.toString() ?? ""]));
+  const faltaIA = v ? faltaParaIA(textos) : [];
 
   return (
     <div className="px-5 pb-20 pt-7 md:px-10 md:pt-9">
@@ -107,6 +110,11 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
       ) : (
         <div className="mt-6">
           <VistaWeb base={base} paginas={paginas} />
+          <p data-lista-ia className={`mt-4 rounded-2xl px-4 py-3 text-[13.5px] ${faltaIA.length ? "bg-[#fff1d6] text-[#8a5a00]" : "bg-[#e6f6ee] text-[#17714a]"}`}>
+            {faltaIA.length
+              ? <><span className="font-medium">Para Google y la IA le falta:</span> {faltaIA.join(", ")}. Pídele a {a.nombre} un cambio con esto.</>
+              : <span className="font-medium">Lista para Google y para la IA: datos del negocio, preguntas frecuentes, resumen para la IA, robots y mapa del sitio.</span>}
+          </p>
           <p className="mt-3 text-[12px] text-suave">{archivos.length} archivos · {paginas.length} página{paginas.length === 1 ? "" : "s"} · las fotos salen de los archivos del proyecto.</p>
         </div>
       )}

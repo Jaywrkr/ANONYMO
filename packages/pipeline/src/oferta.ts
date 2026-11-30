@@ -11,7 +11,9 @@ export const OFERTA = {
       "Una página completa: inicio, servicios, quiénes son, horarios, ubicación con mapa y botón de WhatsApp",
       "Parte de la muestra que ya vio el cliente",
       "Los textos los escribimos nosotros; el cliente solo revisa",
-      "Se ve bien en celular, carga rápido y tiene lo básico para salir en Google",
+      "Se ve bien en celular y carga rápido",
+      // sistema/137: la gente ya le pregunta a la IA a quién ir; la web sale ordenada para que la IA y Google la entiendan.
+      "Lista para Google y para la IA: tus servicios, horario, ubicación y reseñas, ordenados para que Google, ChatGPT, Gemini y Claude los entiendan",
       "Dominio .com el primer año",
     ],
     pago: "50 % al aceptar y 50 % al publicar",
@@ -20,7 +22,7 @@ export const OFERTA = {
     nombre: "Plan mensual",
     precio: 19,
     primerMesGratis: true,
-    incluye: ["Hosting, dominio, seguridad y copias", "Un cambio pequeño al mes", "Informe mensual de visitas y clics a WhatsApp"],
+    incluye: ["Hosting, dominio, seguridad y copias", "Un cambio pequeño al mes", "Informe mensual de visitas y clics a WhatsApp", "Cada mes le preguntamos a la IA por tu rubro en tu ciudad y te contamos si te nombra"],
   },
   extras: [
     { nombre: "Sesión de fotos con Luna", precio: 150 },

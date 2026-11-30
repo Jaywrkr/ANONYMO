@@ -1,5 +1,5 @@
-// La muestra completa: la franja que dice que es una idea, y la variante que le toca (rehechas en sistema/84).
-import type { ReactNode } from "react";
+// La muestra completa: la variante que le toca (rehechas en sistema/84). Lo de Unmake (quién la hizo, el color, «Quiero esta web»)
+// vive desde sistema/137 en una sola barra mínima y su hoja (app/m/[id]/Visto.tsx): la web ocupa toda la pantalla.
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { kVars, varsDe } from "./colores";
 import { EstilosMuestra } from "./Cielo";
@@ -28,7 +28,7 @@ const VARIANTE = { sonrisa: Sonrisa, refugio: Refugio, brotes: Brotes, brasa: Br
 
 /** `fotos`: las direcciones de las fotos que subió el negocio (sistema/82). Sin fotos, un cielo de color hace de imagen. */
 /** `saludo`: la cortina de entrada con su nombre (sistema/87). Solo en la muestra de verdad, no en los ejemplos del estudio. */
-export function MuestraVariante({ c, fotos = [], saludo = false, barra, creditos = [], portada = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; barra?: ReactNode; creditos?: Credito[]; portada?: boolean }) {
+export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], portada = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; creditos?: Credito[]; portada?: boolean }) {
   // Los colores van como variables (sistema/94): así el negocio puede cambiar su color y toda la página cambia al instante.
   const k = kVars;
   const Variante = VARIANTE[c.plantilla];
@@ -37,18 +37,13 @@ export function MuestraVariante({ c, fotos = [], saludo = false, barra, creditos
   return (
     <div className="font-sans" data-plantilla={c.plantilla} data-muestra style={varsDe(c.paleta)}>
       <EstilosMuestra />
-      {saludo && <Saludo c={c} k={k} />}
-      <p className="px-5 py-2 text-center text-[12px] leading-snug" style={{ background: "#141414", color: "#f4f4f2" }}>
-        {/* Que es un boceto se dice una sola vez (sistema/94). Quién la hizo lleva a la página de Jay (sistema/90). Más corto en sistema/130. */}
-        Así podría verse la web de {c.nombre}. Un boceto de <a href="/jay" target="_blank" rel="noreferrer" className="underline underline-offset-2">Jay Jaramillo</a>, de Unmake: el final lo hacemos contigo.{c.horarioReal ? "" : " El horario es de ejemplo."}
-      </p>
-      {barra}
+      {saludo && <Saludo c={c} />}
       {/* Con fotos (sistema/130): lo primero que ve es su local, grande, con su nombre encima. */}
       {conPortada && <Portada c={c} foto={fotos[0]!} />}
       <Variante c={c} k={k} fotos={conPortada ? fotos.slice(1) : fotos} />
       {/* El crédito a los fotógrafos, con enlace a donde salen las fotos (sistema/131). */}
       {creditos.length > 0 && (
-        <p data-creditos className="relative -mt-28 px-5 pb-40 pt-6 text-center text-[11px]" style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
+        <p data-creditos className="relative -mt-28 px-5 pb-28 pt-6 text-center text-[11px]" style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
           {creditos.map((x, i) => <span key={x.fuente}>{i ? " · " : ""}Fotos de ejemplo de {x.autores.join(", ")} en <a href={x.enlace} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x.fuente}</a></span>)}.
         </p>
       )}

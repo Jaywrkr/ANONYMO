@@ -71,7 +71,11 @@ export function mensajeInicial(p: Prospecto, firma: string, hoy = new Date(), mu
   // Quién escribe (sistema/90): debajo de la firma va el enlace a la página de Jay, con su trabajo y sus reconocimientos.
   // Un desconocido con un enlace genera desconfianza; una persona con nombre y trabajo detrás, menos.
   const quien = muestra?.includes("/m/") ? `\nQuién soy y qué he hecho: ${muestra.split("/m/")[0]}/jay` : "";
-  return `Hola, ¿qué tal? Vi ${nombreDe(p)} en Google Maps.${fama} ${problema} ${oferta}\n\n${firma}${quien}`;
+  // La IA (sistema/137): cada vez más gente pregunta a la IA a quién ir, y la IA recomienda lo que puede leer.
+  const ia = !p.web || r?.estado === "social" || r?.estado === "rota"
+    ? "Hoy mucha gente le pregunta a ChatGPT o a Gemini a quién ir, y sin web a la IA le cuesta recomendarlos."
+    : "Hoy mucha gente le pregunta a ChatGPT o a Gemini a quién ir, y la IA recomienda lo que puede leer en una web clara.";
+  return `Hola, ¿qué tal? Vi ${nombreDe(p)} en Google Maps.${fama} ${problema} ${ia} ${oferta}\n\n${firma}${quien}`;
 }
 
 /** Solo los dígitos, con el código de Ecuador: «099 123 4567» → «593991234567». */

@@ -66,6 +66,13 @@ export default async function Propuesta({ params }: Props) {
           </div>
         </section>
 
+        {/* Por qué una web hoy (sistema/137): la gente le pregunta a la IA a quién ir, y la IA recomienda lo que puede leer. */}
+        <section aria-labelledby="ia" data-propuesta-ia className={`mt-24 ${linea} pt-8`}>
+          <h2 id="ia" className={mono}>Lista para Google y para la IA</h2>
+          <p className="mt-5 max-w-2xl text-[24px] font-medium leading-snug md:text-[30px]">Hoy mucha gente le pregunta a ChatGPT, Gemini o Claude a quién ir. La IA recomienda lo que puede leer.</p>
+          <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-[#F4EFE9]/70">Tu web sale con tus servicios, horario, ubicación y reseñas ordenados para que Google y la IA los entiendan, con los mismos datos que tu perfil de Google. Nadie puede garantizar que la IA te nombre, pero sin web le das muy poco de dónde leerte.</p>
+        </section>
+
         <section aria-labelledby="como" className="mt-24">
           <h2 id="como" className={mono}>Cómo sigue</h2>
           <ol className="mt-6">
