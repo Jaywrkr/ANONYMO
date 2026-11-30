@@ -22,7 +22,8 @@ const LUGARES = [
   { id: "muestra-dos", displayName: { text: "Barbería La Navaja" }, rating: 4.3, userRatingCount: 12, nationalPhoneNumber: "099 111 0002" },
 ];
 const avisos = [];
-// Una foto de prueba (JPEG de 1×1) para las fotos falsas de Google y Pexels.
+const descargas = [];
+// Una foto de prueba (JPEG de 1×1) para las fotos falsas de Google, Unsplash y Pexels.
 const IMAGEN = Buffer.from("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=", "base64");
 const servidor = createServer((req, res) => {
   const partes = [];
@@ -33,7 +34,7 @@ const servidor = createServer((req, res) => {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ places: q.startsWith("barbería") ? LUGARES : [] }));
     }
-    // Las fotos del negocio en Google y las libres de Pexels (sistema/130).
+    // Las fotos del negocio en Google y las libres de Unsplash y Pexels (sistema/130).
     if (req.url === "/v1/places/muestra-uno") {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ photos: [1, 2, 3].map((i) => ({ name: `places/muestra-uno/photos/foto${i}`, widthPx: 1600, heightPx: 1067, authorAttributions: [{ displayName: i === 1 ? "Barbería Don Bigote" : `Cliente ${i}` }] })) }));
@@ -41,6 +42,11 @@ const servidor = createServer((req, res) => {
     if (req.url === "/v1/places/muestra-dos") { res.writeHead(200, { "content-type": "application/json" }); return res.end("{}"); }
     const media = req.url.match(/^\/v1\/places\/muestra-uno\/photos\/foto(\d)\/media/);
     if (media) { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ photoUri: `${F}/img/g${media[1]}.jpg` })); }
+    if (req.url?.startsWith("/search/photos")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ results: [1, 2, 3, 4].map((i) => ({ width: 1600, height: 1067, urls: { raw: `${F}/img/u${i}.jpg?ixid=x` }, links: { html: `https://unsplash.com/photos/${i}`, download_location: `${F}/descarga/${i}` }, user: { name: `Fotógrafa ${i}` } })) }));
+    }
+    if (req.url?.startsWith("/descarga/")) { descargas.push(req.url); res.writeHead(200, { "content-type": "application/json" }); return res.end("{}"); }
     if (req.url?.startsWith("/v1/search")) {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ photos: [1, 2, 3, 4].map((i) => ({ width: 1600, height: 1067, url: `https://www.pexels.com/photo/${i}`, photographer: `Fotógrafa ${i}`, src: { large2x: `${F}/img/p${i}.jpg` } })) }));
@@ -161,15 +167,18 @@ try {
   exigir(fotosG.length >= 2 && fotosG.every((u) => /\/g\/\d$/.test(u ?? "")), `sin fotos suyas, la muestra usa sus fotos de Google Maps (${fotosG.join(", ")})`);
   const g1 = await m.evaluate(async (u) => { const r = await fetch(u, { redirect: "manual" }); return r.type === "opaqueredirect" || r.status === 302 || r.ok; }, fotosG[0]);
   exigir(g1 && /Fotos de ejemplo: Google Maps \(Barbería Don Bigote/.test(await m.locator("[data-creditos]").innerText()), "la foto de Google llega y se le da el crédito");
-  // Un negocio sin fotos en Google: fotos libres de su rubro, con crédito a Pexels.
+  // Un negocio sin fotos en Google: fotos libres de su rubro (Unsplash), con su crédito.
   const enlace2 = await p.locator("ul[aria-label=Negocios] > li", { hasText: "Barbería La Navaja" }).locator("a:has-text('Muestra ↗')").getAttribute("href");
   // Se lee el HTML sin abrirla en un navegador: así no cuenta como vista ni avisa.
   const html2 = await m.evaluate((u) => fetch(u).then((r) => r.text()), enlace2);
-  exigir(/\/img\/p\d\.jpg/.test(html2) && /Pexels \(Fotógrafa/.test(html2), "sin fotos en Google, usa fotos libres de su rubro con su crédito");
+  exigir(/\/img\/u\d\.jpg/.test(html2) && /Unsplash \(Fotógrafa/.test(html2), "sin fotos en Google, usa fotos libres de Unsplash de su rubro con su crédito");
+  await new Promise((r) => setTimeout(r, 800));
+  exigir(descargas.length >= 1, `y le avisa a Unsplash que las usó (${descargas.length})`);
   await m.setInputFiles("input[aria-label='Elegir fotos']", ["scripts/pruebas/imagen.png", "scripts/pruebas/imagen.png"]);
   exigir(await espera(m.locator("[role=status]:has-text('tus 2 fotos ya están en la página')")), "subir fotos dice qué pasó");
   exigir(await espera(m.locator("img[data-foto]").nth(1)), "y la muestra ya las enseña");
-  const foto = await m.evaluate(async () => { const r = await fetch(document.querySelector("img[data-foto]").src); return { s: r.status, t: r.headers.get("content-type"), n: (await r.arrayBuffer()).byteLength }; });
+  await m.waitForSelector("img[data-foto][src*='/fotos/']", { timeout: 10000 }).catch(() => {});
+  const foto = await m.evaluate(async () => { const r = await fetch(document.querySelector("img[data-foto][src*='/fotos/']").src); return { s: r.status, t: r.headers.get("content-type"), n: (await r.arrayBuffer()).byteLength }; });
   exigir(foto.s === 200 && foto.t === "image/jpeg" && foto.n > 3000 && foto.n < 1_500_000, `la foto llega achicada y en JPEG (${foto.n} bytes)`);
   exigir(await m.locator("button:has-text('Cambiar mis fotos')").count() === 1 && await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "el botón pasa a «Cambiar mis fotos» y sigue cabiendo en celular");
   const mala = await m.evaluate(async (u) => (await fetch(u, { method: "POST", body: new Uint8Array(5000) })).status, `${enlace}/fotos/1`);
