@@ -28,5 +28,5 @@ export default async function Ejemplo({ params, searchParams }: { params: Promis
   const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeRubro(grupo).slice(0, 6) : [];
   const creditos = libres.length ? [{ fuente: "Unsplash", enlace: "https://unsplash.com/?utm_source=unmake&utm_medium=referral", autores: [...new Set(libres.map((x) => x.autor))] }] : [];
   // El asistente de demostración también se puede probar en los ejemplos (sistema/87).
-  return <><MuestraVariante c={c} fotos={libres.map((x) => x.url)} creditos={creditos} portada /><Asistente c={c} /></>;
+  return <><MuestraVariante c={c} fotos={libres.map((x) => x.url)} creditos={creditos} portada saludo={!!g} /><Asistente c={c} /></>;
 }

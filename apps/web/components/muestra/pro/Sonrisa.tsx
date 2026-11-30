@@ -20,7 +20,7 @@ function Img({ src, alt, className = "", style }: { src?: string; alt: string; c
 }
 
 function Palabras({ texto, retraso = 0 }: { texto: string; retraso?: number }) {
-  return <>{texto.split(" ").map((p, i) => <span key={i}><span className="so-pal"><span style={{ animationDelay: `${retraso + i * 0.06}s` }}>{p}</span></span>{" "}</span>)}</>;
+  return <>{texto.split(" ").map((p, i) => <span key={i}><span className="so-pal"><span style={{ animationDelay: `calc(var(--entrada, 0s) + ${retraso + i * 0.06}s)` }}>{p}</span></span>{" "}</span>)}</>;
 }
 
 export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
@@ -33,6 +33,14 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
     <div style={{ ...sans, background: k.fondo, color: k.tinta }} className="so min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
       <style>{`
+        [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
+        .so-acerca { animation-delay: var(--entrada, 0s) !important; }
+        /* Todas las fotos con el mismo tono (sistema/132): limpias, un poco frías y con un velo del color del negocio. */
+        .so img[data-foto] { filter: saturate(.8) contrast(1.06) brightness(1.04); }
+        .so div:has(> img[data-foto]):not(.absolute) { position: relative; }
+        .so div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+          background: linear-gradient(160deg, color-mix(in srgb, var(--m-acento) 55%, transparent) 0%, transparent 55%, color-mix(in srgb, var(--m-bloque) 45%, transparent) 100%); }
+        .so-fila { transform: translate3d(calc(var(--p, 0) * (-100% + 100vw)), 0, 0); will-change: transform; }
         .so-pal { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
         .so-pal > span { display: inline-block; animation: so-sube 1s cubic-bezier(.16,1,.3,1) both; }
         @keyframes so-sube { from { transform: translateY(110%); } to { transform: none; } }
@@ -77,12 +85,12 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       {/* Portada: la foto llena el marco; la promesa sube palabra por palabra. */}
       <section id="inicio" className="px-3 md:px-5">
         <div className="relative mx-auto min-h-[min(88svh,860px)] max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.bloque }}>
-          <div className="absolute inset-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
+          <div data-paralaje="0.1" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(4,14,22,.38) 0%, rgba(4,14,22,0) 30%, rgba(4,14,22,.12) 52%, rgba(4,14,22,.78) 100%)" }} />
           {/* Una sombra suave desde la izquierda: el titular se lee aunque la foto sea muy clara. */}
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(4,14,22,.55) 0%, rgba(4,14,22,.25) 45%, rgba(4,14,22,0) 75%)" }} />
           {c.estrellas ? (
-            <p className="so-entra absolute left-4 top-4 flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-white md:left-8 md:top-8" style={{ background: "rgba(255,255,255,.16)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", animationDelay: ".6s" }}>
+            <p className="so-entra absolute left-4 top-4 flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-white md:left-8 md:top-8" style={{ background: "rgba(255,255,255,.16)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", animationDelay: "calc(var(--entrada, 0s) + .6s)" }}>
               <Estrella className="h-3.5 w-3.5" color="#FFD66B" /> {nota(c.estrellas)} · {c.resenas} reseñas en Google
             </p>
           ) : null}
@@ -90,13 +98,13 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <div className="grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
               <div>
                 <h1 className="max-w-[15ch] text-balance text-[clamp(40px,9.5vw,104px)] font-semibold leading-[.98] tracking-[-0.045em]"><Palabras texto={t.promesa} retraso={0.15} /></h1>
-                <p style={serif} className="so-entra mt-5 text-[22px] opacity-90 md:text-[28px]" >{c.nombre}</p>
-                <div className="so-entra mt-7 flex flex-wrap gap-3" style={{ animationDelay: ".9s" }}>
-                  <button type="button" data-demo className={pill} style={{ background: k.acento, color: k.sobreAcento, outlineColor: "#fff" }}>Agendar por WhatsApp</button>
+                <p style={{ ...serif, animationDelay: "calc(var(--entrada, 0s) + .75s)" }} className="so-entra mt-5 text-[22px] opacity-90 md:text-[28px]">{c.nombre}</p>
+                <div className="so-entra mt-7 flex flex-wrap gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>
+                  <button type="button" data-demo data-iman className={pill} style={{ background: k.acento, color: k.sobreAcento, outlineColor: "#fff" }}>Agendar por WhatsApp</button>
                   {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.35)" }}>Cómo llegar</a> : null}
                 </div>
               </div>
-              <div className="so-entra hidden rounded-[24px] p-6 lg:block" style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.25)", animationDelay: "1.1s" }}>
+              <div className="so-entra hidden rounded-[24px] p-6 lg:block" style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.25)", animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
                 <p className="text-[13px] font-medium opacity-80">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
                 <p className="mt-1 text-[28px] font-semibold tracking-[-0.03em]">{c.hoy}</p>
                 <div className="my-5 h-px bg-white/25" />
@@ -230,12 +238,17 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </section>
       ) : <div className="h-20" />}
 
-      {/* Galería que se desliza de lado. */}
+      {/* Galería: la sección se queda fija y las fotos pasan de lado mientras bajas. */}
       {fotos.length > 2 && (
-        <section aria-label="Fotos" className="so-gal flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:gap-5 md:px-8">
-          {[4, 5, 1, 2].map((i, j) => (
-            <div key={j} className={`relative shrink-0 snap-start overflow-hidden rounded-[24px] ${j % 2 ? "aspect-[3/4] w-[70vw] md:w-[28vw]" : "aspect-[4/3] w-[86vw] md:w-[44vw]"}`}><Img src={f(i)} alt={c.nombre} /></div>
-          ))}
+        <section aria-label="Fotos" data-progreso="fijo" className="relative h-[260vh]">
+          <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+            <p style={{ ...serif, color: k.texto }} className="mx-auto mb-6 w-full max-w-[1320px] px-5 text-[24px] md:px-8">El lugar</p>
+            <div className="so-fila flex w-max gap-3 px-5 md:gap-5 md:px-8">
+              {[4, 5, 1, 2, 0].map((i, j) => (
+                <div key={j} className={`relative shrink-0 overflow-hidden rounded-[24px] ${j % 2 ? "h-[52svh] w-[64vw] md:h-[62vh] md:w-[30vw]" : "h-[44svh] w-[82vw] md:h-[54vh] md:w-[46vw]"}`}><Img src={f(i)} alt={c.nombre} /></div>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 
@@ -290,7 +303,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </svg>
           <p style={serif} className="relative text-[24px] opacity-85">{c.nombre}</p>
           <p className="relative mt-4 max-w-[12ch] text-[clamp(48px,9vw,140px)] font-semibold leading-[.9] tracking-[-0.06em]">{t.cierre}.</p>
-          <button type="button" data-demo className={`${pill} relative mt-10 min-h-14 px-8 text-[16px]`} style={{ background: k.sobreAcento, color: k.acento }}>Agendar por WhatsApp</button>
+          <button type="button" data-demo data-iman className={`${pill} relative mt-10 min-h-14 px-8 text-[16px]`} style={{ background: k.sobreAcento, color: k.acento }}>Agendar por WhatsApp</button>
         </div>
       </section>
 

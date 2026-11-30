@@ -4,8 +4,14 @@
 // - [data-progreso]: recibe --p de 0 a 1 según cuánto se ha recorrido (líneas que se dibujan, palabras que se encienden).
 // - [data-cuenta="4.9"]: el número sube cuando se ve.
 // - [data-cabecera]: recibe data-bajo="1" al bajar un poco (la cabecera cambia de fondo).
+// - [data-progreso="fijo"]: --p según lo recorrido mientras la sección está fija (galería que se desliza de lado).
+// - [data-paralaje="0.12"]: se mueve más lento que la página.
+// - [data-iman]: en escritorio, el botón se acerca al cursor.
+// - En escritorio, el scroll es suave (Lenis).
 // Con «menos movimiento» todo aparece quieto y completo.
 import { useEffect } from "react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 
 export function Movimiento() {
   useEffect(() => {
@@ -15,6 +21,9 @@ export function Movimiento() {
     const cuentas = [...raiz.querySelectorAll<HTMLElement>("[data-cuenta]")];
     const progresos = [...raiz.querySelectorAll<HTMLElement>("[data-progreso]")];
     const cabeceras = [...raiz.querySelectorAll<HTMLElement>("[data-cabecera]")];
+    const paralajes = [...raiz.querySelectorAll<HTMLElement>("[data-paralaje]")];
+    const imanes = [...raiz.querySelectorAll<HTMLElement>("[data-iman]")];
+    const fino = matchMedia("(pointer: fine)").matches;
 
     const contar = (el: HTMLElement) => {
       const fin = Number(el.dataset.cuenta);
@@ -58,9 +67,15 @@ export function Movimiento() {
       const alto = innerHeight;
       for (const el of progresos) {
         const r = el.getBoundingClientRect();
+        if (el.dataset.progreso === "fijo") { el.style.setProperty("--p", String(Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - alto))))); continue; }
         // 0 cuando su borde de arriba entra por abajo; 1 cuando su borde de abajo pasa por el 60 % de la pantalla.
         const p = (alto - r.top) / (r.height + alto * 0.4);
         el.style.setProperty("--p", String(Math.max(0, Math.min(1, p))));
+      }
+      for (const el of paralajes) {
+        const r = el.getBoundingClientRect();
+        const centro = r.top + r.height / 2 - alto / 2;
+        el.style.transform = `translate3d(0, ${(-centro * Number(el.dataset.paralaje || 0.1)).toFixed(1)}px, 0)`;
       }
       const bajo = scrollY > 40 ? "1" : "0";
       cabeceras.forEach((el) => (el.dataset.bajo = bajo));
@@ -69,7 +84,34 @@ export function Movimiento() {
     medir();
     addEventListener("scroll", alMover, { passive: true });
     addEventListener("resize", alMover);
-    return () => { obs.disconnect(); removeEventListener("scroll", alMover); removeEventListener("resize", alMover); if (pedido) cancelAnimationFrame(pedido); };
+
+    // Scroll suave solo con mouse o trackpad: en el celular el dedo ya es suave y no hay que tocarlo.
+    let lenis: Lenis | undefined, cuadro = 0;
+    if (fino) {
+      lenis = new Lenis({ lerp: 0.09, anchors: true });
+      const bucle = (t: number) => { lenis!.raf(t); cuadro = requestAnimationFrame(bucle); };
+      cuadro = requestAnimationFrame(bucle);
+    }
+
+    // Los botones principales se acercan un poco al cursor.
+    const quitar: (() => void)[] = [];
+    if (fino) for (const el of imanes) {
+      const mover = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate3d(${((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1)}px, ${((e.clientY - r.top - r.height / 2) * 0.32).toFixed(1)}px, 0)`;
+      };
+      const soltar = () => { el.style.transform = ""; };
+      el.style.transition = "transform .45s cubic-bezier(.16,1,.3,1)";
+      el.addEventListener("pointermove", mover);
+      el.addEventListener("pointerleave", soltar);
+      quitar.push(() => { el.removeEventListener("pointermove", mover); el.removeEventListener("pointerleave", soltar); });
+    }
+    return () => {
+      obs.disconnect(); removeEventListener("scroll", alMover); removeEventListener("resize", alMover);
+      if (pedido) cancelAnimationFrame(pedido);
+      if (cuadro) cancelAnimationFrame(cuadro);
+      lenis?.destroy(); quitar.forEach((q) => q());
+    };
   }, []);
   return null;
 }

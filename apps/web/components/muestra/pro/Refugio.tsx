@@ -44,6 +44,11 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="rf min-h-screen overflow-x-clip antialiased">
       <Movimiento />
       <style>{`
+        [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
+        /* Todas las fotos con el mismo tono (sistema/132): cálidas, suaves, como de una misma sesión en película. */
+        .rf img[data-foto] { filter: sepia(.2) saturate(.78) contrast(.94) brightness(1.03); }
+        .rf div:has(> img[data-foto]):not(.absolute) { position: relative; }
+        .rf div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(214,180,140,.18), rgba(150,120,90,.22)); }
         @keyframes rf-aparece { from { opacity: 0; filter: blur(10px); transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }
         @keyframes rf-forma { 0%,100% { border-radius: 58% 42% 46% 54% / 52% 44% 56% 48%; } 33% { border-radius: 44% 56% 58% 42% / 46% 58% 42% 54%; } 66% { border-radius: 52% 48% 40% 60% / 60% 40% 60% 40%; } }
         .rf-pal { animation: rf-aparece 1.2s cubic-bezier(.16,1,.3,1) both; }
@@ -70,18 +75,18 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       {/* Portada: la frase grande aparece despacio; la foto vive dentro de una forma que se mueve. */}
       <section id="inicio" className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-8 md:px-10 md:pb-28 md:pt-16 lg:grid-cols-[1.25fr_1fr]">
         <div>
-          <p className="rf-pal text-[15px]" style={{ color: k.texto }}>{c.rubro} en {c.ciudad}</p>
+          <p className="rf-pal text-[15px]" style={{ color: k.texto, animationDelay: "var(--entrada, 0s)" }}>{c.rubro} en {c.ciudad}</p>
           <h1 style={libro} className="mt-6 text-balance text-[clamp(52px,9vw,112px)] leading-[.95] tracking-[-0.035em]">
-            {t.promesa.split(" ").map((p, i) => <span key={i} className="rf-pal inline-block" style={{ animationDelay: `${0.2 + i * 0.12}s` }}>{p}&nbsp;</span>)}
+            {t.promesa.split(" ").map((p, i) => <span key={i} className="rf-pal inline-block" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.12}s)` }}>{p}&nbsp;</span>)}
           </h1>
-          <p className="rf-pal mt-8 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]" style={{ color: k.texto, animationDelay: "1s" }}>{c.bajada}</p>
-          <div className="rf-pal mt-9 flex flex-wrap items-center gap-x-7 gap-y-4" style={{ animationDelay: "1.2s" }}>
-            <button type="button" data-demo className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Agendar una primera conversación</button>
+          <p className="rf-pal mt-8 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>{c.bajada}</p>
+          <div className="rf-pal mt-9 flex flex-wrap items-center gap-x-7 gap-y-4" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
+            <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Agendar una primera conversación</button>
             <button type="button" data-demo className={enlace}>o escríbenos por WhatsApp</button>
           </div>
         </div>
-        <div className="rf-pal relative mx-auto w-full max-w-[520px]" style={{ animationDelay: ".5s" }}>
-          <div className="rf-forma aspect-[4/5] overflow-hidden"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
+        <div className="rf-pal relative mx-auto w-full max-w-[520px]" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}>
+          <div className="rf-forma relative aspect-[4/5] overflow-hidden"><div data-paralaje="0.08" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
           {c.estrellas ? (
             <p className="absolute -bottom-4 left-0 rounded-[18px] px-5 py-4 md:-left-8" style={{ background: k.fondo, boxShadow: "0 20px 50px rgba(40,30,20,.12)" }}>
               <span style={libro} className="text-[34px] leading-none">{nota(c.estrellas)}</span>
@@ -103,7 +108,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
 
       {/* Cómo trabajamos: un texto con aire y una foto vertical. */}
       <section className="mx-auto grid max-w-[1280px] gap-12 px-5 py-14 md:px-10 md:py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
-        <div data-rev className="relative aspect-[3/4] overflow-hidden rounded-t-full"><Img src={f(1)} alt={c.nombre} /></div>
+        <div data-rev className="relative aspect-[3/4] overflow-hidden rounded-t-full"><div data-paralaje="0.12" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(1)} alt={c.nombre} /></div></div>
         <div className="flex flex-col justify-center">
           <p className="text-[15px]" style={{ color: k.texto }}>Cómo trabajamos</p>
           <p data-rev style={libro} className="mt-6 text-[clamp(32px,4vw,56px)] leading-[1.1] tracking-[-0.025em]">{t.intro}</p>
@@ -227,7 +232,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Onda color={k.acento} />
       <section className="px-5 pb-44 pt-10 text-center md:px-10 md:pb-48 md:pt-16" style={{ background: k.acento, color: k.sobreAcento }}>
         <p data-rev style={cursiva} className="mx-auto max-w-[12ch] text-[clamp(56px,11vw,170px)] leading-[.9] tracking-[-0.04em]">{t.cierre}.</p>
-        <button type="button" data-demo className={`${boton} mt-10 min-h-14 px-8 text-[16px]`} style={{ background: k.sobreAcento, color: k.acento }}>Agendar una primera conversación</button>
+        <button type="button" data-demo data-iman className={`${boton} mt-10 min-h-14 px-8 text-[16px]`} style={{ background: k.sobreAcento, color: k.acento }}>Agendar una primera conversación</button>
         <p className="mt-16 text-[14px] opacity-80">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
       </section>
     </div>
