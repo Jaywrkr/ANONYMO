@@ -6,6 +6,7 @@ import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArc
 import { accionDominio, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
 import { baseUrl } from "@/lib/base";
+import { urlWeb } from "@/lib/web-unmake";
 import { espacio } from "@/lib/espacio";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { urlSitio } from "@/lib/sitio";
@@ -46,6 +47,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   const paginas = archivos.filter((x) => x.ruta.endsWith(".html")).map((x) => x.ruta);
   const base = v ? urlSitio(id, v, "").replace(/\/$/, "") : "";
   const base0 = await baseUrl();
+  // Su dirección pública (sistema/143): su dominio, o <id>.unmake.studio en línea.
+  const direccion = urlWeb({ dominio: vivo?.dominio }, id, base0);
   // Lista para Google y para la IA (sistema/137): lo que le falta a esta versión, revisado en sus archivos.
   const textos = Object.fromEntries(archivos.filter((x) => /\.(html|txt|xml|json)$/i.test(x.ruta)).map((x) => [x.ruta, leerArchivoSitio(id, v!, x.ruta)?.toString() ?? ""]));
   const faltaIA = v ? faltaParaIA(textos) : [];
@@ -86,7 +89,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               <p className="mt-1 text-[13.5px] text-medio">{vivo?.activa
                 ? <>{plantilla ? "En línea, hecha desde su muestra" : <>En línea con la versión {vivo.base}{vivo.base !== versiones[0] ? ` (hay una v${versiones[0]} más nueva)` : ""}</>}. Plan {PLANES[vivo.plan].nombre}: {PLANES[vivo.plan].editaCliente ? "el cliente la cambia él mismo desde «Mi web» en su portal." : "los cambios los hacen ustedes."}</>
                 : "Al ponerla en vivo, la versión más nueva queda en una dirección pública y el cliente puede cambiarla desde su portal, según su plan. Nada sale hasta que toques el botón."}</p>
-              {vivo?.activa && <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><a href={plantilla ? `/web/${id}` : `/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-en-vivo className="underline underline-offset-2">Abrir su web ↗</a>{p.portal && <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="underline underline-offset-2">Su «Mi web» ↗</a>}</p>}
+              {vivo?.activa && <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px]"><a href={plantilla ? direccion : `/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-en-vivo className="underline underline-offset-2">Abrir su web ↗</a>{p.portal && <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="underline underline-offset-2">Su «Mi web» ↗</a>}</p>}
               {vivo && esteMes && <p className="mt-2 text-[13px]"><Link href={`/estudio/${id}/web/informe`} data-ir-informe className="underline underline-offset-2">Este mes: {esteMes.visita} {esteMes.visita === 1 ? "visita" : "visitas"} · {esteMes.whatsapp} por WhatsApp · {esteMes.llamada} llamadas → informe</Link></p>}
             </div>
             <form action={accionWebEnVivo} className="flex flex-wrap items-center gap-2">
@@ -122,7 +125,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
           {vivo?.activa && p.portal && (() => {
             const panel = `${base0}/portal/${id}/mi-web?t=${p.portal.token}`;
             const n = (plantilla.contenido.telefono ?? "").replace(/\D/g, "").replace(/^0/, "593");
-            const msg = `Hola, ya está lista tu web: ${vivo.dominio ? `https://${vivo.dominio}` : `${base0}/web/${id}`}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
+            const msg = `Hola, ya está lista tu web: ${direccion}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
             return (
               <p data-panel-cliente className="flex flex-wrap gap-2">
                 <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Editar su web</a>
@@ -136,7 +139,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               <p className="text-[15px] font-medium">Su dominio</p>
               {vivo.dominio ? (
                 <p className="mt-1 text-[13.5px] text-medio"><span className="font-medium text-tinta">{vivo.dominio}</span> · {conectado ? <span className="text-[#17714a]">conectado: ya muestra su web</span> : <span className="text-[#8a5a00]">todavía no muestra su web</span>}</p>
-              ) : <p className="mt-1 text-[13.5px] text-medio">Mientras no tenga dominio, su web vive en <a href={`/web/${id}`} target="_blank" rel="noopener" className="underline underline-offset-2">{base0.replace(/^https?:\/\//, "")}/web/{id}</a>.</p>}
+              ) : <p className="mt-1 text-[13.5px] text-medio">Mientras no tenga dominio propio, su web vive en <a href={direccion} target="_blank" rel="noopener" data-direccion-web className="underline underline-offset-2">{direccion.replace(/^https?:\/\//, "")}</a>.</p>}
               <form action={accionDominio} className="mt-3 flex flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={id} />
                 <label className="sr-only" htmlFor="campo-dominio">Dominio</label>

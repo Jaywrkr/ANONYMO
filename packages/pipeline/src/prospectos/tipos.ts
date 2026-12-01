@@ -84,6 +84,11 @@ export interface Prospecto {
   aprobada?: { cuando: string; por: string };
   /** Lo que pasó con su propuesta (sistema/80): cuántas veces la abrió y cuándo tocó «Aceptar». */
   propuesta?: { vistas: number; ultima?: string; acepto?: string };
+  /** Cobro directo (sistema/144): Luna le escribió para el pago (transferencia) y cuándo confirmó que pagó. */
+  cobro?: { cuando: string; por: string };
+  /** Con qué versión del primer mensaje se le escribió (sistema/145): para comparar qué versión abre y convierte más. */
+  versionMensaje?: string;
+  pago?: { cuando: string; por: string };
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */

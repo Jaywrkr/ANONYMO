@@ -35,10 +35,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     });
     if (valor?.avisar) {
       await avisarCelulares("color" in valor
-        ? { titulo: `${valor.nombre} eligió su color`, texto: "Probó su muestra con su propio color. Buen momento para escribirle.", url: "/estudio/clientes/tanda" }
+        ? { titulo: `${valor.nombre} eligió su color`, texto: "Probó su muestra con su propio color. Buen momento para escribirle.", url: "/estudio/clientes/hoy" }
         : valor.quiere
-        ? { titulo: `${valor.nombre} quiere su web`, texto: "Tocó «Quiero esta web» en su muestra. Escríbele ahora.", url: "/estudio/clientes/tanda" }
-        : { titulo: `${valor.nombre} está viendo su muestra`, texto: "Ahora es buen momento para llamarle o escribirle.", url: "/estudio/clientes/tanda" });
+        ? { titulo: `${valor.nombre} quiere su web`, texto: "Tocó «Quiero esta web» en su muestra. Escríbele ahora.", url: "/estudio/clientes/hoy?paso=cobrar" }
+        : { titulo: `${valor.nombre} está viendo su muestra`, texto: "Ahora es buen momento para llamarle o escribirle.", url: "/estudio/clientes/hoy" });
     }
   } catch (e) { await anotarError("Muestra", (e as Error).message); /* la muestra se ve igual aunque no se pueda anotar */ }
   return nada();

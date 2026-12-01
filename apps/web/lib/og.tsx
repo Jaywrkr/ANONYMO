@@ -7,7 +7,7 @@ import { AREAS, type Agente } from "@anonymo/agentes";
 export const tamano = { width: 1200, height: 630 };
 export const tipo = "image/png";
 
-const fuente = (archivo: string) => readFileSync(join(process.cwd(), "../../node_modules/geist/dist/fonts", archivo));
+export const fuente = (archivo: string) => readFileSync(join(process.cwd(), "../../node_modules/geist/dist/fonts", archivo));
 
 function Ovalo({ a, d }: { a: Agente; d: number }) {
   const c = a.tono ?? AREAS[a.area];

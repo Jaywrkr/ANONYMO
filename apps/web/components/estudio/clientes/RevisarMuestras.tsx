@@ -46,7 +46,7 @@ export function RevisarMuestras({ porRevisar, aprobadas, quedanHoy, nombres, ver
           {pendientes.length ? `${pendientes.length} ${pendientes.length === 1 ? "muestra" : "muestras"} por revisar` : "Todo revisado"}
           <span className="font-normal text-white/70"> · {listas.length} {listas.length === 1 ? "aprobada" : "aprobadas"} para la tanda{quedanHoy ? ` · hoy se pueden mandar ${quedanHoy}` : ""}</span>
         </p>
-        {listas.length > 0 && <Link href="/estudio/clientes/tanda" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Mandar las aprobadas</Link>}
+        {listas.length > 0 && <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Mandar las aprobadas</Link>}
         <span className="w-full text-[12px] text-white/60">Van en el orden en que se mandarían: las mejores oportunidades primero. Abrirlas aquí no cuenta como visita del negocio.</span>
       </section>
 
@@ -68,7 +68,7 @@ export function RevisarMuestras({ porRevisar, aprobadas, quedanHoy, nombres, ver
         <section className="rounded-3xl bg-white p-8 text-center shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
           <p className="text-[20px] font-medium">{ver === "revisar" ? "No hay muestras por revisar." : "Todavía no aprobaron ninguna."}</p>
           <p className="mt-2 text-[14px] text-medio">{ver === "revisar" ? (listas.length ? "Las aprobadas ya esperan en la tanda." : "Cuando Imán encuentre negocios nuevos, sus muestras aparecen aquí.") : "Revisen las de «Por revisar» y apruébenlas para que entren a la tanda."}</p>
-          <Link href={ver === "revisar" && listas.length ? "/estudio/clientes/tanda" : "/estudio/clientes/nuevos"} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">
+          <Link href={ver === "revisar" && listas.length ? "/estudio/clientes/hoy?paso=enviar" : "/estudio/clientes/nuevos"} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">
             {ver === "revisar" && listas.length ? "Ir a la tanda" : "Ver los negocios nuevos"}
           </Link>
         </section>
@@ -120,7 +120,7 @@ function Tarjeta({ p, nombres, alCambiar, avisar }: { p: VistaProspecto; nombres
       {/* Como la verá en su celular: la muestra real, achicada. Tocarla la abre en grande. */}
       <a href={p.muestra} target="_blank" rel="noreferrer" aria-label={`Abrir en grande la muestra de ${p.nombreMuestra}`} className="group relative block bg-[#ece8e1] px-6 pt-5">
         <div className="relative mx-auto aspect-[390/700] w-full max-w-[250px] overflow-hidden rounded-t-[26px] bg-white shadow-[0_0_0_6px_#1a1816]">
-          <iframe key={`${p.plantilla}-${p.color}-${p.nombreMuestra}`} src={p.muestra} title={`Muestra de ${p.nombreMuestra}`} loading="lazy" tabIndex={-1}
+          <iframe key={`${p.plantilla}-${p.color}-${p.nombreMuestra}`} src={`${p.muestra}?previa=1`} title={`Muestra de ${p.nombreMuestra}`} loading="lazy" tabIndex={-1}
             className="pointer-events-none absolute left-0 top-0 h-[700px] w-[390px] origin-top-left border-0" style={{ transform: "scale(var(--k))", ["--k" as string]: "calc(250 / 390)" }}
             ref={(f) => { if (!f?.parentElement) return; const k = f.parentElement.clientWidth / 390; f.style.setProperty("--k", String(k)); }} />
         </div>

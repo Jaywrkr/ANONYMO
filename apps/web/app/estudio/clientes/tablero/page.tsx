@@ -62,7 +62,7 @@ function Tarjeta({ p, e }: { p: VistaProspecto; e: Etapa }) {
         {wa && (e === "nuevo"
           // Escribir por primera vez se hace desde la tanda: ahí se anota como «Contactado» y cuenta para el tope del día.
           // Primero se revisa su muestra (sistema/136); aprobada, va a la tanda.
-          ? <Link href={p.aprobada ? "/estudio/clientes/tanda" : "/estudio/clientes/muestras"} className="inline-flex min-h-11 items-center rounded-full bg-tinta px-3.5 text-[13px] font-medium text-white md:min-h-9">{p.aprobada ? "En la tanda →" : "Revisar →"}</Link>
+          ? <Link href={p.aprobada ? "/estudio/clientes/hoy?paso=enviar" : "/estudio/clientes/muestras"} className="inline-flex min-h-11 items-center rounded-full bg-tinta px-3.5 text-[13px] font-medium text-white md:min-h-9">{p.aprobada ? "En la tanda →" : "Revisar →"}</Link>
           : <a href={wa} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-3.5 text-[13px] font-medium text-black md:min-h-9">{texto}</a>)}
         {p.acepto && !p.proyecto && <a href={p.pedido} className="inline-flex min-h-11 items-center rounded-full bg-tinta px-3.5 text-[13px] font-medium text-white md:min-h-9">Crear el pedido</a>}
         <a href={p.muestra} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[13px] text-medio shadow-[inset_0_0_0_1px_var(--color-borde)] md:min-h-9">Muestra ↗</a>

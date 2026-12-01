@@ -127,6 +127,14 @@ export default async function ProyectoEstudio({ params, searchParams }: Props) {
       <Link href={`/estudio/cliente/${p.pedido.ficha ?? idFicha(p.pedido.cliente)}`} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-white px-4 text-[13px]">Ficha de {p.pedido.cliente} →</Link>
       <div className="hidden lg:block mt-4 max-w-3xl"><Camino m={m} p={p} /></div>
 
+      {/* Viene de su muestra (sistema/143): su web sale de ahí. Que se vea antes que el plan de los agentes. */}
+      {!p.papelera && p.pedido.descripcion?.includes("PARTE DE SU MUESTRA") && (
+        <div data-viene-de-muestra className="mt-6 flex flex-wrap items-center justify-between gap-4 bg-white p-5 shadow-[inset_0_0_0_1px_var(--color-borde)]">
+          <p className="text-[15px]">Este pedido viene de su muestra: su web sale de ahí, lista para editar y publicar.</p>
+          <Link href={`/estudio/${id}/web`} className="inline-flex min-h-11 items-center bg-tinta px-4 text-[13px] font-medium text-white">Ir a su web</Link>
+        </div>
+      )}
+
       {p.papelera && (
         <div role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#fde8e4] p-5">
           <p className="text-[15px] text-[#8a1c0c]">Está en la papelera desde {hace(p.papelera.fecha)}: no aparece ni trabaja.</p>

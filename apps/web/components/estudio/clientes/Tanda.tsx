@@ -18,21 +18,27 @@ async function patch(id: string, cuerpo: Record<string, unknown>) {
   return j.prospecto;
 }
 
-export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto[]; tope: number; clavePublica?: string }) {
+/** `enHoy` (sistema/144): dentro de la pantalla Hoy, lo que falta revisar se revisa en su paso y solo cuenta lo de hoy. */
+export function Tanda({ inicial, tope, clavePublica, enHoy }: { inicial: VistaProspecto[]; tope: number; clavePublica?: string; enHoy?: { porRevisar: number; alCambiar?: (p: VistaProspecto) => void } }) {
   const [lista, setLista] = useState(inicial);
   const [seguir] = useState(() => new Set(armarTanda(inicial, tope).seguimientos.map((p) => p.id)));
-  const [cola, setCola] = useState(() => { const t = armarTanda(inicial, tope); return [...t.seguimientos, ...t.propuestos].map((p) => p.id); });
+  const [cola, setCola] = useState(() => { const t = armarTanda(inicial, tope); // La prueba va primero (sistema/143): si Jay creó una, es lo que quiere ver ahora, antes que los recordatorios.
+    const pruebas = t.propuestos.filter((p) => p.prueba);
+    return [...pruebas, ...t.seguimientos, ...t.propuestos.filter((p) => !p.prueba)].map((p) => p.id); });
   const [guardando, setGuardando] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [verTodo, setVerTodo] = useState(false);
-  const { enviadosHoy, quedan, porAprobar } = useMemo(() => armarTanda(lista, tope), [lista, tope]);
+  const t0 = useMemo(() => armarTanda(lista, tope), [lista, tope]);
+  const { enviadosHoy, quedan } = t0;
+  const porAprobar = enHoy ? t0.porAprobar.slice(0, enHoy.porRevisar) : t0.porAprobar;
+  const revisarHref = enHoy ? "?paso=revisar" : "/estudio/clientes/muestras";
   const actual = lista.find((p) => p.id === cola[0]);
   const ocupado = !!guardando;
   const esSeguir = !!actual && seguir.has(actual.id);
   const enlace = esSeguir ? actual?.whatsappSeguimiento : actual?.whatsapp;
   const diasDesde = actual?.contactado ? Math.max(1, Math.round((Date.now() - Date.parse(actual.contactado)) / 86_400_000)) : 0;
 
-  const reemplazar = (p: VistaProspecto) => setLista((l) => l.map((x) => (x.id === p.id ? p : x)));
+  const reemplazar = (p: VistaProspecto) => { setLista((l) => l.map((x) => (x.id === p.id ? p : x))); enHoy?.alCambiar?.(p); };
   const siguiente = () => { setCola((c) => c.slice(1)); setVerTodo(false); };
 
   async function marcar(estado: "contactado" | "descartado" | "respondio", hecho: string) {
@@ -83,16 +89,16 @@ export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto
   const tecla = (k: string) => <kbd className="ml-2 hidden rounded border border-black/15 px-1.5 font-mono text-[11px] opacity-60 lg:inline">{k}</kbd>;
   return (
     <div className="mx-auto grid max-w-xl gap-4 pb-40">
-      <AhoraMismo inicial={inicial} />
+      {!enHoy && <AhoraMismo inicial={inicial} />}
       <div className="grid gap-2">
         <p className="text-[14px]"><span className="font-medium">{enviadosHoy} de {tope}</span> <span className="text-medio">enviados hoy{actual ? ` · quedan ${cola.length} en la tanda` : ""}</span></p>
         <div className="h-2.5 overflow-hidden rounded-full bg-[#d9d4cb]" aria-hidden><div className="h-full rounded-full bg-[#25d366] transition-all" style={{ width: `${Math.min(100, (enviadosHoy / tope) * 100)}%` }} /></div>
       </div>
-      <AvisosCelular clavePublica={clavePublica} compacto />
+      {!enHoy && <AvisosCelular clavePublica={clavePublica} compacto />}
 
       {/* Solo se mandan las muestras aprobadas (sistema/136): si faltan, se ve cuántas y a dónde ir. */}
       {porAprobar.length > 0 && !lleno && (
-        <Link href="/estudio/clientes/muestras" data-por-revisar className="flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-[#fff1d6] px-4 py-3 text-[14px] text-[#8a5a00]">
+        <Link href={revisarHref} data-por-revisar className="flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-[#fff1d6] px-4 py-3 text-[14px] text-[#8a5a00]">
           <span><span className="font-medium">{porAprobar.length} {porAprobar.length === 1 ? "muestra" : "muestras"} por revisar.</span> Solo se mandan las aprobadas.</span><span aria-hidden>→</span>
         </Link>
       )}
@@ -104,8 +110,8 @@ export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto
           <p className="text-[22px] font-medium">{lleno ? `Llegaste a los ${tope} de hoy.` : porAprobar.length ? "Falta revisar las muestras." : enviadosHoy ? "Tanda lista por hoy." : "No hay a quién escribir."}</p>
           <p className="mt-2 text-[14px] text-medio">{lleno ? "Mañana sigue: así WhatsApp no bloquea el número." : porAprobar.length ? "Revísenlas y apruébenlas: las aprobadas aparecen aquí para mandarlas." : enviadosHoy ? "Cuando alguien abra su muestra, aparece arriba y te suena el celular." : "Dile a Imán que busque más negocios."}</p>
           {!lleno && porAprobar.length
-            ? <Link href="/estudio/clientes/muestras" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Revisar muestras</Link>
-            : <Link href="/estudio/clientes/nuevos" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Volver a Clientes nuevos</Link>}
+            ? <Link href={revisarHref} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Revisar muestras</Link>
+            : !enHoy && <Link href="/estudio/clientes/nuevos" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">Volver a Clientes nuevos</Link>}
         </section>
       ) : (
         <article aria-label={`Negocio: ${actual.nombre}`} aria-busy={ocupado} className="grid gap-4 rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">

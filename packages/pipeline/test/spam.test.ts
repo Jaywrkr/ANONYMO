@@ -9,6 +9,12 @@ test("esSpam: los tres que llegaron a unmake.studio son spam", () => {
   assert.ok(esSpam({ nombre: "Bakar Berete", correo: "mapmybiz.mkt@gmail.com", mensaje: "Hey team unmake.studio,\n\nI'd love to discuss your online visibility!..." }));
 });
 
+test("esSpam: los que escriben en frío para vender (sistema/143)", () => {
+  assert.ok(esSpam({ nombre: "Persona Ficticia", correo: "ficticia@example.com", mensaje: "Hi,\n\nI took a quick look at unmake.studio and thought I'd reach out...." }));
+  assert.ok(esSpam({ nombre: "Tom", correo: "tom@agency.io", mensaje: "Hello, I came across your website and wanted to reach out. We offer affordable web design and app development." }));
+  assert.equal(esSpam({ nombre: "Laura", correo: "laura@gmail.com", mensaje: "Hi! I came across your website and loved the work. I need a website for my bakery in Quito, can we talk?" }), undefined);
+});
+
 test("esSpam: un pedido de verdad pasa", () => {
   assert.equal(esSpam({ nombre: "Gabriela Abril", correo: "gabriela@gmail.com", mensaje: "Hola, necesito una web para mi consultorio dental en Cuenca, con citas en línea." }), undefined);
   assert.equal(esSpam({ nombre: "Ana", correo: "ana@empresa.com", mensaje: "Hi! We need a new website for our coffee shop, can you send a quote?" }), undefined);

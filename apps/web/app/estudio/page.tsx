@@ -115,7 +115,7 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
         </div>
       </div>
 
-      {errorNube && <p role="alert" className="mt-6 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la nube: {errorNube}. Lo que ves puede no estar al día; recarga en un momento.</p>}
+      {errorNube && <p role="alert" className="mt-6 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]"><span title={errorNube}>La nube tardó en responder, así que lo que ves puede no estar al día. Recarga en un momento.</span></p>}
 
       {proyectos.length === 0 && solicitudes.length === 0 ? (
         <section className="mt-10 rounded-[22px] bg-white p-8 shadow-[0_0_0_1px_rgba(26,24,22,.05)] md:p-12">

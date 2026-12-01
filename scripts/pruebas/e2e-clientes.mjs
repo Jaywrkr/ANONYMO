@@ -49,11 +49,12 @@ try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
 
   await p.click("aside nav >> a:has-text('Clientes')");
-  await p.waitForURL(/estudio\/clientes$/);
-  exigir(await p.locator("h1", { hasText: "Clientes." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "Clientes abre la cartera desde la barra");
-  await p.click("nav[aria-label='Partes de clientes'] >> text=Nuevos · Imán");
+  // Desde sistema/144, Clientes abre en «Hoy»: lo que toca, en orden.
+  await p.waitForURL(/estudio\/clientes\/hoy/);
+  exigir(await p.locator("h1", { hasText: "Hoy." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "Clientes abre en Hoy desde la barra");
+  await p.click("nav[aria-label='Partes de clientes'] >> text=Lista de Imán");
   await p.waitForURL(/estudio\/clientes\/nuevos$/);
-  exigir(await p.locator("h1", { hasText: "Clientes nuevos." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "el escritorio de Imán abre desde la barra");
+  exigir(await p.locator("h1", { hasText: "Lista de Imán." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "el escritorio de Imán abre desde la barra");
   exigir(!(await p.locator("text=Falta la clave de Google Maps").count()), "con clave no avisa que falta");
   await p.waitForSelector("button:has-text('Que Imán busque')");
   await p.click("button[aria-pressed=true]:has-text('Legal y contable')");
@@ -79,7 +80,7 @@ try {
 
   const tarjeta = p.locator("li:has-text('Sonrisa Sin Web')");
   const wa = await tarjeta.locator("a:has-text('WhatsApp')").getAttribute("href");
-  exigir(wa?.startsWith("https://wa.me/593990000003?text=") && decodeURIComponent(wa).includes("no tienen página web") && decodeURIComponent(wa).includes("Jay Jaramillo · Unmake"), "el WhatsApp va al celular con el mensaje y la firma de la casa");
+  exigir(wa?.startsWith("https://wa.me/593990000003?text=") && decodeURIComponent(wa).includes("todavía no tienen web") && decodeURIComponent(wa).includes("Jay Jaramillo · Unmake"), "el WhatsApp va al celular con el mensaje y la firma de la casa");
   await ctx.route("https://wa.me/**", (r) => r.fulfill({ status: 200, body: "whatsapp falso" }));
   const [ventana] = await Promise.all([ctx.waitForEvent("page"), tarjeta.locator("a:has-text('WhatsApp')").click()]);
   await ventana.close();
@@ -88,19 +89,19 @@ try {
 
   await tarjeta.locator("button:has-text('Más')").click();
   await tarjeta.locator("textarea").nth(1).fill("Atiende sábados. Quiere agendar en línea.");
-  await tarjeta.locator("button:has-text('Guardar notas')").click();
+  await tarjeta.locator("button:has-text('Guardar cambios')").click();
   exigir(await tarjeta.locator("[role=status]:has-text('Guardando las notas')").isVisible({ timeout: 2000 }).catch(() => false) || await tarjeta.locator("[role=status]:has-text('Notas guardadas')").isVisible(), "al guardar dice que está guardando");
   await tarjeta.locator("[role=status]:has-text('Notas guardadas')").waitFor({ timeout: 15000 });
   const textoMensaje = tarjeta.locator("textarea").first();
   await textoMensaje.fill("Hola, mensaje escrito a mano.\n\nJay");
-  await tarjeta.locator("button:has-text('Guardar mensaje')").click();
+  await tarjeta.locator("button:has-text('Guardar cambios')").click();
   await tarjeta.locator("[role=status]:has-text('Mensaje guardado')").waitFor({ timeout: 15000 });
 
   await p.reload();
   await p.waitForSelector("ul[aria-label=Negocios] > li");
   // Revisar las muestras antes de mandarlas (sistema/136): solo lo aprobado entra a la tanda.
   exigir(await p.locator("li:has-text('Dental Enlace Roto') >> text=Muestra por revisar").isVisible(), "en la lista se ve que su muestra falta revisar");
-  await p.click("nav[aria-label='Partes de clientes'] >> text=Revisar muestras");
+  await p.click("nav[aria-label='Partes de clientes'] >> text=Muestras");
   await p.waitForURL(/clientes\/muestras$/);
   const porRevisar = await p.locator("[data-muestra-revisar] p.text-\\[16px\\]").allInnerTexts();
   exigir(porRevisar.length >= 2 && !porRevisar.some((n) => /Sonrisa/.test(n)) && !porRevisar.some((n) => /Vieja/.test(n)), `muestra las de la próxima tanda, sin las ya escritas ni las sin teléfono (${porRevisar.join(", ")})`);
@@ -177,7 +178,11 @@ try {
 
   // Fase 2 del mapa (sistema/70): el pedido crea el proyecto unido a la ficha y al prospecto, y se vuelve por los dos lados.
   await p.click("button:has-text('Que Atlas arme el plan')");
-  await p.waitForURL(/estudio\/sonrisa-sin-web(\?|$)/, { timeout: 120000 });
+  await p.waitForURL(/estudio\/sonrisa-sin-web(\/web)?(\?|$)/, { timeout: 120000 });
+  // Desde sistema/143, si viene de su muestra va directo a «Su web»; el proyecto lo dice arriba.
+  exigir(new URL(p.url()).pathname === "/estudio/sonrisa-sin-web/web", "al crear el pedido desde su muestra lleva directo a su web");
+  await p.goto(`${B}/estudio/sonrisa-sin-web`);
+  exigir(await p.locator("[data-viene-de-muestra] a:has-text('Ir a su web')").waitFor({ timeout: 15000 }).then(() => true, () => false), "y el proyecto avisa que su web sale de la muestra");
   const enlaceFicha = p.locator("a:has-text('Ficha de Sonrisa Sin Web')");
   exigir(await enlaceFicha.waitFor({ timeout: 15000 }).then(() => true, () => false), "el proyecto tiene el enlace a la ficha del cliente");
   await enlaceFicha.click();

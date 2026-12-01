@@ -10,14 +10,15 @@ const normal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLower
 
 const FIJOS: Destino[] = [
   { grupo: "Acciones", titulo: "Nuevo pedido", detalle: "Cuéntale a Atlas", href: "/estudio/nuevo" },
-  { grupo: "Acciones", titulo: "Empezar la tanda de hoy", detalle: "WhatsApp a negocios nuevos", href: "/estudio/clientes/tanda" },
+  { grupo: "Acciones", titulo: "Empezar la tanda de hoy", detalle: "WhatsApp a negocios nuevos", href: "/estudio/clientes/hoy?paso=enviar" },
   { grupo: "Acciones", titulo: "Buscar más negocios", detalle: "Imán en Google Maps", href: "/estudio/clientes/nuevos" },
   { grupo: "Acciones", titulo: "Pedir un guion", detalle: "Faro, antes de grabar", href: "/estudio/video#guiones" },
   { grupo: "Acciones", titulo: "Armar un mes de contenido", detalle: "Faro, en series", href: "/estudio/contenido" },
   { grupo: "Acciones", titulo: "Subir un video", detalle: "Corte lo edita", href: "/estudio/video#subir" },
   { grupo: "Acciones", titulo: "Hablar con Atlas", evento: "anonymo:atlas" },
   { grupo: "Pantallas", titulo: "Inicio", href: "/estudio" },
-  { grupo: "Pantallas", titulo: "Clientes", detalle: "La cartera", href: "/estudio/clientes" },
+  { grupo: "Pantallas", titulo: "Clientes · Hoy", detalle: "Lo que te toca, en orden", href: "/estudio/clientes/hoy" },
+  { grupo: "Pantallas", titulo: "Cartera de clientes", detalle: "Cada cliente con lo suyo", href: "/estudio/clientes" },
   { grupo: "Pantallas", titulo: "Clientes nuevos", detalle: "Imán", href: "/estudio/clientes/nuevos" },
   { grupo: "Pantallas", titulo: "Video", href: "/estudio/video" },
   { grupo: "Pantallas", titulo: "Contenido", detalle: "El calendario del mes", href: "/estudio/contenido" },

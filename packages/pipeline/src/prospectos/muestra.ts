@@ -317,8 +317,9 @@ export function tocaSeguimiento(p: Prospecto, ahora = new Date()) {
 
 /** El recordatorio: corto, sin presión, con la muestra y la propuesta. */
 export function mensajeSeguimiento(p: Pick<Prospecto, "nombre" | "alias" | "muestra">, firma: string, muestra: string, propuesta: string) {
-  const vio = p.muestra?.vistas ? "Vi que alcanzaron a abrir la idea de web que les preparé." : `Hace unos días les mandé una idea de web para ${nombreDe(p)}: ${muestra}`;
-  return `Hola de nuevo. ${vio} Si les interesa, aquí está la propuesta con precio, plazos y lo que incluye: ${propuesta}\n\nSi no es el momento, no hay problema. ¡Gracias!\n\n${firma}`;
+  // Corto (sistema/145): si la vio, se le recuerda que existe; si no, el enlace otra vez. La propuesta, para quien ya está pensando.
+  const vio = p.muestra?.vistas ? `Vi que alcanzaron a abrir la idea de web para ${nombreDe(p)}.` : `Hace unos días les mandé una idea de web para ${nombreDe(p)}: ${muestra}`;
+  return `Hola de nuevo. ${vio} Si les interesa, aquí está el precio y lo que incluye: ${propuesta}\n\nSi no es el momento, no hay problema.\n\n${firma}`;
 }
 
 // Fotos del negocio (sistema/82): las sube el propio negocio desde su muestra, y la muestra se rehace con ellas.
@@ -351,6 +352,15 @@ export function mensajeCobro(nombre: string, firma: string, total: number, conIv
   return `¡Gracias por aceptar la propuesta! Para empezar la web de ${nombre}, el primer pago es USD ${mitad}${conIva ? " + IVA" : ""} (50 %). ¿Te paso los datos para la transferencia?\n\n${firma}`;
 }
 
+/**
+ * El mensaje para cobrar a quien tocó «La quiero» y todavía no aceptó la propuesta (sistema/144). Pago directo por
+ * transferencia: 50 % para empezar y 50 % al entregar. Lo manda Luna; la propuesta va para que vea qué incluye.
+ */
+export function mensajePago(nombre: string, firma: string, total: number, conIva: boolean, propuesta: string) {
+  const mitad = Math.round(total / 2);
+  return `¡Hola! Qué bueno que te gustó la web de ${nombre}. Te cuento cómo seguimos: el valor es USD ${total}${conIva ? " + IVA" : ""} y se paga por transferencia, la mitad (USD ${mitad}) para empezar y la otra mitad al entregarla. Aquí ves todo lo que incluye: ${propuesta}\n\n¿Te paso los datos para la transferencia?\n\n${firma}`;
+}
+
 /** Cómo le va a cada plantilla (sistema/81): de las muestras enviadas, cuántas se abrieron, pidieron la web y aceptaron. */
 export function resultadosPlantillas(prospectos: Prospecto[]) {
   const fila = () => ({ enviadas: 0, abiertas: 0, quieren: 0, aceptaron: 0 });
@@ -364,6 +374,20 @@ export function resultadosPlantillas(prospectos: Prospecto[]) {
     if (p.propuesta?.acepto) f.aceptaron++;
   }
   return r;
+}
+
+/** Cómo le va a cada versión del primer mensaje (sistema/145). Los enviados antes de anotar la versión van como «v1». */
+export function resultadosMensaje(prospectos: Prospecto[]) {
+  const r: Record<string, { enviadas: number; abiertas: number; quieren: number; aceptaron: number }> = {};
+  for (const p of prospectos) {
+    if (!contactadoEn(p) || p.prueba) continue;
+    const f = (r[p.versionMensaje ?? "v1"] ??= { enviadas: 0, abiertas: 0, quieren: 0, aceptaron: 0 });
+    f.enviadas++;
+    if (p.muestra?.vistas) f.abiertas++;
+    if (p.muestra?.quiere) f.quieren++;
+    if (p.propuesta?.acepto) f.aceptaron++;
+  }
+  return Object.entries(r).sort(([a], [b]) => b.localeCompare(a));
 }
 
 /** Abrió su propuesta o tocó «Aceptar». Devuelve si hay que avisar. */

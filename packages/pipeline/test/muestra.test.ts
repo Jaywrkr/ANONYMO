@@ -37,6 +37,15 @@ test("la muestra usa lo que el negocio dice de sí mismo y completa con ejemplos
   assert.deepEqual(con.servicios.slice(0, 2), ["Ortodoncia", "Implantes"], "sin «Inicio» ni «Contacto»");
 });
 
+test("el primer mensaje es corto, empieza por su nombre y termina en una pregunta fácil (sistema/145)", () => {
+  const m = mensajeInicial(base(), "Jay · Unmake", new Date(), "https://estudio.anonymo.ec/m/clinica-x");
+  const sinEnlaces = m.replace(/https?:\/\/\S+/g, "").split("\n\nJay")[0]!;
+  assert.ok(sinEnlaces.length < 300, `sin enlaces ni firma tiene ${sinEnlaces.length} letras`);
+  assert.match(m.split(" ").slice(0, 6).join(" "), /¿hablo con/);
+  assert.match(m, /¿Qué les parece\?/);
+  assert.equal((m.match(/\/m\//g) ?? []).length, 1, "un solo enlace a la muestra");
+});
+
 test("el primer mensaje lleva el enlace a la muestra", () => {
   const m = mensajeInicial(base(), "Jay · Unmake", new Date(), "https://estudio.anonymo.ec/m/clinica-x");
   assert.match(m, /sin compromiso: https:\/\/estudio\.anonymo\.ec\/m\/clinica-x/);
@@ -76,6 +85,6 @@ test("solo se aceptan suscripciones https (http local solo en el estudio de prue
 
 test("con muestra, el primer mensaje lleva debajo de la firma el enlace a quién escribe (sistema/90)", () => {
   const m = mensajeInicial(base(), "Jay Jaramillo · Unmake", new Date(), "https://estudio.anonymo.ec/m/clinica-x");
-  assert.ok(m.endsWith("Jay Jaramillo · Unmake\nQuién soy y qué he hecho: https://estudio.anonymo.ec/jay"));
+  assert.ok(m.endsWith("Jay Jaramillo · Unmake\nQuién soy: https://estudio.anonymo.ec/jay"));
   assert.ok(mensajeInicial(base(), "Jay").endsWith("Jay"), "sin muestra no hay enlace");
 });

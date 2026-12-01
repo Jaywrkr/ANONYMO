@@ -91,7 +91,7 @@ export default async function Biblioteca({ searchParams }: { searchParams: Promi
         </>
       )}
 
-      {errorNube && <p role="alert" className="mt-6 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la nube: {errorNube}. Recarga en un momento.</p>}
+      {errorNube && <p role="alert" className="mt-6 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]"><span title={errorNube}>La nube tardó en responder. Recarga en un momento.</span></p>}
 
       {q ? (
         <section aria-label="Resultados" className="mt-8">

@@ -23,6 +23,10 @@ export function esSpam(s: Pick<Solicitud, "nombre" | "correo" | "mensaje">): str
   if (vende) return "vende posicionamiento, tráfico o listados";
   if (/(hello|hi|hey)( team)? (https?:\/\/)?(www\.)?unmake\.studio/.test(t)) return "saluda a la web, no a una persona";
   if ((s.mensaje.match(/https?:\/\//g) ?? []).length >= 3) return "trae muchos enlaces";
+  // Los que escriben «en frío» (sistema/143): miraron la web y «quieren conectar» para vender algo. Un cliente pide; no «se acerca».
+  const frio = /(took a (quick )?look at|came across|stumbled (up)?on|was (browsing|checking out|looking at)|i (just )?(noticed|visited|reviewed)) (your|the)? ?(web ?site|site|page|unmake)|thought i'?d (reach out|drop you|send you|get in touch)|(wanted|decided) to reach out|reaching out (because|to)|quick question about your (web ?site|site)/.test(t);
+  const ofrece = /\b(web ?design|redesign|app development|mobile app|outsourc\w*|white.?label|virtual assistant|explainer video|animated video|lead|leads|clients for you|more customers|appointments? for you|reply (with )?(yes|interested)|unsubscribe|opt.?out|free (audit|mockup|consultation|quote)|affordable|pricing plans?)\b/.test(t);
+  if (frio && (ofrece || /unmake\.studio/.test(t))) return "escribe en frío para vender algo";
   return undefined;
 }
 

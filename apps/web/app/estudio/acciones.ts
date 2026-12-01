@@ -302,7 +302,8 @@ export async function accionNuevoProyecto(f: FormData) {
     if (prospecto) {
       await cambiarProspectos((l) => { const x = l.prospectos[prospecto]; if (x) cambioProspecto(x, { estado: "cliente", proyecto: id }, yo); }).catch((e) => console.error("[pedido] no se pudo unir el prospecto:", (e as Error).message));
     }
-    destino = `/estudio/${id}`;
+    // Si viene de su muestra (sistema/143), su web ya existe: se va directo a «Su web», no al plan de los agentes.
+    destino = prospecto && texto.includes("PARTE DE SU MUESTRA") ? `/estudio/${id}/web` : `/estudio/${id}`;
   } catch (e) {
     // Lo que escribió vuelve a la caja: no se pierde por un error.
     // Lo que escribió y para quién vuelven al formulario: no se pierde nada por un error.

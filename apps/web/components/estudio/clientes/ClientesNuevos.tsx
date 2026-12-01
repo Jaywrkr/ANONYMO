@@ -1,7 +1,7 @@
 "use client";
 
 // El escritorio de Imán (sistema/66): buscar, revisar webs, filtrar, escribir por WhatsApp y llevar el seguimiento.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { achicar } from "@/lib/achicar";
 import Link from "next/link";
 import { Espera } from "@/components/estudio/video/Espera";
@@ -9,6 +9,7 @@ import type { VistaLista, VistaProspecto } from "@/lib/clientes";
 import { armarTanda, diaCuenca } from "@/lib/tanda";
 import { AhoraMismo } from "./AhoraMismo";
 import { NegocioPrueba } from "./NegocioPrueba";
+import { DetalleProspecto } from "./DetalleProspecto";
 import { AvisosCelular } from "./AvisosCelular";
 
 const ESTADOS: [VistaProspecto["estado"], string][] = [
@@ -56,7 +57,7 @@ async function pedir<T>(url: string, metodo: string, cuerpo?: unknown): Promise<
 /** Las 16 plantillas por su nombre (sistema/136; antes solo estaban las 5 primeras). Las manda el servidor en la lista. */
 let NOMBRE_PLANTILLA: Record<string, string> = {};
 
-export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clavePublica }: { inicial: VistaLista; hayClave: boolean; grupos: Grupo[]; ciudades: string[]; tope: number; clavePublica?: string }) {
+export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clavePublica, buscar: buscarInicial = "" }: { inicial: VistaLista; hayClave: boolean; grupos: Grupo[]; ciudades: string[]; tope: number; clavePublica?: string; buscar?: string }) {
   NOMBRE_PLANTILLA = Object.fromEntries(inicial.plantillas);
   const [listo, setListo] = useState(false);
   const [lista, setLista] = useState(inicial.prospectos);
@@ -76,7 +77,8 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
   const [mas, setMas] = useState(false);
   const [trabajo, setTrabajo] = useState<Trabajo | null>(null);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
-  const [filtro, setFiltro] = useState({ web: "todas", estado: inicial.prospectos.length ? "tanda" : "activos", minimo: 0, celular: false, texto: "" });
+  // Con ?q= (sistema/144, desde Hoy) llega buscando ese negocio entre todos.
+  const [filtro, setFiltro] = useState({ web: "todas", estado: buscarInicial ? "todos" : inicial.prospectos.length ? "tanda" : "activos", minimo: 0, celular: false, texto: buscarInicial });
   // Hasta que la página está lista, los botones no responden: nunca un clic sin respuesta.
   useEffect(() => setListo(true), []);
 
@@ -193,6 +195,12 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
   const tanda = useMemo(() => new Set([...propuestos, ...porAprobar.slice(0, Math.max(0, quedan - propuestos.length))].map((p) => p.id)), [propuestos, porAprobar, quedan]);
   const diaDe = diaCuenca;
 
+  const peso = (p: VistaProspecto) =>
+    p.estado === "descartado" ? 9
+      : p.acepto || p.quiere ? 0
+      : p.estado === "respondio" || p.estado === "reunion" ? 1
+      : p.estado === "cliente" ? 2
+      : p.estado === "contactado" ? 3 : 4;
   const vista = useMemo(() => lista
     .filter((p) => {
       if (filtro.web === "sin" && p.tipoWeb !== "sin") return false;
@@ -207,7 +215,8 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
       if (filtro.texto && !`${p.nombre} ${p.rubro} ${p.direccion}`.toLowerCase().includes(filtro.texto.toLowerCase())) return false;
       return true;
     })
-    .sort((a, b) => b.puntaje - a.puntaje || (b.resenas ?? 0) - (a.resenas ?? 0)), [lista, filtro, tanda, hoy]);
+    // Primero lo que ya se mueve (sistema/143): quien quiere su web o respondió, los clientes, lo enviado; después el resto por puntaje.
+    .sort((a, b) => peso(a) - peso(b) || b.puntaje - a.puntaje || (b.resenas ?? 0) - (a.resenas ?? 0)), [lista, filtro, tanda, hoy]);
 
   const cuenta = {
     total: lista.length,
@@ -243,7 +252,7 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
       {lista.length > 0 && (
         <section aria-label="La tanda de hoy" className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-tinta p-4 text-white md:p-5">
           {quedan > 0 && propuestos.length > 0 ? (
-            <Link href="/estudio/clientes/tanda" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#25d366] px-6 text-[15px] font-medium text-black">Empezar la tanda ({enviadosHoy} de {tope})</Link>
+            <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#25d366] px-6 text-[15px] font-medium text-black">Empezar la tanda ({enviadosHoy} de {tope})</Link>
           ) : quedan && porAprobar.length ? (
             <Link href="/estudio/clientes/muestras" className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-tinta">Revisar {porAprobar.length} {porAprobar.length === 1 ? "muestra" : "muestras"}</Link>
           ) : <span className="text-[15px] font-medium">{quedan ? "No hay a quién escribir hoy" : `Tanda hecha: ${enviadosHoy} de ${tope}`}</span>}
@@ -383,17 +392,7 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
   const [abierta, setAbierta] = useState(false);
   const [guardando, setGuardando] = useState("");
   const [resultado, setResultado] = useState<{ ok: boolean; texto: string } | null>(null);
-  const [mensaje, setMensaje] = useState(p.mensaje);
-  const [notas, setNotas] = useState(p.notas);
-  const [tinte, setTinte] = useState(p.color);
-  useEffect(() => setTinte(p.color), [p.color]);
-  const [alias, setAlias] = useState(p.nombreMuestra);
-  useEffect(() => setAlias(p.nombreMuestra), [p.nombreMuestra]);
-  const [monto, setMonto] = useState(String(p.precio));
-  useEffect(() => setMonto(String(p.precio)), [p.precio]);
   const [copiado, setCopiado] = useState(false);
-  useEffect(() => setMensaje(p.mensaje), [p.mensaje]);
-  useEffect(() => setNotas(p.notas), [p.notas]);
 
   async function cambiar(cuerpo: Record<string, unknown>, texto: string, hecho: string) {
     setGuardando(texto);
@@ -412,7 +411,6 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
   }
 
   // El estudio le pone fotos a su muestra (sistema/87): no cuenta como que el negocio las subió.
-  const entradaFotos = useRef<HTMLInputElement>(null);
   async function ponerFotos(lista: FileList | null) {
     const archivos = Array.from(lista ?? []).filter((a) => a.type.startsWith("image/")).slice(0, 3);
     if (!archivos.length) return;
@@ -432,7 +430,6 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
       setResultado({ ok: false, texto: (e as Error).message });
     } finally {
       setGuardando("");
-      if (entradaFotos.current) entradaFotos.current.value = "";
     }
   }
 
@@ -474,7 +471,7 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
                 {p.prueba && <span data-prueba className="rounded-md bg-[#1a1816] px-2 py-0.5 text-[11px] font-medium text-white">Prueba</span>}
                 {p.estado === "nuevo" && (p.aprobada
                   ? <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Muestra aprobada</span>
-                  : <Link href="/estudio/clientes/muestras" className="rounded-md bg-[#fff1d6] px-2 py-0.5 text-[11px] text-[#8a5a00]">Muestra por revisar</Link>)}
+                  : <Link href="/estudio/clientes/hoy?paso=revisar" className="rounded-md bg-[#fff1d6] px-2 py-0.5 text-[11px] text-[#8a5a00]">Muestra por revisar</Link>)}
                 {p.acepto ? <span className="rounded-md bg-[#17714a] px-2 py-0.5 text-[11px] text-white">Aceptó la propuesta</span>
                   : p.quiere ? <span className="rounded-md bg-[#ff4d2e] px-2 py-0.5 text-[11px] text-white">Quiere su web</span>
                   : p.vistas > 0 && <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Vio su muestra {p.vistas === 1 ? "1 vez" : `${p.vistas} veces`}</span>}
@@ -519,109 +516,15 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
       )}
 
       {abierta && (
-        <div className="mt-4 grid gap-3 border-t border-borde pt-4">
-          <div className="flex flex-wrap gap-2">
-            {p.proyecto ? <Link href={p.proyecto} className={botonChico}>Ver el proyecto →</Link> : <Link href={p.pedido} className={botonChico}>Convertir en pedido →</Link>}
-            {p.ficha && <Link href={p.ficha} className={botonChico}>Ficha del cliente</Link>}
-            <button type="button" onClick={copiar} disabled={ocupado} className={botonChico}>{copiado ? "Copiado ✓" : "Copiar mensaje"}</button>
-            {p.web && <a href={p.web} target="_blank" rel="noreferrer" className={botonChico}>Su web</a>}
-            {p.prueba && alBorrar && <button type="button" disabled={ocupado} onClick={async () => {
-              setGuardando("Borrando la prueba"); setResultado(null);
-              const r = await fetch("/estudio/clientes/prueba", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: p.id }) }).catch(() => undefined);
-              const j = (await r?.json().catch(() => ({}))) as { prospectos?: VistaProspecto[]; error?: string } | undefined;
-              setGuardando("");
-              if (r?.ok && j?.prospectos) alBorrar(j.prospectos);
-              else setResultado({ ok: false, texto: j?.error ?? "No se pudo borrar. Vuelve a intentarlo." });
-            }} className={`${botonChico} text-[#a33a0b]`}>{guardando === "Borrando la prueba" ? "Borrando…" : "Borrar esta prueba"}</button>}
-            {p.mapa && <a href={p.mapa} target="_blank" rel="noreferrer" className={botonChico}>Mapa</a>}
-          </div>
-          {/* La plantilla de su muestra (sistema/79): se cambia aquí y la muestra se ve distinta al instante. */}
-          <label className="flex flex-wrap items-center gap-2 text-[13px]">
-            <span className="text-suave">Plantilla de su muestra</span>
-            <select value={p.plantilla} disabled={ocupado} aria-label="Plantilla"
-              onChange={(e) => void cambiar({ plantilla: e.target.value }, "Cambiando la plantilla", `Su muestra ahora es «${NOMBRE_PLANTILLA[e.target.value] ?? e.target.value}».`)}
-              className={selector}>
-              <optgroup label="De su rubro">{p.opciones.map((v) => <option key={v} value={v}>{NOMBRE_PLANTILLA[v]}</option>)}</optgroup>
-              <optgroup label="Otras">{Object.keys(NOMBRE_PLANTILLA).filter((v) => !(p.opciones as string[]).includes(v)).map((v) => <option key={v} value={v}>{NOMBRE_PLANTILLA[v]}</option>)}</optgroup>
-            </select>
-            {!p.plantillaElegida && <span className="text-[12px] text-suave">(salió sola; puedes cambiarla)</span>}
-            <Link href="/estudio/clientes/plantillas" className="text-[12px] text-medio underline underline-offset-4">Ver las plantillas</Link>
-          </label>
-          {/* La propuesta (sistema/80): precio y «Aceptar». Va sola en el recordatorio; aquí para mandarla antes si preguntan el precio. */}
-          {/* Sus colores (sistema/85): se respeta el color del negocio; si no se sabe, va el de su rubro. */}
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <label htmlFor={`color-${p.id}`} className="text-suave">Color de su marca</label>
-            <input id={`color-${p.id}`} type="color" value={tinte} disabled={ocupado} onChange={(e) => setTinte(e.target.value.toUpperCase())} className="h-10 w-12 cursor-pointer rounded-lg bg-transparent" />
-            <span className="font-mono text-[12px] text-medio">{tinte}</span>
-            <button type="button" disabled={ocupado || tinte === p.color} onClick={() => void cambiar({ color: tinte }, "Guardando el color", `Su muestra ahora usa ${tinte}.`)} className={botonChico}>Guardar color</button>
-            {p.colorOrigen === "mano" && <button type="button" disabled={ocupado} onClick={() => void cambiar({ color: null }, "Volviendo al color que sale solo", "Vuelve el color que sale solo.")} className="text-[12px] text-medio underline underline-offset-4">Usar el que sale solo</button>}
-            <span className="w-full text-[12px] text-suave">{p.colorOrigen === "cliente" ? "Lo eligió el negocio en su muestra." : p.colorOrigen === "mano" ? "Puesto a mano." : p.colorOrigen === "web" ? "Lo sacamos de su web." : "No sabemos su color: la muestra va en blanco y negro y el negocio puede elegir el suyo. Si lo ves en su Instagram o su letrero, ponlo aquí."}</span>
-          </div>
-          {/* Cómo se le llama (sistema/83): el nombre de Google suele venir largo; aquí va el corto, y se puede corregir. */}
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <label htmlFor={`alias-${p.id}`} className="text-suave">Nombre en su muestra</label>
-            <input id={`alias-${p.id}`} value={alias} maxLength={60} disabled={ocupado} onChange={(e) => setAlias(e.target.value)}
-              className="min-h-10 min-w-0 flex-1 rounded-full bg-hueso/70 px-4 text-[14px] outline-none focus:bg-white focus:shadow-[inset_0_0_0_1px_var(--color-borde)]" />
-            <button type="button" disabled={ocupado || alias.trim().length < 3 || alias.trim() === p.nombreMuestra} onClick={() => void cambiar({ alias }, "Guardando el nombre", `En su muestra y en los mensajes ahora es «${alias.trim()}».`)} className={botonChico}>Guardar nombre</button>
-            {p.alias && <button type="button" disabled={ocupado} onClick={() => void cambiar({ alias: "" }, "Volviendo al nombre que sale solo", "Vuelve el nombre corto que sale solo.")} className="text-[12px] text-medio underline underline-offset-4">Usar el que sale solo</button>}
-            <span className="w-full text-[12px] text-suave">Así se le nombra en la muestra, la propuesta y los mensajes. Si editaste el mensaje a mano, cámbialo ahí también.</span>
-          </div>
-          {/* Su precio (sistema/82): se cambia antes de mandar la propuesta; la muestra, la propuesta y el cobro lo usan. */}
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <label htmlFor={`precio-${p.id}`} className="text-suave">Precio de su web</label>
-            <span className="inline-flex min-h-10 items-center rounded-full bg-hueso/70 pl-3 text-medio">USD
-              <input id={`precio-${p.id}`} inputMode="numeric" value={monto} disabled={ocupado} onChange={(e) => setMonto(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                className="w-16 bg-transparent px-2 text-[14px] text-tinta outline-none" aria-describedby={`precio-ayuda-${p.id}`} />
-            </span>
-            <span className="text-suave">+ IVA</span>
-            <button type="button" disabled={ocupado || !monto || Number(monto) === p.precio} onClick={() => void cambiar({ precio: Number(monto) }, "Guardando el precio", `Su propuesta ahora dice USD ${Number(monto)} + IVA.`)} className={botonChico}>Guardar precio</button>
-            {p.precioPropio && <button type="button" disabled={ocupado} onClick={() => void cambiar({ precio: null }, "Volviendo al precio normal", `Su propuesta vuelve a USD ${p.precioOferta} + IVA.`)} className="text-[12px] text-medio underline underline-offset-4">Volver a USD {p.precioOferta}</button>}
-            <span id={`precio-ayuda-${p.id}`} className="w-full text-[12px] text-suave">{p.precioPropio ? "Precio puesto a mano." : "Es el precio normal."} Cambia en su muestra, su propuesta y el mensaje de cobro.{p.acepto ? " Ojo: ya aceptó la propuesta con el precio que vio." : ""}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]" data-fotos>
-            <span className="w-full text-[12px] text-suave">Fotos de su muestra</span>
-            <input ref={entradaFotos} type="file" accept="image/*" multiple hidden aria-label={`Fotos para ${p.nombreMuestra}`} onChange={(e) => void ponerFotos(e.target.files)} />
-            <button type="button" disabled={ocupado} onClick={() => entradaFotos.current?.click()} className={botonChico}>{p.fotos ? "Cambiar las fotos" : "Ponerle fotos"}</button>
-            {p.fotos > 0 && (
-              <>
-                <span>{p.fotosEstudio ? "Le pusimos" : "Subió"} {p.fotos === 1 ? "1 foto" : `${p.fotos} fotos`}.</span>
-                <a href={p.muestra} target="_blank" rel="noreferrer" className="underline underline-offset-4">Verlas ↗</a>
-                <button type="button" disabled={ocupado} onClick={() => void cambiar({ quitarFotos: true }, "Quitando las fotos", "Su muestra vuelve a verse sin fotos.")} className="text-[12px] text-[#a33a0b] underline underline-offset-4">Quitarlas de la muestra</button>
-              </>
-            )}
-            <span className="w-full text-[12px] text-suave">Hasta 3, de su local, su trabajo o su logo (por ejemplo de su Instagram). La primera es la principal. Solo fotos del negocio.</span>
-          </div>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-            <a href={p.propuesta} target="_blank" rel="noreferrer" className="underline underline-offset-4">Su propuesta ↗</a>
-            <span className="text-[12px] text-suave">{p.vistasPropuesta ? `La abrió ${p.vistasPropuesta === 1 ? "1 vez" : `${p.vistasPropuesta} veces`}` : "Todavía no la abre"}{p.seguimiento ? " · recordatorio enviado" : p.tocaSeguimiento ? " · le toca el recordatorio (en la tanda)" : ""}</span>
-          </p>
-          <label className="grid gap-1.5">
-            <span className="text-[12px] text-suave">Mensaje{p.mensajePropio ? " · escrito a mano" : " · lo arma Imán"}</span>
-            <textarea rows={6} value={mensaje} onChange={(e) => setMensaje(e.target.value)} disabled={ocupado} className="rounded-xl bg-hueso/60 p-3 text-[14px] outline-none focus:bg-white focus:shadow-[inset_0_0_0_1px_var(--color-borde)]" />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={ocupado || mensaje === p.mensaje} onClick={() => void cambiar({ mensaje }, "Guardando el mensaje", "Mensaje guardado.")} className={botonChico}>Guardar mensaje</button>
-            {p.mensajePropio && <button type="button" disabled={ocupado} onClick={() => void cambiar({ mensaje: null }, "Volviendo al mensaje de Imán", "Volvió al mensaje de Imán.")} className={botonChico}>Volver al de Imán</button>}
-          </div>
-          <label className="grid gap-1.5">
-            <span className="text-[12px] text-suave">Notas</span>
-            <textarea rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} disabled={ocupado} className="rounded-xl bg-hueso/60 p-3 text-[14px] outline-none focus:bg-white focus:shadow-[inset_0_0_0_1px_var(--color-borde)]" />
-          </label>
-          <div>
-            <button type="button" disabled={ocupado || notas === p.notas} onClick={() => void cambiar({ notas }, "Guardando las notas", "Notas guardadas.")} className={botonChico}>Guardar notas</button>
-          </div>
-          <div className="rounded-xl bg-hueso/50 px-3 py-2 text-[13px]">
-            <p className="text-[12px] text-suave">Lo que Sonda vio en su web</p>
-            {p.sonda && (p.sonda.descripcion || p.sonda.secciones.length || p.sonda.redes.length) ? (
-              <ul className="mt-1 grid gap-0.5">
-                {p.sonda.descripcion && <li>Se describe como: «{p.sonda.descripcion}»</li>}
-                {p.sonda.secciones.length > 0 && <li>Habla de: {p.sonda.secciones.join(" · ")}</li>}
-                {p.sonda.redes.length > 0 && <li>Redes: {p.sonda.redes.map((r) => r.replace(/^https?:\/\/(www\.)?/, "")).join(" · ")}</li>}
-              </ul>
-            ) : <p className="mt-1 text-medio">{p.tipoWeb === "ok" ? "Su web no dice mucho de sí misma." : "No tiene una web propia que leer."}</p>}
-          </div>
-          <p className="text-[12px] text-suave">{[p.direccion, p.telefono, p.detalleWeb].filter(Boolean).join(" · ")}</p>
-        </div>
+        <DetalleProspecto p={p} ocupado={ocupado} nombres={NOMBRE_PLANTILLA} cambiar={cambiar} ponerFotos={(l) => void ponerFotos(l)} copiar={() => void copiar()} copiado={copiado}
+          borrar={p.prueba && alBorrar ? async () => {
+            setGuardando("Borrando la prueba"); setResultado(null);
+            const r = await fetch("/estudio/clientes/prueba", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: p.id }) }).catch(() => undefined);
+            const j = (await r?.json().catch(() => ({}))) as { prospectos?: VistaProspecto[]; error?: string } | undefined;
+            setGuardando("");
+            if (r?.ok && j?.prospectos) alBorrar(j.prospectos);
+            else setResultado({ ok: false, texto: j?.error ?? "No se pudo borrar. Vuelve a intentarlo." });
+          } : undefined} />
       )}
     </li>
   );

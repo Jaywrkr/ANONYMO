@@ -14,6 +14,6 @@ test("la web de prueba sale lista para la IA; a una web pelada le falta todo", (
 
 test("el primer mensaje cuenta por qué importa la IA, distinto si tiene web o no", () => {
   const base: Prospecto = { id: "p", nombre: "Barbería El Filo", rubro: "barbería", ciudad: "Cuenca", direccion: "", resenas: 40, estrellas: 4.8, estado: "nuevo", agregado: "", actualizado: "" };
-  assert.match(mensajeInicial(base, "Jay"), /ChatGPT o a Gemini a quién ir, y sin web a la IA le cuesta recomendarlos/);
+  assert.match(mensajeInicial(base, "Jay"), /ChatGPT a quién ir, y sin web la IA no los recomienda/);
   assert.match(mensajeInicial({ ...base, web: "https://x.ec", revision: { estado: "ok", https: true, celular: false, titulo: "", ms: 900 } }, "Jay"), /la IA recomienda lo que puede leer en una web clara/);
 });

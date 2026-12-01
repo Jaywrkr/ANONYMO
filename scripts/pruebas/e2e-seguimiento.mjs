@@ -107,7 +107,7 @@ try {
   await vega.getByLabel("Precio de su web").fill("45000");
   exigir(await vega.getByLabel("Precio de su web").inputValue() === "4500", "el precio no deja escribir más de 4 cifras");
   await vega.getByLabel("Precio de su web").fill("450");
-  await vega.locator("button:has-text('Guardar precio')").click();
+  await vega.locator("button:has-text('Guardar cambios')").click();
   exigir(await espera(p.locator("[role=status]:has-text('Su propuesta ahora dice USD 450 + IVA')")), "cambiar el precio dice qué pasó");
   exigir(await vega.locator("button:has-text('Volver a USD 390')").count() === 1, "y deja volver al precio normal");
   const fuera0 = await p.evaluate(async () => (await fetch("/estudio/clientes/seg-uno", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ precio: 39000 }) })).status);
@@ -150,12 +150,20 @@ try {
   exigir(/Notaría Vega aceptó la propuesta/.test(await p.locator("section[aria-label='Ahora mismo']").innerText()), "«Ahora mismo» dice quién aceptó la propuesta");
   if (!(await p.locator("#filtros-iman").count())) await p.click("button[aria-controls=filtros-iman]"); await p.selectOption("select[aria-label='Qué negocios']", "todos");
   const ahora = p.locator("section[aria-label='Ahora mismo']");
-  const cobro = await ahora.locator("a:has-text('Cobrar el 50 %')").getAttribute("href");
+  // Desde sistema/144 se cobra en Hoy: «Ahora mismo» lleva ahí, y ahí está el mensaje del 50 % listo.
+  exigir((await ahora.locator("a:has-text('Cobrarle')").getAttribute("href")) === "/estudio/clientes/hoy?paso=cobrar", "«Ahora mismo» lleva a cobrarle en Hoy");
+  const hoyPag = await ctx.newPage();
+  await hoyPag.goto(`${B}/estudio/clientes/hoy?paso=cobrar`);
+  const cobro = await hoyPag.locator("[data-cobrar]", { hasText: "Vega" }).locator("[data-escribir-pago]").getAttribute("href").catch(() => null);
   exigir(!!cobro && cobro.includes("593991110010") && decodeURIComponent(cobro).includes("USD 225 + IVA (50 %)"), "ofrece cobrar el 50 % de su precio con el mensaje listo");
-  exigir((await ahora.locator("a:has-text('Crear el pedido')").getAttribute("href"))?.startsWith("/estudio/nuevo?"), "y crear el pedido de un toque");
+  await hoyPag.close();
+  const vegaT = p.locator("ul[aria-label=Negocios] > li", { hasText: "Notaría Vega" });
+  if (!(await vegaT.locator("[data-detalle]").count())) await vegaT.getByRole("button", { name: "Más", exact: true }).click();
+  const enlacePedido = await vegaT.locator("[data-detalle] a:has-text('Convertir en pedido')").getAttribute("href");
+  exigir(!!enlacePedido?.startsWith("/estudio/nuevo?"), "y el pedido sigue a mano si hace falta");
   // El pedido parte de la muestra que el negocio vio (sistema/85).
   const nuevo = await ctx.newPage();
-  await nuevo.goto(B + await ahora.locator("a:has-text('Crear el pedido')").getAttribute("href"));
+  await nuevo.goto(B + enlacePedido);
   // El campo se llena al terminar de cargar: se espera a que tenga el texto antes de revisarlo.
   await nuevo.waitForFunction(() => document.querySelector("textarea")?.value.includes("Ya aceptó la propuesta"), null, { timeout: 20000 }).catch(() => {});
   const cuenta = await nuevo.locator("textarea").first().inputValue();
@@ -171,7 +179,7 @@ try {
   const enlaceLargo = await largo.locator("a:has-text('Muestra')").getAttribute("href");
   await largo.getByRole("button", { name: "Más", exact: true }).click();
   exigir(await largo.getByLabel("Nombre en su muestra").inputValue() === "Dr. Juan Carlos Avila Carrera", "el estudio propone un nombre corto");
-  exigir((await largo.locator("textarea").first().inputValue()).includes("Vi Dr. Juan Carlos Avila Carrera en Google Maps"), "y el mensaje lo usa");
+  exigir((await largo.locator("textarea").first().inputValue()).includes("¿hablo con Dr. Juan Carlos Avila Carrera?"), "y el mensaje lo usa");
   for (const pl of ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"]) {
     await p.evaluate(async (x) => { await fetch("/estudio/clientes/seg-largo", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ plantilla: x }) }); }, pl);
     const v = await (await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage();
@@ -183,13 +191,13 @@ try {
     await v.context().close();
   }
   await largo.getByLabel("Nombre en su muestra").fill("Dr. Juan Carlos Ávila");
-  await largo.locator("button:has-text('Guardar nombre')").click();
+  await largo.locator("button:has-text('Guardar cambios')").click();
   exigir(await espera(p.locator("[role=status]:has-text('ahora es «Dr. Juan Carlos Ávila»')")), "y Jay lo puede corregir a mano");
 
   // 4 · La tabla de plantillas cuenta lo enviado.
   await p.goto(`${B}/estudio/clientes/plantillas`);
   const tabla = p.locator("section[aria-label='Cuál funciona mejor']");
-  exigir(await tabla.locator("tbody tr").count() === 16 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las 16 plantillas con lo enviado");
+  exigir(await tabla.locator("table").first().locator("tbody tr").count() === 16 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las 16 plantillas con lo enviado");
   exigir(await p.evaluate(() => document.documentElement.scrollWidth) <= 392, "y cabe en celular");
 
   const fuera = await nav.newContext();
