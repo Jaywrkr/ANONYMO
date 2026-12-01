@@ -29,7 +29,9 @@ async function leer(id: string, rel: string): Promise<Uint8Array | undefined> {
 /** El estado de su web, leído directo de la nube (la web pública no baja el proyecto entero). */
 export async function estadoWeb(id: string): Promise<EstadoMiWeb | undefined> {
   if (!/^[a-z0-9_-]+$/.test(id)) return;
-  const b = await leer(id, REL_MIWEB);
+  const [b, proyecto] = await Promise.all([leer(id, REL_MIWEB), leer(id, "estado.json").catch(() => undefined)]);
+  // Un proyecto en la papelera (sistema/143) deja de mostrar su web; si se restaura, vuelve sola.
+  if (proyecto && (JSON.parse(Buffer.from(proyecto).toString("utf8")) as { papelera?: unknown }).papelera) return undefined;
   return b ? (JSON.parse(Buffer.from(b).toString("utf8")) as EstadoMiWeb) : undefined;
 }
 
@@ -115,5 +117,17 @@ export function resumenIA(c: ContenidoMuestra, url: string) {
   return l.join("\n") + "\n";
 }
 
-/** La dirección pública de su web: su dominio propio si lo tiene (sistema/141), si no /web/<id>. */
-export const urlWeb = (e: Pick<EstadoMiWeb, "dominio">, id: string, base: string) => (e.dominio ? `https://${e.dominio}` : `${base}/web/${id}`);
+/** Lo que no puede ser el nombre de una web en unmake.studio (sistema/143): son del estudio. */
+export const SUBDOMINIOS_RESERVADOS = new Set(["www", "estudio", "app", "api", "admin", "portal", "mail", "correo", "jay", "luna", "unmake", "web", "m", "p", "w"]);
+
+/** Su web vive en <id>.unmake.studio mientras no tenga dominio propio (sistema/143). Solo en línea y con un nombre que sirva. */
+export const subdominioDe = (id: string, base: string) =>
+  /(^|\.)unmake\.studio$/.test(base.replace(/^https?:\/\//, "").replace(/[:/].*$/, "")) && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(id) && !SUBDOMINIOS_RESERVADOS.has(id)
+    ? `${id}.unmake.studio` : undefined;
+
+/** La dirección pública de su web: su dominio propio si lo tiene (sistema/141); si no, <id>.unmake.studio; en local, /web/<id>. */
+export const urlWeb = (e: Pick<EstadoMiWeb, "dominio">, id: string, base: string) => {
+  if (e.dominio) return `https://${e.dominio}`;
+  const sub = subdominioDe(id, base);
+  return sub ? `https://${sub}` : `${base}/web/${id}`;
+};

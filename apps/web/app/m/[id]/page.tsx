@@ -10,7 +10,7 @@ import { Visto } from "./Visto";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<{ previa?: string }> };
 
 async function cargar(id: string) {
   if (!portalActivo() || !idMuestraValido(id)) return undefined;
@@ -35,14 +35,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function Muestra({ params }: Props) {
+export default async function Muestra({ params, searchParams }: Props) {
+  // En las vistas previas del estudio (sistema/143) no va la cortina de entrada: se ve la web de una.
+  const previa = (await searchParams)?.previa === "1";
   const { id } = await params;
   const d = await cargar(id);
   if (!d) notFound();
   const { c, numero, monto, fotos, creditos, propias } = d;
   return (
     <>
-      <MuestraVariante c={c} fotos={fotos} creditos={creditos} portada saludo />
+      <MuestraVariante c={c} fotos={fotos} creditos={creditos} portada saludo={!previa} />
       <Visto id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto) }} />
     </>
   );

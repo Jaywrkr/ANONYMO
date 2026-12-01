@@ -26,9 +26,20 @@ async function webDe(host: string, origen: string) {
 /** Lo de su web que vive en la raíz de su dominio. */
 const RAIZ: Record<string, string> = { "/": "", "/llms.txt": "/llms.txt", "/robots.txt": "/robots.txt", "/sitemap.xml": "/sitemap.xml", "/icon": "/icon", "/apple-icon": "/apple-icon" };
 
+/** Lo que no puede ser una web en unmake.studio: son del estudio (igual que en lib/web-unmake.ts). */
+const RESERVADOS = new Set(["www", "estudio", "app", "api", "admin", "portal", "mail", "correo", "jay", "luna", "unmake", "web", "m", "p", "w"]);
+
 export default async function proxy(req: NextRequest) {
   const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "").replace(/^www\./, "");
   const ruta = req.nextUrl.pathname;
+  // Su web en <id>.unmake.studio (sistema/143): el nombre del proyecto es el subdominio. Sin estudio ni nada de Unmake ahí.
+  const sub = /^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.unmake\.studio$/.exec(host)?.[1];
+  if (sub && !RESERVADOS.has(sub)) {
+    const destino = RAIZ[ruta];
+    if (destino !== undefined) return NextResponse.rewrite(new URL(`/web/${sub}${destino}`, req.nextUrl));
+    if (/^\/(estudio|entrar|imprimir|portal|m|p|web)(\/|$)/.test(ruta)) return new NextResponse("No encontrado", { status: 404 });
+    return NextResponse.next();
+  }
   if (host && !propio(host)) {
     const destino = RAIZ[ruta];
     if (destino !== undefined) {

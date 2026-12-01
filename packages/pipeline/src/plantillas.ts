@@ -146,8 +146,13 @@ export const plantillaPorId = (id?: string) => PLANTILLAS.find((p) => p.id === i
 /** El rubro del pedido: el elegido o, si nadie lo eligió, el que delatan sus palabras (sistema/54). */
 export function rubroDe(pedido: { plantilla?: string; cliente?: string; descripcion?: string; contexto?: unknown }): string | undefined {
   if (plantillaPorId(pedido.plantilla)) return pedido.plantilla;
+  // Primero el comienzo (el nombre y la primera línea dicen el rubro); si no, el que más veces aparece en todo el texto (sistema/143).
+  // Antes ganaba el primero de la lista con una sola palabra suelta: una barbería salía «Salud» por decir «consultorio» más abajo.
+  const inicio = [pedido.cliente, (pedido.descripcion ?? "").split("\n")[0]].join(" ");
   const texto = [pedido.cliente, pedido.descripcion, JSON.stringify(pedido.contexto ?? {})].join(" ");
-  return PLANTILLAS.find((p) => p.claves?.test(texto))?.id;
+  const veces = (re: RegExp, t: string) => t.match(new RegExp(re.source, "gi"))?.length ?? 0;
+  const mejor = (t: string) => PLANTILLAS.map((p) => ({ id: p.id, n: p.claves ? veces(p.claves, t) : 0 })).filter((x) => x.n).sort((a, b) => b.n - a.n)[0]?.id;
+  return mejor(inicio) ?? mejor(texto);
 }
 
 /** Consejos que ve un agente: los generales y los suyos. */

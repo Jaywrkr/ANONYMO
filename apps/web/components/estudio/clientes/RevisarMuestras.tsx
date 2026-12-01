@@ -120,7 +120,7 @@ function Tarjeta({ p, nombres, alCambiar, avisar }: { p: VistaProspecto; nombres
       {/* Como la verá en su celular: la muestra real, achicada. Tocarla la abre en grande. */}
       <a href={p.muestra} target="_blank" rel="noreferrer" aria-label={`Abrir en grande la muestra de ${p.nombreMuestra}`} className="group relative block bg-[#ece8e1] px-6 pt-5">
         <div className="relative mx-auto aspect-[390/700] w-full max-w-[250px] overflow-hidden rounded-t-[26px] bg-white shadow-[0_0_0_6px_#1a1816]">
-          <iframe key={`${p.plantilla}-${p.color}-${p.nombreMuestra}`} src={p.muestra} title={`Muestra de ${p.nombreMuestra}`} loading="lazy" tabIndex={-1}
+          <iframe key={`${p.plantilla}-${p.color}-${p.nombreMuestra}`} src={`${p.muestra}?previa=1`} title={`Muestra de ${p.nombreMuestra}`} loading="lazy" tabIndex={-1}
             className="pointer-events-none absolute left-0 top-0 h-[700px] w-[390px] origin-top-left border-0" style={{ transform: "scale(var(--k))", ["--k" as string]: "calc(250 / 390)" }}
             ref={(f) => { if (!f?.parentElement) return; const k = f.parentElement.clientWidth / 390; f.style.setProperty("--k", String(k)); }} />
         </div>

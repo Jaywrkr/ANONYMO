@@ -21,7 +21,9 @@ async function patch(id: string, cuerpo: Record<string, unknown>) {
 export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto[]; tope: number; clavePublica?: string }) {
   const [lista, setLista] = useState(inicial);
   const [seguir] = useState(() => new Set(armarTanda(inicial, tope).seguimientos.map((p) => p.id)));
-  const [cola, setCola] = useState(() => { const t = armarTanda(inicial, tope); return [...t.seguimientos, ...t.propuestos].map((p) => p.id); });
+  const [cola, setCola] = useState(() => { const t = armarTanda(inicial, tope); // La prueba va primero (sistema/143): si Jay creó una, es lo que quiere ver ahora, antes que los recordatorios.
+    const pruebas = t.propuestos.filter((p) => p.prueba);
+    return [...pruebas, ...t.seguimientos, ...t.propuestos.filter((p) => !p.prueba)].map((p) => p.id); });
   const [guardando, setGuardando] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [verTodo, setVerTodo] = useState(false);

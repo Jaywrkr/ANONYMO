@@ -88,12 +88,12 @@ try {
 
   await tarjeta.locator("button:has-text('Más')").click();
   await tarjeta.locator("textarea").nth(1).fill("Atiende sábados. Quiere agendar en línea.");
-  await tarjeta.locator("button:has-text('Guardar notas')").click();
+  await tarjeta.locator("button:has-text('Guardar cambios')").click();
   exigir(await tarjeta.locator("[role=status]:has-text('Guardando las notas')").isVisible({ timeout: 2000 }).catch(() => false) || await tarjeta.locator("[role=status]:has-text('Notas guardadas')").isVisible(), "al guardar dice que está guardando");
   await tarjeta.locator("[role=status]:has-text('Notas guardadas')").waitFor({ timeout: 15000 });
   const textoMensaje = tarjeta.locator("textarea").first();
   await textoMensaje.fill("Hola, mensaje escrito a mano.\n\nJay");
-  await tarjeta.locator("button:has-text('Guardar mensaje')").click();
+  await tarjeta.locator("button:has-text('Guardar cambios')").click();
   await tarjeta.locator("[role=status]:has-text('Mensaje guardado')").waitFor({ timeout: 15000 });
 
   await p.reload();
@@ -177,7 +177,11 @@ try {
 
   // Fase 2 del mapa (sistema/70): el pedido crea el proyecto unido a la ficha y al prospecto, y se vuelve por los dos lados.
   await p.click("button:has-text('Que Atlas arme el plan')");
-  await p.waitForURL(/estudio\/sonrisa-sin-web(\?|$)/, { timeout: 120000 });
+  await p.waitForURL(/estudio\/sonrisa-sin-web(\/web)?(\?|$)/, { timeout: 120000 });
+  // Desde sistema/143, si viene de su muestra va directo a «Su web»; el proyecto lo dice arriba.
+  exigir(new URL(p.url()).pathname === "/estudio/sonrisa-sin-web/web", "al crear el pedido desde su muestra lleva directo a su web");
+  await p.goto(`${B}/estudio/sonrisa-sin-web`);
+  exigir(await p.locator("[data-viene-de-muestra] a:has-text('Ir a su web')").waitFor({ timeout: 15000 }).then(() => true, () => false), "y el proyecto avisa que su web sale de la muestra");
   const enlaceFicha = p.locator("a:has-text('Ficha de Sonrisa Sin Web')");
   exigir(await enlaceFicha.waitFor({ timeout: 15000 }).then(() => true, () => false), "el proyecto tiene el enlace a la ficha del cliente");
   await enlaceFicha.click();

@@ -29,6 +29,23 @@ const idSeguro = (id: string) => {
   return id;
 };
 
+
+/**
+ * La nube a veces pide esperar (429, demasiadas lecturas seguidas) o se cae un momento (503) (sistema/143).
+ * En vez de mostrar el error a Jay, se espera un poco y se reintenta, hasta 4 veces.
+ */
+export const fetchNube: typeof fetch = async (entrada, init) => {
+  for (let intento = 0; ; intento++) {
+    const r = await fetch(entrada, init);
+    // Una escritura solo se repite si la nube la rechazó sin hacerla (429); una lectura, también si se cayó un momento.
+    const leer = !init?.method || init.method === "GET";
+    if (!(r.status === 429 || (leer && r.status === 503)) || intento >= 4) return r;
+    await r.body?.cancel().catch(() => {});
+    const pide = Number(r.headers.get("retry-after"));
+    await new Promise((ok) => setTimeout(ok, Number.isFinite(pide) && pide > 0 ? Math.min(pide, 5) * 1000 : 300 * 2 ** intento + Math.random() * 200));
+  }
+};
+
 const cabeceras = (key: string, extra: Record<string, string> = {}) => ({ authorization: `Bearer ${key}`, apikey: key, ...extra });
 
 function archivosLocales(dir: string): string[] {
@@ -39,7 +56,7 @@ function archivosLocales(dir: string): string[] {
 }
 
 /** Sube (o actualiza) todo el proyecto. */
-export async function subirProyecto(id: string, f: typeof fetch = fetch): Promise<number> {
+export async function subirProyecto(id: string, f: typeof fetch = fetchNube): Promise<number> {
   idSeguro(id);
   if(versionadoActivo(id))return (await publicarVersionado(id,new Map(),false,f)).subidos;
   const { url, key, bucket } = cfg();
@@ -68,7 +85,7 @@ async function listarRemoto(prefijo:string,f:typeof fetch):Promise<string[]>{
 }
 
 /** Cuántos pedidos de la web esperan en la nube (sin los archivados). No baja nada. */
-export async function solicitudesEnNube(f: typeof fetch = fetch): Promise<number> {
+export async function solicitudesEnNube(f: typeof fetch = fetchNube): Promise<number> {
   const rutas = await listarRemoto("_solicitudes", f).catch(() => [] as string[]);
   return rutas.filter((r) => /^_solicitudes\/[^/]+\.json$/.test(r)).length;
 }
@@ -80,7 +97,7 @@ export async function solicitudesEnNube(f: typeof fetch = fetch): Promise<number
  */
 const fresco = (u: string) => `${u}${u.includes("?") ? "&" : "?"}v=${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
-export async function bajarProyecto(id: string, f: typeof fetch = fetch, espejo = false): Promise<number> {
+export async function bajarProyecto(id: string, f: typeof fetch = fetchNube, espejo = false): Promise<number> {
   idSeguro(id);
   const { url, key, bucket } = cfg();
   if(versionadoActivo(id)){const n=await bajarVersionado(id,f);if(n!==false)return n;}
@@ -110,13 +127,13 @@ export async function bajarProyecto(id: string, f: typeof fetch = fetch, espejo 
 }
 
 /** Proyectos que hay en la nube. */
-export async function proyectosEnNube(f:typeof fetch=fetch):Promise<string[]>{
+export async function proyectosEnNube(f:typeof fetch=fetchNube):Promise<string[]>{
  const legado=(await listarNivel('',f)).filter(x=>x.id===null&&x.name!=='_anonymo').map(x=>x.name);
  return process.env.ANONYMO_ALMACEN_VERSIONADO==='1'?[...new Set([...legado,...await proyectosVersionados(f)])]:legado;
 }
 
 /** Sube un solo archivo, por su ruta dentro de proyectos/ ("_analitica/2026-10-x.jsonl"). */
-export async function subirRuta(rel: string, f: typeof fetch = fetch) {
+export async function subirRuta(rel: string, f: typeof fetch = fetchNube) {
   if(versionadoActivo(rel.split("/")[0]))throw new Error("No se guardan rutas sueltas de un proyecto versionado.");
   const { url, key, bucket } = cfg();
   const r = await f(`${url}/storage/v1/object/${bucket}/${rel}`, {
@@ -128,7 +145,7 @@ export async function subirRuta(rel: string, f: typeof fetch = fetch) {
 }
 
 /** Sube el proyecto y borra en la nube lo que ya no existe en local (por ejemplo, una solicitud archivada). */
-export async function espejarProyecto(id: string, f: typeof fetch = fetch): Promise<{ subidos: number; borrados: number }> {
+export async function espejarProyecto(id: string, f: typeof fetch = fetchNube): Promise<{ subidos: number; borrados: number }> {
   if(versionadoActivo(id))throw new Error("Usa una operación aislada para guardar cambios versionados.");
   idSeguro(id);
   const { url, key, bucket } = cfg();
@@ -151,7 +168,7 @@ export async function espejarProyecto(id: string, f: typeof fetch = fetch): Prom
 }
 
 /** Lee un solo archivo de la nube sin bajar el proyecto entero (la oficina en vivo lee solo estado.json). */
-export async function leerRemoto(id: string, rel: string, f: typeof fetch = fetch): Promise<string | undefined> {
+export async function leerRemoto(id: string, rel: string, f: typeof fetch = fetchNube): Promise<string | undefined> {
   if(versionadoActivo(id)){if(rel==="vivo.json"){const v=await vivoVersionado(id,f);return v?JSON.stringify(v):undefined;}const d=await leerArchivoVersionado(id,rel,f);if(d){const t=d.bytes?.toString("utf8");return rel==="estado.json"&&t?estadoConCola(id,t,f):t;}}
   idSeguro(id);
   const { url, key, bucket } = cfg();
@@ -162,7 +179,7 @@ export async function leerRemoto(id: string, rel: string, f: typeof fetch = fetc
 }
 
 /** Borra un proyecto entero de la nube (solo cuando Jay o Luna lo piden con confirmación). */
-export async function borrarRemoto(id: string, f: typeof fetch = fetch): Promise<number> {
+export async function borrarRemoto(id: string, f: typeof fetch = fetchNube): Promise<number> {
   if(versionadoActivo(id))throw new Error("El borrado definitivo no está habilitado en el piloto versionado. No se borró ningún archivo.");
   idSeguro(id);
   const { url, key, bucket } = cfg();
@@ -188,7 +205,7 @@ const claveSegura = (clave: string) => {
 };
 
 /** URL firmada para que el navegador suba un archivo a _subidas/<clave> (vale unas 2 horas, una vez). */
-export async function firmarSubida(clave: string, f: typeof fetch = fetch): Promise<string> {
+export async function firmarSubida(clave: string, f: typeof fetch = fetchNube): Promise<string> {
   claveSegura(clave);
   const { url, key, bucket } = cfg();
   const r = await f(`${url}/storage/v1/object/upload/sign/${bucket}/_subidas/${clave}`, { method: "POST", headers: cabeceras(key, { "content-type": "application/json" }), body: "{}" });
@@ -198,7 +215,7 @@ export async function firmarSubida(clave: string, f: typeof fetch = fetch): Prom
 }
 
 /** Recoge una subida: devuelve sus bytes y la borra de _subidas/. */
-export async function recogerSubida(clave: string, f: typeof fetch = fetch): Promise<{ nombre: string; datos: Buffer }> {
+export async function recogerSubida(clave: string, f: typeof fetch = fetchNube): Promise<{ nombre: string; datos: Buffer }> {
   claveSegura(clave);
   const { url, key, bucket } = cfg();
   const r = await f(fresco(`${url}/storage/v1/object/${bucket}/_subidas/${clave}`), { headers: cabeceras(key), cache: "no-store" } as RequestInit);
@@ -209,7 +226,7 @@ export async function recogerSubida(clave: string, f: typeof fetch = fetch): Pro
 }
 
 /** Borra las subidas que nadie recogió en un día (formularios que no se mandaron). */
-export async function limpiarSubidas(f: typeof fetch = fetch): Promise<number> {
+export async function limpiarSubidas(f: typeof fetch = fetchNube): Promise<number> {
   const { url, key, bucket } = cfg();
   const lista = async (prefix: string) => {
     const r = await f(`${url}/storage/v1/object/list/${bucket}`, { method: "POST", headers: cabeceras(key, { "content-type": "application/json" }), body: JSON.stringify({ prefix, limit: 1000, offset: 0 }) });
@@ -228,7 +245,7 @@ export async function limpiarSubidas(f: typeof fetch = fetch): Promise<number> {
  * Sube solo lo que cambió desde `desde` (ms), sin borrar nada en la nube (sistema/36).
  * Lo usan las vueltas de trabajo: si mientras tanto alguien subió un archivo, no se pierde.
  */
-export async function subirCambiados(id: string, desde: number, f: typeof fetch = fetch): Promise<number> {
+export async function subirCambiados(id: string, desde: number, f: typeof fetch = fetchNube): Promise<number> {
   if(versionadoActivo(id))throw new Error("El guardado por hora no está habilitado en modo versionado.");
   idSeguro(id);
   const { url, key, bucket } = cfg();
@@ -253,7 +270,7 @@ export async function subirCambiados(id: string, desde: number, f: typeof fetch 
  * Como espejarProyecto, pero sube solo lo que cambió desde `desde` (sistema/39): una acción que toca un archivo
  * no vuelve a subir todas las fotos del proyecto. Lo que ya no existe en local se borra en la nube.
  */
-export async function espejarCambios(id: string, desde: number, f: typeof fetch = fetch): Promise<{ subidos: number; borrados: number }> {
+export async function espejarCambios(id: string, desde: number, f: typeof fetch = fetchNube): Promise<{ subidos: number; borrados: number }> {
   if(versionadoActivo(id))throw new Error("El espejo por hora no está habilitado en modo versionado.");
   idSeguro(id);
   const { url, key, bucket } = cfg();
@@ -275,7 +292,7 @@ export async function espejarCambios(id: string, desde: number, f: typeof fetch 
 }
 
 /** Lee un archivo de la nube como bytes, sin bajar el proyecto (sistema/42: la vista previa de la web). */
-export async function leerRemotoBytes(id: string, rel: string, f: typeof fetch = fetch): Promise<Uint8Array | undefined> {
+export async function leerRemotoBytes(id: string, rel: string, f: typeof fetch = fetchNube): Promise<Uint8Array | undefined> {
   if(versionadoActivo(id)){const d=await leerArchivoVersionado(id,rel,f);if(d)return d.bytes;}
   idSeguro(id);
   const { url, key, bucket } = cfg();
@@ -301,7 +318,7 @@ export function huellaProyecto(id: string): Huella {
 }
 
 /** Sube lo nuevo o cambiado respecto de la huella `antes` y, con `espejo`, borra en la nube lo que ya no está. */
-export async function subirDistintos(id: string, antes: Huella, espejo = true, f: typeof fetch = fetch): Promise<{ subidos: number; borrados: number }> {
+export async function subirDistintos(id: string, antes: Huella, espejo = true, f: typeof fetch = fetchNube): Promise<{ subidos: number; borrados: number }> {
   if(versionadoActivo(id))return publicarVersionado(id,antes,espejo,f);
   idSeguro(id);
   const { url, key, bucket } = cfg();
@@ -332,7 +349,7 @@ export async function subirDistintos(id: string, antes: Huella, espejo = true, f
 }
 
 /** Importación explícita: solo con el proyecto detenido y la carpeta antigua estable. No elimina el origen. */
-export async function importarProyectoVersionado(id:string,f:typeof fetch=fetch){
+export async function importarProyectoVersionado(id:string,f:typeof fetch=fetchNube){
  if(!versionadoActivo(id))throw new Error('El proyecto no está incluido en el piloto versionado.');
  const temporal=mkdtempSync(join(tmpdir(),'anonymo-importacion-'));let conservar=false;
  try{return await enPublicacion(()=>enCarpeta(temporal,async()=>{
@@ -356,7 +373,7 @@ const rutaSuelta = (rel: string) => {
 };
 
 /** URL firmada para que el navegador suba un archivo directo a esa ruta (sin pasar por Vercel). */
-export async function firmarSubidaEn(rel: string, f: typeof fetch = fetch): Promise<string> {
+export async function firmarSubidaEn(rel: string, f: typeof fetch = fetchNube): Promise<string> {
   rutaSuelta(rel);
   const { url, key, bucket } = cfg();
   const r = await f(`${url}/storage/v1/object/upload/sign/${bucket}/${rel}`, { method: "POST", headers: cabeceras(key, { "content-type": "application/json", "x-upsert": "true" }), body: "{}" });
@@ -366,7 +383,7 @@ export async function firmarSubidaEn(rel: string, f: typeof fetch = fetch): Prom
 }
 
 /** URL firmada de lectura (el navegador reproduce el video directo de la nube, con saltos). */
-export async function firmarLectura(rel: string, segundos = 3600, f: typeof fetch = fetch): Promise<string> {
+export async function firmarLectura(rel: string, segundos = 3600, f: typeof fetch = fetchNube): Promise<string> {
   rutaSuelta(rel);
   const { url, key, bucket } = cfg();
   const r = await f(`${url}/storage/v1/object/sign/${bucket}/${rel}`, { method: "POST", headers: cabeceras(key, { "content-type": "application/json" }), body: JSON.stringify({ expiresIn: segundos }) });
@@ -377,7 +394,7 @@ export async function firmarLectura(rel: string, segundos = 3600, f: typeof fetc
 }
 
 /** Sube bytes a una ruta suelta (reemplaza si ya existe). */
-export async function subirSuelto(rel: string, datos: Uint8Array, tipo = "application/octet-stream", f: typeof fetch = fetch) {
+export async function subirSuelto(rel: string, datos: Uint8Array, tipo = "application/octet-stream", f: typeof fetch = fetchNube) {
   rutaSuelta(rel);
   const { url, key, bucket } = cfg();
   const r = await f(`${url}/storage/v1/object/${bucket}/${rel}`, { method: "POST", headers: cabeceras(key, { "x-upsert": "true", "content-type": tipo, "cache-control": "no-cache" }), body: datos as unknown as BodyInit });
@@ -385,7 +402,7 @@ export async function subirSuelto(rel: string, datos: Uint8Array, tipo = "applic
 }
 
 /** Lee una ruta suelta (o undefined si no existe). */
-export async function leerSuelto(rel: string, f: typeof fetch = fetch): Promise<Uint8Array | undefined> {
+export async function leerSuelto(rel: string, f: typeof fetch = fetchNube): Promise<Uint8Array | undefined> {
   rutaSuelta(rel);
   const { url, key, bucket } = cfg();
   const r = await f(fresco(`${url}/storage/v1/object/${bucket}/${rel}`), { headers: cabeceras(key), cache: "no-store" } as RequestInit);
@@ -395,7 +412,7 @@ export async function leerSuelto(rel: string, f: typeof fetch = fetch): Promise<
 }
 
 /** Baja una ruta suelta a un archivo del disco sin cargarla entera en memoria. */
-export async function bajarSuelto(rel: string, destino: string, f: typeof fetch = fetch) {
+export async function bajarSuelto(rel: string, destino: string, f: typeof fetch = fetchNube) {
   rutaSuelta(rel);
   const { url, key, bucket } = cfg();
   const r = await f(fresco(`${url}/storage/v1/object/${bucket}/${rel}`), { headers: cabeceras(key), cache: "no-store" } as RequestInit);
@@ -405,6 +422,6 @@ export async function bajarSuelto(rel: string, destino: string, f: typeof fetch 
 }
 
 /** Las carpetas de primer nivel bajo un prefijo («_videos» → ids). */
-export async function carpetasEn(prefijo: string, f: typeof fetch = fetch): Promise<string[]> {
+export async function carpetasEn(prefijo: string, f: typeof fetch = fetchNube): Promise<string[]> {
   return (await listarNivel(prefijo, f)).filter((x) => x.id === null && x.name && !x.name.includes("/")).map((x) => x.name);
 }

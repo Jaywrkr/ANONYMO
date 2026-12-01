@@ -107,7 +107,7 @@ try {
   await vega.getByLabel("Precio de su web").fill("45000");
   exigir(await vega.getByLabel("Precio de su web").inputValue() === "4500", "el precio no deja escribir más de 4 cifras");
   await vega.getByLabel("Precio de su web").fill("450");
-  await vega.locator("button:has-text('Guardar precio')").click();
+  await vega.locator("button:has-text('Guardar cambios')").click();
   exigir(await espera(p.locator("[role=status]:has-text('Su propuesta ahora dice USD 450 + IVA')")), "cambiar el precio dice qué pasó");
   exigir(await vega.locator("button:has-text('Volver a USD 390')").count() === 1, "y deja volver al precio normal");
   const fuera0 = await p.evaluate(async () => (await fetch("/estudio/clientes/seg-uno", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ precio: 39000 }) })).status);
@@ -183,7 +183,7 @@ try {
     await v.context().close();
   }
   await largo.getByLabel("Nombre en su muestra").fill("Dr. Juan Carlos Ávila");
-  await largo.locator("button:has-text('Guardar nombre')").click();
+  await largo.locator("button:has-text('Guardar cambios')").click();
   exigir(await espera(p.locator("[role=status]:has-text('ahora es «Dr. Juan Carlos Ávila»')")), "y Jay lo puede corregir a mano");
 
   // 4 · La tabla de plantillas cuenta lo enviado.

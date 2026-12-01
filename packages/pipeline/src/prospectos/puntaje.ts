@@ -141,7 +141,7 @@ export function pedidoDesdeProspecto(p: Prospecto, hoy = new Date(), base = "") 
     c.direccion ? `- Dirección: ${c.direccion}.` : "",
     p.telefono ? `- WhatsApp y teléfono: ${p.telefono}.` : "",
     p.mapa ? `- Google Maps: ${p.mapa}` : "",
-    p.fotos && base ? `- Fotos que subió el cliente (úsalas): ${Array.from({ length: p.fotos }, (_, i) => `${base}/m/${id}/fotos/${i + 1}`).join(" , ")}` : "- Todavía no subió fotos: pídele 3 (fachada o consultorio, él o su equipo, un detalle de su trabajo).",
+    p.fotos && base ? `- Fotos que subió el cliente (úsalas): ${Array.from({ length: p.fotos }, (_, i) => `${base}/m/${id}/fotos/${i + 1}`).join(" , ")}` : "- Todavía no subió fotos: pídele 3 (fachada o local, él o su equipo, un detalle de su trabajo).",
     `- Acordado: ${precioDe(p, OFERTA.web.precio)} dólares + IVA, una página, ${OFERTA.web.dias} días, ${OFERTA.web.rondas} rondas de cambios.${p.propuesta?.acepto ? " Ya aceptó la propuesta." : ""}`,
     p.notas ? `Notas: ${p.notas}` : "",
   ];
