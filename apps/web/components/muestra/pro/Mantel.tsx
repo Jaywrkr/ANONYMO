@@ -11,6 +11,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -36,6 +38,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="mt min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("mt", "opacity: 0; transform: translateY(24px);")}
         .mt [data-rev] { transition-duration: 1.6s; }
         [data-mov] .mt [data-rev="foto"]:not([data-visto]) { opacity: 1; transform: none; clip-path: inset(38% 38% 38% 38%); }
@@ -53,7 +56,10 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         .mt-op input:checked + label { background: var(--m-acento); color: var(--m-sobreAcento); }
         .mt-op input:focus-visible + label { outline: 1px solid var(--m-acento); outline-offset: 3px; }
         .mt [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-        @media (prefers-reduced-motion: reduce) { .mt-acerca, .mt-aparece, .mt-baja { animation: none; } }
+        /* La portada viva (sistema/149): la luz de una vela que sigue el dedo; lo demás queda en penumbra. Titila apenas. */
+        @keyframes mt-llama { 0%, 100% { opacity: 1; } 20% { opacity: .9; } 45% { opacity: .97; } 62% { opacity: .86; } 80% { opacity: .95; } }
+        .mt-vela { background: radial-gradient(circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .45) * 100%), rgba(255,196,120,.22) 0, rgba(255,170,90,.08) 14%, rgba(5,12,9,0) 26%, rgba(5,12,9,.62) 58%); mix-blend-mode: normal; animation: mt-llama 3.2s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .mt-acerca, .mt-aparece, .mt-baja, .mt-vela { animation: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-700">
@@ -66,9 +72,10 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada a pantalla completa. */}
-      <section id="inicio" className="relative -mt-20 grid h-[100svh] min-h-[620px] place-items-center overflow-hidden text-center" style={{ color: "#F4EEE2" }}>
+      <section id="inicio" data-toque className="relative -mt-20 grid h-[100svh] min-h-[620px] place-items-center overflow-hidden text-center" style={{ color: "#F4EEE2" }}>
         <div data-paralaje="0.18" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="mt-acerca" /></div>
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(5,12,9,.55), rgba(5,12,9,.25) 40%, rgba(5,12,9,.7))" }} />
+        <div aria-hidden className="mt-vela pointer-events-none absolute inset-0" />
         <div className="relative px-6">
           <p className={`mt-aparece ${etiqueta}`} style={{ animationDelay: tras(0.2), color: k.acento }}>{c.rubro} · {c.ciudad}</p>
           <h1 style={{ ...cursiva, animationDelay: tras(0.45) }} className="mt-aparece mx-auto mt-6 max-w-[14ch] text-[clamp(56px,10vw,150px)] leading-[.95]">{t.promesa}</h1>
@@ -76,6 +83,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Reservar una mesa</button>
             <a href="#menu" className={boton} style={{ boxShadow: "inset 0 0 0 1px rgba(244,238,226,.6)" }}>Ver el menú</a>
           </div>
+          <div className="mt-aparece mt-7 flex justify-center" style={{ animationDelay: tras(1.1) }}><Vivo c={c} abierto={k.acento} className="text-[13px] uppercase tracking-[.18em]" style={{ color: "#F4EEE2" }} /></div>
         </div>
         <span aria-hidden className="mt-baja absolute bottom-0 left-1/2 h-24 w-px" style={{ background: k.acento, animationDelay: tras(1.4) }} />
       </section></Sec>

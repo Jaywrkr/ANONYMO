@@ -12,6 +12,8 @@ import { RAZONES } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -30,6 +32,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="tg min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("tg", "opacity: 0; transform: translateY(20px);")}
         @keyframes tg-aparece { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         @keyframes tg-regla { from { transform: scaleX(0); } to { transform: none; } }
@@ -42,7 +45,14 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         .tg div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--m-bloque); mix-blend-mode: soft-light; opacity: .5; }
         .tg details[open] { background: color-mix(in srgb, var(--m-suave) 70%, transparent); }
         .tg [data-cabecera][data-bajo="1"] { background: var(--m-fondo); box-shadow: 0 1px 0 var(--m-linea); }
-        @media (prefers-reduced-motion: reduce) { .tg-aparece, .tg-regla, .tg-gira { animation: none; } }
+        /* La portada viva (sistema/149): la letra capital se escribe con tinta que se asienta, y el sello cae como un timbre. */
+        @keyframes tg-tinta { from { filter: blur(14px); opacity: 0; scale: 1.25; } 60% { filter: blur(1px); opacity: 1; } to { filter: none; scale: 1; } }
+        @keyframes tg-mancha { from { scale: .2; opacity: 0; } 30% { opacity: .22; } to { scale: 1.6; opacity: 0; } }
+        .tg-tinta { display: inline-block; animation: tg-tinta 1.4s cubic-bezier(.2,.7,.2,1) calc(var(--entrada, 0s) + .15s) both; }
+        .tg-mancha { animation: tg-mancha 1.8s ease-out calc(var(--entrada, 0s) + .2s) both; }
+        @keyframes tg-timbre { 0% { scale: 2.4; opacity: 0; rotate: -14deg; } 55% { scale: .94; opacity: 1; rotate: 3deg; } 70% { scale: 1.02; } 100% { scale: 1; rotate: 0deg; } }
+        .tg-timbre { animation: tg-timbre .7s cubic-bezier(.3,1.4,.5,1) calc(var(--entrada, 0s) + 1.1s) both; }
+        @media (prefers-reduced-motion: reduce) { .tg-aparece, .tg-regla, .tg-gira, .tg-tinta, .tg-mancha, .tg-timbre { animation: none; } .tg-mancha { display: none; } }
       `}</style>
 
       <div className="px-5 py-2 text-center text-[12px] tracking-[.06em] md:px-10" style={{ background: k.bloque, color: k.sobreBloque }}>Atención con cita previa{c.telefono ? ` · ${c.telefono}` : ""} · Presencial y en línea</div>
@@ -64,17 +74,18 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         <div className="grid gap-12 pt-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16 md:pt-16">
           <div>
             <h1 style={caslon} className="tg-aparece text-[clamp(42px,5.6vw,88px)] leading-[1.02] tracking-[-0.02em]">
-              <span className="float-left mr-3 mt-[.06em] text-[2.6em] leading-[.78]" style={{ ...caslon, fontWeight: 700, color: k.acento }}>{capital}</span>{resto.join("")}
+              <span className="relative float-left mr-3 mt-[.06em] text-[2.6em] leading-[.78]" style={{ ...caslon, fontWeight: 700, color: k.acento }}><span aria-hidden className="tg-mancha pointer-events-none absolute left-1/2 top-1/2 -ml-[.6em] -mt-[.6em] h-[1.2em] w-[1.2em] rounded-full" style={{ background: k.acento }} /><span className="tg-tinta relative">{capital}</span></span>{resto.join("")}
             </h1>
             <p className="tg-aparece clear-both mt-8 max-w-[46ch] text-[18px] leading-[1.7]" style={{ color: k.texto, animationDelay: tras(0.4) }}>{t.intro}</p>
             <div className="tg-aparece mt-9 flex flex-wrap items-center gap-4" style={{ animationDelay: tras(0.55) }}>
               <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Agendar una reunión</button>
               {c.estrellas ? <span className="text-[15px]" style={{ color: k.texto }}><span style={caslon} className="text-[22px]" >{nota(c.estrellas)}</span> de 5 · {c.resenas} opiniones en Google</span> : null}
             </div>
+            <div className="tg-aparece mt-5" style={{ animationDelay: tras(0.6) }}><Vivo c={c} abierto={k.acento} className="text-[13px] font-semibold uppercase tracking-[.14em]" style={{ color: k.texto }} /></div>
           </div>
           <div className="relative">
             <div data-rev="foto" className="tg-aparece relative aspect-[4/5] overflow-hidden" style={{ animationDelay: tras(0.25) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
-            <div className="absolute -bottom-10 -left-8 grid h-36 w-36 place-items-center rounded-full md:-left-14 md:h-44 md:w-44" style={{ background: k.fondo }}>
+            <div data-arrastra="0" className="tg-timbre absolute -bottom-10 -left-8 z-10 grid h-36 w-36 place-items-center rounded-full md:-left-14 md:h-44 md:w-44" style={{ background: k.fondo }}>
               <svg aria-hidden viewBox="0 0 200 200" className="tg-gira absolute inset-2">
                 <defs><path id="tg-c" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" /></defs>
                 <circle cx="100" cy="100" r="94" fill="none" stroke={k.tinta} strokeWidth="1" /><circle cx="100" cy="100" r="54" fill="none" stroke={k.tinta} strokeWidth="1" />

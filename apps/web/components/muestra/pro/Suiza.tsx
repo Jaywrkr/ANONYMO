@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -24,6 +26,7 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   return (
     <div style={{ ...suiza, background: k.fondo, color: k.tinta }} className="sz min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("sz", "opacity: 0; transform: translateY(40px);")}
         @keyframes sz-barre { from { transform: scaleX(0); } to { transform: none; } }
         @keyframes sz-sube { from { transform: translateY(102%); } to { transform: none; } }
@@ -37,7 +40,9 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .sz-fila:hover::before { transform: none; }
         .sz-fila:hover { color: var(--m-sobreBloque); }
         .sz [data-cabecera][data-bajo="1"] { background: var(--m-fondo); box-shadow: 0 2px 0 var(--m-tinta); }
-        @media (prefers-reduced-motion: reduce) { .sz-barre, .sz-sube { animation: none; } }
+        /* La portada viva (sistema/149): la inicial gigante se corre con el dedo y el nombre entra como un tablero. */
+        .sz-inicial { translate: calc((var(--tx, .5) - .5) * 7%) calc((var(--ty, .4) - .4) * 5%); }
+        @media (prefers-reduced-motion: reduce) { .sz-barre, .sz-sube { animation: none; } .sz-inicial { translate: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[box-shadow] duration-300">
@@ -50,20 +55,22 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: el bloque de color con la inicial gigante y el nombre al lado. */}
-      <section id="inicio" className="mx-auto grid max-w-[1440px] gap-0 px-5 pt-4 md:grid-cols-2 md:px-8">
+      <section id="inicio" data-toque className="mx-auto grid max-w-[1440px] gap-0 px-5 pt-4 md:grid-cols-2 md:px-8">
         <div className="relative aspect-square overflow-hidden md:aspect-auto md:min-h-[78vh]">
           <div className="sz-barre absolute inset-0" style={{ background: k.bloque, animationDelay: tras(0) }} />
-          <span aria-hidden className="absolute -bottom-[0.18em] left-[-0.04em] select-none text-[min(78vw,62vh)] font-black leading-[.8] tracking-[-0.06em]" style={{ color: k.sobreBloque }}><span className="sz-sube" style={{ animationDelay: tras(0.5) }}>{inicial}</span></span>
+          <span aria-hidden className="sz-inicial absolute -bottom-[0.18em] left-[-0.04em] select-none text-[min(78vw,62vh)] font-black leading-[.8] tracking-[-0.06em]" style={{ color: k.sobreBloque }}><span className="sz-sube" style={{ animationDelay: tras(0.5) }}>{inicial}</span></span>
           <p className="absolute right-4 top-4 text-[12px] font-semibold uppercase tracking-[.2em] [writing-mode:vertical-rl]" style={{ color: k.sobreBloque }}>{c.ciudad} — {c.rubro}</p>
         </div>
         <div className="flex flex-col justify-between gap-10 pt-8 md:pl-10 md:pt-0">
           <div>
-            <h1 className="overflow-hidden text-[clamp(48px,7vw,112px)] font-bold leading-[.92] tracking-[-0.05em]"><span className="sz-sube" style={{ animationDelay: tras(0.3) }}>{c.nombre}</span></h1>
+            <h1 className="overflow-hidden text-[clamp(48px,7vw,112px)] font-bold leading-[.92] tracking-[-0.05em]"><span className="sz-sube" style={{ animationDelay: tras(0.3) }}><span data-voltea="0.35">{c.nombre}</span></span></h1>
             <p className="mt-6 max-w-[36ch] text-[20px] leading-snug">{t.promesa}</p>
           </div>
           <div>
             <div className="grid grid-cols-2 border-t-2" style={{ borderColor: k.tinta }}>
-              <div className="py-4"><p className={etiqueta} style={{ color: k.texto }}>{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p><p className="mt-1 text-[22px] font-bold">{c.hoy}</p></div>
+              {c.horarioReal
+                ? <div className="py-4 pr-3"><p className={etiqueta} style={{ color: k.texto }}>Ahora</p><Vivo c={c} abierto={k.bloque} className="mt-1 text-[16px] font-bold leading-snug md:text-[18px]" /></div>
+                : <div className="py-4"><p className={etiqueta} style={{ color: k.texto }}>Horario</p><p className="mt-1 text-[22px] font-bold">{c.hoy}</p></div>}
               {c.estrellas ? <div className="border-l-2 py-4 pl-4" style={{ borderColor: k.tinta }}><p className={etiqueta} style={{ color: k.texto }}>Google</p><p className="mt-1 text-[22px] font-bold">{nota(c.estrellas)} · {c.resenas} reseñas</p></div> : null}
             </div>
             <div className="flex flex-wrap gap-3 border-t-2 pt-5" style={{ borderColor: k.tinta }}>

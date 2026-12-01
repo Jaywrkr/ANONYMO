@@ -70,8 +70,8 @@ test("el cobro pide la mitad y la tabla de plantillas cuenta solo lo enviado (si
   const b = base({ id: "b", plantilla: "grafico", muestra: { vistas: 1 } });
   const c = base({ id: "c", plantilla: "grafico", estado: "nuevo", historial: [] });
   const r = resultadosPlantillas([a, b, c]);
-  assert.deepEqual(r.sereno, { enviadas: 1, abiertas: 1, quieren: 1, aceptaron: 1 });
-  assert.deepEqual(r.grafico, { enviadas: 1, abiertas: 1, quieren: 0, aceptaron: 0 });
+  assert.deepEqual(r.sereno, { enviadas: 1, abiertas: 1, bajaron: 0, quieren: 1, aceptaron: 1 });
+  assert.deepEqual(r.grafico, { enviadas: 1, abiertas: 1, bajaron: 0, quieren: 0, aceptaron: 0 });
   assert.deepEqual(Object.keys(r).sort(), ["atelier", "brasa", "brotes", "grafico", "mantel", "mosaico", "navaja", "nitido", "noche", "pulso", "refugio", "revista", "sereno", "sonrisa", "taller", "toga"]);
 });
 

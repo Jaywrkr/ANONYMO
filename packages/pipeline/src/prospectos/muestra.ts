@@ -202,23 +202,8 @@ export function agruparHorario(dias?: string[]): [string, string][] | undefined 
   return grupos.length ? grupos : undefined;
 }
 
-/** El día de la semana en Cuenca, lunes = 0. */
-const diaCuenca = (ahora: Date) => (new Date(ahora.toLocaleString("en-US", { timeZone: "America/Guayaquil" })).getDay() + 6) % 7;
-
-const DIAS_SEMANA = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
-/** Las horas de hoy en Cuenca según el horario agrupado («Lunes a viernes», «9:00 – 18:00»). Un día que no aparece está cerrado (sistema/138). */
-export function hoySegun(horario: [string, string][], ahora = new Date()): string {
-  const hoy = diaCuenca(ahora);
-  const limpio = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  for (const [dias, horas] of horario) {
-    const t = limpio(dias);
-    if (/todos los dias|toda la semana|lunes a domingo/.test(t)) return horas;
-    const r = t.match(/(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s+a\s+(lunes|martes|miercoles|jueves|viernes|sabado|domingo)/);
-    if (r && hoy >= DIAS_SEMANA.indexOf(r[1]!) && hoy <= DIAS_SEMANA.indexOf(r[2]!)) return horas;
-    if (!r && t.split(/[^a-z]+/).includes(DIAS_SEMANA[hoy]!)) return horas;
-  }
-  return "Cerrado";
-}
+import { diaCuenca } from "./horario.ts";
+export { estadoAhora, franjas, hoySegun } from "./horario.ts";
 
 /** Lo que muestra la página: nada inventado sobre el negocio salvo textos de ejemplo, que se dicen como tales. */
 export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMuestra {
@@ -268,10 +253,23 @@ export function anotarVista(p: Prospecto, ahora = new Date()) {
   const nueva = !antes || ahora.getTime() - antes > PAUSA_VISITA_MS;
   const primera = !m.primera;
   m.vistas += 1;
+  // La portada que vio la primera vez (sistema/149): para comparar la versión nueva con la anterior.
+  if (primera) m.portada = VERSION_PORTADA;
   m.primera ??= ahora.toISOString();
   m.ultima = ahora.toISOString();
   if (nueva) (p.historial ??= []).push({ cuando: ahora.toISOString(), que: primera ? "Abrió su muestra" : "Volvió a ver su muestra" });
   return { avisar: nueva, primera };
+}
+
+/** La versión de la portada de las plantillas (sistema/149: «v2», la portada viva). Las muestras abiertas antes son «v1». */
+export const VERSION_PORTADA = "v2";
+
+/** Pasó de la portada («bajo») o jugó con ella («toco») en su muestra (sistema/149). Solo la primera vez; no avisa. */
+export function anotarRecorrido(p: Prospecto, que: "bajo" | "toco", ahora = new Date()) {
+  const m = (p.muestra ??= { vistas: 0 });
+  if (m[que]) return false;
+  m[que] = ahora.toISOString();
+  return true;
 }
 
 /** Tocó «Quiero esta web» en la muestra: la señal más fuerte. */
@@ -365,17 +363,33 @@ export function mensajePago(nombre: string, firma: string, total: number, conIva
 
 /** Cómo le va a cada plantilla (sistema/81): de las muestras enviadas, cuántas se abrieron, pidieron la web y aceptaron. */
 export function resultadosPlantillas(prospectos: Prospecto[]) {
-  const fila = () => ({ enviadas: 0, abiertas: 0, quieren: 0, aceptaron: 0 });
+  const fila = () => ({ enviadas: 0, abiertas: 0, bajaron: 0, quieren: 0, aceptaron: 0 });
   const r = Object.fromEntries(ORDEN_PLANTILLAS.map((x) => [x, fila()])) as Record<PlantillaMuestra, ReturnType<typeof fila>>;
   for (const p of prospectos) {
     if (!contactadoEn(p)) continue;
     const f = r[plantillaDe(p)];
     f.enviadas++;
     if (p.muestra?.vistas) f.abiertas++;
+    if (p.muestra?.bajo) f.bajaron++;
     if (p.muestra?.quiere) f.quieren++;
     if (p.propuesta?.acepto) f.aceptaron++;
   }
   return r;
+}
+
+/** Cómo le va a cada versión de la portada (sistema/149), sobre las muestras abiertas: cuántos pasaron de la portada,
+ *  cuántos jugaron con ella y cuántos tocaron «Quiero esta web». Las abiertas antes de anotar la versión van como «v1». */
+export function resultadosPortada(prospectos: Prospecto[]) {
+  const r: Record<string, { abiertas: number; bajaron: number; tocaron: number; quieren: number }> = {};
+  for (const p of prospectos) {
+    if (!contactadoEn(p) || p.prueba || !p.muestra?.vistas) continue;
+    const f = (r[p.muestra.portada ?? "v1"] ??= { abiertas: 0, bajaron: 0, tocaron: 0, quieren: 0 });
+    f.abiertas++;
+    if (p.muestra.bajo) f.bajaron++;
+    if (p.muestra.toco) f.tocaron++;
+    if (p.muestra.quiere) f.quieren++;
+  }
+  return Object.entries(r).sort(([a], [b]) => b.localeCompare(a));
 }
 
 /** Cómo le va a cada versión del primer mensaje (sistema/145). Los enviados antes de anotar la versión van como «v1». */

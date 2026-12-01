@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -29,6 +31,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="bz min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("bz", "opacity: 0; transform: translateY(60px) skewY(4deg);")}
         @keyframes bz-sube { from { transform: translateY(105%); } to { transform: none; } }
         @keyframes bz-gira { to { transform: rotate(360deg); } }
@@ -41,7 +44,10 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .bz-fila-menu:hover .bz-mini { transform: scale(1.08) rotate(-3deg); }
         .bz-mini { transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
         .bz [data-cabecera][data-bajo="1"] { background: var(--m-fondo); box-shadow: 0 2px 0 var(--m-acento); }
-        @media (prefers-reduced-motion: reduce) { .bz-linea > span, .bz-gira, .bz-ventana { animation: none; } }
+        /* La portada viva (sistema/149): brasas que suben y siguen el dedo; la última línea se llena de calor desde abajo. */
+        @keyframes bz-calor { to { background-position: 0 100%; } }
+        .bz-hueca.bz-llena { background: linear-gradient(0deg, var(--m-acento) 0 50%, transparent 50%) 0 0 / 100% 200% no-repeat; -webkit-background-clip: text; background-clip: text; animation: bz-calor 1.6s cubic-bezier(.6,0,.3,1) calc(var(--entrada, 0s) + 1.3s) forwards; }
+        @media (prefers-reduced-motion: reduce) { .bz-linea > span, .bz-gira, .bz-ventana { animation: none; } .bz-hueca.bz-llena { animation: none; background-position: 0 100%; } }
       `}</style>
 
       {/* Cinta de arriba con lo de hoy. */}
@@ -63,15 +69,17 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: titular gigante con una foto metida entre las palabras. */}
-      <section id="inicio" className="relative mx-auto max-w-[1400px] px-5 pb-10 pt-6 md:px-8 md:pt-10">
+      <section id="inicio" className="relative isolate mx-auto max-w-[1400px] px-5 pb-10 pt-6 md:px-8 md:pt-10">
+        <canvas aria-hidden data-chispas={`${k.acento},#FF7A1A,#FFD166`} className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
         <h1 style={grito} className="text-[clamp(54px,10.5vw,176px)] leading-[.86] tracking-[-0.01em]">
           <span className="bz-linea"><span style={{ animationDelay: tras(0.1) }}>{l1} <span className="bz-ventana" style={{ animationDelay: tras(0.7) }}><Img src={f(0)} alt="" /></span></span></span>
           <span className="bz-linea"><span style={{ animationDelay: tras(0.22), color: k.acento }}>{resto1.join(" ")}</span></span>
-          {f2 ? <span className="bz-linea"><span style={{ animationDelay: tras(0.34) }} className="bz-hueca">{f2}</span></span> : null}
+          {f2 ? <span className="bz-linea"><span style={{ animationDelay: tras(0.34) }} className="bz-hueca bz-llena">{f2}</span></span> : null}
         </h1>
         <div className="mt-10 grid items-end gap-10 md:grid-cols-[1fr_auto]">
           <div>
             <p className="max-w-[40ch] text-[18px] leading-relaxed md:text-[20px]" style={{ color: k.texto }}>{t.intro}</p>
+            <Vivo c={c} abierto={k.acento} className="mt-4 text-[15px] font-bold uppercase tracking-[.04em]" style={{ color: k.tinta }} />
             <div className="mt-8 flex flex-wrap gap-4">
               <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento, ...duro(k.bloque) }}>Pedir por WhatsApp</button>
               {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={{ background: k.fondo, color: k.tinta, ...duro(k.acento), borderColor: k.tinta }}>Cómo llegar</a> : null}

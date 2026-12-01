@@ -11,6 +11,8 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 
 const sans: CSSProperties = { fontFamily: "'Manrope Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -34,6 +36,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   return (
     <div style={{ ...sans, background: k.fondo, color: k.tinta }} className="so min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         .so-acerca { animation-delay: var(--entrada, 0s) !important; }
@@ -67,7 +70,12 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .so details[open] .so-abre { animation: so-entra .6s cubic-bezier(.16,1,.3,1) both; }
         .so [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--m-linea); }
         .so-gal { scrollbar-width: none; } .so-gal::-webkit-scrollbar { display: none; }
-        @media (prefers-reduced-motion: reduce) { .so-pal > span, .so-acerca, .so-entra, .so-cinta, .so-gira { animation: none; } }
+        /* La portada viva (sistema/149): un brillo que sigue el dedo y una sonrisa de luz que se dibuja y respira. */
+        .so-brillo { background: radial-gradient(min(70vw, 620px) circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), rgba(255,255,255,.26), rgba(255,255,255,0) 62%); mix-blend-mode: soft-light; }
+        @keyframes so-traza { from { stroke-dashoffset: 1; opacity: 1; } 70% { opacity: 1; } to { stroke-dashoffset: 0; opacity: .55; } }
+        .so-arco path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: so-traza 1.8s cubic-bezier(.65,0,.25,1) calc(var(--entrada, 0s) + .35s) forwards; }
+        .so-arco { transform: translateY(calc((var(--ty, .4) - .4) * 24px)); filter: drop-shadow(0 0 10px rgba(255,255,255,.55)); }
+        @media (prefers-reduced-motion: reduce) { .so-pal > span, .so-acerca, .so-entra, .so-cinta, .so-gira { animation: none; } .so-arco path { animation: none; stroke-dashoffset: 0; opacity: .55; } }
       `}</style>
 
       {/* Cabecera: se vuelve de vidrio al bajar. */}
@@ -87,11 +95,16 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: la foto llena el marco; la promesa sube palabra por palabra. */}
       <section id="inicio" className="px-3 md:px-5">
-        <div className="relative mx-auto min-h-[min(88svh,860px)] max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.bloque }}>
+        <div data-toque className="relative mx-auto min-h-[min(88svh,860px)] max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.bloque }}>
           <div data-paralaje="0.1" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(4,14,22,.38) 0%, rgba(4,14,22,0) 30%, rgba(4,14,22,.12) 52%, rgba(4,14,22,.78) 100%)" }} />
           {/* Una sombra suave desde la izquierda: el titular se lee aunque la foto sea muy clara. */}
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(4,14,22,.55) 0%, rgba(4,14,22,.25) 45%, rgba(4,14,22,0) 75%)" }} />
+          <div aria-hidden className="so-brillo pointer-events-none absolute inset-0" />
+          <svg aria-hidden viewBox="0 0 1000 220" preserveAspectRatio="none" className="so-arco pointer-events-none absolute inset-x-[6%] top-[20%] h-[18%] w-[88%] md:top-[16%]">
+            <defs><linearGradient id="so-luz" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" /><stop offset="1" stopColor={k.acento} stopOpacity="0" /></linearGradient></defs>
+            <path d="M20 30 Q 500 300 980 30" pathLength={1} fill="none" stroke="url(#so-luz)" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+          </svg>
           {c.estrellas ? (
             <p className="so-entra absolute left-4 top-4 flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-white md:left-8 md:top-8" style={{ background: "rgba(255,255,255,.16)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", animationDelay: "calc(var(--entrada, 0s) + .6s)" }}>
               <Estrella className="h-3.5 w-3.5" color="#FFD66B" /> {nota(c.estrellas)} · {c.resenas} reseñas en Google
@@ -102,6 +115,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
               <div>
                 <h1 className="max-w-[15ch] text-balance text-[clamp(40px,9.5vw,104px)] font-semibold leading-[.98] tracking-[-0.045em]"><Palabras texto={t.promesa} retraso={0.15} /></h1>
                 <p style={{ ...serif, animationDelay: "calc(var(--entrada, 0s) + .75s)" }} className="so-entra mt-5 text-[22px] opacity-90 md:text-[28px]">{c.nombre}</p>
+                <div className="so-entra mt-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .85s)" }}><Vivo c={c} abierto="#5BE49B" className="text-[14px] font-medium text-white/90 md:text-[15px]" /></div>
                 <div className="so-entra mt-7 flex flex-wrap gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>
                   <button type="button" data-demo data-iman className={pill} style={{ background: k.acento, color: k.sobreAcento, outlineColor: "#fff" }}>Agendar por WhatsApp</button>
                   {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.35)" }}>Cómo llegar</a> : null}

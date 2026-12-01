@@ -10,6 +10,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -47,6 +49,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   return (
     <div style={{ ...cuerpo, background: k.fondo, backgroundImage: PAPEL, color: k.tinta }} className="mo min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("mo", "opacity: 0; transform: translateY(-30px) rotate(calc(var(--g, 0deg) * 3)) scale(1.08);")}
         .mo [data-rev] { transition-timing-function: cubic-bezier(.34,1.56,.64,1); transition-duration: .9s; }
         @keyframes mo-pega { from { opacity: 0; transform: translateY(-40px) rotate(-10deg) scale(1.1); } to { opacity: 1; transform: rotate(var(--g, 0deg)); } }
@@ -55,7 +58,10 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .mo-escribe { animation: mo-escribe 1.4s steps(18) both; }
         .mo img[data-foto] { filter: saturate(.92) contrast(1.02) sepia(.12) brightness(1.03); }
         .mo [data-cabecera][data-bajo="1"] { background: var(--m-fondo); box-shadow: 0 6px 0 -3px var(--m-linea); }
-        @media (prefers-reduced-motion: reduce) { .mo-pega, .mo-escribe { animation: none; } }
+        /* La portada viva (sistema/149): las fotos pegadas se despegan y se mueven con el dedo. Una manito lo enseña. */
+        @keyframes mo-mano { 0%, 100% { translate: 0 0; opacity: 0; } 15%, 70% { opacity: 1; } 45% { translate: -38px 16px; } }
+        .mo-mano { animation: mo-mano 2.4s ease-in-out calc(var(--entrada, 0s) + 2s) 2 both; }
+        @media (prefers-reduced-motion: reduce) { .mo-pega, .mo-escribe, .mo-mano { animation: none; } .mo-mano { display: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[box-shadow] duration-300">
@@ -74,6 +80,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <h1 style={titular} className="mo-pega mt-2 text-[clamp(50px,8vw,118px)] leading-[.98] tracking-[-0.01em]">{t.promesa}</h1>
           <div className="relative mt-8 max-w-[36ch]">
             <p className="text-[18px] leading-relaxed" style={{ color: k.texto }}>{c.bajada}</p>
+            <Vivo c={c} abierto={k.acento} className="mt-3 text-[22px]" style={{ ...mano, color: k.tinta }} />
             <Flecha color={k.acento} className="absolute -bottom-14 left-[55%] hidden h-12 w-24 rotate-[20deg] md:block" />
           </div>
           <div className="mt-10 flex flex-wrap items-center gap-4">
@@ -82,10 +89,11 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         </div>
         <div className="relative mx-auto h-[460px] w-full max-w-[520px] md:h-[560px]">
-          <div className="mo-pega absolute left-0 top-6 w-[58%]" style={{ animationDelay: tras(0.3) }}><Pegada src={f(0)} alt={c.nombre} giro={-6} cinta={cinta} /></div>
-          <div className="mo-pega absolute right-0 top-0 w-[48%]" style={{ animationDelay: tras(0.5) }}><Pegada src={f(1)} alt={c.nombre} giro={5} cinta={cinta} /></div>
-          <div className="mo-pega absolute bottom-0 left-[26%] w-[50%]" style={{ animationDelay: tras(0.7) }}><Pegada src={f(2)} alt={c.nombre} giro={-2} cinta={cinta} /></div>
-          <p style={{ ...mano, color: k.acento }} className="absolute -right-2 bottom-10 rotate-[-8deg] text-[26px] md:-right-8">¡recién hecho!</p>
+          <div data-arrastra="0" className="mo-pega absolute left-0 top-6 w-[58%]" style={{ animationDelay: tras(0.3) }}><Pegada src={f(0)} alt={c.nombre} giro={-6} cinta={cinta} /></div>
+          <div data-arrastra="0" className="mo-pega absolute right-0 top-0 w-[48%]" style={{ animationDelay: tras(0.5) }}><Pegada src={f(1)} alt={c.nombre} giro={5} cinta={cinta} /></div>
+          <div data-arrastra="0" className="mo-pega absolute bottom-0 left-[26%] w-[50%]" style={{ animationDelay: tras(0.7) }}><Pegada src={f(2)} alt={c.nombre} giro={-2} cinta={cinta} /></div>
+          <p style={{ ...mano, color: k.acento }} className="pointer-events-none absolute -right-2 bottom-10 rotate-[-8deg] text-[26px] md:-right-8">¡recién hecho!</p>
+          <span aria-hidden className="mo-mano pointer-events-none absolute right-[18%] top-[36%] z-20 text-[30px]">👆</span>
         </div>
       </section></Sec>
 

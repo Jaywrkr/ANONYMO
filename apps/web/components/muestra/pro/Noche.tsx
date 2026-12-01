@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -27,6 +29,7 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   return (
     <div data-foco style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="nc relative min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("nc", "opacity: 0; transform: translateY(30px); filter: blur(10px);")}
         .nc-foco { background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--m-acento) 22%, transparent), transparent 60%); }
         @keyframes nc-late { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
@@ -38,7 +41,11 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .nc img[data-foto] { filter: saturate(1.3) contrast(1.15) brightness(.8); }
         .nc-boton:hover { box-shadow: 0 0 24px var(--m-acento), 0 0 60px color-mix(in srgb, var(--m-acento) 50%, transparent); }
         .nc [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 80%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--m-linea); }
-        @media (prefers-reduced-motion: reduce) { .nc-late, .nc-enciende { animation: none; } }
+        /* La portada viva (sistema/149): la luz del neón cae sobre la foto donde está el dedo, y el letrero parpadea de vez en cuando. */
+        .nc-reflejo { background: radial-gradient(circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .45) * 100%), color-mix(in srgb, var(--m-acento) 55%, transparent) 0, transparent 38%); mix-blend-mode: screen; opacity: .75; }
+        @keyframes nc-falla { 0%, 93%, 100% { opacity: 1; } 94% { opacity: .35; } 95% { opacity: 1; } 96.5% { opacity: .5; } 97.5% { opacity: 1; } }
+        .nc-falla { animation: nc-falla 7s linear calc(var(--entrada, 0s) + 3s) infinite; }
+        @media (prefers-reduced-motion: reduce) { .nc-late, .nc-enciende, .nc-falla { animation: none; } }
       `}</style>
       <div aria-hidden className="nc-foco pointer-events-none absolute inset-0 z-0" />
 
@@ -52,13 +59,15 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: el nombre en neón que se enciende titilando, sobre una foto con líneas de pantalla. */}
-      <section id="inicio" className="relative z-10 min-h-[92svh] overflow-hidden">
+      <section id="inicio" data-toque className="relative z-10 min-h-[92svh] overflow-hidden">
         <div className="nc-pantalla absolute inset-0"><div data-paralaje="0.15" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--m-fondo) 80%, transparent), transparent 35%, color-mix(in srgb, var(--m-fondo) 93%, transparent))" }} />
+        <div aria-hidden className="nc-reflejo pointer-events-none absolute inset-0" />
         <div className="relative mx-auto flex min-h-[92svh] max-w-[1360px] flex-col justify-end px-5 pb-16 md:px-8 md:pb-24">
           <p className="text-[13px] uppercase tracking-[.3em]" style={{ color: k.texto }}>{c.rubro} · {c.ciudad}{c.estrellas ? ` · ${nota(c.estrellas)} ★` : ""}</p>
-          <h1 style={{ ...ancha, ...halo, animationDelay: tras(0.3) }} className="nc-enciende mt-4 max-w-[16ch] text-[clamp(42px,7.2vw,120px)] leading-[.92] tracking-[-0.02em]">{t.promesa}</h1>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="nc-falla"><h1 style={{ ...ancha, ...halo, animationDelay: tras(0.3) }} className="nc-enciende mt-4 max-w-[16ch] text-[clamp(30px,7.2vw,120px)] leading-[.92] tracking-[-0.02em]">{t.promesa}</h1></div>
+          <Vivo c={c} abierto={k.acento} className="mt-8 text-[13px] uppercase tracking-[.22em]" style={{ color: k.tinta }} />
+          <div className="mt-8 flex flex-wrap gap-3">
             <button type="button" data-demo data-iman className={`nc-boton ${boton}`} style={{ background: k.acento, color: k.sobreAcento }}>Reservar por WhatsApp</button>
             {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={`nc-boton ${boton}`} style={{ boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }}>Cómo llegar</a> : null}
           </div>

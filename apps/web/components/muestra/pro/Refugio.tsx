@@ -11,6 +11,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Respira } from "./Respira";
 
@@ -45,6 +47,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="rf min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Todas las fotos con el mismo tono (sistema/132): cálidas, suaves, como de una misma sesión en película. */
@@ -61,7 +64,15 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .rf details summary { list-style: none; cursor: pointer; } .rf details summary::-webkit-details-marker { display: none; }
         .rf details .rf-mas { transition: transform .4s ease; } .rf details[open] .rf-mas { transform: rotate(45deg); }
         .rf [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-        @media (prefers-reduced-motion: reduce) { .rf-pal, .rf-forma { animation: none; } }
+        /* La portada viva (sistema/149): la forma respira lento, con su guía, y una luz cálida sigue el dedo. */
+        @keyframes rf-respira { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+        @keyframes rf-in { 0%, 8% { opacity: 0; } 18%, 40% { opacity: .85; } 50%, 100% { opacity: 0; } }
+        @keyframes rf-ex { 0%, 50% { opacity: 0; } 60%, 90% { opacity: .85; } 100% { opacity: 0; } }
+        .rf-respira { animation: rf-respira 10s ease-in-out calc(var(--entrada, 0s) + 1.4s) infinite; }
+        .rf-in { animation: rf-in 10s ease-in-out calc(var(--entrada, 0s) + 1.4s) infinite both; }
+        .rf-ex { animation: rf-ex 10s ease-in-out calc(var(--entrada, 0s) + 1.4s) infinite both; }
+        .rf-calma { background: radial-gradient(min(80vw, 560px) circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), color-mix(in srgb, var(--m-acento) 16%, transparent), transparent 70%); }
+        @media (prefers-reduced-motion: reduce) { .rf-pal, .rf-forma, .rf-respira { animation: none; } .rf-in, .rf-ex { display: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-500">
@@ -76,20 +87,23 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: la frase grande aparece despacio; la foto vive dentro de una forma que se mueve. */}
-      <section id="inicio" className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-8 md:px-10 md:pb-28 md:pt-16 lg:grid-cols-[1.25fr_1fr]">
+      <section id="inicio" data-toque className="relative isolate mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-8 md:px-10 md:pb-28 md:pt-16 lg:grid-cols-[1.25fr_1fr]">
+        <div aria-hidden className="rf-calma pointer-events-none absolute inset-0 -z-10" />
         <div>
           <p className="rf-pal text-[15px]" style={{ color: k.texto, animationDelay: "var(--entrada, 0s)" }}>{c.rubro} en {c.ciudad}</p>
           <h1 style={libro} className="mt-6 text-balance text-[clamp(52px,9vw,112px)] leading-[.95] tracking-[-0.035em]">
             {t.promesa.split(" ").map((p, i) => <span key={i} className="rf-pal inline-block" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.12}s)` }}>{p}&nbsp;</span>)}
           </h1>
           <p className="rf-pal mt-8 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>{c.bajada}</p>
+          <div className="rf-pal mt-5" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}><Vivo c={c} abierto={k.acento} className="text-[15px]" style={{ color: k.texto }} /></div>
           <div className="rf-pal mt-9 flex flex-wrap items-center gap-x-7 gap-y-4" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
             <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Agendar una primera conversación</button>
             <button type="button" data-demo className={enlace}>o escríbenos por WhatsApp</button>
           </div>
         </div>
         <div className="rf-pal relative mx-auto w-full max-w-[520px]" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}>
-          <div className="rf-forma relative aspect-[4/5] overflow-hidden"><div data-paralaje="0.08" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
+          <div className="rf-respira"><div className="rf-forma relative aspect-[4/5] overflow-hidden"><div data-paralaje="0.08" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div></div>
+          <p aria-hidden style={libro} className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[clamp(30px,5vw,44px)] italic text-white [text-shadow:0_2px_24px_rgba(0,0,0,.35)]"><span className="rf-in absolute inset-x-0">inhala</span><span className="rf-ex absolute inset-x-0">exhala</span></p>
           {c.estrellas ? (
             <p className="absolute -bottom-4 left-0 rounded-[18px] px-5 py-4 md:-left-8" style={{ background: k.fondo, boxShadow: "0 20px 50px rgba(40,30,20,.12)" }}>
               <span style={libro} className="text-[34px] leading-none">{nota(c.estrellas)}</span>

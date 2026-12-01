@@ -10,6 +10,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -28,6 +30,7 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="at min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("at", "opacity: 0; transform: translateY(30px);")}
         [data-mov] .at [data-rev="ovalo"]:not([data-visto]) { opacity: 1; transform: none; clip-path: ellipse(14% 14% at 50% 50%); }
         .at [data-rev="ovalo"] { clip-path: ellipse(50% 50% at 50% 50%); transition: clip-path 1.6s cubic-bezier(.7,0,.2,1); }
@@ -45,7 +48,11 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .at-nombre { transition: padding .5s cubic-bezier(.16,1,.3,1); }
         .at [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
         @media (hover: none) { .at-flota { display: none; } }
-        @media (prefers-reduced-motion: reduce) { .at-sube, .at-ovalo, .at-ovalo img { animation: none; } }
+        /* La portada viva (sistema/149): el óvalo es un espejo: se inclina hacia el dedo y un brillo lo cruza cada tanto. */
+        .at-espejo { transform: perspective(900px) rotateY(calc((var(--tx, .5) - .5) * 14deg)) rotateX(calc((.45 - var(--ty, .45)) * 10deg)); }
+        @keyframes at-brillo { 0%, 62% { translate: -120% 0; } 100% { translate: 120% 0; } }
+        .at-brillo { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(255,255,255,.15) 54%, transparent 64%); mix-blend-mode: soft-light; animation: at-brillo 6s ease-in-out calc(var(--entrada, 0s) + 1.6s) infinite both; }
+        @media (prefers-reduced-motion: reduce) { .at-sube, .at-ovalo, .at-ovalo img, .at-brillo { animation: none; } .at-brillo { display: none; } .at-espejo { transform: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-500">
@@ -58,19 +65,20 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada tipo revista: el titular rodea un óvalo. */}
-      <section id="inicio" className="mx-auto max-w-[1400px] px-5 pb-16 pt-8 md:px-10 md:pt-12">
+      <section id="inicio" data-toque className="mx-auto max-w-[1400px] px-5 pb-16 pt-8 md:px-10 md:pt-12">
         <div className="flex items-center justify-between text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}><span>{c.rubro}</span><span>{c.ciudad}</span></div>
         <div className="mt-6 h-px" style={{ background: k.tinta }} />
         <div className="relative mt-10 grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-12">
           <h1 style={bodoni} className="text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em] lg:text-right">
             {palabras.slice(0, corte).map((p, i) => <span key={i} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.2 + i * 0.1) }}>{p}</span>)}
           </h1>
-          <div className="at-ovalo relative mx-auto aspect-[3/4.4] w-[min(70vw,380px)] overflow-hidden rounded-[50%]" style={{ animationDelay: tras(0.3) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
+          <div className="at-espejo mx-auto"><div className="at-ovalo relative mx-auto aspect-[3/4.4] w-[min(70vw,380px)] overflow-hidden rounded-[50%]" style={{ animationDelay: tras(0.3) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /><span aria-hidden className="at-brillo pointer-events-none absolute inset-0" /></div></div>
           <div>
             <p style={italica} className="text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em]">
               {palabras.slice(corte).map((p, i) => <span key={i} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.5 + i * 0.1), color: k.acento }}>{p}</span>)}
             </p>
             <p className="at-sube mt-8 max-w-[32ch] text-[17px] leading-relaxed" style={{ color: k.texto, animationDelay: tras(1) }}>{c.bajada}</p>
+            <div className="at-sube mt-4" style={{ animationDelay: tras(1.05) }}><Vivo c={c} abierto={k.acento} className="text-[12px] uppercase tracking-[.2em]" style={{ color: k.texto }} /></div>
             <div className="at-sube mt-8 flex flex-wrap gap-3" style={{ animationDelay: tras(1.15) }}>
               <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo }}>Reservar por WhatsApp</button>
               {c.estrellas ? <span className="inline-flex items-center px-2 text-[14px]" style={{ color: k.texto }}><span style={bodoni} className="mr-2 text-[26px]" >{nota(c.estrellas)}</span>· {c.resenas} reseñas</span> : null}

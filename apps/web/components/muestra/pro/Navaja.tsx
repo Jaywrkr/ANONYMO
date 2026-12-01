@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -35,6 +37,7 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   return (
     <div style={{ ...mono, background: k.fondo, color: k.tinta }} className="nv relative min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <span aria-hidden className="pointer-events-none fixed inset-0 z-[5] opacity-[.08] mix-blend-screen" style={{ backgroundImage: GRANO }} />
       <style>{`${estiloBase("nv", "opacity: 0; transform: translateY(30px); filter: blur(4px);")}
         @keyframes nv-poste { to { background-position: 0 56px; } }
@@ -47,7 +50,12 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         .nv .nv-color:hover img[data-foto] { filter: grayscale(0) contrast(1.05) sepia(.25); }
         .nv-puntos { flex: 1; border-bottom: 2px dotted color-mix(in srgb, var(--m-tinta) 35%, transparent); transform: translateY(-.35em); margin: 0 .6em; min-width: 1.5em; }
         .nv [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 92%, transparent); box-shadow: 0 1px 0 var(--m-linea); }
-        @media (prefers-reduced-motion: reduce) { .nv-poste, .nv-gira, .nv-corte { animation: none; } }
+        /* La portada viva (sistema/149): un filo de bronce pasa por el titular, y la foto toma color donde está el dedo. */
+        @keyframes nv-filo { 0% { translate: -5% 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { translate: 105% 0; opacity: 0; } }
+        .nv-filo { width: 30%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m-acento) 90%, #fff) 70%, #fff 72%, transparent 74%); animation: nv-filo 1.15s cubic-bezier(.7,0,.3,1) calc(var(--entrada, 0s) + 1.25s) both; mix-blend-mode: screen; }
+        .nv .nv-tinte img[data-foto] { filter: contrast(1.05) sepia(.2); }
+        .nv-tinte { -webkit-mask-image: radial-gradient(circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), #000 0, #000 18%, transparent 42%); mask-image: radial-gradient(circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), #000 0, #000 18%, transparent 42%); }
+        @media (prefers-reduced-motion: reduce) { .nv-poste, .nv-gira, .nv-corte, .nv-filo { animation: none; } .nv-filo { display: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background,box-shadow] duration-300">
@@ -63,10 +71,12 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <section id="inicio" className="mx-auto grid max-w-[1360px] items-center gap-12 px-5 pb-20 pt-10 md:px-8 md:pt-16 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <p className="nv-corte text-[12px] uppercase tracking-[.24em]" style={{ color: k.acento, animationDelay: tras(0.1) }}>{c.rubro} — {c.ciudad}</p>
-          <h1 style={oswald} className="mt-6 text-[clamp(52px,7.6vw,116px)] leading-[.92] tracking-[-0.005em]">
+          <h1 style={oswald} className="relative mt-6 overflow-hidden text-[clamp(52px,7.6vw,116px)] leading-[.92] tracking-[-0.005em]">
+            <span aria-hidden className="nv-filo pointer-events-none absolute inset-y-0 left-0" />
             {lineas.map((x, i) => <span key={i} className="nv-corte block" style={{ animationDelay: tras(0.25 + i * 0.18), color: i === lineas.length - 1 ? k.acento : undefined }}>{x}.</span>)}
           </h1>
           <p className="nv-corte mt-8 max-w-[44ch] text-[15px] leading-[1.8]" style={{ color: k.texto, animationDelay: tras(0.9) }}>{t.intro}</p>
+          <div className="nv-corte mt-5" style={{ animationDelay: tras(0.95) }}><Vivo c={c} abierto={k.acento} className="text-[12px] uppercase tracking-[.18em]" style={{ color: k.tinta }} /></div>
           <div className="nv-corte mt-9 flex flex-wrap gap-4" style={{ animationDelay: tras(1.05) }}>
             <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Reservar tu silla</button>
             {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={{ boxShadow: `inset 0 0 0 1px ${k.tinta}` }}>Cómo llegar</a> : null}
@@ -74,8 +84,12 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
         <div className="relative mx-auto w-full max-w-[520px]">
           <span aria-hidden className="absolute -right-3 -top-3 h-full w-full md:-right-5 md:-top-5" style={{ border: `2px solid ${k.acento}` }} />
-          <div className="nv-color nv-corte relative aspect-[4/5] overflow-hidden" style={{ animationDelay: tras(0.4) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
-          <div className="absolute -bottom-10 -left-6 grid h-32 w-32 place-items-center md:-left-12 md:h-40 md:w-40">
+          <div data-toque className="nv-color nv-corte relative aspect-[4/5] overflow-hidden" style={{ animationDelay: tras(0.4) }}>
+            <Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} />
+            {/* La misma foto, a color, solo donde está el dedo (o donde pasea sola). */}
+            {f(0) ? <div aria-hidden className="nv-tinte pointer-events-none absolute inset-0"><Img src={f(0)} alt="" /></div> : null}
+          </div>
+          <div data-arrastra="0" className="absolute -bottom-10 -left-6 z-10 grid h-32 w-32 place-items-center md:-left-12 md:h-40 md:w-40">
             <svg aria-hidden viewBox="0 0 200 200" className="nv-gira absolute inset-0">
               <defs><path id="nv-c" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0" /></defs>
               <circle cx="100" cy="100" r="98" fill={k.fondo} stroke={k.acento} strokeWidth="2" />

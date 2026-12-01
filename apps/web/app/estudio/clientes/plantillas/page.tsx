@@ -1,6 +1,6 @@
 // Las plantillas de la muestra (sistema/79): 2 variantes por rubro, con un negocio de ejemplo.
 import Link from "next/link";
-import { leerProspectos, PLANTILLAS_MUESTRA, resultadosMensaje, resultadosPlantillas } from "@anonymo/pipeline";
+import { leerProspectos, PLANTILLAS_MUESTRA, resultadosMensaje, resultadosPlantillas, resultadosPortada } from "@anonymo/pipeline";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { TONOS, VARIANTES } from "@/lib/ejemplos-muestra";
@@ -22,6 +22,8 @@ export default async function Plantillas() {
   const res = todos && resultadosPlantillas(todos);
   // Por versión del mensaje (sistema/145): para ver si el mensaje nuevo abre y convierte más que el anterior.
   const porMensaje = todos ? resultadosMensaje(todos) : [];
+  // Por versión de la portada (sistema/149): de las que abrieron, cuántos pasaron de la portada y cuántos jugaron con ella.
+  const porPortada = todos ? resultadosPortada(todos) : [];
   const total = res ? VARIANTES.reduce((n, v) => n + res[v].enviadas, 0) : 0;
   const pct = (n: number, de: number) => (de ? `${Math.round((n / de) * 100)} %` : "—");
   return (
@@ -36,20 +38,21 @@ export default async function Plantillas() {
       {res && (
         <section aria-label="Cuál funciona mejor" className="mt-8 max-w-3xl rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
           <h2 className="text-[15px] font-medium">Cuál funciona mejor</h2>
-          <p className="text-[12px] text-suave">De las muestras enviadas: cuántas abrieron, cuántos tocaron «Quiero esta web» y cuántos aceptaron la propuesta.</p>
+          <p className="text-[12px] text-suave">De las muestras enviadas: cuántas abrieron, cuántos pasaron de la portada, cuántos tocaron «Quiero esta web» y cuántos aceptaron la propuesta.</p>
           {total === 0 ? (
             <p className="mt-2 text-[14px] text-medio">Todavía no hay muestras enviadas. Cuando mandes la primera tanda, aquí se ve cuál plantilla abren más y cuál consigue más «Quiero esta web».</p>
           ) : (
             <>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-[13px] sm:text-[14px]">
-                  <thead className="text-[12px] text-suave"><tr><th className="py-1.5 font-normal">Plantilla</th><th className="font-normal">Enviadas</th><th className="font-normal">Abiertas</th><th className="font-normal">Quieren</th><th className="font-normal">Aceptaron</th></tr></thead>
+                  <thead className="text-[12px] text-suave"><tr><th className="py-1.5 font-normal">Plantilla</th><th className="font-normal">Enviadas</th><th className="font-normal">Abiertas</th><th className="font-normal">Pasaron la portada</th><th className="font-normal">Quieren</th><th className="font-normal">Aceptaron</th></tr></thead>
                   <tbody>
                     {VARIANTES.map((v) => { const f = res[v]; return (
                       <tr key={v} className="border-t border-black/5">
                         <th scope="row" className="py-2.5 font-medium">{PLANTILLAS_MUESTRA[v].nombre}</th>
                         <td>{f.enviadas}</td>
                         <td>{f.abiertas} <span className="whitespace-nowrap text-suave">· {pct(f.abiertas, f.enviadas)}</span></td>
+                        <td>{f.bajaron} <span className="whitespace-nowrap text-suave">· {pct(f.bajaron, f.abiertas)}</span></td>
                         <td>{f.quieren} <span className="whitespace-nowrap text-suave">· {pct(f.quieren, f.enviadas)}</span></td>
                         <td>{f.aceptaron} <span className="whitespace-nowrap text-suave">· {pct(f.aceptaron, f.enviadas)}</span></td>
                       </tr>
@@ -58,6 +61,25 @@ export default async function Plantillas() {
                 </table>
               </div>
               {total < 40 && <p className="mt-2 text-[12px] text-suave">Con {total} {total === 1 ? "enviada" : "enviadas"} todavía es pronto para decidir: espera a unas 40 antes de quedarte con una.</p>}
+              {porPortada.length > 0 && (
+                <div data-por-portada className="mt-5 overflow-x-auto">
+                  <p className="text-[12px] text-suave">Por versión de la portada (v2: portada viva, con «abierto ahora» y algo que se mueve con el dedo), sobre las que abrieron</p>
+                  <table className="mt-1 w-full text-left text-[13px] sm:text-[14px]">
+                    <thead className="text-[12px] text-suave"><tr><th className="py-1.5 font-normal">Portada</th><th className="font-normal">Abiertas</th><th className="font-normal">Pasaron la portada</th><th className="font-normal">Jugaron con ella</th><th className="font-normal">Quieren</th></tr></thead>
+                    <tbody>
+                      {porPortada.map(([v, f]) => (
+                        <tr key={v} className="border-t border-black/5">
+                          <th scope="row" className="py-2.5 font-medium">{v}</th>
+                          <td>{f.abiertas}</td>
+                          <td>{f.bajaron} <span className="whitespace-nowrap text-suave">· {pct(f.bajaron, f.abiertas)}</span></td>
+                          <td>{f.tocaron} <span className="whitespace-nowrap text-suave">· {pct(f.tocaron, f.abiertas)}</span></td>
+                          <td>{f.quieren} <span className="whitespace-nowrap text-suave">· {pct(f.quieren, f.abiertas)}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {porMensaje.length > 0 && (
                 <div data-por-mensaje className="mt-5 overflow-x-auto">
                   <p className="text-[12px] text-suave">Por versión del mensaje (v2: más corto, su nombre primero y su nombre en la imagen de WhatsApp)</p>

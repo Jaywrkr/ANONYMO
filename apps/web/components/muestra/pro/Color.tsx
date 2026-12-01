@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -26,6 +28,7 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="co relative min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("co", "opacity: 0; transform: translateY(40px) scale(.96);")}
         @keyframes co-mueve { 0% { transform: translate(0,0) scale(1); } 33% { transform: translate(8vw,-6vh) scale(1.15); } 66% { transform: translate(-6vw,8vh) scale(.9); } 100% { transform: translate(0,0) scale(1); } }
         @keyframes co-fluye { to { background-position: 200% 50%; } }
@@ -39,11 +42,15 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .co-tarjeta { transition: transform .5s cubic-bezier(.16,1,.3,1); } .co-tarjeta:hover { transform: translateY(-8px); }
         .co [data-cabecera] > div { transition: box-shadow .3s; }
         .co [data-cabecera][data-bajo="1"] > div { box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 16px 40px rgba(30,10,60,.14); }
-        @media (prefers-reduced-motion: reduce) { .co-mancha, .co-texto, .co-flota, .co-entra { animation: none; } }
+        /* La portada viva (sistema/149): una mancha de color sigue el dedo y las demás se corren; las fichas se arrastran. */
+        .co-sigue { left: calc(var(--tx, .5) * 100% - 22vmax); top: calc(var(--ty, .4) * 100% - 22vmax); width: 44vmax; height: 44vmax; opacity: .5; animation: none; }
+        .co-corre { translate: calc((.5 - var(--tx, .5)) * 8vw) calc((.4 - var(--ty, .4)) * 8vh); }
+        @media (prefers-reduced-motion: reduce) { .co-mancha, .co-texto, .co-flota, .co-entra { animation: none; } .co-sigue { display: none; } .co-corre { translate: none; } }
       `}</style>
 
       {/* Fondo de manchas de color que se mueven. */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div aria-hidden data-toque className="co-corre pointer-events-none fixed inset-0 overflow-hidden">
+        <span className="co-mancha co-sigue" style={{ background: k.acento }} />
         <span className="co-mancha" style={{ background: k.cielo[0], width: "48vw", height: "48vw", left: "-10vw", top: "-10vw" }} />
         <span className="co-mancha" style={{ background: k.bloque, width: "42vw", height: "42vw", right: "-8vw", top: "20vh", animationDelay: "-7s" }} />
         <span className="co-mancha" style={{ background: k.cielo[2], width: "38vw", height: "38vw", left: "20vw", bottom: "-12vw", animationDelay: "-14s" }} />
@@ -63,6 +70,7 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         <p className="co-entra mx-auto inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-semibold" style={{ ...vidrio, animationDelay: tras(0.1) }}>{c.rubro} · {c.ciudad}</p>
         <h1 style={{ ...gruesa, backgroundImage: degradado, animationDelay: tras(0.2) }} className="co-texto co-entra mx-auto mt-6 max-w-[14ch] text-[clamp(50px,9.4vw,140px)] leading-[.92] tracking-[-0.045em]">{t.promesa}</h1>
         <p className="co-entra mx-auto mt-6 max-w-[42ch] text-[19px] leading-relaxed" style={{ color: k.texto, animationDelay: tras(0.45) }}>{c.bajada}</p>
+        <div className="co-entra mt-4 flex justify-center" style={{ animationDelay: tras(0.5) }}><Vivo c={c} abierto="#1FB86B" className="rounded-full px-4 py-1.5 text-[14px] font-semibold" style={vidrio} /></div>
         <div className="co-entra mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: tras(0.6) }}>
           <button type="button" data-demo data-iman className={`${boton} text-white`} style={{ background: degradado }}>Agendar por WhatsApp</button>
           {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={vidrio}>Cómo llegar</a> : null}
@@ -71,8 +79,8 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <div data-inclina className="co-entra relative aspect-[16/10] overflow-hidden rounded-[36px] p-2" style={{ ...vidrio, animationDelay: tras(0.8) }}>
             <div className="relative h-full w-full overflow-hidden rounded-[28px]"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
           </div>
-          {c.estrellas ? <p className="co-flota absolute -left-3 top-10 flex items-center gap-2 rounded-2xl px-4 py-3 text-[15px] font-bold md:-left-10" style={v({ ...vidrio, "--g": "-6deg" })}><Estrella className="h-4 w-4" color={k.acento} /> {nota(c.estrellas)} · {c.resenas} reseñas</p> : null}
-          <p className="co-flota absolute -right-3 bottom-10 rounded-2xl px-4 py-3 text-left text-[15px] font-bold md:-right-10" style={v({ ...vidrio, "--g": "5deg", animationDelay: "-2s" })}><span className="block text-[12px] font-semibold opacity-70">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</span>{c.hoy}</p>
+          {c.estrellas ? <p data-arrastra="0" className="co-flota absolute -left-3 top-10 z-10 flex items-center gap-2 rounded-2xl px-4 py-3 text-[15px] font-bold md:-left-10" style={v({ ...vidrio, "--g": "-6deg" })}><Estrella className="h-4 w-4" color={k.acento} /> {nota(c.estrellas)} · {c.resenas} reseñas</p> : null}
+          <p data-arrastra="0" className="co-flota absolute -right-3 bottom-10 z-10 rounded-2xl px-4 py-3 text-left text-[15px] font-bold md:-right-10" style={v({ ...vidrio, "--g": "5deg", animationDelay: "-2s" })}><span className="block text-[12px] font-semibold opacity-70">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</span>{c.hoy}</p>
         </div>
       </section></Sec>
 

@@ -138,6 +138,15 @@ try {
   exigir(await m.getByText("Lunes a domingo").count() === 1 && await m.getByText("10:00 – 20:00").count() >= 1 && !(await m.getByText(/El horario es de ejemplo/).count()), "lleva su horario real de Google y no lo da por ejemplo");
   exigir(/Lista en \d+ días/.test(await m.locator("[data-barra-muestra]").innerText()) && !(await m.locator("[data-hoja-unmake]").count()), "la barra mínima dice en cuánto está lista (el precio va en la hoja) y no tapa la web");
   exigir((await m.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "Google no la indexa");
+  // 4b · La portada viva (sistema/149): con su horario real dice si está abierto ahora; se anota si pasa de la portada y si juega con ella.
+  exigir(/^(Abierto ahora|Cerrado ·|Abre hoy)/i.test(await m.locator("[data-vivo]").first().innerText({ timeout: 8000 }).catch(() => "")), "la portada dice si está abierto ahora, con su horario real");
+  await m.locator('[data-sec="portada"] h1').first().click({ position: { x: 4, y: 4 } }).catch(() => {});
+  await m.evaluate(() => scrollTo(0, innerHeight * 1.6));
+  await m.waitForTimeout(2500);
+  const listaNube = await fetch("http://127.0.0.1:54321/storage/v1/object/proyectos/_prospectos/lista/lista.json").then((r) => r.json()).catch(() => ({ prospectos: {} }));
+  const suya = Object.values(listaNube.prospectos ?? {}).find((x) => x.nombre === "Barbería Don Bigote");
+  exigir(!!suya?.muestra?.bajo && !!suya?.muestra?.toco && suya?.muestra?.portada === "v2", `se anota que pasó de la portada y que jugó con ella, con la portada v2 (${JSON.stringify(suya?.muestra ?? {})})`);
+  await m.evaluate(() => scrollTo(0, 0));
   exigir(!(await m.locator("text=Puntaje").count()) && !(await m.locator("text=Sin web").count()), "no muestra nada interno");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la muestra cabe en celular");
   // El saludo de entrada (sistema/87; con la cara de Unmake desde sistema/137): quién la hizo, su nombre, su nota y la IA. Un toque lo salta.

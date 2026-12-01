@@ -88,6 +88,37 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
     void marcar(id, {});
   }, [id]);
 
+  // La portada (sistema/149): se anota una vez si pasó de ella (bajó casi una pantalla) y si jugó con ella.
+  // Sirve para saber qué portada engancha más.
+  useEffect(() => {
+    const hecho = { bajo: false, toco: false };
+    const una = (que: "bajo" | "toco") => {
+      if (hecho[que]) return;
+      hecho[que] = true;
+      const clave = `muestra-${que}-${id}`;
+      try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, "1"); } catch { /* se cuenta igual */ }
+      void marcar(id, { accion: que });
+    };
+    const bajar = () => { if (scrollY > innerHeight * 0.9) una("bajo"); };
+    // Agarrar algo (un sticker, el disco, un sello) cuenta al instante; tocar la portada solo si fue un toque, no el
+    // dedo que la desliza para bajar.
+    let inicio: { x: number; y: number; t: number } | null = null;
+    const tocar = (e: PointerEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!el?.closest('[data-sec="portada"]') || el.closest("a, button")) { inicio = null; return; }
+      if (el.closest("[data-arrastra], [data-gira]")) { una("toco"); return; }
+      inicio = { x: e.clientX, y: e.clientY, t: performance.now() };
+    };
+    const soltar = (e: PointerEvent) => {
+      if (inicio && performance.now() - inicio.t < 400 && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < 12) una("toco");
+      inicio = null;
+    };
+    addEventListener("scroll", bajar, { passive: true });
+    addEventListener("pointerdown", tocar, { passive: true });
+    addEventListener("pointerup", soltar, { passive: true });
+    return () => { removeEventListener("scroll", bajar); removeEventListener("pointerdown", tocar); removeEventListener("pointerup", soltar); };
+  }, [id]);
+
   // La primera vez, después del saludo, un globo chico enseña dónde probar su color. Se va solo.
   useEffect(() => {
     const clave = `muestra-globo-${id}`;
