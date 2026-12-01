@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { join } from "node:path";
 import { carpeta } from "../almacen.ts";
 import { leerSuelto, nubeActiva, subirSuelto } from "../nube.ts";
-import { ESTADOS_PROSPECTO, FIRMA_INICIAL, PLANTILLAS_MUESTRA, type EstadoProspecto, type ListaProspectos, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
+import { esSector, ESTADOS_PROSPECTO, FIRMA_INICIAL, PLANTILLAS_MUESTRA, type EstadoProspecto, type ListaProspectos, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
 import type { Lugar } from "./buscar-lugares.ts";
 import { esColorDeMarca } from "./paleta.ts";
 import { plantillaDe } from "./muestra.ts";
@@ -83,7 +83,7 @@ export function sumarLugares(l: ListaProspectos, lugares: Lugar[], rubro: string
 /** Los que tienen web y todavía no se revisaron. */
 export const porRevisar = (l: ListaProspectos) => Object.values(l.prospectos).filter((p) => p.web && !p.revision);
 
-export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean }
+export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean; quiereAMano?: boolean }
 
 /** Un precio a mano: dólares enteros, dentro de lo razonable para no mandar un cero de más. */
 export const PRECIO_MIN = 100;
@@ -124,6 +124,8 @@ export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
   if (c.aprobar === true && p.estado === "nuevo") { p.aprobada = { cuando: ahora, por }; anotar("Su muestra quedó aprobada para mandar"); }
   else if (c.aprobar === false && p.aprobada) { delete p.aprobada; anotar("Su muestra volvió a revisión"); }
   else if (cambiaMuestra && p.aprobada && p.estado === "nuevo") { delete p.aprobada; anotar("Su muestra cambió: vuelve a revisión"); }
+  // Dijo que sí por WhatsApp (sistema/146): cuenta igual que tocar «La quiero» en su muestra.
+  if (c.quiereAMano && !p.muestra?.quiere) { (p.muestra ??= { vistas: 0 }).quiere = ahora; anotar("Dijo que sí por WhatsApp"); }
   // El cobro directo (sistema/144): primero se le escribe para el pago; después se confirma que pagó.
   if (c.cobro === true && !p.cobro) { p.cobro = { cuando: ahora, por }; anotar("Se le escribió para el pago"); }
   else if (c.cobro === false && p.cobro && !p.pago) { delete p.cobro; anotar("Se deshizo: aún no se le escribe para el pago"); }
@@ -142,7 +144,7 @@ export function negocioDePrueba(d: { nombre: string; rubro: string; telefono: st
   const rubro = d.rubro.replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40);
   const telefono = d.telefono.replace(/[^\d+ ]/g, "").trim().slice(0, 20);
   if (nombre.length < 3) throw new Error("Ponle un nombre al negocio de prueba.");
-  if (rubro.length < 3) throw new Error("Elige su rubro (por ejemplo: barbería, odontólogo, restaurante).");
+  if (!esSector(rubro)) throw new Error("Elige su sector de la lista.");
   if (telefono.replace(/\D/g, "").length < 9) throw new Error("Pon tu WhatsApp (el de Jay o Luna): ahí te llega todo lo que haría el cliente.");
   const iso = ahora.toISOString();
   return {

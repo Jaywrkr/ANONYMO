@@ -14,8 +14,10 @@ import { ElegirColor, useColorMuestra } from "@/components/muestra/ColorMuestra"
 import { LogoUnmake } from "@/components/estudio/LogoUnmake";
 import { nota } from "@/components/muestra/Cielo";
 
+// Las vistas previas del estudio (dentro de un marco o con ?previa=1) nunca cuentan (sistema/146).
+const enVistaPrevia = () => { try { return window.self !== window.top || new URLSearchParams(location.search).get("previa") === "1"; } catch { return true; } };
 const marcar = (id: string, cuerpo: Record<string, unknown>) =>
-  fetch(`/m/${id}/vista`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo), keepalive: true }).catch(() => {});
+  enVistaPrevia() ? Promise.resolve(undefined) : fetch(`/m/${id}/vista`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo), keepalive: true }).catch(() => {});
 
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 

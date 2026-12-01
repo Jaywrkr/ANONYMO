@@ -132,6 +132,28 @@ export const GRUPOS_RUBRO = [
   { id: "belleza", nombre: "Belleza y bienestar", busquedas: ["spa", "barbería", "centro de estética", "salón de belleza", "gimnasio"] },
 ] as const;
 
+/**
+ * Los sectores con plantilla propia (sistema/146): lo que se elige al crear un negocio de prueba, de una lista cerrada.
+ * Así nadie escribe «ropa» o «rropa» y su muestra sale con una plantilla pensada para su rubro.
+ */
+export const SECTORES = [
+  { rubro: "barbería", nombre: "Barbería" },
+  { rubro: "salón de belleza", nombre: "Salón de belleza" },
+  { rubro: "dermatóloga", nombre: "Dermatología y estética" },
+  { rubro: "odontólogo", nombre: "Odontología" },
+  { rubro: "médico especialista", nombre: "Médico especialista" },
+  { rubro: "pediatra", nombre: "Pediatría" },
+  { rubro: "psicóloga", nombre: "Psicología" },
+  { rubro: "fisioterapia", nombre: "Fisioterapia" },
+  { rubro: "gimnasio", nombre: "Gimnasio" },
+  { rubro: "guardería", nombre: "Guardería" },
+  { rubro: "restaurante", nombre: "Restaurante" },
+  { rubro: "hamburguesas", nombre: "Comida rápida" },
+  { rubro: "abogado", nombre: "Abogados" },
+  { rubro: "taller mecánico", nombre: "Taller mecánico" },
+] as const;
+export const esSector = (r: unknown): r is (typeof SECTORES)[number]["rubro"] => SECTORES.some((s) => s.rubro === r);
+
 /** Centro aproximado de cada ciudad, para que Google busque cerca. */
 export const CIUDADES: Record<string, { lat: number; lng: number }> = {
   Cuenca: { lat: -2.9001, lng: -79.0059 },

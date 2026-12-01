@@ -88,7 +88,7 @@ export function Tanda({ inicial, tope, clavePublica, enHoy }: { inicial: VistaPr
   }, []);
   const tecla = (k: string) => <kbd className="ml-2 hidden rounded border border-black/15 px-1.5 font-mono text-[11px] opacity-60 lg:inline">{k}</kbd>;
   return (
-    <div className="mx-auto grid max-w-xl gap-4 pb-40">
+    <div className={`mx-auto grid max-w-xl gap-4 ${enHoy ? "pb-10" : "pb-40"}`}>
       {!enHoy && <AhoraMismo inicial={inicial} />}
       <div className="grid gap-2">
         <p className="text-[14px]"><span className="font-medium">{enviadosHoy} de {tope}</span> <span className="text-medio">enviados hoy{actual ? ` · quedan ${cola.length} en la tanda` : ""}</span></p>
@@ -146,8 +146,9 @@ export function Tanda({ inicial, tope, clavePublica, enHoy }: { inicial: VistaPr
       )}
 
       {actual && !lleno && (
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-30 px-4 lg:bottom-6">
-          <div className="mx-auto grid max-w-xl gap-2 rounded-3xl bg-white/95 p-3 shadow-[0_12px_40px_rgba(26,24,22,.18)] backdrop-blur">
+        // En Hoy (sistema/146) los botones van debajo del negocio, a la vista: flotando abajo podían quedar tapados.
+        <div className={enHoy ? "sticky bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-30 lg:static" : "fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-30 px-4 lg:bottom-6"}>
+          <div className={`mx-auto grid max-w-xl gap-2 ${enHoy ? "bg-hueso/95 py-2 backdrop-blur lg:bg-transparent lg:py-0" : "rounded-3xl bg-white/95 p-3 shadow-[0_12px_40px_rgba(26,24,22,.18)] backdrop-blur"}`}>
             {guardando && <p role="status" className="text-center text-[13px] text-medio">{guardando}…</p>}
             <a href={enlace} target="_blank" rel="noreferrer" aria-disabled={ocupado}
               onClick={(e) => { if (ocupado) { e.preventDefault(); return; } void marcar("contactado", esSeguir ? `Recordatorio enviado a ${actual.nombre}.` : `Enviado a ${actual.nombre}. Sigue el próximo.`); }}

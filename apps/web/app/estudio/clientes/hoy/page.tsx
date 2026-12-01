@@ -1,4 +1,5 @@
 // Hoy (sistema/144): lo que te toca con los clientes, en cuatro pasos y de a uno. Es la entrada de Clientes.
+import Link from "next/link";
 import { leerProspectos, TANDA_DIARIA } from "@anonymo/pipeline";
 import { exigirEstudio, titulo } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
@@ -32,8 +33,14 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const nombres = Object.fromEntries(lista.plantillas);
   return (
     <div className="px-4 pb-40 pt-6 md:px-10 md:pt-7">
-      <p className="text-[13px] text-suave">Clientes · lo que te toca, en orden</p>
-      <h1 className={`${titulo} mt-1`}>Hoy.</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[13px] text-suave">Clientes · lo que te toca, en orden</p>
+          <h1 className={`${titulo} mt-1`}>Hoy.</h1>
+        </div>
+        {/* Para recorrer todo como cliente (sistema/146): el paso a paso con un negocio de prueba. */}
+        <Link href="/estudio/clientes/guia" data-probar-guia className="inline-flex min-h-11 items-center bg-white px-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Probar con un negocio de prueba</Link>
+      </div>
       <PestanasClientes actual="hoy" nuevos={lista.prospectos.length} />
       {falla && <p role="alert" className="mt-4 bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <div className="mt-6"><Hoy key={paso} inicial={lista.prospectos} tope={TANDA_DIARIA} webs={webs} paso={paso} clavePublica={clavePublicaAvisos()} nombres={nombres} /></div>

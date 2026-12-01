@@ -19,12 +19,14 @@ try {
   p.on("pageerror", (e) => fallas.push(`error: ${e.message}`));
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="luna"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-luna"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
   await p.goto(`${B}/estudio/clientes/nuevos`);
-  await p.click("button:has-text('+ Negocio de prueba')");
-  await p.click("button:has-text('Crear negocio de prueba')");
-  exigir(await espera(p.locator("#negocio-prueba [role=status]:has-text('Ponle un nombre')")), "sin nombre, dice qué falta");
+  // Desde sistema/146, «+ Negocio de prueba» lleva al paso a paso.
+  await p.click("a:has-text('+ Negocio de prueba')");
+  await p.waitForURL(/clientes\/guia$/);
   await p.getByLabel("Nombre del negocio de prueba").fill("Barbería Prueba Unmake");
   await p.getByLabel("Tu WhatsApp").fill("099 555 0001");
-  await p.click("button:has-text('Crear negocio de prueba')");
+  await p.click("[data-guia-crear]");
+  exigir(await espera(p.locator("[data-guia=revisar]")), "crearlo lleva solo al paso de revisar su muestra");
+  await p.goto(`${B}/estudio/clientes/nuevos`);
   const tarjeta = p.locator("ul[aria-label=Negocios] > li", { hasText: "Barbería Prueba Unmake" });
   exigir(await espera(tarjeta) && await tarjeta.locator("[data-prueba]").isVisible(), "aparece en la lista, marcado «Prueba»");
   await p.goto(`${B}/estudio/clientes/muestras`);
