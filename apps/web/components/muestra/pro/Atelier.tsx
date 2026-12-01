@@ -12,6 +12,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const bodoni: CSSProperties = { fontFamily: "'Bodoni Moda Variable', 'Didot', Georgia, serif", fontWeight: 400, fontVariationSettings: "'opsz' 96" };
 const italica: CSSProperties = { ...bodoni, fontStyle: "italic" };
@@ -55,7 +56,8 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </header>
 
-      {/* Portada tipo revista: el titular rodea un óvalo. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada tipo revista: el titular rodea un óvalo. */}
       <section id="inicio" className="mx-auto max-w-[1400px] px-5 pb-16 pt-8 md:px-10 md:pt-12">
         <div className="flex items-center justify-between text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}><span>{c.rubro}</span><span>{c.ciudad}</span></div>
         <div className="mt-6 h-px" style={{ background: k.tinta }} />
@@ -75,9 +77,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </div>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cinta en cursiva. */}
+      <Sec id="presentacion" c={c}>{/* Cinta en cursiva. */}
       <div aria-hidden className="overflow-hidden border-y py-6" style={{ borderColor: k.tinta }}>
         <div className="at-cinta" style={v({ "--vel": "44s" })}>
           {[0, 1].map((r) => <div key={r} className="flex shrink-0 items-center">{motivos.map((m) => <span key={m} className="flex items-center whitespace-nowrap"><span style={italica} className="px-8 text-[clamp(34px,4.6vw,68px)]">{m}</span><span className="h-5 w-3 rounded-[50%]" style={{ background: k.acento }} /></span>)}</div>)}
@@ -91,9 +93,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>Nuestra forma</p>
           <Luz texto={t.intro} className="at-luz mt-6 text-[clamp(32px,4vw,60px)] leading-[1.1] tracking-[-0.02em]" style={bodoni} />
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Servicios: al pasar, aparece su foto en un óvalo. */}
+      <Sec id="servicios" c={c}>{/* Servicios: al pasar, aparece su foto en un óvalo. */}
       <section id="servicios" className="mx-auto max-w-[1400px] px-5 md:px-10">
         <div className="flex items-end justify-between gap-4 pb-6">
           <h2 data-rev style={italica} className="text-[clamp(52px,8vw,128px)] leading-[.9]">Servicios</h2>
@@ -108,12 +110,12 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <div aria-hidden className="at-flota pointer-events-none absolute left-[62%] top-1/2 z-10 aspect-[3/4] w-[200px] overflow-hidden rounded-[50%]"><Img src={f(i + 2)} alt="" /></div>
           </div>
         ))}
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: italica, tituloClase: "text-[clamp(48px,7vw,110px)] leading-[.92]", nombre: bodoni, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 32, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-10" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: italica, tituloClase: "text-[clamp(48px,7vw,110px)] leading-[.92]", nombre: bodoni, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 32, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-10" }} /></Sec>
 
-      {/* Tu cita, paso a paso. */}
+      <Sec id="pasos" c={c}>{/* Tu cita, paso a paso. */}
       <section id="ritual" className="mt-24 px-5 py-24 md:mt-36 md:px-10 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
         <div className="mx-auto max-w-[1400px]">
           <h2 data-rev style={italica} className="text-[clamp(48px,7vw,112px)] leading-[.92]">Tu cita</h2>
@@ -127,9 +129,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             ))}
           </ol>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Galería tipo revista. */}
+      <Sec id="galeria" c={c}>{/* Galería tipo revista. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="mx-auto grid max-w-[1400px] grid-cols-2 gap-3 px-5 py-24 md:grid-cols-12 md:gap-5 md:px-10 md:py-36">
           <div data-rev="ovalo" className="relative col-span-1 aspect-[3/4] overflow-hidden rounded-[50%] md:col-span-4 md:mt-24"><Img src={f(3)} alt={c.nombre} /></div>
@@ -139,9 +141,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <div data-rev className="relative mt-6 aspect-square overflow-hidden rounded-t-full"><Img src={f(5)} alt={c.nombre} /></div>
           </div>
         </section>
-      )}
+      )}</Sec>
 
-      {/* Quién te atiende. */}
+      <Sec id="equipo" c={c}>{/* Quién te atiende. */}
       <section className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:grid-cols-2 md:px-10">
         <div>
           <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>{t.equipo.titulo}</p>
@@ -154,9 +156,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <p className="mt-4 text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>{c.resenas} reseñas en Google</p>
           </div>
         ) : null}
-      </section>
+      </section></Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1000px] px-5 py-24 md:px-10 md:py-36">
         <h2 data-rev style={italica} className="text-center text-[clamp(44px,6vw,92px)] leading-[.95]">Preguntas</h2>
         <div className="mt-12">
@@ -167,9 +169,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Visítanos. */}
+      <Sec id="ubicacion" c={c}>{/* Visítanos. */}
       <section id="visitanos" className="mx-auto grid max-w-[1400px] gap-5 px-5 md:grid-cols-[1fr_1.2fr] md:px-10">
         <div className="flex flex-col justify-between gap-10 rounded-[32px] p-8 md:p-12" style={{ background: k.suave }}>
           <p style={italica} className="text-[clamp(40px,4.4vw,64px)] leading-[.95]">Te esperamos</p>
@@ -181,9 +183,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <button type="button" data-demo className={`${boton} self-start`} style={{ background: k.tinta, color: k.fondo }}>Reservar por WhatsApp</button>
         </div>
         <div data-rev className="relative min-h-[420px] overflow-hidden rounded-[32px]"><Mapa c={c} filtro="grayscale(1) sepia(.35) hue-rotate(-20deg) contrast(.92)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre. */}
+      <Sec id="cierre" c={c}>{/* Cierre. */}
       <section className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 py-24 md:grid-cols-[auto_1fr] md:px-10 md:py-36">
         <div data-rev="ovalo" className="relative mx-auto aspect-[3/4] w-[220px] overflow-hidden rounded-[50%] md:w-[300px]"><Img src={f(2)} alt={c.nombre} /></div>
         <div>
@@ -193,7 +195,8 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </section>
       <footer className="mx-auto flex max-w-[1400px] flex-wrap justify-between gap-3 border-t px-5 pt-6 text-[12px] uppercase tracking-[.2em] md:px-10" style={{ borderColor: k.tinta, color: k.texto }}>
         <span>{c.nombre}</span><span>{c.direccion || c.ciudad}</span><span>© {new Date().getFullYear()}</span>
-      </footer>
+      </footer></Sec>
+      </Orden>
     </div>
   );
 }

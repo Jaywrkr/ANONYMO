@@ -12,6 +12,7 @@ import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Comparar } from "./Comparar";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const grotesca: CSSProperties = { fontFamily: "'Familjen Grotesk Variable', 'Helvetica Neue', Arial, sans-serif" };
 const mono: CSSProperties = { fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace" };
@@ -56,7 +57,8 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </header>
 
-      {/* Portada sobre cuadrícula de plano, con cotas. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada sobre cuadrícula de plano, con cotas. */}
       <section id="inicio" className="relative" style={{ backgroundImage: PLANO, backgroundSize: "32px 32px" }}>
         <div className="mx-auto grid max-w-[1360px] gap-12 px-5 pb-20 pt-12 md:px-8 md:pt-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
@@ -76,18 +78,18 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <figcaption className="mt-6 flex justify-between text-[11px] uppercase" style={{ ...mono, color: k.texto }}><span>Fig. 01 — {c.ciudad}</span>{c.estrellas ? <span>★ {nota(c.estrellas)} · {c.resenas} reseñas</span> : null}</figcaption>
           </figure>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Garantías en fila. */}
+      <Sec id="presentacion" c={c}>{/* Garantías en fila. */}
       <section className="border-y" style={{ borderColor: k.tinta, background: k.tinta, color: k.fondo }}>
         <div className="mx-auto grid max-w-[1360px] sm:grid-cols-2 lg:grid-cols-4">
           {t.motivos.slice(0, 4).map((m, i) => (
             <p key={m} data-rev className="flex items-center gap-3 px-5 py-6 text-[16px] font-bold md:px-8" style={v({ borderLeft: i ? "1px solid color-mix(in srgb, var(--m-fondo) 20%, transparent)" : "0", "--d": `${i * 0.08}s` })}><span className="h-2.5 w-2.5" style={{ background: k.acento }} />{m}</p>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Servicios en fichas. */}
+      <Sec id="servicios" c={c}>{/* Servicios en fichas. */}
       <section id="servicios" className="mx-auto max-w-[1360px] px-5 py-24 md:px-8 md:py-32">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 data-rev className="text-[clamp(44px,6.4vw,100px)] font-bold leading-[.92] tracking-[-0.045em]">Servicios</h2>
@@ -107,12 +109,12 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </article>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} /></Sec>
 
-      {/* Antes y después. */}
+      <Sec id="antesdespues" c={c}>{/* Antes y después. */}
       <section id="trabajos" className="mx-auto max-w-[1360px] px-5 md:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <h2 data-rev className="max-w-[14ch] text-[clamp(40px,5.6vw,88px)] font-bold leading-[.92] tracking-[-0.045em]">Así queda un trabajo</h2>
@@ -121,9 +123,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         <div data-rev style={{ boxShadow: `0 0 0 2px ${k.tinta}` }}>
           <Comparar color={k.acento} antes={<Img src={f(2)} alt="Antes" style={{ filter: "grayscale(1) brightness(.75) contrast(1.1)" }} />} despues={<Img src={f(2)} alt="Después" />} />
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Proceso con barra de avance. */}
+      <Sec id="pasos" c={c}>{/* Proceso con barra de avance. */}
       <section id="proceso" className="mx-auto max-w-[1360px] px-5 py-24 md:px-8 md:py-32">
         <h2 data-rev className="text-[clamp(40px,5.6vw,88px)] font-bold leading-[.92] tracking-[-0.045em]">Cómo trabajamos</h2>
         <div data-progreso className="mt-14">
@@ -138,9 +140,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             ))}
           </ol>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Trabajos. */}
+      <Sec id="galeria" c={c}>{/* Trabajos. */}
       {fotos.length > 2 && (
         <section aria-label="Trabajos" className="mx-auto grid max-w-[1360px] grid-cols-2 gap-3 px-5 md:grid-cols-4 md:px-8">
           {[3, 4, 5, 1].map((i, j) => (
@@ -150,9 +152,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </figure>
           ))}
         </section>
-      )}
+      )}</Sec>
 
-      {/* Nota de Google y equipo. */}
+      <Sec id="resenas" c={c}>{/* Nota de Google y equipo. */}
       <section className="mx-auto grid max-w-[1360px] gap-4 px-5 py-24 md:grid-cols-2 md:px-8 md:py-32">
         <div className={`p-8 md:p-12 ${c.estrellas ? "" : "md:col-span-2"}`} style={{ background: k.tinta, color: k.fondo }}>
           <p className="text-[12px] uppercase" style={{ ...mono, color: k.acento }}>{t.equipo.titulo}</p>
@@ -166,9 +168,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <p className="mt-4 text-[13px] uppercase" style={{ ...mono, color: k.texto }}>{c.resenas} clientes en Google</p>
           </div>
         ) : null}
-      </section>
+      </section></Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1000px] px-5 md:px-8">
         <h2 data-rev className="text-[clamp(40px,5vw,76px)] font-bold leading-[.92] tracking-[-0.045em]">Preguntas</h2>
         <div className="mt-8">
@@ -179,9 +181,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Contacto. */}
+      <Sec id="ubicacion" c={c}>{/* Contacto. */}
       <section id="visitanos" className="mx-auto mt-24 grid max-w-[1360px] gap-4 px-5 md:mt-32 md:grid-cols-[1fr_1.3fr] md:px-8">
         <div className="p-8 md:p-10" style={{ background: k.suave }}>
           <p className="text-[12px] uppercase" style={{ ...mono, color: k.texto }}>Dónde estamos</p>
@@ -190,9 +192,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <button type="button" data-demo className={`${boton} mt-8 w-full`} style={{ background: k.tinta, color: k.fondo }}>Escribir por WhatsApp</button>
         </div>
         <div data-rev className="relative min-h-[420px] overflow-hidden" style={{ boxShadow: `0 0 0 2px ${k.tinta}` }}><Mapa c={c} filtro="grayscale(1) contrast(1.1)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre con franjas de seguridad. */}
+      <Sec id="cierre" c={c}>{/* Cierre con franjas de seguridad. */}
       <section className="mt-24 md:mt-32">
         <div aria-hidden className="tl-franja h-4" style={{ backgroundImage: franja, backgroundSize: "56px 100%" }} />
         <div className="px-5 pb-44 pt-20 md:px-8 md:pt-28" style={{ background: k.acento, color: k.sobreAcento }}>
@@ -204,7 +206,8 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </div>
           </div>
         </div>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

@@ -1,0 +1,112 @@
+// El editor de su web (sistema/147), con nube.sh recién levantado. Arma una web pagada de prueba por la API y la edita:
+// secciones (ordenar, ocultar), textos, servicios, plantilla, deshacer y publicar; la web en vivo cambia al instante.
+// Uso: node scripts/pruebas/e2e-editor.mjs [carpeta-capturas]
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright";
+
+const B = "http://127.0.0.1:3100";
+const capturas = process.argv[2] ?? "/tmp/anonymo-pruebas/capturas-editor";
+mkdirSync(capturas, { recursive: true });
+const fallas = [];
+const exigir = (ok, texto) => { console.log(`${ok ? "✓" : "✗"} ${texto}`); if (!ok) fallas.push(texto); };
+const espera = (loc, ms = 20000) => loc.waitFor({ timeout: ms }).then(() => true, () => false);
+
+const nav = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+try {
+  const ctx = await nav.newContext({ viewport: { width: 1440, height: 950 } });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => fallas.push(`error: ${e.message}`));
+  await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
+
+  // Una web pagada de prueba, por la API (lo mismo que el paso a paso).
+  const proyecto = await p.evaluate(async () => {
+    const j = (u, m, b) => fetch(u, { method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
+    const c = await j("/estudio/clientes/prueba", "POST", { nombre: "Barberia Editor Prueba", rubro: "barbería", telefono: "099 555 0001" });
+    await j(`/estudio/clientes/${c.id}`, "PATCH", { aprobar: true });
+    await j(`/estudio/clientes/${c.id}`, "PATCH", { estado: "contactado" });
+    await j(`/estudio/clientes/${c.id}`, "PATCH", { quiereAMano: true });
+    const v = await j(`/estudio/clientes/${c.id}/venta`, "POST", { accion: "pago" });
+    return v.prospecto?.proyectoId;
+  });
+  exigir(!!proyecto, `hay una web pagada para editar (${proyecto})`);
+
+  // Desde «Su web» se abre el editor.
+  await p.goto(`${B}/estudio/${proyecto}/web`);
+  await p.click("[data-abrir-editor]");
+  await p.waitForURL(/web\/editar$/);
+  const vista = p.frameLocator("iframe[title='Su web en vivo']");
+  exigir(await espera(p.locator("[data-secciones] li").nth(6)) && await p.locator("[data-secciones] li").first().getAttribute("data-seccion") === "portada", "el editor lista las secciones de su plantilla, en orden");
+  exigir(await espera(vista.locator("[data-sec=portada]")), "y a la derecha su web en vivo");
+  exigir(/Todo publicado/.test(await p.locator("[data-estado-borrador]").innerText()), "sin cambios dice «Todo publicado»");
+  await p.screenshot({ path: join(capturas, "1-editor.png") });
+
+  // Textos: el nombre cambia en la web al escribir.
+  await p.locator("[data-seccion=portada] button").first().click();
+  await p.getByLabel("Nombre", { exact: true }).fill("Barbería Luomo Real");
+  exigir(await espera(vista.locator("text=Barbería Luomo Real").first()), "lo que escribes se ve al instante en su web");
+  exigir(/1 cambio sin publicar/.test(await p.locator("[data-estado-borrador]").innerText()), "y queda como borrador sin publicar");
+
+  // Ordenar y ocultar.
+  const orden = async () => vista.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
+  const antes = await orden();
+  await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
+  await p.waitForTimeout(400);
+  const despues = await orden();
+  exigir(despues.indexOf("ubicacion") === antes.indexOf("ubicacion") - 1, "subir una sección la sube en su web");
+  await p.click("[data-ocultar=cierre]");
+  exigir(await vista.locator("[data-sec=cierre][data-oculta]").waitFor({ state: "attached", timeout: 10000 }).then(() => true, () => false), "ocultar una sección la saca de su web (y queda en la lista para volver a mostrarla)");
+
+  // Servicios.
+  await p.locator("[data-seccion=servicios], [data-seccion=carta]").first().locator("button").first().click();
+  await p.click("[data-agregar-servicio]");
+  await p.locator("input[aria-label^='Servicio']").last().fill("Diseño de barba");
+  exigir(await espera(vista.locator("text=Diseño de barba").first()), "un servicio nuevo aparece en su web");
+
+  // Deshacer.
+  await p.click("button:has-text('Deshacer')");
+  await p.waitForTimeout(300);
+  exigir(!(await vista.locator("text=Diseño de barba").count()), "«Deshacer» vuelve un paso atrás");
+  await p.locator("input[aria-label^='Servicio']").last().fill("Diseño de barba");
+
+  // Otra plantilla.
+  await p.click("button:has-text('Toda la web')");
+  await p.selectOption("select[aria-label=Plantilla]", "noche");
+  exigir(await espera(vista.locator("[data-plantilla=noche]")), "cambiar la plantilla cambia su web al instante");
+  await p.selectOption("select[aria-label=Plantilla]", "navaja");
+  await espera(vista.locator("[data-plantilla=navaja]"));
+  await espera(p.locator("[data-seccion=preguntas]"));
+  // Al cambiar de plantilla se pierde el orden: se vuelve a subir la ubicación y a ocultar el cierre.
+  await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
+  await p.click("[data-ocultar=cierre]");
+  await p.waitForTimeout(400);
+  await p.screenshot({ path: join(capturas, "2-borrador.png") });
+
+  // Publicar.
+  await p.click("[data-publicar-cambios]");
+  exigir(await espera(p.locator("[role=status]:has-text('Publicado')")) && /Todo publicado/.test(await p.locator("[data-estado-borrador]").innerText()), "«Publicar cambios» guarda todo de una vez");
+  const w = await (await nav.newContext()).newPage();
+  await w.context().addCookies(await ctx.cookies());
+  await w.goto(`${B}/web/${proyecto}`);
+  await espera(w.locator("[data-sec=portada]"));
+  const pub = await w.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => [x.getAttribute("data-sec"), x.hasAttribute("data-oculta")]));
+  const ids = pub.map(([id]) => id);
+  exigir(await w.locator("text=Barbería Luomo Real").count() > 0 && await w.locator("text=Diseño de barba").count() > 0, "su web publicada tiene el nombre y el servicio nuevos");
+  exigir(pub.some(([id, o]) => id === "cierre" && o) && ids.indexOf("ubicacion") < ids.indexOf("preguntas"), "y el orden y lo oculto se mantienen");
+  exigir(await w.locator("[data-plantilla=navaja]").count() === 1, "y la plantilla elegida");
+  await w.context().close();
+  await p.reload();
+  exigir(await espera(p.locator("[data-estado-borrador]:has-text('Todo publicado')")), "al volver al editor, sigue todo publicado");
+
+  // En celular.
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(500);
+  exigir(await p.evaluate(() => document.documentElement.scrollWidth) <= 392, "el editor cabe en el celular");
+  await p.screenshot({ path: join(capturas, "3-celular.png") });
+} catch (x) {
+  fallas.push(`la prueba se cayó: ${x.message}`);
+  console.log(`✗ la prueba se cayó: ${x.message}`);
+}
+await nav.close();
+if (fallas.length) { console.log(`\n${fallas.length} fallas:\n- ${fallas.join("\n- ")}`); process.exit(1); }
+console.log("\nTodo bien.");

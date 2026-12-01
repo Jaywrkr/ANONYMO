@@ -11,6 +11,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const suiza: CSSProperties = { fontFamily: "'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif" };
 
@@ -47,7 +48,8 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </header>
 
-      {/* Portada: el bloque de color con la inicial gigante y el nombre al lado. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: el bloque de color con la inicial gigante y el nombre al lado. */}
       <section id="inicio" className="mx-auto grid max-w-[1440px] gap-0 px-5 pt-4 md:grid-cols-2 md:px-8">
         <div className="relative aspect-square overflow-hidden md:aspect-auto md:min-h-[78vh]">
           <div className="sz-barre absolute inset-0" style={{ background: k.bloque, animationDelay: tras(0) }} />
@@ -70,18 +72,18 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </div>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Presentación en dos columnas. */}
+      <Sec id="presentacion" c={c}>{/* Presentación en dos columnas. */}
       <section className="mx-auto grid max-w-[1440px] gap-8 px-5 py-24 md:grid-cols-4 md:px-8 md:py-36">
         <p className={etiqueta} style={{ color: k.texto }}>Sobre nosotros</p>
         <Luz texto={t.intro} className="sz-luz text-[clamp(28px,3.6vw,54px)] font-semibold leading-[1.08] tracking-[-0.035em] md:col-span-3" />
       </section>
 
       {/* Foto ancha que se abre de lado. */}
-      <div data-rev="lado" className="relative mx-5 aspect-[16/9] overflow-hidden md:mx-8 md:aspect-[21/9]"><div data-paralaje="0.1" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={c.nombre} /></div></div>
+      <div data-rev="lado" className="relative mx-5 aspect-[16/9] overflow-hidden md:mx-8 md:aspect-[21/9]"><div data-paralaje="0.1" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={c.nombre} /></div></div></Sec>
 
-      {/* Índice de servicios: cada fila se pinta del color al pasar. */}
+      <Sec id="servicios" c={c}>{/* Índice de servicios: cada fila se pinta del color al pasar. */}
       <section id="indice" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-36">
         <div className="grid gap-6 md:grid-cols-4">
           <p className={etiqueta} style={{ color: k.texto }}>Índice</p>
@@ -96,9 +98,9 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </div>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Números grandes en una grilla con una celda de color. */}
+      <Sec id="numeros" c={c}>{/* Números grandes en una grilla con una celda de color. */}
       <section className="mx-auto grid max-w-[1440px] gap-0 px-5 md:grid-cols-4 md:px-8">
         {[
           ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google"], [String(c.resenas), "reseñas"]] : []),
@@ -110,11 +112,11 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <div><p className="text-[clamp(72px,9vw,150px)] font-bold leading-[.85] tracking-[-0.06em]"><span data-cuenta={n}>{n.replace(".", ",")}</span></p><p className="mt-3 text-[16px] font-semibold">{x}</p></div>
           </div>
         ))}
-      </section>
+      </section></Sec>
 
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.05em" }, tituloClase: "text-[clamp(44px,6vw,96px)] leading-[.9]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 600 }, radio: 0, tarjeta: { fondo: "transparent", texto: k.tinta, borde: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.05em" }, tituloClase: "text-[clamp(44px,6vw,96px)] leading-[.9]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 600 }, radio: 0, tarjeta: { fondo: "transparent", texto: k.tinta, borde: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-8" }} /></Sec>
 
-      {/* Proceso en columnas con números enormes. */}
+      <Sec id="pasos" c={c}>{/* Proceso en columnas con números enormes. */}
       <section id="proceso" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-32">
         <h2 data-rev className="text-[clamp(44px,6vw,96px)] font-bold leading-[.9] tracking-[-0.05em]">Proceso</h2>
         <ol className={`mt-12 grid border-t-2 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`} style={{ borderColor: k.tinta }}>
@@ -126,16 +128,16 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* Fotos en una grilla estricta. */}
+      <Sec id="galeria" c={c}>{/* Fotos en una grilla estricta. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="mx-auto grid max-w-[1440px] grid-cols-2 gap-2 px-5 md:grid-cols-4 md:px-8">
           {[1, 2, 3, 4].map((i, j) => <div key={j} data-rev="lado" className={`relative overflow-hidden ${j === 0 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`} style={v({ "--d": `${j * 0.1}s` })}><Img src={f(i)} alt={c.nombre} /></div>)}
         </section>
-      )}
+      )}</Sec>
 
-      {/* Equipo y preguntas. */}
+      <Sec id="equipo" c={c}>{/* Equipo y preguntas. */}
       <section className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:grid-cols-4 md:px-8 md:py-32">
         <p className={etiqueta} style={{ color: k.texto }}>{t.equipo.titulo}</p>
         <div className="md:col-span-3">
@@ -151,9 +153,9 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Contacto. */}
+      <Sec id="ubicacion" c={c}>{/* Contacto. */}
       <section id="visitanos" className="mx-auto grid max-w-[1440px] gap-0 px-5 md:grid-cols-2 md:px-8">
         <div className="p-8 md:p-12" style={{ boxShadow: `inset 0 0 0 2px ${k.tinta}` }}>
           <p className={etiqueta} style={{ color: k.texto }}>Dirección</p>
@@ -162,9 +164,9 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <dl className="mt-8">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 border-t py-4 text-[16px]" style={{ borderColor: k.linea }}><dt style={{ color: k.texto }}>{d}</dt><dd className="font-semibold">{h}</dd></div>)}</dl>
         </div>
         <div data-rev="lado" className="relative min-h-[420px] overflow-hidden"><Mapa c={c} filtro="grayscale(1) contrast(1.1)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre: el bloque de color a todo el ancho. */}
+      <Sec id="cierre" c={c}>{/* Cierre: el bloque de color a todo el ancho. */}
       <section className="mx-auto mt-24 max-w-[1440px] px-5 md:px-8">
         <div data-rev="lado" className="relative overflow-hidden p-8 md:p-14" style={{ background: k.bloque, color: k.sobreBloque }}>
           <p className="text-[clamp(56px,11vw,180px)] font-bold leading-[.86] tracking-[-0.06em]">{t.cierre}.</p>
@@ -173,7 +175,8 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <p className={etiqueta}>© {new Date().getFullYear()} {c.nombre} — {c.ciudad}</p>
           </div>
         </div>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

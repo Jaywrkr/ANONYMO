@@ -175,6 +175,8 @@ export interface ContenidoMuestra {
   hoy: string;
   /** Solo en la web en vivo (sistema/138): sus preguntas frecuentes, a la vista y para Google y la IA. */
   preguntas?: [string, string][];
+  /** El orden de sus secciones y las que no se muestran (sistema/147). Sin esto, la plantilla va como se diseñó. */
+  secciones?: { orden?: string[]; ocultas?: string[] };
 }
 
 export const HORARIO_EJEMPLO: [string, string][] = [["Lunes a viernes", "9:00 – 18:00"], ["Sábado", "9:00 – 13:00"]];

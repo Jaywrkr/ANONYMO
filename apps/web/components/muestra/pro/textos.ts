@@ -2,7 +2,8 @@
 // y que el final se hace con el negocio. Nada de esto inventa datos del negocio: ni reseñas, ni años, ni nombres.
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 
-import { grupoFotos } from "@anonymo/pipeline";
+// Directo del archivo (sistema/147): así las plantillas se pueden dibujar también en el navegador, para la vista en vivo del editor.
+import { grupoFotos } from "@anonymo/pipeline/src/prospectos/fotos-rubro.ts";
 
 export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
 

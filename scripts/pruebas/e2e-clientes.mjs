@@ -241,7 +241,7 @@ try {
   await web.close();
 
   // El panel del cliente (sistema/139): desde su celular cambia su web por partes; se publica al guardar y se deshace.
-  const enlacePanel = await p.locator("[data-panel-cliente] a:has-text('Editar su web')").getAttribute("href");
+  const enlacePanel = await p.locator("[data-panel-cliente] a:has-text('como lo ve él')").getAttribute("href");
   exigir(!!enlacePanel && await p.locator("[data-panel-cliente] a:has-text('Mandarle su panel por WhatsApp')").count() === 1, "el estudio le manda su panel por WhatsApp");
   const cel = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const c = await cel.newPage();

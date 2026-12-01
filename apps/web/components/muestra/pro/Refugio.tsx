@@ -6,6 +6,7 @@ import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource-variable/figtree/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -73,7 +74,8 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </header>
 
-      {/* Portada: la frase grande aparece despacio; la foto vive dentro de una forma que se mueve. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: la frase grande aparece despacio; la foto vive dentro de una forma que se mueve. */}
       <section id="inicio" className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-8 md:px-10 md:pb-28 md:pt-16 lg:grid-cols-[1.25fr_1fr]">
         <div>
           <p className="rf-pal text-[15px]" style={{ color: k.texto, animationDelay: "var(--entrada, 0s)" }}>{c.rubro} en {c.ciudad}</p>
@@ -95,9 +97,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </p>
           ) : null}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Lo que nos traen: palabras sueltas, como se dicen. */}
+      <Sec id="presentacion" c={c}>{/* Lo que nos traen: palabras sueltas, como se dicen. */}
       <section className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-24">
         <p className="text-[15px]" style={{ color: k.texto }}>Lo que nos traen</p>
         <ul className="mt-8 flex flex-wrap gap-x-3 gap-y-4 md:gap-x-4 md:gap-y-5">
@@ -122,9 +124,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             ))}
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Servicios: tarjetas que se apilan una sobre otra al bajar. */}
+      <Sec id="servicios" c={c}>{/* Servicios: tarjetas que se apilan una sobre otra al bajar. */}
       <section id="como" className="mx-auto max-w-[1280px] px-3 py-14 md:px-10 md:py-24">
         <h2 data-rev style={libro} className="px-2 text-[clamp(44px,7vw,104px)] leading-[.95] tracking-[-0.035em]">En qué podemos <span style={{ fontStyle: "italic" }}>acompañarte</span></h2>
         <div className="mt-10 md:mt-16">
@@ -141,21 +143,21 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </article>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...libro, letterSpacing: "-0.03em" }, nombre: libro, etiqueta: cursiva, radio: 28, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1280px] px-5 md:px-10" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...libro, letterSpacing: "-0.03em" }, nombre: libro, etiqueta: cursiva, radio: 28, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1280px] px-5 md:px-10" }} /></Sec>
 
-      {/* La frase que se enciende al leerla, sobre el color oscuro. */}
+      <Sec id="frase" c={c}>{/* La frase que se enciende al leerla, sobre el color oscuro. */}
       <div style={{ color: k.bloque }}><Onda color={k.bloque} /></div>
       <section className="px-5 py-20 md:px-10 md:py-36" style={{ background: k.bloque, color: k.sobreBloque }}>
         <p data-progreso style={{ ...libro, ["--n" as string]: frase.length } as CSSProperties} className="rf-luz mx-auto max-w-[1100px] text-center text-[clamp(34px,5.4vw,84px)] leading-[1.08] tracking-[-0.03em]">
           {frase.map((p, i) => <span key={i} style={{ ["--i" as string]: i } as CSSProperties}>{p} </span>)}
         </p>
       </section>
-      <Onda color={k.bloque} arriba />
+      <Onda color={k.bloque} arriba /></Sec>
 
-      {/* Un ejercicio de respiración que se puede hacer ya. */}
+      <Sec id="respira" c={c}>{/* Un ejercicio de respiración que se puede hacer ya. */}
       <section id="respira" className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-20 md:px-10 md:py-32 lg:grid-cols-2">
         <div>
           <p className="text-[15px]" style={{ color: k.texto }}>Antes de escribirnos</p>
@@ -163,9 +165,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <p data-rev className="mt-6 max-w-[38ch] text-[18px] leading-relaxed" style={{ color: k.texto }}>Sigue el círculo: inhala mientras crece, exhala mientras se encoge. Cuatro veces.</p>
         </div>
         <div data-rev><Respira acento={k.acento} sobre={k.tinta} tinta={k.tinta} /></div>
-      </section>
+      </section></Sec>
 
-      {/* El primer paso, en tres. */}
+      <Sec id="pasos" c={c}>{/* El primer paso, en tres. */}
       <section className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-24">
         <h2 data-rev style={libro} className="text-[clamp(40px,5.4vw,80px)] leading-[.95] tracking-[-0.035em]">Cómo empezar</h2>
         <ol className={`mt-12 grid gap-10 md:mt-16 md:gap-8 ${t.proceso.length > 3 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"}`}>
@@ -177,9 +179,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* Quién te va a escuchar. */}
+      <Sec id="equipo" c={c}>{/* Quién te va a escuchar. */}
       <section className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-24">
         <div className="grid items-center gap-10 rounded-[32px] p-7 md:grid-cols-[auto_1fr] md:gap-16 md:rounded-[48px] md:p-14" style={{ background: k.suave }}>
           <div data-rev className="mx-auto aspect-square w-[220px] overflow-hidden rounded-full md:w-[300px]"><Img src={f(5)} alt="Quién te atiende" /></div>
@@ -189,9 +191,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <p data-rev className="mt-5 max-w-[46ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section id="preguntas" className="mx-auto max-w-[920px] px-5 py-14 md:px-10 md:py-24">
         <h2 data-rev style={libro} className="text-center text-[clamp(40px,5.4vw,80px)] leading-[.95] tracking-[-0.035em]">Preguntas que <span style={{ fontStyle: "italic" }}>todos</span> se hacen</h2>
         <div className="mt-12">
@@ -205,9 +207,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Dónde estamos. */}
+      <Sec id="ubicacion" c={c}>{/* Dónde estamos. */}
       <section id="visitanos" className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-24">
         <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
           <div className="flex flex-col justify-between gap-10 rounded-[32px] p-7 md:p-12" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>
@@ -230,15 +232,16 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) sepia(.25) contrast(.95)" }} />
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre con el color del negocio y una onda. */}
+      <Sec id="cierre" c={c}>{/* Cierre con el color del negocio y una onda. */}
       <Onda color={k.acento} />
       <section className="px-5 pb-44 pt-10 text-center md:px-10 md:pb-48 md:pt-16" style={{ background: k.acento, color: k.sobreAcento }}>
         <p data-rev style={cursiva} className="mx-auto max-w-[12ch] text-[clamp(56px,11vw,170px)] leading-[.9] tracking-[-0.04em]">{t.cierre}.</p>
         <button type="button" data-demo data-iman className={`${boton} mt-10 min-h-14 px-8 text-[16px]`} style={{ background: k.sobreAcento, color: k.acento }}>Agendar una primera conversación</button>
         <p className="mt-16 text-[14px] opacity-80">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

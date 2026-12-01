@@ -6,6 +6,7 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -83,7 +84,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </header>
 
-      {/* Portada: la foto llena el marco; la promesa sube palabra por palabra. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: la foto llena el marco; la promesa sube palabra por palabra. */}
       <section id="inicio" className="px-3 md:px-5">
         <div className="relative mx-auto min-h-[min(88svh,860px)] max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.bloque }}>
           <div data-paralaje="0.1" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
@@ -115,9 +117,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </div>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cinta de lo que atienden. */}
+      <Sec id="presentacion" c={c}>{/* Cinta de lo que atienden. */}
       <div aria-hidden className="overflow-hidden py-8 md:py-12">
         <div className="so-cinta">
           {[0, 1].map((r) => (
@@ -148,9 +150,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </div>
           ))}
         </dl>
-      </section>
+      </section></Sec>
 
-      {/* Tratamientos: bloque oscuro, cada uno se abre con su foto. */}
+      <Sec id="servicios" c={c}>{/* Tratamientos: bloque oscuro, cada uno se abre con su foto. */}
       <section id="tratamientos" className="rounded-t-[32px] px-5 pb-20 pt-16 md:rounded-t-[56px] md:px-8 md:pb-32 md:pt-28" style={{ background: k.bloque, color: k.sobreBloque }}>
         <div className="mx-auto max-w-[1320px]">
           <div className="flex flex-wrap items-end justify-between gap-6">
@@ -177,12 +179,12 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             ))}
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} /></Sec>
 
-      {/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}
+      <Sec id="pasos" c={c}>{/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}
       <section id="visita" className="mx-auto max-w-[1320px] px-5 py-20 md:px-8 md:py-32">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
@@ -207,9 +209,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             ))}
           </ol>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Quién te atiende: aquí va el equipo de verdad. */}
+      <Sec id="equipo" c={c}>{/* Quién te atiende: aquí va el equipo de verdad. */}
       <section className="px-3 md:px-5">
         <div className="mx-auto grid max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px] lg:grid-cols-2" style={{ background: k.suave }}>
           <div data-rev="foto" className="aspect-[4/5] lg:aspect-auto lg:min-h-[640px]"><Img src={f(3)} alt="Equipo" /></div>
@@ -224,9 +226,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </div>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Su nota de Google, enorme. */}
+      <Sec id="resenas" c={c}>{/* Su nota de Google, enorme. */}
       {c.estrellas ? (
         <section className="mx-auto max-w-[1320px] px-5 py-24 text-center md:px-8 md:py-40">
           <div className="relative mx-auto w-fit">
@@ -240,9 +242,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <p className="mx-auto mt-6 max-w-[30ch] text-[20px] leading-snug" style={{ color: k.texto }}>{c.resenas} personas calificaron su visita en Google.</p>
           {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className="mt-6 inline-block text-[16px] font-semibold underline decoration-2 underline-offset-[6px]" style={{ textDecorationColor: k.acento }}>Leer las reseñas</a> : null}
         </section>
-      ) : <div className="h-20" />}
+      ) : <div className="h-20" />}</Sec>
 
-      {/* Galería: la sección se queda fija y las fotos pasan de lado mientras bajas. */}
+      <Sec id="galeria" c={c}>{/* Galería: la sección se queda fija y las fotos pasan de lado mientras bajas. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" data-progreso="fijo" className="relative h-[260vh]">
           <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
@@ -254,9 +256,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </div>
           </div>
         </section>
-      )}
+      )}</Sec>
 
-      {/* Preguntas frecuentes. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas frecuentes. */}
       <section id="preguntas" className="mx-auto max-w-[1320px] px-5 py-20 md:px-8 md:py-32">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
@@ -272,9 +274,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             ))}
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Ubicación: el mapa y el horario. */}
+      <Sec id="ubicacion" c={c}>{/* Ubicación: el mapa y el horario. */}
       <section id="visitanos" className="px-3 md:px-5">
         <div className="mx-auto grid max-w-[1400px] gap-3 lg:grid-cols-[1.3fr_1fr] lg:gap-5">
           <div data-rev="foto" className="relative min-h-[380px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.suave }}>
@@ -297,9 +299,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </div>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre: el color del negocio y una sola acción. */}
+      <Sec id="cierre" c={c}>{/* Cierre: el color del negocio y una sola acción. */}
       <section className="px-3 pt-3 md:px-5 md:pt-5">
         <div data-rev className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[28px] px-7 py-16 md:rounded-[40px] md:px-16 md:py-28" style={{ background: k.acento, color: k.sobreAcento }}>
           <svg aria-hidden viewBox="0 0 400 400" className="so-gira absolute -right-24 -top-24 h-[420px] w-[420px] opacity-25 md:h-[640px] md:w-[640px]">
@@ -316,7 +318,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="mt-8 flex flex-wrap justify-between gap-3 border-t pt-6 text-[13px]" style={{ borderColor: k.linea, color: k.texto }}>
           <span>© {new Date().getFullYear()} {c.nombre}</span><span>{c.direccion || c.ciudad}</span>
         </div>
-      </footer>
+      </footer></Sec>
+      </Orden>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const oswald: CSSProperties = { fontFamily: "'Oswald Variable', 'Arial Narrow', sans-serif", fontWeight: 600, textTransform: "uppercase" };
 const mono: CSSProperties = { fontFamily: "'Space Mono', ui-monospace, monospace" };
@@ -57,7 +58,8 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </header>
 
-      {/* Portada: frases en columna, la foto en blanco y negro con un marco de bronce corrido. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: frases en columna, la foto en blanco y negro con un marco de bronce corrido. */}
       <section id="inicio" className="mx-auto grid max-w-[1360px] items-center gap-12 px-5 pb-20 pt-10 md:px-8 md:pt-16 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <p className="nv-corte text-[12px] uppercase tracking-[.24em]" style={{ color: k.acento, animationDelay: tras(0.1) }}>{c.rubro} — {c.ciudad}</p>
@@ -82,9 +84,9 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <p style={{ ...oswald, color: k.acento }} className="relative text-center leading-none">{c.estrellas ? <><span className="block text-[36px] md:text-[44px]">{nota(c.estrellas)}</span><span className="text-[11px] tracking-[.14em]">Google</span></> : <span className="text-[22px]">{c.ciudad}</span>}</p>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cinta. */}
+      <Sec id="servicios" c={c}>{/* Cinta. */}
       <div aria-hidden className="overflow-hidden border-y py-5" style={{ borderColor: k.linea }}>
         <div className="nv-cinta" style={v({ "--vel": "36s" })}>
           {[0, 1].map((r) => <div key={r} className="flex shrink-0 items-center">{motivos.map((m) => <span key={m} style={oswald} className="flex items-center whitespace-nowrap px-8 text-[clamp(30px,4vw,56px)] tracking-[.02em]">{m}<span className="ml-16 h-2 w-2 rotate-45" style={{ background: k.acento }} /></span>)}</div>)}
@@ -103,17 +105,17 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </li>
           ))}
         </ul>
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: oswald, tituloClase: "text-[clamp(48px,7vw,104px)] leading-[.9]", nombre: oswald, etiqueta: mono, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: oswald, tituloClase: "text-[clamp(48px,7vw,104px)] leading-[.9]", nombre: oswald, etiqueta: mono, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} /></Sec>
 
-      {/* El texto que se enciende. */}
+      <Sec id="frase" c={c}>{/* El texto que se enciende. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque }}>
         <Luz texto={t.intro} className="nv-luz mx-auto max-w-[1100px] text-[clamp(36px,5.4vw,84px)] leading-[1]" style={oswald} />
-      </section>
+      </section></Sec>
 
-      {/* Cómo funciona. */}
+      <Sec id="pasos" c={c}>{/* Cómo funciona. */}
       <section className="mx-auto max-w-[1360px] px-5 py-24 md:px-8 md:py-32">
         <ol className={`grid gap-px ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`} style={{ background: k.linea }}>
           {t.proceso.map(([a, b], i) => (
@@ -124,9 +126,9 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* Trabajos: en blanco y negro, toman color al pasar. */}
+      <Sec id="galeria" c={c}>{/* Trabajos: en blanco y negro, toman color al pasar. */}
       {fotos.length > 2 && (
         <section id="galeria" aria-label="Trabajos" className="mx-auto max-w-[1360px] px-5 md:px-8">
           <h2 data-rev style={oswald} className="text-[clamp(52px,8vw,120px)] leading-[.9]">Trabajos</h2>
@@ -136,18 +138,18 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             ))}
           </div>
         </section>
-      )}
+      )}</Sec>
 
-      {/* Nota de Google. */}
+      <Sec id="resenas" c={c}>{/* Nota de Google. */}
       {c.estrellas ? (
         <section className="mx-auto max-w-[1360px] px-5 py-24 text-center md:px-8 md:py-36">
           <div className="flex justify-center gap-2">{[0, 1, 2, 3, 4].map((i) => <Estrella key={i} className="h-7 w-7" color={i < Math.round(c.estrellas!) ? k.acento : k.linea} />)}</div>
           <p style={oswald} className="mt-6 text-[clamp(130px,26vw,360px)] leading-[.8]"><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></p>
           <p className="mt-6 text-[13px] uppercase tracking-[.24em]" style={{ color: k.texto }}>{c.resenas} clientes en Google</p>
         </section>
-      ) : null}
+      ) : null}</Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1000px] px-5 py-16 md:px-8">
         {t.preguntas.map(([q, a]) => (
           <details key={q} data-rev className="border-t" style={{ borderColor: k.linea }}>
@@ -155,9 +157,9 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <p className="pb-8 text-[14px] leading-[1.8]" style={{ color: k.texto }}>{a}</p>
           </details>
         ))}
-      </section>
+      </section></Sec>
 
-      {/* Ubicación. */}
+      <Sec id="ubicacion" c={c}>{/* Ubicación. */}
       <section id="visitanos" className="mx-auto grid max-w-[1360px] gap-4 px-5 py-20 md:grid-cols-[1fr_1.3fr] md:px-8">
         <div className="p-8 md:p-10" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>
           <p style={oswald} className="text-[clamp(40px,4.6vw,64px)] leading-[.9]">Pásate</p>
@@ -167,15 +169,16 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <button type="button" data-demo className={`${boton} mt-8 w-full`} style={{ background: k.acento, color: k.sobreAcento }}>Reservar por WhatsApp</button>
         </div>
         <div data-rev className="relative min-h-[420px] overflow-hidden"><Mapa c={c} filtro="grayscale(1) invert(.92) contrast(1.15)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre. */}
+      <Sec id="cierre" c={c}>{/* Cierre. */}
       <section className="mx-auto flex max-w-[1360px] flex-col items-center px-5 pt-16 text-center md:px-8">
         <Poste acento={k.acento} className="h-40 w-8 md:h-56 md:w-10" />
         <p data-rev style={oswald} className="mt-10 text-[clamp(64px,13vw,200px)] leading-[.86]">{t.cierre}</p>
         <button type="button" data-demo data-iman className={`${boton} mt-10 min-h-16 px-10`} style={{ background: k.acento, color: k.sobreAcento }}>Reservar por WhatsApp</button>
         <p className="mt-16 text-[12px] uppercase tracking-[.2em]" style={{ color: k.texto }}>© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

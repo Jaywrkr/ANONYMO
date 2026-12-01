@@ -57,6 +57,27 @@ test("el cliente cambia su web por partes, se publica al guardar y se deshace", 
   assert.equal(e.historia.at(-1)!.quien, "luna");
 });
 
+test("el estudio ordena las secciones y cambia la plantilla; el cliente no puede", async () => {
+  const { guardarPlantilla } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-secciones", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
+  activarMiWeb(id, "jay", "autonomo");
+  assert.throws(() => guardarPlantilla(id, { secciones: { orden: ["ubicacion"], ocultas: [] } }, "cliente"), /los cambiamos nosotros/);
+  assert.throws(() => guardarPlantilla(id, { plantilla: "navaja" }, "cliente"), /los cambiamos nosotros/);
+  let e = guardarPlantilla(id, { secciones: { orden: ["ubicacion", "portada"], ocultas: ["cierre"] } }, "jay");
+  assert.deepEqual(e.plantilla?.contenido.secciones, { orden: ["ubicacion", "portada"], ocultas: ["cierre"] });
+  // Plantilla y orden en el mismo guardado: queda el orden nuevo, no se descarta.
+  e = guardarPlantilla(id, { plantilla: "navaja", secciones: { orden: ["portada", "ubicacion", "preguntas"], ocultas: ["cierre"] } }, "jay");
+  assert.equal(e.plantilla?.contenido.plantilla, "navaja");
+  assert.deepEqual(e.plantilla?.contenido.secciones?.orden, ["portada", "ubicacion", "preguntas"]);
+  // Solo la plantilla: el orden viejo se descarta (era de otra plantilla).
+  e = guardarPlantilla(id, { plantilla: "noche" }, "jay");
+  assert.equal(e.plantilla?.contenido.secciones, undefined);
+  assert.throws(() => guardarPlantilla(id, { plantilla: "no-existe" as never }, "jay"), /no existe/);
+});
+
 test("el asistente de la web Unmake se enciende sin respuestas escritas: ya sabe sus datos", async () => {
   const { guardarAsistente } = await import("../src/index.ts");
   const pedido = { id: "web-plantilla-asistente", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };

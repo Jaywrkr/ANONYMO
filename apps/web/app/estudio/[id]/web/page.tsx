@@ -121,6 +121,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
       {plantilla ? (
         <section aria-label="Su web Unmake" data-web-plantilla className="mt-6 grid gap-4">
           <p className="text-[14px] text-medio">Su web es la plantilla «{PLANTILLAS_MUESTRA[plantilla.contenido.plantilla].nombre}» de la muestra que vio, con sus datos. Lo que vio es lo que recibe. <a href={`/web/${id}`} target="_blank" rel="noopener" className="underline underline-offset-2">Abrirla ↗</a></p>
+          {/* El editor del estudio (sistema/147): secciones, plantilla y textos, con su web en vivo al lado. */}
+          <p><Link href={`/estudio/${id}/web/editar`} data-abrir-editor className="inline-flex min-h-11 items-center bg-tinta px-5 text-[14px] font-medium text-white">Abrir el editor</Link></p>
           {/* Su panel (sistema/139): él mismo cambia su web desde el celular. El enlace le llega por WhatsApp. */}
           {vivo?.activa && p.portal && (() => {
             const panel = `${base0}/portal/${id}/mi-web?t=${p.portal.token}`;
@@ -128,7 +130,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             const msg = `Hola, ya está lista tu web: ${direccion}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
             return (
               <p data-panel-cliente className="flex flex-wrap gap-2">
-                <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Editar su web</a>
+                <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Su panel (como lo ve él) ↗</a>
                 {n.length >= 11 && <a href={`https://wa.me/${n}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[13px] font-medium text-black">Mandarle su panel por WhatsApp</a>}
               </p>
             );

@@ -12,6 +12,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const fina: CSSProperties = { fontFamily: "'Italiana', 'Didot', Georgia, serif", fontWeight: 400 };
 const cuerpo: CSSProperties = { fontFamily: "'Karla Variable', 'Helvetica Neue', Arial, sans-serif", fontWeight: 350 };
@@ -46,7 +47,8 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </header>
 
-      {/* Portada: una foto alta a la izquierda, una columna vertical de texto y mucho aire. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: una foto alta a la izquierda, una columna vertical de texto y mucho aire. */}
       <section id="inicio" className="mx-auto grid max-w-[1280px] items-end gap-10 px-6 pb-24 pt-10 md:grid-cols-[1.1fr_auto_1fr] md:gap-16 md:px-12 md:pb-40 md:pt-16">
         <div className="se-baja relative aspect-[3/4] overflow-hidden" style={{ animationDelay: tras(0.2) }}><div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
         <p aria-hidden style={fina} className="se-aparece hidden text-[22px] tracking-[.3em] [writing-mode:vertical-rl] md:block" >{c.rubro} · {c.ciudad}</p>
@@ -55,16 +57,16 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <p className="mt-8 max-w-[34ch] text-[17px] leading-[1.9]" style={{ color: k.texto }}>{c.bajada}</p>
           <button type="button" data-demo data-iman className={`${boton} mt-10`} style={{ boxShadow: `inset 0 0 0 1px ${k.tinta}` }}>Reservar</button>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Una sola frase, centrada, con silencio alrededor. */}
+      <Sec id="frase" c={c}>{/* Una sola frase, centrada, con silencio alrededor. */}
       <section className="mx-auto max-w-[900px] px-6 py-24 text-center md:py-44">
         <span aria-hidden className="mx-auto block h-16 w-px" style={{ background: k.tinta }} />
         <p data-rev style={fina} className="mt-12 text-[clamp(30px,3.8vw,56px)] leading-[1.25]">{t.intro}</p>
         {c.estrellas ? <p data-rev className={`mt-12 ${etiqueta}`} style={{ color: k.texto }}>{nota(c.estrellas)} de 5 · {c.resenas} opiniones en Google</p> : null}
-      </section>
+      </section></Sec>
 
-      {/* Rituales: filas anchas con su foto a un lado, alternando, sin cajas. */}
+      <Sec id="servicios" c={c}>{/* Rituales: filas anchas con su foto a un lado, alternando, sin cajas. */}
       <section id="rituales" className="mx-auto max-w-[1280px] px-6 md:px-12">
         <p className={etiqueta} style={{ color: k.texto }}>Rituales</p>
         {c.servicios.map((s, i) => (
@@ -77,18 +79,18 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <div data-rev="papel" className="relative aspect-[4/3] overflow-hidden"><Img src={f(i + 1)} alt={s} /></div>
           </article>
         ))}
-      </section>
+      </section></Sec>
 
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: fina, tituloClase: "text-[clamp(40px,5vw,76px)] leading-[1.05]", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".3em", fontSize: 11 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1280px] px-6 md:px-12" }} />
+      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: fina, tituloClase: "text-[clamp(40px,5vw,76px)] leading-[1.05]", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".3em", fontSize: 11 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1280px] px-6 md:px-12" }} /></Sec>
 
-      {/* Franja de fotos que se desliza. */}
+      <Sec id="galeria" c={c}>{/* Franja de fotos que se desliza. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="se-gal mt-20 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 md:mt-32 md:gap-10 md:px-12">
           {[2, 3, 4, 5, 6].map((i, j) => <div key={j} data-rev="papel" className={`relative shrink-0 snap-start overflow-hidden ${j % 2 ? "aspect-[3/4] w-[62vw] md:w-[26vw]" : "aspect-[4/5] w-[70vw] md:w-[30vw]"}`} style={v({ "--d": `${j * 0.15}s` })}><Img src={f(i)} alt={c.nombre} /></div>)}
         </section>
-      )}
+      )}</Sec>
 
-      {/* Cómo llegar a tu primera visita. */}
+      <Sec id="pasos" c={c}>{/* Cómo llegar a tu primera visita. */}
       <section className="mx-auto max-w-[1280px] px-6 py-24 md:px-12 md:py-40">
         <p className={etiqueta} style={{ color: k.texto }}>Tu primera visita</p>
         <ol className={`mt-12 grid gap-14 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"} md:gap-10`}>
@@ -100,9 +102,9 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* Equipo. */}
+      <Sec id="equipo" c={c}>{/* Equipo. */}
       <section className="mx-auto grid max-w-[1280px] items-center gap-12 px-6 md:grid-cols-2 md:gap-20 md:px-12">
         <div data-rev="papel" className="relative aspect-[4/5] overflow-hidden"><Img src={f(7)} alt={t.equipo.titulo} /></div>
         <div>
@@ -110,9 +112,9 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <p data-rev style={fina} className="mt-8 text-[clamp(34px,3.8vw,58px)] leading-[1.1]">{t.equipo.frase}</p>
           <p data-rev className="mt-6 max-w-[42ch] text-[16px] leading-[1.9]" style={{ color: k.texto }}>{t.equipo.detalle}</p>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[820px] px-6 py-24 md:py-40">
         <p className={`text-center ${etiqueta}`} style={{ color: k.texto }}>Preguntas</p>
         <div className="mt-12">
@@ -123,9 +125,9 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Visita. */}
+      <Sec id="ubicacion" c={c}>{/* Visita. */}
       <section id="visitanos" className="mx-auto grid max-w-[1280px] gap-12 px-6 md:grid-cols-2 md:px-12">
         <div className="flex flex-col justify-center">
           <p className={etiqueta} style={{ color: k.texto }}>Visita</p>
@@ -134,15 +136,16 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <dl className="mt-10">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 border-t py-5 text-[15px]" style={{ borderColor: k.linea }}><dt style={{ color: k.texto }}>{d}</dt><dd>{h}</dd></div>)}</dl>
         </div>
         <div data-rev="papel" className="relative min-h-[440px] overflow-hidden"><Mapa c={c} filtro="grayscale(1) sepia(.3) contrast(.85) brightness(1.05)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre casi vacío. */}
+      <Sec id="cierre" c={c}>{/* Cierre casi vacío. */}
       <section className="mx-auto max-w-[900px] px-6 pt-32 text-center md:pt-48">
         <p data-rev style={fina} className="text-[clamp(52px,8vw,120px)] leading-[1]">{t.cierre}</p>
         <button type="button" data-demo data-iman className={`${boton} mt-12`} style={{ background: k.tinta, color: k.fondo }}>Reservar por WhatsApp</button>
         <span aria-hidden className="mx-auto mt-20 block h-16 w-px" style={{ background: k.tinta }} />
         <p className={`mt-10 ${etiqueta}`} style={{ color: k.texto }}>{c.nombre} · {c.ciudad} · {new Date().getFullYear()}</p>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }
