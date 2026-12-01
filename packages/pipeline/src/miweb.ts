@@ -11,6 +11,7 @@ import { numeroInternacional } from "./prospectos/puntaje.ts";
 import { archivosSitio, rutaSitio, versionesSitio } from "./sitio.ts";
 import type { ContenidoMuestra } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
+import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
 
 /**
  * La web Unmake (sistema/138): la misma plantilla de la muestra que el cliente vio, con sus datos.
@@ -196,6 +197,12 @@ export interface CambiosPlantilla {
   /** Las fotos en orden: las que ya tenía o las que subió (img/mw-…). */
   fotos?: string[];
   aviso?: string;
+  /** El orden de sus secciones y las que no se muestran (sistema/147). Solo Jay y Luna. */
+  secciones?: { orden: string[]; ocultas: string[] };
+  /** Sus preguntas frecuentes, a la vista y para Google y la IA (sistema/147). */
+  preguntas?: [string, string][];
+  /** Otra de las 16 plantillas (sistema/147). Solo Jay y Luna. */
+  plantilla?: PlantillaMuestra;
 }
 
 const corto = (x: unknown, max: number, que: string) => {
@@ -241,6 +248,27 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const validas = new Set(w.fotos);
     const f = c.fotos.filter((x) => validas.has(x) || /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x));
     if (JSON.stringify(f) !== JSON.stringify(w.fotos)) { w.fotos = f; que.push("las fotos"); }
+  }
+  // Lo que solo cambia el estudio (sistema/147): el orden de las secciones y la plantilla.
+  if ((c.secciones !== undefined || c.plantilla !== undefined) && quien === "cliente") throw new Error("El orden de las secciones y la plantilla los cambiamos nosotros. Escríbenos.");
+  if (c.preguntas !== undefined) {
+    if (!Array.isArray(c.preguntas) || c.preguntas.length > 8) throw new Error("Hasta 8 preguntas.");
+    const q = c.preguntas.map(([p, r]) => [corto(p, 120, "La pregunta"), corto(r, 400, "La respuesta")] as [string, string]).filter(([p, r]) => p && r);
+    if (JSON.stringify(q) !== JSON.stringify(k.preguntas ?? [])) { k.preguntas = q.length ? q : undefined; que.push("las preguntas"); }
+  }
+  if (c.plantilla !== undefined && c.plantilla !== k.plantilla) {
+    if (!(c.plantilla in PLANTILLAS_MUESTRA)) throw new Error("Esa plantilla no existe.");
+    k.plantilla = c.plantilla;
+    k.paleta = paletaMuestra(k.plantilla, k.tono, k.color);
+    // Cada plantilla tiene sus propias secciones: el orden guardado se descarta.
+    k.secciones = undefined;
+    que.push(`la plantilla (${PLANTILLAS_MUESTRA[c.plantilla].nombre})`);
+  }
+  // Después de la plantilla: si cambian las dos cosas juntas, el orden nuevo es el de la plantilla nueva.
+  if (c.secciones !== undefined) {
+    const lista = (x: unknown) => (Array.isArray(x) ? x : []).map(String).filter((v) => /^[a-z0-9-]{2,30}$/.test(v)).slice(0, 30);
+    const sec = { orden: lista(c.secciones.orden), ocultas: lista(c.secciones.ocultas) };
+    if (JSON.stringify(sec) !== JSON.stringify(k.secciones ?? { orden: [], ocultas: [] })) { k.secciones = sec.orden.length || sec.ocultas.length ? sec : undefined; que.push("el orden de las secciones"); }
   }
   if (c.aviso !== undefined) { const a = corto(c.aviso, 90, "El aviso"); if (a !== (w.aviso ?? "")) { w.aviso = a || undefined; que.push(a ? "el aviso" : "el aviso (lo quitó)"); } }
   const h = e.historia.at(-1)!;

@@ -1,0 +1,308 @@
+"use client";
+
+// El editor de su web (sistema/147). A la izquierda, sus secciones (subir, bajar, arrastrar, ocultar) y los campos de la
+// que elegiste; a la derecha, su web en vivo en un marco, que cambia mientras escribes. Todo queda en borrador hasta
+// «Publicar cambios», y «Deshacer» (o ⌘Z) vuelve un paso atrás.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import type { ContenidoMuestra, PlantillaMuestra, WebPlantilla } from "@anonymo/pipeline";
+import { paletaMuestra } from "@anonymo/pipeline/src/prospectos/paleta.ts";
+import { EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
+
+type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
+type Seccion = { id: string; oculta: boolean };
+const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
+const campo = `min-h-10 w-full min-w-0 bg-white px-3 text-[14px] outline-none ${linea} focus:shadow-[inset_0_0_0_1px_var(--color-tinta)]`;
+const chico = `inline-flex min-h-9 items-center gap-1.5 bg-white px-3 text-[13px] ${linea} transition hover:shadow-[inset_0_0_0_1px_rgba(26,24,22,.45)] disabled:opacity-40`;
+const copia = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+const inicialDe = (w: WebPlantilla): Borrador => ({ c: copia(w.contenido), fotos: [...w.fotos], aviso: w.aviso ?? "" });
+
+export function EditorWeb({ id, inicial, plantillas }: { id: string; inicial: WebPlantilla; plantillas: { id: PlantillaMuestra; nombre: string; deSuRubro: boolean }[] }) {
+  const [publicado, setPublicado] = useState<Borrador>(() => inicialDe(inicial));
+  const [b, setB] = useState<Borrador>(() => inicialDe(inicial));
+  const [atras, setAtras] = useState<Borrador[]>([]);
+  const [secciones, setSecciones] = useState<Seccion[]>([]);
+  const [elegida, setElegida] = useState<string | null>(null);
+  const [aparato, setAparato] = useState<"celular" | "compu">("celular");
+  const [ocupado, setOcupado] = useState("");
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
+  const marco = useRef<HTMLIFrameElement>(null);
+  const [arrastrando, setArrastrando] = useState<string | null>(null);
+
+  // Cada cambio guarda el anterior para «Deshacer».
+  const cambiar = useCallback((f: (x: Borrador) => void) => {
+    setB((viejo) => { const nuevo = copia(viejo); f(nuevo); setAtras((a) => [...a.slice(-49), viejo]); return nuevo; });
+    setAviso(null);
+  }, []);
+  const deshacer = useCallback(() => setAtras((a) => { if (!a.length) return a; setB(a.at(-1)!); return a.slice(0, -1); }), []);
+
+  // La vista previa: se le manda el borrador cada vez que cambia y responde con sus secciones.
+  const mandar = useCallback(() => {
+    marco.current?.contentWindow?.postMessage({ tipo: "web", c: b.c, fotos: b.fotos, creditos: inicial.creditos ?? [], aviso: b.aviso || undefined }, location.origin);
+  }, [b, inicial.creditos]);
+  useEffect(() => { mandar(); }, [mandar]);
+  // Otra plantilla trae otras secciones: la lista se vacía hasta que la vista previa mande la nueva.
+  const plantillaAntes = useRef(b.c.plantilla);
+  useEffect(() => { if (plantillaAntes.current !== b.c.plantilla) { plantillaAntes.current = b.c.plantilla; setSecciones([]); setElegida(null); } }, [b.c.plantilla]);
+  useEffect(() => {
+    const f = (e: MessageEvent<RespuestaVista>) => {
+      if (e.origin !== location.origin || e.source !== marco.current?.contentWindow) return;
+      if (e.data?.tipo === "lista-vacia") mandar();
+      if (e.data?.tipo === "lista") setSecciones(e.data.secciones);
+    };
+    addEventListener("message", f);
+    return () => removeEventListener("message", f);
+  }, [mandar]);
+  useEffect(() => { marco.current?.contentWindow?.postMessage({ tipo: "senalar", id: elegida }, location.origin); }, [elegida, b.c.plantilla]);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !(e.target as HTMLElement)?.matches?.("input,textarea")) { e.preventDefault(); deshacer(); }
+    };
+    addEventListener("keydown", f);
+    return () => removeEventListener("keydown", f);
+  }, [deshacer]);
+
+  // Lo que cambió respecto de lo publicado: es lo que se manda al publicar.
+  const cambios = useMemo(() => {
+    const a = publicado.c, n = b.c, x: Record<string, unknown> = {};
+    const dif = (p: unknown, q: unknown) => JSON.stringify(p ?? null) !== JSON.stringify(q ?? null);
+    if (n.nombre !== a.nombre) x.nombre = n.nombre;
+    if (n.bajada !== a.bajada) x.bajada = n.bajada;
+    if ((n.telefono ?? "") !== (a.telefono ?? "")) x.telefono = n.telefono ?? "";
+    if (n.direccion !== a.direccion) x.direccion = n.direccion;
+    if (dif(n.horario, a.horario)) x.horario = n.horario;
+    if (dif(n.servicios, a.servicios) || dif(n.detalles, a.detalles)) x.servicios = n.servicios.map((s, i) => ({ nombre: s, detalle: n.detalles[i] ?? "" }));
+    if ((n.color ?? null) !== (a.color ?? null)) x.color = n.color ?? null;
+    if (dif(n.preguntas, a.preguntas)) x.preguntas = n.preguntas ?? [];
+    if (n.plantilla !== a.plantilla) x.plantilla = n.plantilla;
+    if (dif(n.secciones, a.secciones) || (n.plantilla !== a.plantilla && n.secciones)) x.secciones = { orden: n.secciones?.orden ?? [], ocultas: n.secciones?.ocultas ?? [] };
+    if (dif(b.fotos, publicado.fotos)) x.fotos = b.fotos;
+    if (b.aviso !== publicado.aviso) x.aviso = b.aviso;
+    return x;
+  }, [b, publicado]);
+  const nCambios = Object.keys(cambios).length;
+
+  async function publicar() {
+    if (!nCambios || ocupado) return;
+    setOcupado("Publicando"); setAviso(null);
+    try {
+      const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion: "plantilla", cambios }) });
+      const j = (await r.json().catch(() => ({}))) as { plantilla?: WebPlantilla; ultimo?: string; error?: string };
+      if (!r.ok || !j.plantilla) throw new Error(j.error ?? "No se pudo publicar. Vuelve a intentarlo.");
+      const nuevo = inicialDe(j.plantilla);
+      setPublicado(nuevo); setB(nuevo); setAtras([]);
+      setAviso({ ok: true, texto: `Publicado. ${j.ultimo ?? ""}`.trim() });
+    } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
+    finally { setOcupado(""); }
+  }
+
+  // Ordenar: parte del orden del borrador más reciente (no de la lista que llegó del marco,
+  // que puede ir un paso atrás), así dos clics seguidos no se pisan.
+  const lista = useRef<Seccion[]>([]);
+  lista.current = secciones;
+  const ordenActual = (x: Borrador) => {
+    const ids = lista.current.map((s) => s.id);
+    const o = x.c.secciones?.orden ?? [];
+    return [...ids].sort((a, b) => (o.indexOf(a) < 0 ? o.length + ids.indexOf(a) : o.indexOf(a)) - (o.indexOf(b) < 0 ? o.length + ids.indexOf(b) : o.indexOf(b)));
+  };
+  const ordenar = (desde: string, hasta: number | ((ids: string[]) => number)) => cambiar((x) => {
+    const actual = ordenActual(x);
+    const destino = typeof hasta === "function" ? hasta(actual) : hasta;
+    const ids = actual.filter((s) => s !== desde);
+    ids.splice(destino, 0, desde);
+    x.c.secciones = { orden: ids, ocultas: x.c.secciones?.ocultas ?? [] };
+  });
+  const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(sid) + d)));
+  const alternar = (sid: string) => cambiar((x) => {
+    const o = new Set(x.c.secciones?.ocultas ?? []);
+    if (o.has(sid)) o.delete(sid); else o.add(sid);
+    x.c.secciones = { orden: x.c.secciones?.orden ?? [], ocultas: [...o] };
+  });
+  const tipo = elegida ? EDITABLE[elegida.replace(/-\d+$/, "")] : undefined;
+
+  return (
+    <div className="flex h-[calc(100dvh-16px)] min-h-[560px] flex-col">
+      {/* Arriba: qué es, cómo va el borrador, deshacer, celular o compu, y un solo botón: publicar. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6">
+        <Link href={`/estudio/${id}/web`} className="text-[13px] text-medio underline underline-offset-4">← Su web</Link>
+        <p className="min-w-0 truncate text-[16px] font-medium">{b.c.nombre}</p>
+        <p data-estado-borrador className="text-[13px] text-suave">{nCambios ? `Borrador · ${nCambios} ${nCambios === 1 ? "cambio" : "cambios"} sin publicar` : "Todo publicado"}</p>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button type="button" onClick={deshacer} disabled={!atras.length || !!ocupado} className={chico} title="⌘Z">Deshacer</button>
+          <div role="group" aria-label="Ver en" className={`flex ${linea}`}>
+            {(["celular", "compu"] as const).map((a) => (
+              <button key={a} type="button" aria-pressed={aparato === a} onClick={() => setAparato(a)} className={`min-h-9 px-3 text-[13px] ${aparato === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "celular" ? "Celular" : "Computadora"}</button>
+            ))}
+          </div>
+          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-9 bg-tinta px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? "Publicando…" : "Publicar cambios"}</button>
+        </div>
+        {aviso && <p role="status" className={`w-full text-[13px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>{aviso.texto}</p>}
+      </div>
+
+      <div className="grid min-h-0 flex-1 md:grid-cols-[340px_minmax(0,1fr)]">
+        {/* Izquierda: toda la web, sus secciones y los campos de la elegida. */}
+        <aside className="min-h-0 overflow-y-auto border-b border-borde p-4 md:border-b-0 md:border-r">
+          <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>
+          <p className="mb-2 text-[12px] text-suave">Secciones · arrastra o usa las flechas para ordenar</p>
+          <ul data-secciones className="grid gap-1">
+            {secciones.map((s, i) => (
+              <li key={s.id} data-seccion={s.id} draggable onDragStart={() => setArrastrando(s.id)} onDragEnd={() => setArrastrando(null)}
+                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (arrastrando && arrastrando !== s.id) ordenar(arrastrando, i); setArrastrando(null); }}
+                className={`flex min-h-10 items-center gap-1 ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : `bg-white ${linea}`} ${arrastrando === s.id ? "opacity-50" : ""}`}>
+                <span aria-hidden className="cursor-grab select-none px-2 text-suave">⋮⋮</span>
+                <button type="button" onClick={() => setElegida(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nombreSeccion(s.id)}</button>
+                <button type="button" aria-label={`Subir ${nombreSeccion(s.id)}`} disabled={i === 0} onClick={() => mover(s.id, -1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↑</button>
+                <button type="button" aria-label={`Bajar ${nombreSeccion(s.id)}`} disabled={i === secciones.length - 1} onClick={() => mover(s.id, 1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↓</button>
+                <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nombreSeccion(s.id)}` : `Ocultar ${nombreSeccion(s.id)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-5 border-t border-borde pt-4">
+            {elegida === null && <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />}
+            {elegida && <p className="mb-3 text-[15px] font-medium">{nombreSeccion(elegida)}</p>}
+            {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
+            {tipo === "servicios" && <Servicios b={b} cambiar={cambiar} />}
+            {tipo === "ubicacion" && <Ubicacion b={b} cambiar={cambiar} />}
+            {tipo === "preguntas" && <Preguntas b={b} cambiar={cambiar} />}
+            {tipo === "galeria" && <Fotos id={id} b={b} cambiar={cambiar} />}
+            {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
+          </div>
+        </aside>
+
+        {/* Derecha: su web, en vivo. */}
+        <div className="flex min-h-[520px] items-start justify-center overflow-auto bg-hueso p-4 md:p-6">
+          <div className={`h-full bg-white ${aparato === "celular" ? "w-[390px] max-w-full shadow-[0_0_0_8px_#1a1816]" : `w-full ${linea}`}`}>
+            <iframe ref={marco} src="/web/vista-previa" title="Su web en vivo" className="h-full min-h-[500px] w-full border-0" onLoad={mandar} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Prop = { b: Borrador; cambiar: (f: (x: Borrador) => void) => void };
+const Etiqueta = ({ t, children }: { t: string; children: React.ReactNode }) => <label className="grid gap-1"><span className="text-[12px] text-suave">{t}</span>{children}</label>;
+
+function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: PlantillaMuestra; nombre: string; deSuRubro: boolean }[] }) {
+  return (
+    <div className="grid gap-4">
+      <Etiqueta t="Plantilla">
+        <select value={b.c.plantilla} aria-label="Plantilla" className={campo} onChange={(e) => cambiar((x) => { x.c.plantilla = e.target.value as PlantillaMuestra; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono, x.c.color); x.c.secciones = undefined; })}>
+          <optgroup label="De su rubro">{plantillas.filter((p) => p.deSuRubro).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</optgroup>
+          <optgroup label="Otras">{plantillas.filter((p) => !p.deSuRubro).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</optgroup>
+        </select>
+      </Etiqueta>
+      <Etiqueta t="Color de su marca">
+        <span className="flex items-center gap-3">
+          <input type="color" aria-label="Color de su marca" value={b.c.color ?? b.c.paleta.bloque} onChange={(e) => { const v = e.target.value.toUpperCase(); cambiar((x) => { x.c.color = v; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono, v); }); }} className={`h-10 w-14 cursor-pointer bg-white ${linea}`} />
+          {b.c.color && <button type="button" onClick={() => cambiar((x) => { x.c.color = undefined; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono); })} className="text-[13px] text-medio underline underline-offset-4">Usar el de la plantilla</button>}
+        </span>
+      </Etiqueta>
+      <Etiqueta t="Aviso arriba de la web (vacío para quitarlo)">
+        <input value={b.aviso} maxLength={90} placeholder="Cerrado por feriado" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} />
+      </Etiqueta>
+    </div>
+  );
+}
+
+function Portada({ b, cambiar }: Prop) {
+  return (
+    <div className="grid gap-4">
+      <Etiqueta t="Nombre"><input value={b.c.nombre} maxLength={60} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.nombre = v; }); }} className={campo} aria-label="Nombre" /></Etiqueta>
+      <Etiqueta t="Frase principal"><textarea value={b.c.bajada} maxLength={160} rows={3} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.bajada = v; }); }} className={`${campo} py-2`} aria-label="Frase principal" /></Etiqueta>
+    </div>
+  );
+}
+
+function Servicios({ b, cambiar }: Prop) {
+  return (
+    <div className="grid gap-3">
+      {b.c.servicios.map((s, i) => (
+        <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <input value={s} maxLength={50} aria-label={`Servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.servicios[i] = v; }); }} className={campo} />
+          <input value={b.c.detalles[i] ?? ""} maxLength={140} placeholder="Detalle o precio: «Desde USD 10»" aria-label={`Detalle del servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.detalles[i] = v; }); }} className={campo} />
+          {b.c.servicios.length > 1 && <button type="button" onClick={() => cambiar((x) => { x.c.servicios.splice(i, 1); x.c.detalles.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>}
+        </div>
+      ))}
+      {b.c.servicios.length < 8 && <button type="button" data-agregar-servicio onClick={() => cambiar((x) => { x.c.servicios.push("Nuevo servicio"); x.c.detalles.push(""); })} className={chico}>+ Agregar servicio</button>}
+    </div>
+  );
+}
+
+function Ubicacion({ b, cambiar }: Prop) {
+  return (
+    <div className="grid gap-4">
+      <Etiqueta t="Dirección"><input value={b.c.direccion} maxLength={120} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.direccion = v; }); }} className={campo} /></Etiqueta>
+      <Etiqueta t="WhatsApp"><input value={b.c.telefono ?? ""} maxLength={20} inputMode="tel" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.telefono = v; }); }} className={campo} /></Etiqueta>
+      <div className="grid gap-2">
+        <span className="text-[12px] text-suave">Horario</span>
+        {b.c.horario.map(([d, h], i) => (
+          <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+            <input value={d} maxLength={40} aria-label={`Días ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.horario[i]![0] = v; }); }} className={campo} />
+            <input value={h} maxLength={40} aria-label={`Horas ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.horario[i]![1] = v; }); }} className={campo} />
+            <button type="button" aria-label="Quitar fila" onClick={() => cambiar((x) => { x.c.horario.splice(i, 1); })} className="w-8 text-suave">×</button>
+          </div>
+        ))}
+        {b.c.horario.length < 7 && <button type="button" onClick={() => cambiar((x) => { x.c.horario.push(["Sábado", "9:00 – 13:00"]); })} className={`${chico} justify-self-start`}>+ Agregar fila</button>}
+      </div>
+    </div>
+  );
+}
+
+function Preguntas({ b, cambiar }: Prop) {
+  const lista = b.c.preguntas ?? [];
+  return (
+    <div className="grid gap-3">
+      {!lista.length && <p className="text-[13px] text-medio">Ahora salen preguntas de ejemplo de su rubro. Agrega las suyas para reemplazarlas.</p>}
+      {lista.map(([p, r], i) => (
+        <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <input value={p} maxLength={120} aria-label={`Pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![0] = v; }); }} className={campo} />
+          <textarea value={r} maxLength={400} rows={3} aria-label={`Respuesta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![1] = v; }); }} className={`${campo} py-2`} />
+          <button type="button" onClick={() => cambiar((x) => { x.c.preguntas!.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>
+        </div>
+      ))}
+      {lista.length < 8 && <button type="button" onClick={() => cambiar((x) => { (x.c.preguntas ??= []).push(["¿Nueva pregunta?", "La respuesta."]); })} className={chico}>+ Agregar pregunta</button>}
+    </div>
+  );
+}
+
+function Fotos({ id, b, cambiar }: Prop & { id: string }) {
+  const [subiendo, setSubiendo] = useState(false);
+  const [error, setError] = useState("");
+  const entrada = useRef<HTMLInputElement>(null);
+  async function subir(l: FileList | null) {
+    const f = l?.[0];
+    if (!f) return;
+    setSubiendo(true); setError("");
+    try {
+      const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar?foto=1`, { method: "POST", headers: { "content-type": f.type }, body: f });
+      const j = (await r.json().catch(() => ({}))) as { nombre?: string; error?: string };
+      if (!r.ok || !j.nombre) throw new Error(j.error ?? "No se pudo subir la foto.");
+      const nombre = j.nombre;
+      cambiar((x) => { x.fotos.unshift(`/w/${id}/img/${nombre}`); });
+    } catch (e) { setError((e as Error).message); }
+    finally { setSubiendo(false); if (entrada.current) entrada.current.value = ""; }
+  }
+  return (
+    <div className="grid gap-3">
+      <p className="text-[13px] text-medio">La primera sale más grande. Usa fotos del negocio.</p>
+      <div className="grid grid-cols-3 gap-2">
+        {b.fotos.map((f, i) => (
+          <div key={f + i} className={`relative aspect-square overflow-hidden bg-hueso ${linea}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={f} alt="" className="h-full w-full object-cover" />
+            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 text-[12px] text-white">
+              <button type="button" aria-label="Antes" disabled={i === 0} onClick={() => cambiar((x) => { [x.fotos[i - 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i - 1]!]; })} className="h-7 w-7 disabled:opacity-30">←</button>
+              <button type="button" aria-label="Quitar foto" onClick={() => cambiar((x) => { x.fotos.splice(i, 1); })} className="h-7 w-7">×</button>
+              <button type="button" aria-label="Después" disabled={i === b.fotos.length - 1} onClick={() => cambiar((x) => { [x.fotos[i + 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i + 1]!]; })} className="h-7 w-7 disabled:opacity-30">→</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <input ref={entrada} type="file" accept="image/*" hidden onChange={(e) => void subir(e.target.files)} />
+      <button type="button" disabled={subiendo || b.fotos.length >= 12} onClick={() => entrada.current?.click()} className={chico}>{subiendo ? "Subiendo…" : "+ Subir una foto"}</button>
+      {error && <p className="text-[13px] text-[#a33a0b]">{error}</p>}
+    </div>
+  );
+}

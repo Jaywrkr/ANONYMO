@@ -258,7 +258,7 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [mandado, setMandado] = useState(false);
-  const editar = web?.editar ?? (p.proyectoId ? `/estudio/${p.proyectoId}/web` : "#");
+  const editar = p.proyectoId ? `/estudio/${p.proyectoId}/web/editar` : "#";
   async function publicar() {
     setOcupado("Publicando su web"); setAviso(null);
     try {

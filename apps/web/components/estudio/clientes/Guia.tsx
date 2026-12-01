@@ -180,7 +180,7 @@ export function Guia({ inicial, webInicial, sectores, numero, nombres }: {
               <p className="text-[15px] text-medio">Es su muestra con sus datos. Revísala: si algo no cuadra, edítala antes de publicar.</p>
               <div className="flex flex-wrap items-center gap-4">
                 <button type="button" data-guia-publicar disabled={!!ocupado} onClick={() => void hacer("Publicando su web", async () => { const r = await venta("publicar"); setEnvio({ direccion: String(r.direccion), mensaje: String(r.mensaje) }); }, "Está en vivo.")} className={lleno}>Publicar su web</button>
-                <Link href={`/estudio/${p.proyectoId}/web`} className={suave}>Editarla antes</Link>
+                <Link href={`/estudio/${p.proyectoId}/web/editar`} className={suave}>Editarla antes</Link>
               </div>
             </div>
           </div>

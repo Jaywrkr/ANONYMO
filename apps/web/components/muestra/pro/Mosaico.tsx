@@ -12,6 +12,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const titular: CSSProperties = { fontFamily: "'Gloock', Georgia, serif", fontWeight: 400 };
 const mano: CSSProperties = { fontFamily: "'Caveat Variable', 'Comic Sans MS', cursive", fontWeight: 600 };
@@ -65,7 +66,8 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </header>
 
-      {/* Portada: el titular con una nota a mano, y un collage de tres fotos pegadas. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: el titular con una nota a mano, y un collage de tres fotos pegadas. */}
       <section id="inicio" className="mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-20 pt-10 md:px-8 md:pt-16 lg:grid-cols-[1.1fr_1fr]">
         <div className="relative">
           <p style={{ ...mano, color: k.acento, animationDelay: tras(0.1) }} className="mo-escribe text-[28px]">hecho a mano en {c.ciudad}</p>
@@ -85,9 +87,9 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <div className="mo-pega absolute bottom-0 left-[26%] w-[50%]" style={{ animationDelay: tras(0.7) }}><Pegada src={f(2)} alt={c.nombre} giro={-2} cinta={cinta} /></div>
           <p style={{ ...mano, color: k.acento }} className="absolute -right-2 bottom-10 rotate-[-8deg] text-[26px] md:-right-8">¡recién hecho!</p>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Presentación en una hoja de papel. */}
+      <Sec id="presentacion" c={c}>{/* Presentación en una hoja de papel. */}
       <Rasgado color={k.suave} />
       <section className="px-5 py-20 md:px-8 md:py-28" style={{ background: k.suave }}>
         <div className="mx-auto max-w-[900px] text-center">
@@ -95,9 +97,9 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <p data-rev style={{ ...mano, color: k.acento }} className="mt-8 text-[30px]">— con cariño, el equipo de {c.nombre}</p>
         </div>
       </section>
-      <Rasgado color={k.suave} arriba />
+      <Rasgado color={k.suave} arriba /></Sec>
 
-      {/* Lo que hacemos: tarjetas como etiquetas de papel con su foto pegada. */}
+      <Sec id="servicios" c={c}>{/* Lo que hacemos: tarjetas como etiquetas de papel con su foto pegada. */}
       <section id="hacemos" className="mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-28">
         <div className="flex items-end gap-4"><h2 data-rev style={titular} className="text-[clamp(44px,6vw,92px)] leading-[.95]">Lo que hacemos</h2><Flecha color={k.acento} className="mb-4 hidden h-10 w-20 md:block" /></div>
         <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -109,11 +111,11 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </article>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: titular, tituloClase: "text-[clamp(40px,5.4vw,84px)] leading-[.95]", nombre: titular, etiqueta: mano, radio: 6, tarjeta: { fondo: "#FFFDF8", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: titular, tituloClase: "text-[clamp(40px,5.4vw,84px)] leading-[.95]", nombre: titular, etiqueta: mano, radio: 6, tarjeta: { fondo: "#FFFDF8", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
-      {/* Cómo pedir: una lista escrita a mano en una hoja de cuaderno. */}
+      <Sec id="pasos" c={c}>{/* Cómo pedir: una lista escrita a mano en una hoja de cuaderno. */}
       <section id="como" className="mx-auto max-w-[1000px] px-5 py-20 md:px-8 md:py-28">
         <div data-rev className="relative px-7 py-12 md:px-14" style={v({ background: "#FFFDF8", backgroundImage: `repeating-linear-gradient(transparent 0 39px, ${k.linea} 39px 40px)`, boxShadow: "0 24px 50px rgba(60,40,20,.14)", "--g": "-1deg", transform: "rotate(-1deg)" })}>
           <span aria-hidden className="absolute -top-3 left-10 h-7 w-28 rotate-2 opacity-80" style={{ background: cinta }} />
@@ -127,9 +129,9 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             ))}
           </ol>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* El equipo, con su nota a mano. */}
+      <Sec id="equipo" c={c}>{/* El equipo, con su nota a mano. */}
       <section className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 md:grid-cols-[auto_1fr] md:px-8">
         <div className="mx-auto w-[260px] md:w-[320px]"><Pegada src={f(6)} alt={t.equipo.titulo} giro={-3} cinta={cinta} /></div>
         <div>
@@ -137,9 +139,9 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <p data-rev style={titular} className="mt-3 text-[clamp(32px,3.8vw,56px)] leading-[1.05]">{t.equipo.frase}</p>
           <p data-rev className="mt-5 max-w-[46ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Preguntas en tarjetitas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas en tarjetitas. */}
       <section className="mx-auto max-w-[1000px] px-5 py-20 md:px-8 md:py-28">
         <h2 data-rev style={titular} className="text-center text-[clamp(40px,5.4vw,80px)] leading-none">Preguntas</h2>
         <div className="mt-10 grid gap-4">
@@ -150,9 +152,9 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Visítanos. */}
+      <Sec id="ubicacion" c={c}>{/* Visítanos. */}
       <Rasgado color={k.bloque} />
       <section id="visitanos" className="px-5 pb-44 pt-16 md:px-8 md:pt-24" style={{ background: k.bloque, color: k.sobreBloque }}>
         <div className="mx-auto grid max-w-[1240px] gap-10 md:grid-cols-2">
@@ -170,7 +172,8 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
         <p style={titular} className="mx-auto mt-24 max-w-[1240px] text-[clamp(56px,10vw,160px)] leading-[.9]">{t.cierre}.</p>
         <p className="mx-auto mt-8 max-w-[1240px] text-[14px] opacity-75">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

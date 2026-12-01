@@ -11,6 +11,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const setenta: CSSProperties = { fontFamily: "'Fraunces Variable', Georgia, serif", fontWeight: 800, fontVariationSettings: "'SOFT' 100, 'WONK' 1, 'opsz' 144" };
 const cuerpo: CSSProperties = { fontFamily: "'Outfit Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -59,7 +60,8 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </header>
 
-      {/* Portada: el titular que ondula y la foto redonda delante de un sol de franjas que gira. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: el titular que ondula y la foto redonda delante de un sol de franjas que gira. */}
       <section id="inicio" className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 pb-16 pt-10 md:px-8 md:pt-16 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className="rv-sale inline-block rounded-full px-4 py-1.5 text-[14px] font-semibold" style={{ background: k.acento, color: k.sobreAcento, animationDelay: tras(0.1) }}>{c.rubro} · {c.ciudad}</p>
@@ -81,9 +83,9 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </div>
           ) : null}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cinta naranja que corre. */}
+      <Sec id="presentacion" c={c}>{/* Cinta naranja que corre. */}
       <div aria-hidden className="overflow-hidden py-5" style={{ background: k.bloque, color: k.sobreBloque }}>
         <div className="rv-cinta" style={v({ "--vel": "34s" })}>
           {[0, 1].map((r) => <div key={r} className="flex shrink-0">{motivos.map((m) => <span key={m} style={setenta} className="whitespace-nowrap px-6 text-[clamp(26px,3.4vw,46px)]">{m} ✺</span>)}</div>)}
@@ -97,9 +99,9 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <p data-rev style={setenta} className="text-[clamp(32px,3.8vw,56px)] leading-[1.12]">{t.intro}</p>
           <div className="mt-8 w-40">{franjas(8)}</div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* La carta: tarjetas redondeadas con su foto en círculo. */}
+      <Sec id="carta" c={c}>{/* La carta: tarjetas redondeadas con su foto en círculo. */}
       <section id="carta" className="mx-auto max-w-[1240px] px-5 md:px-8">
         <h2 data-rev style={setenta} className="text-center text-[clamp(48px,7vw,110px)] leading-[.92]">La carta</h2>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -111,11 +113,11 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </article>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: setenta, tituloClase: "text-[clamp(44px,6vw,92px)] leading-[.92]", nombre: setenta, etiqueta: { fontWeight: 600 }, radio: 36, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: setenta, tituloClase: "text-[clamp(44px,6vw,92px)] leading-[.92]", nombre: setenta, etiqueta: { fontWeight: 600 }, radio: 36, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
-      {/* Cómo pedir en círculos. */}
+      <Sec id="pasos" c={c}>{/* Cómo pedir en círculos. */}
       <section id="como" className="px-5 py-24 md:px-8 md:py-32" style={{ background: k.tinta, color: k.fondo }}>
         <div className="mx-auto max-w-[1240px]">
           <h2 data-rev style={setenta} className="text-[clamp(44px,6vw,92px)] leading-[.92]">Así de fácil</h2>
@@ -129,16 +131,16 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             ))}
           </ol>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Fotos en formas suaves. */}
+      <Sec id="galeria" c={c}>{/* Fotos en formas suaves. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="mx-auto grid max-w-[1240px] grid-cols-2 items-end gap-4 px-5 py-24 md:grid-cols-4 md:px-8 md:py-32">
           {[3, 4, 5, 6].map((i, j) => <div key={j} data-rev className={`relative overflow-hidden ${["aspect-square rounded-full", "aspect-[3/4] rounded-t-full", "aspect-[4/5] rounded-[40px]", "aspect-[3/4] rounded-b-full"][j]}`} style={v({ "--d": `${j * 0.1}s` })}><Img src={f(i)} alt={c.nombre} /></div>)}
         </section>
-      )}
+      )}</Sec>
 
-      {/* Equipo y preguntas. */}
+      <Sec id="equipo" c={c}>{/* Equipo y preguntas. */}
       <section className="mx-auto grid max-w-[1240px] gap-10 px-5 md:grid-cols-2 md:px-8">
         <div className="rounded-[40px] p-8 md:p-12" style={{ background: k.suave }}>
           <p className="text-[15px] font-semibold" style={{ color: k.bloque }}>{t.equipo.titulo}</p>
@@ -153,9 +155,9 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Visítanos y cierre bajo un sol enorme. */}
+      <Sec id="ubicacion" c={c}>{/* Visítanos y cierre bajo un sol enorme. */}
       <section id="visitanos" className="mx-auto mt-24 grid max-w-[1240px] gap-5 px-5 md:mt-32 md:grid-cols-[1fr_1.2fr] md:px-8">
         <div className="rounded-[40px] p-8 md:p-10" style={{ background: k.bloque, color: k.sobreBloque }}>
           <p style={setenta} className="text-[clamp(34px,4vw,56px)] leading-none">Pasa a vernos</p>
@@ -164,15 +166,16 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <dl className="mt-6">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 border-t py-4 text-[16px]" style={{ borderColor: "color-mix(in srgb, var(--m-sobreBloque) 30%, transparent)" }}><dt className="opacity-80">{d}</dt><dd className="font-semibold">{h}</dd></div>)}</dl>
         </div>
         <div data-rev className="relative min-h-[380px] overflow-hidden rounded-[40px]"><Mapa c={c} filtro="sepia(.5) saturate(1.1) hue-rotate(-10deg)" /></div>
-      </section>
-      <section className="relative mt-24 overflow-hidden px-5 pb-44 pt-24 text-center md:px-8">
+      </section></Sec>
+      <Sec id="cierre" c={c}><section className="relative mt-24 overflow-hidden px-5 pb-44 pt-24 text-center md:px-8">
         <Sol colores={rayas} className="rv-gira absolute left-1/2 top-0 w-[900px] max-w-none -translate-x-1/2 opacity-90" />
         <div className="relative">
           <p data-rev style={setenta} className="mx-auto max-w-[12ch] text-[clamp(60px,11vw,170px)] leading-[.9]" >{t.cierre}</p>
           <button type="button" data-demo data-iman className={`${boton} mt-10 min-h-16 px-10 text-[17px]`} style={{ background: k.tinta, color: k.fondo }}>Pedir por WhatsApp</button>
           <p className="mt-12 text-[14px] font-semibold">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
         </div>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

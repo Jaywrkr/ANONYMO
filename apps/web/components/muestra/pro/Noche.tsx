@@ -11,6 +11,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const ancha: CSSProperties = { fontFamily: "'Syne Variable', 'Arial Black', sans-serif", fontWeight: 800, textTransform: "uppercase" };
 const cuerpo: CSSProperties = { fontFamily: "'Sora Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -49,7 +50,8 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </header>
 
-      {/* Portada: el nombre en neón que se enciende titilando, sobre una foto con líneas de pantalla. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: el nombre en neón que se enciende titilando, sobre una foto con líneas de pantalla. */}
       <section id="inicio" className="relative z-10 min-h-[92svh] overflow-hidden">
         <div className="nc-pantalla absolute inset-0"><div data-paralaje="0.15" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--m-fondo) 80%, transparent), transparent 35%, color-mix(in srgb, var(--m-fondo) 93%, transparent))" }} />
@@ -61,9 +63,9 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={`nc-boton ${boton}`} style={{ boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }}>Cómo llegar</a> : null}
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cintas cruzadas de letra hueca. */}
+      <Sec id="presentacion" c={c}>{/* Cintas cruzadas de letra hueca. */}
       <div aria-hidden className="relative z-10 overflow-hidden py-10">
         <div className="nc-cinta" style={v({ "--vel": "40s" })}>{[0, 1].map((r) => <div key={r} className="flex shrink-0">{motivos.map((m, i) => <span key={m} style={ancha} className={`whitespace-nowrap px-6 text-[clamp(40px,7vw,110px)] leading-none ${i % 2 ? "nc-hueca" : ""}`}>{m} <span className="nc-late" style={{ color: k.acento }}>●</span></span>)}</div>)}</div>
       </div>
@@ -72,9 +74,9 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <section className="relative z-10 mx-auto grid max-w-[1360px] items-center gap-12 px-5 py-20 md:grid-cols-[1.2fr_1fr] md:px-8 md:py-32">
         <p data-rev className="text-[clamp(28px,3.4vw,50px)] font-light leading-[1.2]">{t.intro}</p>
         <div data-rev className="nc-pantalla relative aspect-[4/5] overflow-hidden rounded-[28px]" style={{ boxShadow: `0 0 0 1px ${k.acento}, 0 0 60px color-mix(in srgb, var(--m-acento) 35%, transparent)` }}><Img src={f(1)} alt={c.nombre} /></div>
-      </section>
+      </section></Sec>
 
-      {/* La carta: filas con el nombre que brilla al pasar. */}
+      <Sec id="carta" c={c}>{/* La carta: filas con el nombre que brilla al pasar. */}
       <section id="carta" className="relative z-10 mx-auto max-w-[1360px] px-5 md:px-8">
         <h2 data-rev style={ancha} className="text-[clamp(48px,8vw,130px)] leading-[.88]">La carta</h2>
         <div className="mt-10">
@@ -86,13 +88,13 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </article>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      <div className="relative z-10">
+      <Sec id="rubro" c={c}><div className="relative z-10">
         <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha, tituloClase: "text-[clamp(40px,6vw,96px)] leading-[.9]", nombre: { ...ancha, textTransform: "none" }, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 24, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: `nc-boton ${boton}`, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} />
-      </div>
+      </div></Sec>
 
-      {/* Noches: el proceso como una agenda brillante. */}
+      <Sec id="pasos" c={c}>{/* Noches: el proceso como una agenda brillante. */}
       <section id="noches" className="relative z-10 mx-auto max-w-[1360px] px-5 py-20 md:px-8 md:py-32">
         <h2 data-rev style={ancha} className="text-[clamp(44px,7vw,110px)] leading-[.9]">Así funciona</h2>
         <ol className={`mt-12 grid gap-4 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
@@ -104,16 +106,16 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* Galería con líneas de pantalla. */}
+      <Sec id="galeria" c={c}>{/* Galería con líneas de pantalla. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="relative z-10 mx-auto grid max-w-[1360px] grid-cols-2 gap-3 px-5 md:grid-cols-4 md:px-8">
           {[3, 4, 5, 6].map((i, j) => <div key={j} data-rev className={`nc-pantalla relative overflow-hidden rounded-[20px] ${j === 1 || j === 2 ? "aspect-[3/4] md:translate-y-10" : "aspect-[3/4]"}`} style={v({ "--d": `${j * 0.1}s` })}><Img src={f(i)} alt={c.nombre} /></div>)}
         </section>
-      )}
+      )}</Sec>
 
-      {/* Equipo y preguntas. */}
+      <Sec id="equipo" c={c}>{/* Equipo y preguntas. */}
       <section className="relative z-10 mx-auto grid max-w-[1360px] gap-10 px-5 py-24 md:grid-cols-2 md:px-8 md:py-36">
         <div>
           <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: k.acento }}>{t.equipo.titulo}</p>
@@ -128,9 +130,9 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Dónde. */}
+      <Sec id="ubicacion" c={c}>{/* Dónde. */}
       <section id="visitanos" className="relative z-10 mx-auto grid max-w-[1360px] gap-4 px-5 md:grid-cols-[1fr_1.3fr] md:px-8">
         <div className="rounded-[28px] p-8 md:p-10" style={{ background: k.bloque, boxShadow: `inset 0 0 0 1px ${k.linea}` }}>
           <p style={ancha} className="text-[clamp(32px,3.6vw,52px)] leading-none">Nos vemos aquí</p>
@@ -139,14 +141,15 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <dl className="mt-8">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 border-t py-4 text-[15px]" style={{ borderColor: k.linea }}><dt style={{ color: k.texto }}>{d}</dt><dd className="font-semibold">{h}</dd></div>)}</dl>
         </div>
         <div data-rev className="relative min-h-[420px] overflow-hidden rounded-[28px]" style={{ boxShadow: `0 0 0 1px ${k.acento}` }}><Mapa c={c} filtro="grayscale(1) invert(.92) hue-rotate(180deg) contrast(1.2)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre en neón. */}
+      <Sec id="cierre" c={c}>{/* Cierre en neón. */}
       <section className="relative z-10 px-5 pb-44 pt-32 text-center md:px-8 md:pt-44">
         <p data-rev style={{ ...ancha, ...halo }} className="mx-auto max-w-[12ch] text-[clamp(52px,9vw,150px)] leading-[.9]">{t.cierre}</p>
         <button type="button" data-demo data-iman className={`nc-boton ${boton} mt-12 min-h-16 px-10`} style={{ background: k.acento, color: k.sobreAcento }}>Reservar por WhatsApp</button>
         <p className="mt-14 text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

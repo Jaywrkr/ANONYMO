@@ -11,6 +11,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const ancha = (w: number, peso = 800): CSSProperties => ({ fontFamily: "'Archivo Variable', 'Arial Black', sans-serif", fontWeight: peso, fontStretch: `${w}%`, textTransform: "uppercase" });
 const cuerpo: CSSProperties = { fontFamily: "'Archivo Variable', 'Helvetica Neue', Arial, sans-serif", fontStretch: "100%" };
@@ -49,7 +50,8 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </header>
 
-      {/* Portada: foto en duotono con corte diagonal; el titular se comprime al bajar. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: foto en duotono con corte diagonal; el titular se comprime al bajar. */}
       <section id="inicio" data-progreso="salida" className="relative min-h-[100svh] overflow-hidden pt-4" style={corte}>
         <div className="pu-duo absolute inset-0"><div data-paralaje="0.2" className="absolute -inset-y-[12%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.1) 40%, rgba(0,0,0,.75))" }} />
@@ -63,9 +65,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             {c.estrellas ? <span className="flex items-center gap-2 text-[15px] font-bold text-white"><Estrella className="h-4 w-4" color={k.acento} /> {nota(c.estrellas)} · {c.resenas} reseñas en Google</span> : null}
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Números que suben. */}
+      <Sec id="numeros" c={c}>{/* Números que suben. */}
       <section className={`mx-auto grid max-w-[1400px] gap-px px-5 py-16 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"} md:px-8 md:py-24`}>
         {[
           ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google"], [String(c.resenas), "personas nos calificaron"]] : []),
@@ -77,9 +79,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <p className="mt-3 text-[14px] font-bold uppercase tracking-[.08em]" style={{ color: k.texto }}>{x}</p>
           </div>
         ))}
-      </section>
+      </section></Sec>
 
-      {/* Cinta ancha inclinada. */}
+      <Sec id="servicios" c={c}>{/* Cinta ancha inclinada. */}
       <div aria-hidden className="-mx-4 -rotate-3 overflow-hidden py-5" style={{ background: k.acento, color: k.sobreAcento }}>
         <div className="pu-cinta" style={v({ "--vel": "22s" })}>
           {[0, 1].map((r) => <div key={r} className="flex shrink-0">{motivos.map((m) => <span key={m} style={{ ...ancha(120, 900), fontStyle: "italic" }} className="whitespace-nowrap px-6 text-[clamp(28px,4vw,54px)]">{m} //</span>)}</div>)}
@@ -101,12 +103,12 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </article>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha(118, 900), tituloClase: "text-[clamp(44px,7vw,110px)] leading-[.86]", nombre: ancha(110, 800), etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha(118, 900), tituloClase: "text-[clamp(44px,7vw,110px)] leading-[.86]", nombre: ancha(110, 800), etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
 
-      {/* El plan: una barra que se llena mientras bajas. */}
+      <Sec id="pasos" c={c}>{/* El plan: una barra que se llena mientras bajas. */}
       <section id="plan" className="px-5 py-24 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
         <div className="mx-auto max-w-[1400px]">
           <h2 data-rev style={ancha(120, 900)} className="max-w-[14ch] text-[clamp(44px,7vw,112px)] leading-[.88]">Tu plan, paso a paso</h2>
@@ -123,9 +125,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </ol>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Fotos en una franja inclinada. */}
+      <Sec id="galeria" c={c}>{/* Fotos en una franja inclinada. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="overflow-hidden py-24 md:py-36">
           <div className="pu-gal flex -rotate-3 snap-x gap-3 overflow-x-auto px-5 md:gap-5">
@@ -134,9 +136,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             ))}
           </div>
         </section>
-      )}
+      )}</Sec>
 
-      {/* Quién te entrena. */}
+      <Sec id="equipo" c={c}>{/* Quién te entrena. */}
       <section className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 md:grid-cols-2 md:px-8">
         <div data-rev className="pu-duo relative aspect-[4/5] overflow-hidden" style={corte}><Img src={f(1)} alt="Quién te entrena" /></div>
         <div>
@@ -144,9 +146,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <p data-rev style={ancha(110, 900)} className="mt-5 text-[clamp(36px,4.6vw,72px)] leading-[.9]">{t.equipo.frase}</p>
           <p data-rev className="mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1100px] px-5 py-24 md:px-8 md:py-36">
         <h2 data-rev style={ancha(120, 900)} className="text-[clamp(44px,6.4vw,100px)] leading-[.88]">Preguntas</h2>
         <div className="mt-10">
@@ -157,9 +159,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Ubicación. */}
+      <Sec id="ubicacion" c={c}>{/* Ubicación. */}
       <section id="visitanos" className="mx-auto grid max-w-[1400px] gap-4 px-5 md:grid-cols-[1fr_1.3fr] md:px-8">
         <div className="p-8 md:p-10" style={{ background: k.bloque, color: k.sobreBloque }}>
           <p style={ancha(118, 900)} className="text-[clamp(36px,4.4vw,60px)] leading-[.9]">Ven a entrenar</p>
@@ -168,16 +170,17 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <dl className="mt-8">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 border-t py-4 text-[15px] font-bold uppercase" style={{ borderColor: k.linea }}><dt className="opacity-70">{d}</dt><dd>{h}</dd></div>)}</dl>
         </div>
         <div data-rev className="relative min-h-[420px] overflow-hidden"><Mapa c={c} filtro="grayscale(1) invert(.95) contrast(1.2)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre: el titular se estira de nuevo. */}
+      <Sec id="cierre" c={c}>{/* Cierre: el titular se estira de nuevo. */}
       <section data-progreso className="mt-24 px-5 pb-44 pt-24 md:px-8 md:pt-32" style={{ background: k.acento, color: k.sobreAcento, clipPath: "polygon(0 8%, 100% 0, 100% 100%, 0 100%)" }}>
         <div className="mx-auto max-w-[1400px]">
           <p className="pu-estira text-[clamp(56px,12vw,210px)] leading-[.84]" style={{ ...ancha(62, 900), fontStretch: undefined, fontStyle: "italic" }}>{t.cierre}</p>
           <button type="button" data-demo data-iman className={`${boton} mt-10 min-h-16 px-10`} style={{ background: k.sobreAcento, color: k.acento }}>Escríbenos por WhatsApp</button>
           <p className="mt-16 text-[13px] font-bold uppercase tracking-[.1em]">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
         </div>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

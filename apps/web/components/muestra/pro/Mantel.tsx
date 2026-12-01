@@ -13,6 +13,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const fina: CSSProperties = { fontFamily: "'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif", fontWeight: 400 };
 const cursiva: CSSProperties = { ...fina, fontStyle: "italic", fontWeight: 300 };
@@ -63,7 +64,8 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </header>
 
-      {/* Portada a pantalla completa. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada a pantalla completa. */}
       <section id="inicio" className="relative -mt-20 grid h-[100svh] min-h-[620px] place-items-center overflow-hidden text-center" style={{ color: "#F4EEE2" }}>
         <div data-paralaje="0.18" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="mt-acerca" /></div>
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(5,12,9,.55), rgba(5,12,9,.25) 40%, rgba(5,12,9,.7))" }} />
@@ -76,16 +78,16 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           </div>
         </div>
         <span aria-hidden className="mt-baja absolute bottom-0 left-1/2 h-24 w-px" style={{ background: k.acento, animationDelay: tras(1.4) }} />
-      </section>
+      </section></Sec>
 
-      {/* Presentación centrada. */}
+      <Sec id="presentacion" c={c}>{/* Presentación centrada. */}
       <section className="mx-auto max-w-[920px] px-6 py-24 text-center md:py-40">
         <Adorno color={k.acento} />
         <Luz texto={t.intro} className="mt-luz mt-10 text-[clamp(30px,3.8vw,52px)] leading-[1.2]" style={fina} />
         {c.estrellas ? <p className={`mt-12 ${etiqueta}`} style={{ color: k.acento }}>{nota(c.estrellas)} de 5 · {c.resenas} comensales en Google</p> : null}
-      </section>
+      </section></Sec>
 
-      {/* La experiencia: filas que alternan foto y texto. */}
+      <Sec id="servicios" c={c}>{/* La experiencia: filas que alternan foto y texto. */}
       <section id="experiencia" className="mx-auto max-w-[1300px] px-5 md:px-10">
         {c.servicios.slice(0, 3).map((s, i) => (
           <article key={s} className={`grid items-center gap-10 py-14 md:grid-cols-2 md:gap-20 md:py-24 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
@@ -97,9 +99,9 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </div>
           </article>
         ))}
-      </section>
+      </section></Sec>
 
-      {/* El menú, enmarcado. */}
+      <Sec id="carta" c={c}>{/* El menú, enmarcado. */}
       <section id="menu" className="px-5 py-24 md:px-10 md:py-36" style={{ background: k.bloque, color: k.sobreBloque }}>
         <div data-rev className="relative mx-auto max-w-[720px] px-6 py-16 text-center md:px-16 md:py-20" style={{ border: `1px solid ${k.acento}` }}>
           <span aria-hidden className="absolute inset-2" style={{ border: `1px solid color-mix(in srgb, var(--m-acento) 40%, transparent)` }} />
@@ -116,20 +118,20 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             ))}
           </ol>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: cursiva, tituloClase: "text-[clamp(44px,6vw,84px)] leading-none", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".24em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1300px] px-5 md:px-10" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: cursiva, tituloClase: "text-[clamp(44px,6vw,84px)] leading-none", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".24em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1300px] px-5 md:px-10" }} /></Sec>
 
-      {/* Fotos en dos columnas que se mueven a distinta velocidad. */}
+      <Sec id="galeria" c={c}>{/* Fotos en dos columnas que se mueven a distinta velocidad. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="mx-auto grid max-w-[1300px] grid-cols-2 gap-3 overflow-hidden px-3 py-24 md:gap-6 md:px-10 md:py-36">
           <div data-paralaje="-0.06" className="grid gap-3 md:gap-6">{[2, 4].map((i) => <div key={i} data-rev="foto" className="relative aspect-[3/4] overflow-hidden"><Img src={f(i)} alt={c.nombre} /></div>)}</div>
           <div data-paralaje="0.08" className="mt-24 grid gap-3 md:mt-48 md:gap-6">{[3, 5].map((i) => <div key={i} data-rev="foto" className="relative aspect-[3/4] overflow-hidden"><Img src={f(i)} alt={c.nombre} /></div>)}</div>
         </section>
-      )}
+      )}</Sec>
 
-      {/* Reservar: elegir día y personas (se ve cómo sería en la web final). */}
+      <Sec id="reservar" c={c}>{/* Reservar: elegir día y personas (se ve cómo sería en la web final). */}
       <section id="reservar" className="mx-auto max-w-[920px] px-5 py-20 text-center md:py-28">
         <p className={etiqueta} style={{ color: k.acento }}>Reservas</p>
         <h2 data-rev style={cursiva} className="mt-5 text-[clamp(50px,7vw,96px)] leading-none">{t.cierre}</h2>
@@ -146,9 +148,9 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           </div>
         </fieldset>
         <button type="button" data-demo data-iman className={`${boton} mt-12`} style={{ background: k.acento, color: k.sobreAcento }}>Confirmar por WhatsApp</button>
-      </section>
+      </section></Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[820px] px-5 py-16 md:py-24">
         <div className="text-center"><Adorno color={k.acento} /></div>
         <div className="mt-10">
@@ -159,9 +161,9 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Dónde. */}
+      <Sec id="ubicacion" c={c}>{/* Dónde. */}
       <section id="visitanos" className="mx-auto grid max-w-[1300px] gap-10 px-5 py-20 md:grid-cols-2 md:px-10 md:py-28">
         <div className="flex flex-col justify-center text-center md:text-left">
           <p className={etiqueta} style={{ color: k.acento }}>Encuéntranos</p>
@@ -170,15 +172,16 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <dl className="mt-10">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 border-t py-4 text-[16px]" style={{ borderColor: k.linea }}><dt style={{ color: k.texto }}>{d}</dt><dd>{h}</dd></div>)}</dl>
         </div>
         <div data-rev="foto" className="relative min-h-[440px] overflow-hidden"><Mapa c={c} filtro="grayscale(1) invert(.92) sepia(.2) contrast(.9)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre. */}
+      <Sec id="cierre" c={c}>{/* Cierre. */}
       <footer className="px-5 pb-44 pt-20 text-center md:pt-32" style={{ background: k.bloque, color: k.sobreBloque }}>
         <Adorno color={k.acento} />
         <p data-rev style={cursiva} className="mx-auto mt-10 max-w-[16ch] text-[clamp(56px,10vw,150px)] leading-[.9]">{c.nombre}</p>
         <button type="button" data-demo className={`${boton} mt-12`} style={{ background: k.acento, color: k.sobreAcento }}>Reservar una mesa</button>
         <p className={`mt-16 ${etiqueta}`} style={{ color: "color-mix(in srgb, var(--m-sobreBloque) 60%, transparent)" }}>© {new Date().getFullYear()} · {c.ciudad}</p>
-      </footer>
+      </footer></Sec>
+      </Orden>
     </div>
   );
 }

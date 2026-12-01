@@ -14,6 +14,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const caslon: CSSProperties = { fontFamily: "'Libre Caslon Text', 'Baskerville', Georgia, serif", fontWeight: 400 };
 const cursiva: CSSProperties = { ...caslon, fontStyle: "italic" };
@@ -54,7 +55,8 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         </div>
       </header>
 
-      {/* Portada: titular con letra capital y una foto con su sello. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: titular con letra capital y una foto con su sello. */}
       <section id="inicio" className="mx-auto max-w-[1320px] px-5 pt-10 md:px-10 md:pt-16">
         <div className="tg-regla h-[3px]" style={{ background: k.tinta, animationDelay: tras(0) }} />
         <div className="flex justify-between py-3 text-[12px] font-semibold uppercase tracking-[.2em]" style={{ color: k.texto }}><span>{c.rubro}</span><span>{c.ciudad}</span></div>
@@ -82,9 +84,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             </div>
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Tres compromisos. */}
+      <Sec id="presentacion" c={c}>{/* Tres compromisos. */}
       <section className="mx-auto mt-24 grid max-w-[1320px] gap-px px-5 md:mt-32 md:grid-cols-3 md:px-10" style={{ background: k.linea }}>
         {razones.map(([a, b], i) => (
           <div key={a} data-rev className="p-8 md:p-10" style={v({ background: k.fondo, "--d": `${i * 0.1}s` })}>
@@ -93,9 +95,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             <p className="mt-3 text-[16px] leading-[1.7]" style={{ color: k.texto }}>{b}</p>
           </div>
         ))}
-      </section>
+      </section></Sec>
 
-      {/* Áreas de práctica. */}
+      <Sec id="servicios" c={c}>{/* Áreas de práctica. */}
       <section id="areas" className="mx-auto max-w-[1320px] px-5 py-24 md:px-10 md:py-36">
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
@@ -119,20 +121,20 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             ))}
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" }} /></Sec>
 
-      {/* Cita grande. */}
+      <Sec id="frase" c={c}>{/* Cita grande. */}
       <section className="px-5 py-24 md:px-10 md:py-36" style={{ background: k.bloque, color: k.sobreBloque }}>
         <div className="mx-auto max-w-[1100px]">
           <p aria-hidden style={{ ...caslon, color: k.acento }} className="text-[120px] leading-[.5] md:text-[180px]">“</p>
           <Luz texto="Un buen asesor no le dice lo que quiere oír. Le dice lo que necesita saber, a tiempo y con claridad." className="tg-luz mt-6 text-[clamp(32px,4.4vw,64px)] leading-[1.15]" style={cursiva} />
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cómo trabajamos: línea de tiempo que se dibuja. */}
+      <Sec id="pasos" c={c}>{/* Cómo trabajamos: línea de tiempo que se dibuja. */}
       <section id="proceso" className="mx-auto max-w-[1100px] px-5 py-24 md:px-10 md:py-36">
         <p className={etiqueta} style={{ color: k.acento }}>Cómo trabajamos</p>
         <h2 data-rev style={caslon} className="mt-5 text-[clamp(40px,4.8vw,72px)] leading-[1.02]">De la primera reunión al cierre</h2>
@@ -148,9 +150,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* La oficina. */}
+      <Sec id="galeria" c={c}>{/* La oficina. */}
       {fotos.length > 2 && (
         <section aria-label="La oficina" className="mx-auto grid max-w-[1320px] gap-4 px-5 md:grid-cols-3 md:px-10">
           {[2, 3, 4].map((i, j) => (
@@ -160,9 +162,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             </figure>
           ))}
         </section>
-      )}
+      )}</Sec>
 
-      {/* Quién le atiende. */}
+      <Sec id="equipo" c={c}>{/* Quién le atiende. */}
       <section className="mx-auto max-w-[1320px] px-5 py-24 md:px-10 md:py-36">
         <div className="grid gap-10 border-y py-14 md:grid-cols-[1fr_1.4fr] md:gap-20" style={{ borderColor: k.tinta }}>
           <p style={caslon} className="text-[clamp(34px,3.8vw,56px)] leading-[1.05]">{t.equipo.titulo}</p>
@@ -172,9 +174,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             {c.estrellas ? <p className="mt-8 text-[15px]" style={{ color: k.texto }}><span style={caslon} className="text-[40px]" ><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></span> de 5 · {c.resenas} opiniones en Google</p> : null}
           </div>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section id="preguntas" className="mx-auto max-w-[1320px] px-5 md:px-10">
         <h2 data-rev style={caslon} className="text-[clamp(40px,4.8vw,72px)] leading-[1.02]">Preguntas frecuentes</h2>
         <div className="mt-10 grid gap-x-12 md:grid-cols-2">
@@ -185,9 +187,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Oficina. */}
+      <Sec id="ubicacion" c={c}>{/* Oficina. */}
       <section id="visitanos" className="mx-auto mt-24 grid max-w-[1320px] gap-4 px-5 md:mt-36 md:grid-cols-[1fr_1.3fr] md:px-10">
         <div className="p-8 md:p-12" style={{ background: k.bloque, color: k.sobreBloque }}>
           <p className={etiqueta} style={{ color: k.acento === k.bloque ? k.sobreBloque : "color-mix(in srgb, var(--m-sobreBloque) 75%, transparent)" }}>Oficina</p>
@@ -197,15 +199,16 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
           <button type="button" data-demo className={`${boton} mt-8`} style={{ background: k.sobreBloque, color: k.bloque }}>Escribir por WhatsApp</button>
         </div>
         <div data-rev className="relative min-h-[420px] overflow-hidden"><Mapa c={c} filtro="grayscale(1) sepia(.15) contrast(.95)" /></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre. */}
+      <Sec id="cierre" c={c}>{/* Cierre. */}
       <section className="mx-auto max-w-[1320px] px-5 pt-24 text-center md:px-10 md:pt-36">
         <div className="mx-auto h-px w-24" style={{ background: k.acento }} />
         <p data-rev style={caslon} className="mx-auto mt-10 max-w-[16ch] text-[clamp(48px,7.4vw,116px)] leading-[1]">{t.cierre}</p>
         <button type="button" data-demo data-iman className={`${boton} mt-10 min-h-14 px-9`} style={{ background: k.acento, color: k.sobreAcento }}>Agendar por WhatsApp</button>
         <p className="mt-16 text-[13px]" style={{ color: k.texto }}>© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

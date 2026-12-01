@@ -11,6 +11,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const grito: CSSProperties = { fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontWeight: 400, textTransform: "uppercase" };
 const cuerpo: CSSProperties = { fontFamily: "'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -60,7 +61,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </header>
 
-      {/* Portada: titular gigante con una foto metida entre las palabras. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada: titular gigante con una foto metida entre las palabras. */}
       <section id="inicio" className="relative mx-auto max-w-[1400px] px-5 pb-10 pt-6 md:px-8 md:pt-10">
         <h1 style={grito} className="text-[clamp(54px,10.5vw,176px)] leading-[.86] tracking-[-0.01em]">
           <span className="bz-linea"><span style={{ animationDelay: tras(0.1) }}>{l1} <span className="bz-ventana" style={{ animationDelay: tras(0.7) }}><Img src={f(0)} alt="" /></span></span></span>
@@ -89,9 +91,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       {/* Foto grande a todo el ancho que se mueve más lento. */}
       <div className="relative mx-3 h-[62svh] overflow-hidden md:mx-5 md:h-[78vh]" style={{ border: `2px solid ${k.tinta}` }}>
         <div data-paralaje="0.14" className="absolute -inset-y-[12%] inset-x-0"><Img src={f(1)} alt={c.nombre} /></div>
-      </div>
+      </div></Sec>
 
-      {/* Cinta enorme hueca. */}
+      <Sec id="carta" c={c}>{/* Cinta enorme hueca. */}
       <div aria-hidden className="overflow-hidden py-10 md:py-16">
         <div className="bz-cinta" style={v({ "--vel": "40s" })}>
           {[0, 1].map((r) => <div key={r} className="flex shrink-0">{motivos.map((m, i) => <span key={m} style={grito} className={`whitespace-nowrap px-5 text-[clamp(56px,9vw,140px)] leading-none ${i % 2 ? "bz-hueca" : ""}`}>{m} <span style={{ color: k.bloque }}>✦</span></span>)}</div>)}
@@ -114,12 +116,12 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <button type="button" data-demo className={`${boton} col-span-2 md:col-span-1`} style={{ background: k.fondo, color: k.tinta, ...duro(k.bloque), borderColor: k.tinta }}>Pedir este</button>
           </div>
         ))}
-      </section>
+      </section></Sec>
 
-      {/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Extras c={c} k={k} fotos={fotos} e={{ titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
 
-      {/* El texto que se enciende, sobre rojo. */}
+      <Sec id="frase" c={c}>{/* El texto que se enciende, sobre rojo. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
         <Luz texto={t.intro} className="bz-luz mx-auto max-w-[1200px] text-[clamp(40px,6.4vw,104px)] leading-[.92]" style={grito} />
         <div className={`mx-auto mt-14 grid max-w-[1200px] gap-6 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
@@ -134,9 +136,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </div>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cómo pedir: tres paneles que se llenan al pasar. */}
+      <Sec id="pasos" c={c}>{/* Cómo pedir: tres paneles que se llenan al pasar. */}
       <section id="como" className="mx-auto max-w-[1400px] px-5 py-20 md:px-8 md:py-28">
         <h2 data-rev style={grito} className="text-[clamp(56px,9vw,140px)] leading-[.88]">Así de fácil</h2>
         <ol className={`mt-10 grid gap-4 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
@@ -148,9 +150,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* Galería que pasa de lado. */}
+      <Sec id="galeria" c={c}>{/* Galería que pasa de lado. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" data-progreso="fijo" className="relative h-[260vh]">
           <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
@@ -162,18 +164,18 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </div>
           </div>
         </section>
-      )}
+      )}</Sec>
 
-      {/* La nota de Google, enorme. */}
+      <Sec id="resenas" c={c}>{/* La nota de Google, enorme. */}
       {c.estrellas ? (
         <section className="mx-auto max-w-[1400px] px-5 py-16 text-center md:px-8 md:py-24">
           <p style={grito} className="text-[clamp(150px,34vw,460px)] leading-[.8]"><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></p>
           <div className="mt-6 flex justify-center gap-2">{[0, 1, 2, 3, 4].map((i) => <Estrella key={i} className="h-8 w-8" color={i < Math.round(c.estrellas!) ? k.acento : k.linea} />)}</div>
           <p className="mt-4 text-[16px] font-bold uppercase tracking-[.08em]" style={{ color: k.texto }}>{c.resenas} reseñas en Google</p>
         </section>
-      ) : null}
+      ) : null}</Sec>
 
-      {/* Preguntas. */}
+      <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1100px] px-5 py-16 md:px-8 md:py-24">
         <h2 data-rev style={grito} className="text-[clamp(52px,8vw,120px)] leading-[.88]">Preguntas</h2>
         <div className="mt-8">
@@ -184,9 +186,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Dónde. */}
+      <Sec id="ubicacion" c={c}>{/* Dónde. */}
       <section id="visitanos" className="mx-auto grid max-w-[1400px] gap-5 px-5 md:px-8 lg:grid-cols-[1.3fr_1fr]">
         <div data-rev className="relative min-h-[400px] overflow-hidden" style={{ border: `2px solid ${k.tinta}`, boxShadow: `10px 10px 0 ${k.acento}` }}><Mapa c={c} filtro="grayscale(1) invert(.9) contrast(1.1)" /></div>
         <div className="p-7 md:p-10" style={{ border: `2px solid ${k.tinta}` }}>
@@ -196,9 +198,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <dl className="mt-6">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 py-3 text-[16px] font-bold uppercase" style={{ borderTop: `1px solid ${k.linea}` }}><dt style={{ color: k.texto }}>{d}</dt><dd>{h}</dd></div>)}</dl>
           <button type="button" data-demo className={`${boton} mt-8 w-full`} style={{ background: k.bloque, color: k.sobreBloque, ...duro(k.acento) }}>Pedir por WhatsApp</button>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre en mostaza. */}
+      <Sec id="cierre" c={c}>{/* Cierre en mostaza. */}
       <section className="mt-20 px-5 pb-44 pt-20 md:px-8 md:pt-28" style={{ background: k.acento, color: k.sobreAcento }}>
         <div className="mx-auto max-w-[1400px]">
           <p data-rev style={grito} className="text-[clamp(80px,19vw,300px)] leading-[.82]">{t.cierre}</p>
@@ -207,7 +209,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <button type="button" data-demo data-iman className={`${boton} min-h-16 px-10 text-[17px]`} style={{ background: k.sobreAcento, color: k.acento, boxShadow: `6px 6px 0 ${k.bloque}`, border: `2px solid ${k.sobreAcento}` }}>Pedir por WhatsApp</button>
           </div>
         </div>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }

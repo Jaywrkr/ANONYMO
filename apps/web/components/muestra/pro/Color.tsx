@@ -11,6 +11,7 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
+import { Orden, Sec } from "./Sec";
 
 const gruesa: CSSProperties = { fontFamily: "'Bricolage Grotesque Variable', 'Helvetica Neue', Arial, sans-serif", fontWeight: 800, fontVariationSettings: "'wdth' 92" };
 const cuerpo: CSSProperties = { fontFamily: "'DM Sans Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -56,7 +57,8 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </header>
 
-      {/* Portada centrada: el titular con el degradado que corre, la foto que se inclina y fichas flotando. */}
+      <Orden c={c}>
+      <Sec id="portada" c={c}>{/* Portada centrada: el titular con el degradado que corre, la foto que se inclina y fichas flotando. */}
       <section id="inicio" className="relative mx-auto max-w-[1240px] px-5 pb-16 pt-14 text-center md:px-8 md:pt-24">
         <p className="co-entra mx-auto inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-semibold" style={{ ...vidrio, animationDelay: tras(0.1) }}>{c.rubro} · {c.ciudad}</p>
         <h1 style={{ ...gruesa, backgroundImage: degradado, animationDelay: tras(0.2) }} className="co-texto co-entra mx-auto mt-6 max-w-[14ch] text-[clamp(50px,9.4vw,140px)] leading-[.92] tracking-[-0.045em]">{t.promesa}</h1>
@@ -72,9 +74,9 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           {c.estrellas ? <p className="co-flota absolute -left-3 top-10 flex items-center gap-2 rounded-2xl px-4 py-3 text-[15px] font-bold md:-left-10" style={v({ ...vidrio, "--g": "-6deg" })}><Estrella className="h-4 w-4" color={k.acento} /> {nota(c.estrellas)} · {c.resenas} reseñas</p> : null}
           <p className="co-flota absolute -right-3 bottom-10 rounded-2xl px-4 py-3 text-left text-[15px] font-bold md:-right-10" style={v({ ...vidrio, "--g": "5deg", animationDelay: "-2s" })}><span className="block text-[12px] font-semibold opacity-70">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</span>{c.hoy}</p>
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Cinta de pastillas con degradado. */}
+      <Sec id="servicios" c={c}>{/* Cinta de pastillas con degradado. */}
       <div aria-hidden className="relative overflow-hidden py-8">
         <div className="co-cinta" style={v({ "--vel": "30s" })}>
           {[0, 1].map((r) => <div key={r} className="flex shrink-0 gap-3 pr-3">{motivos.map((m, i) => <span key={m} style={{ ...gruesa, background: i % 2 ? degradado : "rgba(255,255,255,.6)", color: i % 2 ? "#fff" : k.tinta }} className="whitespace-nowrap rounded-full px-7 py-3 text-[clamp(22px,3vw,38px)]">{m}</span>)}</div>)}
@@ -95,9 +97,9 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </article>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Banda de degradado con la promesa y los números. */}
+      <Sec id="presentacion" c={c}>{/* Banda de degradado con la promesa y los números. */}
       <section className="relative mx-3 overflow-hidden rounded-[40px] px-6 py-20 text-white md:mx-5 md:px-14 md:py-28" style={{ background: degradado }}>
         <p style={gruesa} className="max-w-[18ch] text-[clamp(34px,4.6vw,72px)] leading-[1] tracking-[-0.04em]">{t.intro}</p>
         <div className="mt-14 grid gap-6 sm:grid-cols-3">
@@ -112,11 +114,11 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </div>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...gruesa, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { ...gruesa, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 700 }, radio: 28, tarjeta: { fondo: "rgba(255,255,255,.6)", texto: k.tinta, borde: "rgba(255,255,255,.8)" }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: "#fff" }, ancho: "relative mx-auto max-w-[1240px] px-5 md:px-8" }} />
+      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...gruesa, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { ...gruesa, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 700 }, radio: 28, tarjeta: { fondo: "rgba(255,255,255,.6)", texto: k.tinta, borde: "rgba(255,255,255,.8)" }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: "#fff" }, ancho: "relative mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
-      {/* Cómo funciona. */}
+      <Sec id="pasos" c={c}>{/* Cómo funciona. */}
       <section id="como" className="relative mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-28">
         <h2 data-rev style={gruesa} className="text-[clamp(44px,6vw,92px)] leading-[.92] tracking-[-0.045em]">Cómo funciona</h2>
         <ol className={`mt-12 grid gap-4 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
@@ -128,16 +130,16 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </li>
           ))}
         </ol>
-      </section>
+      </section></Sec>
 
-      {/* Fotos en vidrio. */}
+      <Sec id="galeria" c={c}>{/* Fotos en vidrio. */}
       {fotos.length > 2 && (
         <section aria-label="Fotos" className="relative mx-auto grid max-w-[1240px] grid-cols-2 gap-4 px-5 md:grid-cols-3 md:px-8">
           {[2, 3, 4].map((i, j) => <div key={j} data-rev data-inclina className={`relative overflow-hidden rounded-[32px] p-2 ${j === 0 ? "col-span-2 aspect-[16/10] md:col-span-1 md:aspect-[3/4]" : "aspect-[3/4]"}`} style={v({ ...vidrio, "--d": `${j * 0.1}s` })}><div className="relative h-full w-full overflow-hidden rounded-[24px]"><Img src={f(i)} alt={c.nombre} /></div></div>)}
         </section>
-      )}
+      )}</Sec>
 
-      {/* Equipo y preguntas. */}
+      <Sec id="equipo" c={c}>{/* Equipo y preguntas. */}
       <section className="relative mx-auto grid max-w-[1240px] gap-5 px-5 py-20 md:grid-cols-2 md:px-8 md:py-28">
         <div className="rounded-[36px] p-8 md:p-10" style={vidrio}>
           <p className="text-[14px] font-bold" style={{ color: k.bloque }}>{t.equipo.titulo}</p>
@@ -152,9 +154,9 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </details>
           ))}
         </div>
-      </section>
+      </section></Sec>
 
-      {/* Contacto. */}
+      <Sec id="ubicacion" c={c}>{/* Contacto. */}
       <section id="visitanos" className="relative mx-auto grid max-w-[1240px] gap-5 px-5 md:grid-cols-[1fr_1.2fr] md:px-8">
         <div className="rounded-[36px] p-8 md:p-10" style={vidrio}>
           <p style={gruesa} className="text-[clamp(32px,3.6vw,52px)] leading-[1] tracking-[-0.035em]">Encuéntranos</p>
@@ -163,14 +165,15 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <dl className="mt-6">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 border-t py-4 text-[16px]" style={{ borderColor: k.linea }}><dt style={{ color: k.texto }}>{d}</dt><dd className="font-bold">{h}</dd></div>)}</dl>
         </div>
         <div data-rev className="relative min-h-[400px] overflow-hidden rounded-[36px] p-2" style={vidrio}><div className="relative h-full min-h-[384px] overflow-hidden rounded-[28px]"><Mapa c={c} filtro="saturate(.8) hue-rotate(10deg)" /></div></div>
-      </section>
+      </section></Sec>
 
-      {/* Cierre. */}
+      <Sec id="cierre" c={c}>{/* Cierre. */}
       <section className="relative mx-auto max-w-[1240px] px-5 pt-24 text-center md:px-8">
         <p data-rev style={{ ...gruesa, backgroundImage: degradado }} className="co-texto mx-auto max-w-[12ch] text-[clamp(56px,11vw,170px)] leading-[.88] tracking-[-0.05em]">{t.cierre}</p>
         <button type="button" data-demo data-iman className={`${boton} mt-10 min-h-16 px-10 text-[17px] text-white`} style={{ background: degradado }}>Escríbenos por WhatsApp</button>
         <p className="mt-14 text-[14px]" style={{ color: k.texto }}>© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
-      </section>
+      </section></Sec>
+      </Orden>
     </div>
   );
 }
