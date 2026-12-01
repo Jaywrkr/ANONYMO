@@ -136,16 +136,18 @@ try {
   await j.close();
   exigir(await m.locator("text=Calle Larga 7-41, Cuenca").count() >= 1 && await m.getByText(/4,9/).count() >= 1, "con su dirección y su fama");
   exigir(await m.getByText("Lunes a domingo").count() === 1 && await m.getByText("10:00 – 20:00").count() >= 1 && !(await m.getByText(/El horario es de ejemplo/).count()), "lleva su horario real de Google y no lo da por ejemplo");
-  exigir(/USD 390/.test(await m.locator("[data-barra-muestra]").innerText()) && !(await m.locator("[data-hoja-unmake]").count()), "la barra mínima dice el precio y no tapa la web");
+  exigir(/Lista en \d+ días/.test(await m.locator("[data-barra-muestra]").innerText()) && !(await m.locator("[data-hoja-unmake]").count()), "la barra mínima dice en cuánto está lista (el precio va en la hoja) y no tapa la web");
   exigir((await m.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "Google no la indexa");
   exigir(!(await m.locator("text=Puntaje").count()) && !(await m.locator("text=Sin web").count()), "no muestra nada interno");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la muestra cabe en celular");
   // El saludo de entrada (sistema/87; con la cara de Unmake desde sistema/137): quién la hizo, su nombre, su nota y la IA. Un toque lo salta.
+  // Dura 1,7 segundos (sistema/145): se vuelve a abrir para mirarlo antes de que se vaya solo.
+  await m.reload();
   const saludo = m.locator("[data-saludo]");
+  await saludo.waitFor({ timeout: 5000 }).catch(() => {});
   const tSaludo = await saludo.textContent().catch(() => "");
   exigir(await saludo.count() === 1 && /Una web para\s*Barbería Don Bigote/.test(tSaludo) && /4,9 en Google · \d+ reseñas/.test(tSaludo) && /la IA/.test(tSaludo) && await saludo.locator("svg[aria-label=Unmake]").count() === 1, "al abrir, deja claro que es de Unmake, con su nombre, su nota y la IA");
-  await m.screenshot({ path: join(capturas, "0-saludo.png") });
-  await saludo.click();
+  await saludo.click({ timeout: 3000 }).catch(() => {});
   exigir(!(await saludo.count()), "un toque salta el saludo");
   // La hoja de Unmake (sistema/137): quién la hizo, su color, la IA, fotos, asistente y «Quiero esta web».
   await m.locator("[data-abrir-unmake]").click();
@@ -229,7 +231,7 @@ try {
   await m.locator("[data-hoja-unmake] button:has-text('Quiero esta web')").click();
   await m.waitForURL(/wa\.me/, { timeout: 10000 }).catch(() => {});
   const aAnonymo = wa.find((u) => u.includes("wa.me/593995550000"));
-  exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("vi la idea de web para Barbería Don Bigote"), "«Quiero esta web» abre el WhatsApp de Unmake con el mensaje listo");
+  exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("quiero la web de Barbería Don Bigote"), "«Quiero esta web» abre el WhatsApp de Unmake con el mensaje listo");
   exigir(await esperarAvisos(4), "y vuelve a sonar el celular");
   await negocio.close();
   await p.reload();

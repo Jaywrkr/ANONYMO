@@ -24,3 +24,12 @@ test("mensajePago: precio, mitades, transferencia, propuesta y firma", () => {
   assert.match(m, /unmake\.studio\/p\/x/);
   assert.match(m, /Luna · Unmake$/);
 });
+
+test("al escribirle se anota la versión del mensaje, y se cuenta por versión (sistema/145)", async () => {
+  const { resultadosMensaje, VERSION_MENSAJE } = await import("../src/index.ts");
+  const a = { ...negocioDePrueba({ nombre: "Uno Real", rubro: "barbería", telefono: "099 555 0002" }, "jay"), prueba: false };
+  aplicarCambio(a, { estado: "contactado" }, "jay");
+  assert.equal(a.versionMensaje, VERSION_MENSAJE);
+  const r = Object.fromEntries(resultadosMensaje([a]));
+  assert.equal(r[VERSION_MENSAJE]?.enviadas, 1);
+});

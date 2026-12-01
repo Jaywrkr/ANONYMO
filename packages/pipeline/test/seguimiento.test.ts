@@ -122,7 +122,7 @@ test("los nombres de Google se acortan para la muestra y los mensajes (sistema/8
   for (const [de, a] of casos) assert.equal(nombreCorto(de), a);
   assert.ok(casos.every(([de]) => nombreCorto(de).length <= 48));
   const p = base({ nombre: casos[0]![0] });
-  assert.match(mensajeInicial(p, "Jay"), /Vi Dr\. Juan Carlos Avila Carrera en Google Maps/);
+  assert.match(mensajeInicial(p, "Jay"), /¿hablo con Dr\. Juan Carlos Avila Carrera\?/);
   assert.equal(contenidoMuestra(p).nombre, "Dr. Juan Carlos Avila Carrera");
   aplicarCambio(p, { alias: "  Dr. Juan Carlos Ávila " }, "jay");
   assert.equal(nombreDe(p), "Dr. Juan Carlos Ávila", "lo que escribe Jay manda");

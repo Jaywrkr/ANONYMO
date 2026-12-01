@@ -179,7 +179,7 @@ try {
   const enlaceLargo = await largo.locator("a:has-text('Muestra')").getAttribute("href");
   await largo.getByRole("button", { name: "Más", exact: true }).click();
   exigir(await largo.getByLabel("Nombre en su muestra").inputValue() === "Dr. Juan Carlos Avila Carrera", "el estudio propone un nombre corto");
-  exigir((await largo.locator("textarea").first().inputValue()).includes("Vi Dr. Juan Carlos Avila Carrera en Google Maps"), "y el mensaje lo usa");
+  exigir((await largo.locator("textarea").first().inputValue()).includes("¿hablo con Dr. Juan Carlos Avila Carrera?"), "y el mensaje lo usa");
   for (const pl of ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"]) {
     await p.evaluate(async (x) => { await fetch("/estudio/clientes/seg-largo", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ plantilla: x }) }); }, pl);
     const v = await (await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage();
@@ -197,7 +197,7 @@ try {
   // 4 · La tabla de plantillas cuenta lo enviado.
   await p.goto(`${B}/estudio/clientes/plantillas`);
   const tabla = p.locator("section[aria-label='Cuál funciona mejor']");
-  exigir(await tabla.locator("tbody tr").count() === 16 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las 16 plantillas con lo enviado");
+  exigir(await tabla.locator("table").first().locator("tbody tr").count() === 16 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las 16 plantillas con lo enviado");
   exigir(await p.evaluate(() => document.documentElement.scrollWidth) <= 392, "y cabe en celular");
 
   const fuera = await nav.newContext();

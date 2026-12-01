@@ -8,6 +8,7 @@ import { ESTADOS_PROSPECTO, FIRMA_INICIAL, PLANTILLAS_MUESTRA, type EstadoProspe
 import type { Lugar } from "./buscar-lugares.ts";
 import { esColorDeMarca } from "./paleta.ts";
 import { plantillaDe } from "./muestra.ts";
+import { VERSION_MENSAJE } from "./puntaje.ts";
 
 export const CARPETA_PROSPECTOS = "_prospectos";
 const REL = `${CARPETA_PROSPECTOS}/lista/lista.json`;
@@ -127,6 +128,8 @@ export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
   if (c.cobro === true && !p.cobro) { p.cobro = { cuando: ahora, por }; anotar("Se le escribió para el pago"); }
   else if (c.cobro === false && p.cobro && !p.pago) { delete p.cobro; anotar("Se deshizo: aún no se le escribe para el pago"); }
   if (c.pago === true && !p.pago) { p.pago = { cuando: ahora, por }; p.cobro ??= { cuando: ahora, por }; anotar("Pagó"); }
+  // Al escribirle se anota con qué versión del mensaje salió (sistema/145).
+  if (p.estado === "contactado" && antes.estado === "nuevo" && !p.versionMensaje && !p.mensaje) p.versionMensaje = VERSION_MENSAJE;
   // Al escribirle se guarda su plantilla (sistema/136): el enlace que recibió no cambia de cara si después cambia el reparto.
   if (p.estado !== "nuevo" && antes.estado === "nuevo" && !p.plantilla) p.plantilla = plantillaDe(antes);
   p.actualizado = new Date().toISOString();

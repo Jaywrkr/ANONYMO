@@ -212,10 +212,10 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
     <li data-cobrar={p.id} aria-busy={!!ocupado} className={`grid gap-4 bg-white p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-5 ${linea}`}>
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-[18px] font-medium leading-tight">{p.nombreMuestra}{p.prueba && <span className="bg-tinta px-2 py-0.5 text-[11px] font-medium text-white">Prueba</span>}</p>
-        <p className="mt-1 text-[14px] text-medio">
+        <p suppressHydrationWarning className="mt-1 text-[14px] text-medio">
           {p.acepto ? `Aceptó la propuesta ${hace(p.acepto)}` : `Tocó «La quiero» ${hace(p.quiere)}`} · USD {p.precio} + IVA · anticipo USD {mitad}
         </p>
-        <p className="mt-1 text-[13px] text-suave">{p.cobro ? `${quien(p.cobroPor)} le escribió para el pago ${hace(p.cobro)}. Cuando llegue la transferencia, confirma.` : "Escríbele hoy: el mensaje ya lleva el precio, la forma de pago y su propuesta."}</p>
+        <p suppressHydrationWarning className="mt-1 text-[13px] text-suave">{p.cobro ? `${quien(p.cobroPor)} le escribió para el pago ${hace(p.cobro)}. Cuando llegue la transferencia, confirma.` : "Escríbele hoy: el mensaje ya lleva el precio, la forma de pago y su propuesta."}</p>
         <div className="mt-2"><Estado ocupado={ocupado} aviso={aviso} /></div>
       </div>
       <div className="grid gap-2 md:w-[250px]">
@@ -277,7 +277,7 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
       <div className="grid content-start gap-3">
         <div>
           <p className="flex flex-wrap items-center gap-2 text-[18px] font-medium leading-tight">{p.nombreMuestra}{p.prueba && <span className="bg-tinta px-2 py-0.5 text-[11px] font-medium text-white">Prueba</span>}</p>
-          <p className="mt-1 text-[14px] text-medio">Pagó {hace(p.pago)}. Su web es su muestra con sus datos: revisa que esté bien antes de publicarla.</p>
+          <p suppressHydrationWarning className="mt-1 text-[14px] text-medio">Pagó {hace(p.pago)}. Su web es su muestra con sus datos: revisa que esté bien antes de publicarla.</p>
         </div>
         <Estado ocupado={ocupado} aviso={aviso} />
         {!viva ? (

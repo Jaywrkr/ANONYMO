@@ -55,27 +55,32 @@ export function puntuar(p: Prospecto, hoy = new Date()): Puntaje {
 
 const SALUD = /odont|dent|m[eé]dic|fisio|psic|derma|pediat|cl[ií]nica/i;
 
-/** El primer mensaje: corto, específico y con una muestra ofrecida. */
+/** La versión del primer mensaje que sale hoy. Súbela cuando cambie el mensaje, la imagen de WhatsApp o la entrada de la muestra. */
+export const VERSION_MENSAJE = "v2";
+
+/**
+ * El primer mensaje (sistema/145): menos de 300 letras sin contar enlaces, su nombre en las primeras palabras (es lo que
+ * se ve en la pantalla bloqueada), un solo enlace (su muestra, con su nombre en la imagen de WhatsApp), lo que le falla
+ * en una frase y una pregunta fácil de contestar al final. Lo largo baja las respuestas.
+ */
 export function mensajeInicial(p: Prospecto, firma: string, hoy = new Date(), muestra?: string) {
   const r = p.revision;
-  const fama = p.estrellas && p.resenas ? ` Tienen ${p.estrellas} estrellas con ${p.resenas} reseñas, se nota que hacen muy buen trabajo.` : "";
+  const nota = p.estrellas && p.resenas ? `${String(p.estrellas).replace(".", ",")} estrellas y ${p.resenas} reseñas en Google` : "";
   let problema: string;
-  if (!p.web) problema = "Noté que no tienen página web, así que quienes los buscan en Google no tienen dónde conocerlos mejor ni agendar.";
-  else if (r?.estado === "social") problema = `Noté que su enlace en Google lleva a ${r.red} y no a una web propia, así que pierden a quienes buscan algo más formal antes de escribirles.`;
-  else if (r?.estado === "rota") problema = "Noté que el enlace a su web en Google no abre, y quienes los buscan se quedan sin poder verla.";
-  else if (r?.estado === "ok" && !r.celular) problema = "Noté que su web no se adapta bien al celular, que es desde donde la mayoría los busca.";
-  else if (r?.estado === "ok" && anioViejo(r.anio, hoy)) problema = `Noté que su web parece no actualizarse desde ${r.anio}.`;
-  else problema = `Vi su web y creo que puede verse mucho más profesional y traerles más ${SALUD.test(p.rubro) ? "pacientes" : "clientes"}.`;
-  // Con muestra (sistema/72) el enlace va en el primer mensaje: es lo que hace que contesten.
-  const oferta = muestra ? `Les preparé una idea de cómo podría verse su web, sin compromiso: ${muestra}` : "Les preparé una idea de cómo podría verse su web. ¿Se la puedo enviar por aquí?";
-  // Quién escribe (sistema/90): debajo de la firma va el enlace a la página de Jay, con su trabajo y sus reconocimientos.
-  // Un desconocido con un enlace genera desconfianza; una persona con nombre y trabajo detrás, menos.
-  const quien = muestra?.includes("/m/") ? `\nQuién soy y qué he hecho: ${muestra.split("/m/")[0]}/jay` : "";
-  // La IA (sistema/137): cada vez más gente pregunta a la IA a quién ir, y la IA recomienda lo que puede leer.
+  if (!p.web) problema = nota ? `Tienen ${nota} y todavía no tienen web.` : "Vi que todavía no tienen web.";
+  else if (r?.estado === "social") problema = `Su enlace en Google lleva a ${r.red}, no a una web propia.`;
+  else if (r?.estado === "rota") problema = "El enlace a su web en Google no abre.";
+  else if (r?.estado === "ok" && !r.celular) problema = "Su web no se ve bien en el celular, que es desde donde los buscan.";
+  else if (r?.estado === "ok" && anioViejo(r.anio, hoy)) problema = `Su web parece no actualizarse desde ${r.anio}.`;
+  else problema = `Su web puede verse más profesional y traerles más ${SALUD.test(p.rubro) ? "pacientes" : "clientes"}.`;
+  // La IA (sistema/137), en una sola frase.
   const ia = !p.web || r?.estado === "social" || r?.estado === "rota"
-    ? "Hoy mucha gente le pregunta a ChatGPT o a Gemini a quién ir, y sin web a la IA le cuesta recomendarlos."
-    : "Hoy mucha gente le pregunta a ChatGPT o a Gemini a quién ir, y la IA recomienda lo que puede leer en una web clara.";
-  return `Hola, ¿qué tal? Vi ${nombreDe(p)} en Google Maps.${fama} ${problema} ${ia} ${oferta}\n\n${firma}${quien}`;
+    ? "Hoy la gente le pregunta a ChatGPT a quién ir, y sin web la IA no los recomienda."
+    : "Hoy la gente le pregunta a ChatGPT a quién ir, y la IA recomienda lo que puede leer en una web clara.";
+  // Quién escribe (sistema/90): una persona con nombre y trabajo detrás genera menos desconfianza que un enlace solo.
+  const quien = muestra?.includes("/m/") ? `\nQuién soy: ${muestra.split("/m/")[0]}/jay` : "";
+  if (!muestra) return `Hola, ¿hablo con ${nombreDe(p)}? ${problema} ${ia} Les preparé una idea de cómo podría verse su web. ¿Se la puedo enviar por aquí?\n\n${firma}`;
+  return `Hola, ¿hablo con ${nombreDe(p)}? Les armé una idea de cómo podría verse su web, sin compromiso: ${muestra}\n\n${problema} ${ia} ¿Qué les parece?\n\n${firma}${quien}`;
 }
 
 /** Solo los dígitos, con el código de Ecuador: «099 123 4567» → «593991234567». */

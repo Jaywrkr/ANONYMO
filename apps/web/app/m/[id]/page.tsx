@@ -28,10 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return { title: "Muestra", robots: { index: false, follow: false } };
   // Es lo que se ve en la vista previa de WhatsApp.
   return {
-    title: `Idea de web para ${d.c.nombre}`,
-    description: "Una muestra hecha por Unmake. Ábrela para verla en tu celular.",
+    // La tarjeta de WhatsApp (sistema/145): su nombre primero y una razón para abrirla; la imagen la pone opengraph-image.
+    title: `${d.c.nombre}: así podría verse su web`,
+    description: "Una idea hecha para ustedes, sin compromiso. Ábrela en el celular.",
     robots: { index: false, follow: false },
-    openGraph: { title: `Idea de web para ${d.c.nombre}`, description: "Una muestra hecha por Unmake. Ábrela para verla en tu celular.", siteName: "Unmake" },
+    openGraph: { title: `${d.c.nombre}: así podría verse su web`, description: "Una idea hecha para ustedes, sin compromiso. Ábrela en el celular.", siteName: "Unmake", type: "website" },
   };
 }
 

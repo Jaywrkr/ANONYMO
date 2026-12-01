@@ -471,7 +471,7 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
                 {p.prueba && <span data-prueba className="rounded-md bg-[#1a1816] px-2 py-0.5 text-[11px] font-medium text-white">Prueba</span>}
                 {p.estado === "nuevo" && (p.aprobada
                   ? <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Muestra aprobada</span>
-                  : <Link href="/estudio/clientes/muestras" className="rounded-md bg-[#fff1d6] px-2 py-0.5 text-[11px] text-[#8a5a00]">Muestra por revisar</Link>)}
+                  : <Link href="/estudio/clientes/hoy?paso=revisar" className="rounded-md bg-[#fff1d6] px-2 py-0.5 text-[11px] text-[#8a5a00]">Muestra por revisar</Link>)}
                 {p.acepto ? <span className="rounded-md bg-[#17714a] px-2 py-0.5 text-[11px] text-white">Aceptó la propuesta</span>
                   : p.quiere ? <span className="rounded-md bg-[#ff4d2e] px-2 py-0.5 text-[11px] text-white">Quiere su web</span>
                   : p.vistas > 0 && <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Vio su muestra {p.vistas === 1 ? "1 vez" : `${p.vistas} veces`}</span>}

@@ -2,7 +2,7 @@
 
 // El saludo al abrir la muestra (sistema/87; con la cara de Unmake desde sistema/137). Lo primero que ve el negocio deja
 // claro quién se la hizo: el logo de Unmake, «una web para» su nombre con su nota de Google, y por qué importa hoy
-// (la gente le pregunta a la IA a quién ir). Se levanta sola a los 3 segundos o con un toque. Es CSS: no espera a que
+// (la gente le pregunta a la IA a quién ir). Se levanta sola a los 1,7 segundos (sistema/145: los primeros 10 segundos deciden si se queda; antes eran 3) o con un toque. Es CSS: no espera a que
 // cargue nada y con «reducir movimiento» no aparece.
 import { useState } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
@@ -13,15 +13,15 @@ export function Saludo({ c }: { c: ContenidoMuestra }) {
   const [fuera, setFuera] = useState(false);
   if (fuera) return null;
   return (
-    <div data-saludo role="presentation" onClick={() => setFuera(true)}
+    <div data-saludo role="presentation" onClick={() => setFuera(true)} onAnimationEnd={(e) => { if (e.animationName === "saludo-sube") setFuera(true); }}
       className="muestra-saludo fixed inset-0 z-[60] flex cursor-pointer flex-col justify-between bg-[#141414] px-7 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] text-[#f4f4f2] md:px-16 md:py-14">
       <style>{`
         @keyframes saludo-sube { to { transform: translate3d(0,-101%,0); visibility: hidden; } }
         @keyframes saludo-linea { from { opacity: 0; transform: translate3d(0,22px,0); } to { opacity: 1; transform: none; } }
-        .muestra-saludo { animation: saludo-sube .9s cubic-bezier(.76,0,.24,1) 3.1s both; will-change: transform; }
-        .muestra-saludo > * { animation: saludo-linea .8s cubic-bezier(.16,1,.3,1) both; }
-        .muestra-saludo > :nth-child(3) { animation-delay: .25s; }
-        .muestra-saludo > :nth-child(4) { animation-delay: .9s; }
+        .muestra-saludo { animation: saludo-sube .7s cubic-bezier(.76,0,.24,1) 1.7s both; will-change: transform; }
+        .muestra-saludo > * { animation: saludo-linea .5s cubic-bezier(.16,1,.3,1) both; }
+        .muestra-saludo > :nth-child(3) { animation-delay: .1s; }
+        .muestra-saludo > :nth-child(4) { animation-delay: .3s; }
         @media (prefers-reduced-motion: reduce) { .muestra-saludo { display: none; } }
       `}</style>
       <LogoUnmake className="h-[22px] w-auto self-start md:h-[28px]" titulo="Unmake" />

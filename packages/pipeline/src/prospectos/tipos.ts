@@ -86,6 +86,8 @@ export interface Prospecto {
   propuesta?: { vistas: number; ultima?: string; acepto?: string };
   /** Cobro directo (sistema/144): Luna le escribió para el pago (transferencia) y cuándo confirmó que pagó. */
   cobro?: { cuando: string; por: string };
+  /** Con qué versión del primer mensaje se le escribió (sistema/145): para comparar qué versión abre y convierte más. */
+  versionMensaje?: string;
   pago?: { cuando: string; por: string };
 }
 

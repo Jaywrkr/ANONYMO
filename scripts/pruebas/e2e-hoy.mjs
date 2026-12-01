@@ -62,6 +62,11 @@ try {
     return (html.match(/\/m\/barberia-hoy-prueba-[a-z0-9]+/) ?? [""])[0];
   });
   exigir(!!enlace, `se encuentra el enlace de su muestra (${enlace})`);
+  // La tarjeta de WhatsApp (sistema/145): su nombre en el título y una imagen hecha para él.
+  const html = await (await fetch(`${B}${enlace}`)).text();
+  exigir(/og:title" content="Barberia Hoy Prueba: así podría verse su web"/.test(html) && /og:image" content="[^"]*\/opengraph-image/.test(html), "la vista previa de WhatsApp lleva su nombre y su imagen");
+  const img = await fetch(`${B}${enlace}/opengraph-image`);
+  exigir(img.status === 200 && (img.headers.get("content-type") ?? "").includes("image/png"), "la imagen con su nombre se genera");
   const cel = await nav.newContext({ ...devices["iPhone 13"] });
   const c = await cel.newPage();
   await c.goto(`${B}${enlace}`);

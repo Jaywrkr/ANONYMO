@@ -1,6 +1,6 @@
 // Las plantillas de la muestra (sistema/79): 2 variantes por rubro, con un negocio de ejemplo.
 import Link from "next/link";
-import { leerProspectos, PLANTILLAS_MUESTRA, resultadosPlantillas } from "@anonymo/pipeline";
+import { leerProspectos, PLANTILLAS_MUESTRA, resultadosMensaje, resultadosPlantillas } from "@anonymo/pipeline";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { TONOS, VARIANTES } from "@/lib/ejemplos-muestra";
@@ -18,7 +18,10 @@ const TABLERO: Record<string, string | undefined> = {
 export default async function Plantillas() {
   await exigirEstudio();
   // Cómo le va a cada una (sistema/81). Si la nube no responde, la página se ve igual sin la tabla.
-  const res = await leerProspectos().then((l) => resultadosPlantillas(Object.values(l.prospectos).filter((p) => !p.prueba)), () => undefined);
+  const todos = await leerProspectos().then((l) => Object.values(l.prospectos).filter((p) => !p.prueba), () => undefined);
+  const res = todos && resultadosPlantillas(todos);
+  // Por versión del mensaje (sistema/145): para ver si el mensaje nuevo abre y convierte más que el anterior.
+  const porMensaje = todos ? resultadosMensaje(todos) : [];
   const total = res ? VARIANTES.reduce((n, v) => n + res[v].enviadas, 0) : 0;
   const pct = (n: number, de: number) => (de ? `${Math.round((n / de) * 100)} %` : "—");
   return (
@@ -55,6 +58,25 @@ export default async function Plantillas() {
                 </table>
               </div>
               {total < 40 && <p className="mt-2 text-[12px] text-suave">Con {total} {total === 1 ? "enviada" : "enviadas"} todavía es pronto para decidir: espera a unas 40 antes de quedarte con una.</p>}
+              {porMensaje.length > 0 && (
+                <div data-por-mensaje className="mt-5 overflow-x-auto">
+                  <p className="text-[12px] text-suave">Por versión del mensaje (v2: más corto, su nombre primero y su nombre en la imagen de WhatsApp)</p>
+                  <table className="mt-1 w-full text-left text-[13px] sm:text-[14px]">
+                    <thead className="text-[12px] text-suave"><tr><th className="py-1.5 font-normal">Mensaje</th><th className="font-normal">Enviadas</th><th className="font-normal">Abiertas</th><th className="font-normal">Quieren</th><th className="font-normal">Aceptaron</th></tr></thead>
+                    <tbody>
+                      {porMensaje.map(([v, f]) => (
+                        <tr key={v} className="border-t border-black/5">
+                          <th scope="row" className="py-2.5 font-medium">{v}</th>
+                          <td>{f.enviadas}</td>
+                          <td>{f.abiertas} <span className="whitespace-nowrap text-suave">· {pct(f.abiertas, f.enviadas)}</span></td>
+                          <td>{f.quieren} <span className="whitespace-nowrap text-suave">· {pct(f.quieren, f.enviadas)}</span></td>
+                          <td>{f.aceptaron} <span className="whitespace-nowrap text-suave">· {pct(f.aceptaron, f.enviadas)}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </>
           )}
         </section>

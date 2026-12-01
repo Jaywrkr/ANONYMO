@@ -121,7 +121,7 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
     if (yendo) return;
     setYendo(true);
     await marcar(id, { accion: "quiere" });
-    if (numero) window.location.href = `https://wa.me/${numero}?text=${encodeURIComponent(`Hola, vi la idea de web para ${nombre} y me interesa.`)}`;
+    if (numero) window.location.href = `https://wa.me/${numero}?text=${encodeURIComponent(`Hola, quiero la web de ${nombre}. ¿Cómo seguimos?`)}`;
     else { decir("¡Gracias! Responde al WhatsApp en el que te llegó este enlace y lo conversamos.", 5000); setYendo(false); }
   }
 
@@ -137,7 +137,7 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
         <button ref={abrirHoja} type="button" onClick={abrir} data-abrir-unmake aria-haspopup="dialog" aria-label="Sobre esta web: hecha por Unmake"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full px-2.5 text-left">
           <LogoUnmake className="h-[13px] w-auto shrink-0" titulo="Unmake" />
-          {!compacta && <span className="min-w-0 truncate text-[13px] text-white/70">Boceto · {oferta.precio.replace(" + IVA", "")}</span>}
+          {!compacta && <span className="min-w-0 truncate text-[13px] text-white/70">{/* Primero el deseo, después el precio (sistema/145): el precio va en la hoja y en la propuesta. */}Lista en {oferta.dias} días</span>}
         </button>
         {!compacta && (
           <span className="relative shrink-0">
