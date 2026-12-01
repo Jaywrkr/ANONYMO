@@ -7,6 +7,7 @@ import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, type PlantillaMuestra, type Prospecto }
 import { colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
 export type { Tono } from "./paleta.ts";
 import { nombreDe } from "./nombre.ts";
+import type { Modulos } from "./modulos.ts";
 
 /** El id de la muestra: el nombre y una huella del lugar. No hace falta guardarlo: siempre sale igual. */
 export function idMuestra(p: Pick<Prospecto, "id" | "nombre">) {
@@ -177,6 +178,8 @@ export interface ContenidoMuestra {
   preguntas?: [string, string][];
   /** El orden de sus secciones y las que no se muestran (sistema/147). Sin esto, la plantilla va como se diseñó. */
   secciones?: { orden?: string[]; ocultas?: string[] };
+  /** Turnos, Catálogo con pedido y Cotizador (sistema/150): los que tiene activos su web. */
+  modulos?: Modulos;
 }
 
 export const HORARIO_EJEMPLO: [string, string][] = [["Lunes a viernes", "9:00 – 18:00"], ["Sábado", "9:00 – 13:00"]];

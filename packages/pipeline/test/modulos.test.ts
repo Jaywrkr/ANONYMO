@@ -1,0 +1,60 @@
+// Los módulos de la web Unmake (sistema/150): Turnos, Catálogo con pedido y Cotizador.
+import "./preparar.ts";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { activarMiWeb, contenidoMuestra, crear, crearWebDePlantilla, diasConTurnos, estimarCotizacion, guardarPlantilla, limpiarModulos, mensajeCotizacion, mensajePedido, mensajeTurno, moduloInicial, planificar, type Prospecto } from "../src/index.ts";
+
+// Cuenca es UTC-5. 2026-12-01 es martes; 15:00 UTC son las 10:00.
+const HORARIO: [string, string][] = [["Lunes a viernes", "9:00 – 13:00 y 15:00 – 19:00"], ["Sábado", "9:00 – 12:00"]];
+
+test("turnos: hoy sin horas pasadas, sin domingo, y el servicio tiene que alcanzar antes de cerrar", () => {
+  const d = diasConTurnos(HORARIO, { cada: 30, dias: 7 }, 60, new Date("2026-12-01T15:00:00Z"));
+  assert.equal(d[0]!.etiqueta, "Hoy");
+  assert.equal(d[0]!.horas[0], "10:30", "a las 10:00 lo primero es 10:30 (media hora de margen)");
+  assert.ok(!d[0]!.horas.includes("12:30"), "un servicio de 1 hora no entra a las 12:30 si cierra a las 13:00");
+  assert.ok(d[0]!.horas.includes("15:00") && d[0]!.horas.at(-1) === "18:00");
+  assert.equal(d[1]!.etiqueta, "Mañana");
+  assert.equal(d[1]!.horas[0], "9:00");
+  assert.ok(!d.some((x) => x.etiqueta.startsWith("dom")), "el domingo no abre");
+  assert.deepEqual(d.find((x) => x.etiqueta.startsWith("sáb"))!.horas, ["9:00", "9:30", "10:00", "10:30", "11:00"]);
+  assert.match(mensajeTurno("Barbería El Filo", "Corte", "Mañana", "9:00", "Ana"), /quiero un turno: Corte, mañana a las 9:00\. Soy Ana\./);
+});
+
+test("catálogo: el pedido suma el total y lo que no tiene precio va a consultar", () => {
+  const items = [{ nombre: "Pan de yuca", precio: 0.35 }, { nombre: "Torta", precio: 18 }, { nombre: "Pedido especial", precio: 0 }];
+  const r = mensajePedido("Panadería Sol", items, { 0: 10, 1: 1, 2: 1 }, "");
+  assert.equal(r.total, 21.5);
+  assert.match(r.texto, /10 × Pan de yuca \(USD 3,50\)/);
+  assert.match(r.texto, /Pedido especial \(a consultar\)/);
+  assert.match(r.texto, /Total: USD 21,50/);
+});
+
+test("cotizador: da un rango, no un precio cerrado, redondeado a 5", () => {
+  const c = { titulo: "¿Cuánto cuesta?", base: 100, margen: 10, preguntas: [{ texto: "¿Qué evento?", opciones: [{ nombre: "Boda", precio: 400 }, { nombre: "Cumpleaños", precio: 150 }] }, { texto: "¿Cuántas horas?", opciones: [{ nombre: "4 h", precio: 0 }, { nombre: "8 h", precio: 300 }] }] };
+  assert.deepEqual(estimarCotizacion(c, [0, 1]), { desde: 720, hasta: 880, suma: 800 });
+  assert.match(mensajeCotizacion("Foto Andes", c, [0, 1], "Luis"), /¿Qué evento\? Boda[\s\S]*entre USD 720 y USD 880[\s\S]*Soy Luis/);
+});
+
+test("los módulos se revisan: sin servicios no hay turnos, y lo vacío no se guarda", () => {
+  assert.throws(() => limpiarModulos({ turnos: { servicios: [], cada: 30, dias: 7 } }), /al menos un servicio/);
+  assert.throws(() => limpiarModulos({ turnos: { servicios: [{ nombre: "Corte", minutos: 30 }], cada: 30, dias: 40 } }), /Días hacia adelante/);
+  assert.deepEqual(limpiarModulos({ catalogo: { titulo: "", items: [{ nombre: "Café", precio: 2, detalle: "", grupo: "" }, { nombre: "", precio: 1 }] } }), { catalogo: { titulo: "Pide aquí", items: [{ nombre: "Café", precio: 2, detalle: undefined, grupo: undefined }] } });
+  assert.equal(moduloInicial("catalogo", { servicios: ["Corte"], detalles: ["Desde USD 8,50"] }).items[0]!.precio, 8.5, "el precio sale del detalle si lo tiene");
+});
+
+test("en su web: el estudio activa los módulos; el cliente cambia precios pero no los activa ni los quita", () => {
+  const p = { id: "mod-prueba", nombre: "Barbería Módulos", rubro: "barbería", ciudad: "Cuenca", direccion: "Calle 1", estado: "cliente", agregado: "", actualizado: "", telefono: "099 555 0009" } as Prospecto;
+  const pedido = { id: "web-modulos", cliente: "Barbería Módulos", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  crearWebDePlantilla(pedido.id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
+  activarMiWeb(pedido.id, "jay", "pro");
+  const catalogo = { titulo: "Precios", items: [{ nombre: "Corte", precio: 8 }] };
+  assert.throws(() => guardarPlantilla(pedido.id, { modulos: { catalogo } }, "cliente"), /los activamos nosotros/);
+  let e = guardarPlantilla(pedido.id, { modulos: { catalogo } }, "luna");
+  assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 8);
+  e = guardarPlantilla(pedido.id, { modulos: { catalogo: { ...catalogo, items: [{ nombre: "Corte", precio: 9 }] } } }, "cliente");
+  assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 9, "el cliente cambia su precio");
+  assert.throws(() => guardarPlantilla(pedido.id, { modulos: {} }, "cliente"), /los activamos nosotros/, "y no lo puede quitar");
+  e = guardarPlantilla(pedido.id, { modulos: {} }, "jay");
+  assert.equal(e.plantilla?.contenido.modulos, undefined);
+});

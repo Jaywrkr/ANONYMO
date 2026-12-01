@@ -12,6 +12,7 @@ import { archivosSitio, rutaSitio, versionesSitio } from "./sitio.ts";
 import type { ContenidoMuestra } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
+import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
 
 /**
  * La web Unmake (sistema/138): la misma plantilla de la muestra que el cliente vio, con sus datos.
@@ -203,6 +204,8 @@ export interface CambiosPlantilla {
   preguntas?: [string, string][];
   /** Otra de las 16 plantillas (sistema/147). Solo Jay y Luna. */
   plantilla?: PlantillaMuestra;
+  /** Turnos, Catálogo y Cotizador (sistema/150). Activarlos o quitarlos, solo Jay y Luna; el cliente cambia lo de adentro (precios, servicios). */
+  modulos?: Modulos;
 }
 
 const corto = (x: unknown, max: number, que: string) => {
@@ -269,6 +272,12 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const lista = (x: unknown) => (Array.isArray(x) ? x : []).map(String).filter((v) => /^[a-z0-9-]{2,30}$/.test(v)).slice(0, 30);
     const sec = { orden: lista(c.secciones.orden), ocultas: lista(c.secciones.ocultas) };
     if (JSON.stringify(sec) !== JSON.stringify(k.secciones ?? { orden: [], ocultas: [] })) { k.secciones = sec.orden.length || sec.ocultas.length ? sec : undefined; que.push("el orden de las secciones"); }
+  }
+  if (c.modulos !== undefined) {
+    const m = limpiarModulos(c.modulos);
+    const cuales = (x?: Modulos) => Object.keys(x ?? {}).sort().join(",");
+    if (quien === "cliente" && cuales(m) !== cuales(k.modulos)) throw new Error("Los módulos los activamos nosotros. Escríbenos.");
+    if (JSON.stringify(m) !== JSON.stringify(k.modulos ?? {})) { k.modulos = Object.keys(m).length ? m : undefined; que.push("los módulos"); }
   }
   if (c.aviso !== undefined) { const a = corto(c.aviso, 90, "El aviso"); if (a !== (w.aviso ?? "")) { w.aviso = a || undefined; que.push(a ? "el aviso" : "el aviso (lo quitó)"); } }
   const h = e.historia.at(-1)!;

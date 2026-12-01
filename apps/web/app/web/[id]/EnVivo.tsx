@@ -28,7 +28,8 @@ export function EnVivo({ id, nombre, whatsapp, telefono, activa, c, asistente }:
       ev.preventDefault();
       if (whatsapp) {
         if (activa) medir(id, "whatsapp");
-        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola ${nombre}, vi su web y quisiera agendar.`)}`, "_blank", "noopener");
+        // Los módulos (sistema/150) traen su propio mensaje: el turno, el pedido con total o la cotización.
+        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(b.dataset.mensaje || `Hola ${nombre}, vi su web y quisiera agendar.`)}`, "_blank", "noopener");
       } else if (telefono) {
         if (activa) medir(id, "llamada");
         window.location.href = `tel:${telefono.replace(/[^\d+]/g, "")}`;

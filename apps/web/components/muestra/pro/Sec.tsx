@@ -3,6 +3,7 @@
 // Sec no agrega ninguna caja (display: contents): la plantilla se ve igual que antes.
 import { Children, isValidElement, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { Catalogo, Cotizador, Turnos } from "./Modulos";
 
 export function Sec({ id, c, children }: { id: string; c: ContenidoMuestra; children?: ReactNode }) {
   // Oculta: queda solo la marca, para que el editor sepa que existe y la pueda volver a mostrar.
@@ -10,13 +11,33 @@ export function Sec({ id, c, children }: { id: string; c: ContenidoMuestra; chil
   return <div data-sec={id} style={{ display: "contents" }}>{children}</div>;
 }
 
+const idDe = (el: ReactNode) => (isValidElement<{ id?: string }>(el) && el.type === Sec ? el.props.id : undefined);
+
 export function Orden({ c, children }: { c: ContenidoMuestra; children?: ReactNode }) {
   const lista = Children.toArray(children);
-  const orden = c.secciones?.orden;
-  if (!orden?.length) return <>{lista}</>;
-  // Lo que no está en el orden guardado (una sección nueva) queda donde estaba, después de las ordenadas.
+  // Los módulos (sistema/150) entran como una sección más, antes de «Ubicación» (o del cierre) si nadie eligió otro lugar.
+  const m = c.modulos ?? {};
+  const modulos = [
+    m.turnos && <Sec key="turnos" id="turnos" c={c}><Turnos c={c} t={m.turnos} /></Sec>,
+    m.catalogo && <Sec key="catalogo" id="catalogo-pedido" c={c}><Catalogo c={c} k={m.catalogo} /></Sec>,
+    m.cotizador && <Sec key="cotizador" id="cotizador" c={c}><Cotizador c={c} k={m.cotizador} /></Sec>,
+  ].filter(Boolean) as typeof lista;
+  if (modulos.length) {
+    const antes = ["ubicacion", "cierre"].map((x) => lista.findIndex((el) => idDe(el) === x)).find((i) => i >= 0) ?? lista.length;
+    lista.splice(antes, 0, ...modulos);
+  }
+  const guardado = c.secciones?.orden;
+  if (!guardado?.length) return <>{lista}</>;
+  // Una sección que no está en el orden guardado (un módulo nuevo) va antes de «Ubicación» en ese orden; si no, al final.
+  const orden = [...guardado];
+  for (const el of lista) {
+    const id = idDe(el);
+    if (!id || orden.includes(id)) continue;
+    const j = orden.indexOf("ubicacion");
+    orden.splice(j >= 0 ? j : orden.length, 0, id);
+  }
   const pos = (el: ReactNode, i: number) => {
-    const id = isValidElement<{ id?: string }>(el) && el.type === Sec ? el.props.id : undefined;
+    const id = idDe(el);
     const j = id ? orden.indexOf(id) : -1;
     return j >= 0 ? j : orden.length + i;
   };

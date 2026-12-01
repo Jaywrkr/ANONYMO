@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ContenidoMuestra, PlantillaMuestra, WebPlantilla } from "@anonymo/pipeline";
 import { paletaMuestra } from "@anonymo/pipeline/src/prospectos/paleta.ts";
+import { IDEA_MODULO, moduloInicial, NOMBRE_MODULO, TIPOS_MODULO, type Modulos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 import { EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
 
 type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
@@ -95,6 +96,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     if (dif(n.secciones, a.secciones) || (n.plantilla !== a.plantilla && n.secciones)) x.secciones = { orden: n.secciones?.orden ?? [], ocultas: n.secciones?.ocultas ?? [] };
     if (dif(b.fotos, publicado.fotos)) x.fotos = b.fotos;
     if (b.aviso !== publicado.aviso) x.aviso = b.aviso;
+    if (dif(n.modulos, a.modulos)) x.modulos = n.modulos ?? {};
     return x;
   }, [b, publicado]);
   const nCambios = Object.keys(cambios).length;
@@ -213,6 +215,9 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             {tipo === "ubicacion" && <Ubicacion b={b} cambiar={cambiar} />}
             {tipo === "preguntas" && <Preguntas b={b} cambiar={cambiar} />}
             {tipo === "galeria" && <Fotos id={id} t={t} b={b} cambiar={cambiar} />}
+            {tipo === "turnos" && <PanelTurnos b={b} cambiar={cambiar} />}
+            {tipo === "catalogo" && <PanelCatalogo b={b} cambiar={cambiar} />}
+            {tipo === "cotizador" && <PanelCotizador b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
         </aside>
@@ -249,6 +254,104 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
       <Etiqueta t="Aviso arriba de la web (vacío para quitarlo)">
         <input value={b.aviso} maxLength={90} placeholder="Cerrado por feriado" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} />
       </Etiqueta>
+      {/* Los módulos (sistema/150): se activan aquí y aparecen como una sección más, antes de «Ubicación». */}
+      <div data-modulos className="grid gap-2">
+        <span className="text-[12px] text-suave">Módulos</span>
+        {TIPOS_MODULO.map((m) => {
+          const activo = !!b.c.modulos?.[m];
+          return (
+            <label key={m} className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
+              <input type="checkbox" data-modulo-activo={m} checked={activo} className="mt-1 h-4 w-4 accent-[var(--color-tinta)]"
+                onChange={() => cambiar((x) => {
+                  const nuevo: Modulos = { ...(x.c.modulos ?? {}) };
+                  if (activo) delete nuevo[m]; else (nuevo as Record<string, unknown>)[m] = moduloInicial(m, x.c);
+                  x.c.modulos = Object.keys(nuevo).length ? nuevo : undefined;
+                })} />
+              <span><span className="block text-[14px] font-medium">{NOMBRE_MODULO[m]}</span><span className="block text-[12px] leading-snug text-medio">{IDEA_MODULO[m]}</span></span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ——— Paneles de los módulos (sistema/150). Los usan el estudio y el cliente: cambian lo de adentro, no lo activan. ———
+
+const quitarBtn = "justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4";
+
+function PanelTurnos({ b, cambiar }: Prop) {
+  const t = b.c.modulos?.turnos;
+  if (!t) return null;
+  const poner = (f: (x: NonNullable<Modulos["turnos"]>) => void) => cambiar((x) => { if (x.c.modulos?.turnos) f(x.c.modulos.turnos); });
+  return (
+    <div className="grid gap-4">
+      <p className="text-[13px] text-medio">Las horas salen de su horario (en «Ubicación y horario»). Hoy no se ofrecen horas que ya pasaron.</p>
+      {t.servicios.map((s, i) => (
+        <div key={i} className={`grid grid-cols-[1fr_88px] gap-2 bg-white p-3 ${linea}`}>
+          <input value={s.nombre} maxLength={50} aria-label={`Servicio del turno ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.servicios[i]!.nombre = v; }); }} className={campo} />
+          <label className="flex items-center gap-1"><input type="number" min={5} max={480} step={5} value={s.minutos} aria-label={`Minutos ${i + 1}`} onChange={(e) => { const v = Number(e.target.value) || 30; poner((y) => { y.servicios[i]!.minutos = v; }); }} className={campo} /><span className="text-[12px] text-suave">min</span></label>
+          {t.servicios.length > 1 && <button type="button" onClick={() => poner((y) => { y.servicios.splice(i, 1); })} className={quitarBtn}>Quitar</button>}
+        </div>
+      ))}
+      {t.servicios.length < 12 && <button type="button" onClick={() => poner((y) => { y.servicios.push({ nombre: "Nuevo servicio", minutos: 30 }); })} className={chico}>+ Agregar servicio</button>}
+      <div className="grid grid-cols-2 gap-3">
+        <Etiqueta t="Un turno cada"><select value={t.cada} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.cada = v; }); }} className={campo}>{[15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select></Etiqueta>
+        <Etiqueta t="Se puede pedir con"><select value={t.dias} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.dias = v; }); }} className={campo}>{[3, 7, 14, 21].map((m) => <option key={m} value={m}>{m} días</option>)}</select></Etiqueta>
+      </div>
+    </div>
+  );
+}
+
+function PanelCatalogo({ b, cambiar }: Prop) {
+  const k = b.c.modulos?.catalogo;
+  if (!k) return null;
+  const poner = (f: (x: NonNullable<Modulos["catalogo"]>) => void) => cambiar((x) => { if (x.c.modulos?.catalogo) f(x.c.modulos.catalogo); });
+  return (
+    <div className="grid gap-3">
+      <Etiqueta t="Título"><input value={k.titulo} maxLength={50} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del catálogo" /></Etiqueta>
+      <p className="text-[13px] text-medio">Precio en dólares. Con 0 dice «Consultar». El grupo los junta en la lista («Bebidas», «Postres»).</p>
+      {k.items.map((s, i) => (
+        <div key={i} data-producto-editor className={`grid grid-cols-[1fr_96px] gap-2 bg-white p-3 ${linea}`}>
+          <input value={s.nombre} maxLength={60} aria-label={`Producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.nombre = v; }); }} className={campo} />
+          <input type="number" min={0} step={0.05} value={s.precio} aria-label={`Precio del producto ${i + 1}`} onChange={(e) => { const v = Math.max(0, Number(e.target.value) || 0); poner((y) => { y.items[i]!.precio = v; }); }} className={campo} />
+          <input value={s.detalle ?? ""} maxLength={120} placeholder="Detalle (opcional)" aria-label={`Detalle del producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.detalle = v; }); }} className={campo} />
+          <input value={s.grupo ?? ""} maxLength={40} placeholder="Grupo" aria-label={`Grupo del producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.grupo = v; }); }} className={campo} />
+          {k.items.length > 1 && <button type="button" onClick={() => poner((y) => { y.items.splice(i, 1); })} className={quitarBtn}>Quitar</button>}
+        </div>
+      ))}
+      {k.items.length < 60 && <button type="button" data-agregar-producto onClick={() => poner((y) => { y.items.push({ nombre: "Nuevo producto", precio: 0 }); })} className={chico}>+ Agregar producto</button>}
+    </div>
+  );
+}
+
+function PanelCotizador({ b, cambiar }: Prop) {
+  const k = b.c.modulos?.cotizador;
+  if (!k) return null;
+  const poner = (f: (x: NonNullable<Modulos["cotizador"]>) => void) => cambiar((x) => { if (x.c.modulos?.cotizador) f(x.c.modulos.cotizador); });
+  return (
+    <div className="grid gap-3">
+      <Etiqueta t="Título"><input value={k.titulo} maxLength={50} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del cotizador" /></Etiqueta>
+      <div className="grid grid-cols-2 gap-3">
+        <Etiqueta t="Precio base (USD)"><input type="number" min={0} value={k.base} onChange={(e) => { const v = Math.max(0, Number(e.target.value) || 0); poner((y) => { y.base = v; }); }} className={campo} aria-label="Precio base" /></Etiqueta>
+        <Etiqueta t="Puede variar (±%)"><input type="number" min={0} max={60} value={k.margen} onChange={(e) => { const v = Math.min(60, Math.max(0, Number(e.target.value) || 0)); poner((y) => { y.margen = v; }); }} className={campo} aria-label="Margen" /></Etiqueta>
+      </div>
+      <p className="text-[13px] text-medio">El cliente ve un rango: la base más lo que elige, más y menos el margen.</p>
+      {k.preguntas.map((p, i) => (
+        <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <input value={p.texto} maxLength={100} aria-label={`Pregunta del cotizador ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.preguntas[i]!.texto = v; }); }} className={campo} />
+          {p.opciones.map((o, j) => (
+            <div key={j} className="grid grid-cols-[1fr_96px_auto] gap-2">
+              <input value={o.nombre} maxLength={60} aria-label={`Opción ${j + 1} de la pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.preguntas[i]!.opciones[j]!.nombre = v; }); }} className={campo} />
+              <input type="number" min={0} value={o.precio} aria-label={`Precio de la opción ${j + 1} de la pregunta ${i + 1}`} onChange={(e) => { const v = Math.max(0, Number(e.target.value) || 0); poner((y) => { y.preguntas[i]!.opciones[j]!.precio = v; }); }} className={campo} />
+              <button type="button" aria-label="Quitar opción" disabled={p.opciones.length < 2} onClick={() => poner((y) => { y.preguntas[i]!.opciones.splice(j, 1); })} className="w-8 text-suave disabled:opacity-30">×</button>
+            </div>
+          ))}
+          {p.opciones.length < 8 && <button type="button" onClick={() => poner((y) => { y.preguntas[i]!.opciones.push({ nombre: "Otra opción", precio: 0 }); })} className={`${chico} justify-self-start`}>+ Opción</button>}
+          {k.preguntas.length > 1 && <button type="button" onClick={() => poner((y) => { y.preguntas.splice(i, 1); })} className={quitarBtn}>Quitar pregunta</button>}
+        </div>
+      ))}
+      {k.preguntas.length < 6 && <button type="button" onClick={() => poner((y) => { y.preguntas.push({ texto: "¿Otra pregunta?", opciones: [{ nombre: "Sí", precio: 0 }, { nombre: "No", precio: 0 }] }); })} className={chico}>+ Agregar pregunta</button>}
     </div>
   );
 }

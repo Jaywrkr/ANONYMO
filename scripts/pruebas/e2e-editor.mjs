@@ -98,6 +98,50 @@ try {
   await p.reload();
   exigir(await espera(p.locator("[data-estado-borrador]:has-text('Todo publicado')")), "al volver al editor, sigue todo publicado");
 
+  // Los módulos (sistema/150): se activan en «Toda la web», salen en la vista previa antes de «Ubicación», se editan y se publican.
+  await p.locator("button:has-text('Toda la web')").click();
+  for (const m of ["turnos", "catalogo", "cotizador"]) await p.click(`[data-modulo-activo=${m}]`);
+  const marcoM = p.frameLocator("iframe[title='Su web en vivo']");
+  exigir(await espera(marcoM.locator("[data-modulo=turnos]")) && await marcoM.locator("[data-modulo=catalogo]").count() === 1 && await marcoM.locator("[data-modulo=cotizador]").count() === 1, "activar Turnos, Catálogo y Cotizador los muestra en la vista previa");
+  const idsM = await marcoM.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
+  exigir(idsM.indexOf("turnos") >= 0 && idsM.indexOf("turnos") < idsM.indexOf("ubicacion"), "y van antes de «Ubicación»");
+  await p.locator("[data-seccion=catalogo-pedido] button").first().click();
+  await p.getByLabel("Precio del producto 1", { exact: true }).fill("12");
+  exigir(/USD 12/.test(await marcoM.locator("[data-modulo=catalogo] li").first().innerText()), "cambiar un precio se ve al instante");
+  await p.locator("[data-seccion=cotizador] button").first().click();
+  await p.getByLabel("Precio de la opción 1 de la pregunta 1", { exact: true }).fill("100");
+  await p.click("[data-publicar-cambios]");
+  exigir(await espera(p.locator("[role=status]:has-text('Publicado')")), "se publican los módulos");
+  const w2 = await (await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  // WhatsApp no se abre: se anota a dónde iría.
+  await w2.context().addCookies(await ctx.cookies());
+  await w2.addInitScript(() => { window.open = (u) => { window.__wa = String(u); return null; }; });
+  await w2.goto(`${B}/web/${proyecto}`);
+  const turnos = w2.locator("[data-modulo=turnos]");
+  await espera(turnos);
+  await turnos.locator("[data-dia]").first().click();
+  await turnos.locator("[data-hora]").first().click();
+  await turnos.locator("button[data-mensaje]").click();
+  const wa1 = decodeURIComponent(await w2.evaluate(() => window.__wa ?? ""));
+  exigir(/^https:\/\/wa\.me\/\d+\?text=/.test(await w2.evaluate(() => window.__wa ?? "")) && /quiero un turno: .+ a las \d{1,2}:\d{2}/.test(wa1), `en su web, pedir un turno abre su WhatsApp con el turno elegido («${wa1.slice(0, 90)}…»)`);
+  const cat = w2.locator("[data-modulo=catalogo]");
+  const primero = await cat.locator("li[data-producto]").first().getAttribute("data-producto");
+  await cat.getByLabel(`Agregar ${primero}`, { exact: true }).click(); await cat.getByLabel(`Agregar ${primero}`, { exact: true }).click();
+  exigir(/USD 24/.test(await cat.locator("[data-pedido]").innerText()), "el catálogo suma el pedido (2 × USD 12 = USD 24)");
+  await cat.locator("button[data-mensaje]").click();
+  exigir(/quiero hacer un pedido[\s\S]*2 × [\s\S]*Total: USD 24/.test(decodeURIComponent(await w2.evaluate(() => window.__wa ?? ""))), "y lo manda por WhatsApp con el total");
+  const cot = w2.locator("[data-modulo=cotizador]");
+  for (const f of await cot.locator("fieldset").all()) await f.locator("button").first().click();
+  exigir(/USD \d+ – USD \d+/.test(await cot.locator("[data-rango]").innerText()), "el cotizador da un rango de precio");
+  await cot.locator("button[data-mensaje]").click();
+  exigir(/quiero una cotización[\s\S]*entre USD/.test(decodeURIComponent(await w2.evaluate(() => window.__wa ?? ""))), "y pide la cotización por WhatsApp");
+  exigir(await w2.evaluate(() => document.documentElement.scrollWidth) <= 392, "los módulos caben en el celular");
+  await cat.scrollIntoViewIfNeeded();
+  await w2.screenshot({ path: join(capturas, "4-modulos-celular.png") });
+  await turnos.scrollIntoViewIfNeeded();
+  await w2.screenshot({ path: join(capturas, "5-turnos-celular.png") });
+  await w2.context().close();
+
   // En celular.
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(500);

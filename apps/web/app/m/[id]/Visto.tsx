@@ -130,8 +130,11 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
   // Los botones de la muestra todavía no llevan a ningún lado: se explica en vez de no hacer nada.
   useEffect(() => {
     const alTocar = (e: Event) => {
-      if (!(e.target as HTMLElement).closest("[data-demo]")) return;
-      decir("En tu web, este botón abrirá tu WhatsApp con el mensaje listo para agendar.", 3500);
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-demo]");
+      if (!b) return;
+      // Un módulo (sistema/150) trae su mensaje: se le enseña tal cual le llegaría a su WhatsApp.
+      if (b.dataset.mensaje) decir(`En tu web, esto te llegaría a tu WhatsApp: «${b.dataset.mensaje.replace(/\n/g, " ")}»`, 6000);
+      else decir("En tu web, este botón abrirá tu WhatsApp con el mensaje listo para agendar.", 3500);
     };
     document.addEventListener("click", alTocar);
     return () => document.removeEventListener("click", alTocar);
