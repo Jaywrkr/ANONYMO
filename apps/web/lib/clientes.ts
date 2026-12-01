@@ -1,5 +1,5 @@
 // Ayudas del escritorio de Imán, clientes nuevos (sistema/66).
-import { ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
+import { ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 
 export const mal = (error: string, status = 400) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -12,7 +12,10 @@ export async function permiso() {
 }
 
 /** Lo que ve el navegador de cada negocio: ya puntuado, con su mensaje y su enlace de WhatsApp. */
-export function vistaProspecto(p: Prospecto, firma: string, base: string) {
+/** Quién firma el mensaje de cobro (sistema/144): quien le escribe, Jay o Luna. */
+export const firmaCobro = (yo?: string) => (yo === "luna" ? "Luna · Unmake" : "Jay · Unmake");
+
+export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?: string) {
   const { puntaje, motivos, buenaFama } = puntuar(p);
   // La muestra (sistema/72): su idea de web, en /m/<id>. El enlace va dentro del primer mensaje.
   const muestra = `${base}/m/${idMuestra(p)}`;
@@ -96,18 +99,28 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string) {
     acepto: p.propuesta?.acepto,
     /** Para quien aceptó (sistema/81): el WhatsApp con el pedido del primer pago. */
     whatsappCobro: p.propuesta?.acepto ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firma, precioDe(p, OFERTA.web.precio), OFERTA.iva)) : undefined,
+    /** Cobro directo (sistema/144): el WhatsApp para pedir la transferencia, firmado por quien cobra; si le escribió y si pagó. */
+    whatsappPago: p.propuesta?.acepto
+      ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva))
+      : enlaceWhatsapp(p.telefono, mensajePago(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, propuesta)),
+    /** El chat con el negocio, sin mensaje armado (para mandarle su web y su panel). */
+    chat: enlaceWhatsapp(p.telefono, "")?.replace(/\?text=$/, ""),
+    cobro: p.cobro?.cuando,
+    cobroPor: p.cobro?.por,
+    pago: p.pago?.cuando,
+    proyectoId: p.proyecto,
   };
 }
 export type VistaProspecto = ReturnType<typeof vistaProspecto>;
 
-export const vistaLista = (l: ListaProspectos, base: string) => ({
+export const vistaLista = (l: ListaProspectos, base: string, cobra?: string) => ({
   firma: l.firma,
   numero: l.numero ?? "",
   /** El marcador de la semana y su meta de mensajes (sistema/89). */
   // Los negocios de prueba (sistema/142) no cuentan en el marcador.
   semana: marcadorSemana(Object.values(l.prospectos).filter((p) => !p.prueba), OFERTA.web.precio),
   meta: l.meta ?? META_SEMANA,
-  prospectos: Object.values(l.prospectos).map((p) => vistaProspecto(p, l.firma, base)),
+  prospectos: Object.values(l.prospectos).map((p) => vistaProspecto(p, l.firma, base, cobra)),
   /** Las 16 plantillas por su nombre (sistema/136), para elegir sin importar el pipeline en el navegador. */
   plantillas: NOMBRES_PLANTILLA,
 });

@@ -150,12 +150,20 @@ try {
   exigir(/Notaría Vega aceptó la propuesta/.test(await p.locator("section[aria-label='Ahora mismo']").innerText()), "«Ahora mismo» dice quién aceptó la propuesta");
   if (!(await p.locator("#filtros-iman").count())) await p.click("button[aria-controls=filtros-iman]"); await p.selectOption("select[aria-label='Qué negocios']", "todos");
   const ahora = p.locator("section[aria-label='Ahora mismo']");
-  const cobro = await ahora.locator("a:has-text('Cobrar el 50 %')").getAttribute("href");
+  // Desde sistema/144 se cobra en Hoy: «Ahora mismo» lleva ahí, y ahí está el mensaje del 50 % listo.
+  exigir((await ahora.locator("a:has-text('Cobrarle')").getAttribute("href")) === "/estudio/clientes/hoy?paso=cobrar", "«Ahora mismo» lleva a cobrarle en Hoy");
+  const hoyPag = await ctx.newPage();
+  await hoyPag.goto(`${B}/estudio/clientes/hoy?paso=cobrar`);
+  const cobro = await hoyPag.locator("[data-cobrar]", { hasText: "Vega" }).locator("[data-escribir-pago]").getAttribute("href").catch(() => null);
   exigir(!!cobro && cobro.includes("593991110010") && decodeURIComponent(cobro).includes("USD 225 + IVA (50 %)"), "ofrece cobrar el 50 % de su precio con el mensaje listo");
-  exigir((await ahora.locator("a:has-text('Crear el pedido')").getAttribute("href"))?.startsWith("/estudio/nuevo?"), "y crear el pedido de un toque");
+  await hoyPag.close();
+  const vegaT = p.locator("ul[aria-label=Negocios] > li", { hasText: "Notaría Vega" });
+  if (!(await vegaT.locator("[data-detalle]").count())) await vegaT.getByRole("button", { name: "Más", exact: true }).click();
+  const enlacePedido = await vegaT.locator("[data-detalle] a:has-text('Convertir en pedido')").getAttribute("href");
+  exigir(!!enlacePedido?.startsWith("/estudio/nuevo?"), "y el pedido sigue a mano si hace falta");
   // El pedido parte de la muestra que el negocio vio (sistema/85).
   const nuevo = await ctx.newPage();
-  await nuevo.goto(B + await ahora.locator("a:has-text('Crear el pedido')").getAttribute("href"));
+  await nuevo.goto(B + enlacePedido);
   // El campo se llena al terminar de cargar: se espera a que tenga el texto antes de revisarlo.
   await nuevo.waitForFunction(() => document.querySelector("textarea")?.value.includes("Ya aceptó la propuesta"), null, { timeout: 20000 }).catch(() => {});
   const cuenta = await nuevo.locator("textarea").first().inputValue();

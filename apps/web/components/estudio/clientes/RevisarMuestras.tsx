@@ -46,7 +46,7 @@ export function RevisarMuestras({ porRevisar, aprobadas, quedanHoy, nombres, ver
           {pendientes.length ? `${pendientes.length} ${pendientes.length === 1 ? "muestra" : "muestras"} por revisar` : "Todo revisado"}
           <span className="font-normal text-white/70"> · {listas.length} {listas.length === 1 ? "aprobada" : "aprobadas"} para la tanda{quedanHoy ? ` · hoy se pueden mandar ${quedanHoy}` : ""}</span>
         </p>
-        {listas.length > 0 && <Link href="/estudio/clientes/tanda" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Mandar las aprobadas</Link>}
+        {listas.length > 0 && <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Mandar las aprobadas</Link>}
         <span className="w-full text-[12px] text-white/60">Van en el orden en que se mandarían: las mejores oportunidades primero. Abrirlas aquí no cuenta como visita del negocio.</span>
       </section>
 
@@ -68,7 +68,7 @@ export function RevisarMuestras({ porRevisar, aprobadas, quedanHoy, nombres, ver
         <section className="rounded-3xl bg-white p-8 text-center shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
           <p className="text-[20px] font-medium">{ver === "revisar" ? "No hay muestras por revisar." : "Todavía no aprobaron ninguna."}</p>
           <p className="mt-2 text-[14px] text-medio">{ver === "revisar" ? (listas.length ? "Las aprobadas ya esperan en la tanda." : "Cuando Imán encuentre negocios nuevos, sus muestras aparecen aquí.") : "Revisen las de «Por revisar» y apruébenlas para que entren a la tanda."}</p>
-          <Link href={ver === "revisar" && listas.length ? "/estudio/clientes/tanda" : "/estudio/clientes/nuevos"} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">
+          <Link href={ver === "revisar" && listas.length ? "/estudio/clientes/hoy?paso=enviar" : "/estudio/clientes/nuevos"} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tinta px-6 text-[14px] font-medium text-white">
             {ver === "revisar" && listas.length ? "Ir a la tanda" : "Ver los negocios nuevos"}
           </Link>
         </section>

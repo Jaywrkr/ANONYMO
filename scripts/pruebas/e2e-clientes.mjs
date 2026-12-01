@@ -49,11 +49,12 @@ try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
 
   await p.click("aside nav >> a:has-text('Clientes')");
-  await p.waitForURL(/estudio\/clientes$/);
-  exigir(await p.locator("h1", { hasText: "Clientes." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "Clientes abre la cartera desde la barra");
-  await p.click("nav[aria-label='Partes de clientes'] >> text=Nuevos · Imán");
+  // Desde sistema/144, Clientes abre en «Hoy»: lo que toca, en orden.
+  await p.waitForURL(/estudio\/clientes\/hoy/);
+  exigir(await p.locator("h1", { hasText: "Hoy." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "Clientes abre en Hoy desde la barra");
+  await p.click("nav[aria-label='Partes de clientes'] >> text=Lista de Imán");
   await p.waitForURL(/estudio\/clientes\/nuevos$/);
-  exigir(await p.locator("h1", { hasText: "Clientes nuevos." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "el escritorio de Imán abre desde la barra");
+  exigir(await p.locator("h1", { hasText: "Lista de Imán." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "el escritorio de Imán abre desde la barra");
   exigir(!(await p.locator("text=Falta la clave de Google Maps").count()), "con clave no avisa que falta");
   await p.waitForSelector("button:has-text('Que Imán busque')");
   await p.click("button[aria-pressed=true]:has-text('Legal y contable')");
@@ -100,7 +101,7 @@ try {
   await p.waitForSelector("ul[aria-label=Negocios] > li");
   // Revisar las muestras antes de mandarlas (sistema/136): solo lo aprobado entra a la tanda.
   exigir(await p.locator("li:has-text('Dental Enlace Roto') >> text=Muestra por revisar").isVisible(), "en la lista se ve que su muestra falta revisar");
-  await p.click("nav[aria-label='Partes de clientes'] >> text=Revisar muestras");
+  await p.click("nav[aria-label='Partes de clientes'] >> text=Muestras");
   await p.waitForURL(/clientes\/muestras$/);
   const porRevisar = await p.locator("[data-muestra-revisar] p.text-\\[16px\\]").allInnerTexts();
   exigir(porRevisar.length >= 2 && !porRevisar.some((n) => /Sonrisa/.test(n)) && !porRevisar.some((n) => /Vieja/.test(n)), `muestra las de la próxima tanda, sin las ya escritas ni las sin teléfono (${porRevisar.join(", ")})`);

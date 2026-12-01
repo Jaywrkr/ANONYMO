@@ -313,7 +313,7 @@ try {
   t.on("pageerror", (e) => fallas.push(`error en la tanda: ${e.message}`));
   await t.goto(`${B}/estudio/clientes/nuevos`);
   await t.click("a:has-text('Empezar la tanda')");
-  await t.waitForURL(/clientes\/tanda$/);
+  await t.waitForURL(/clientes\/hoy\?paso=enviar/);
   const tarjeta = t.locator("article");
   exigir(/Barbería Don Bigote/.test(await tarjeta.innerText()), "la tanda empieza por el de más puntaje");
   const enviar = t.locator("a:has-text('Enviar por WhatsApp')");

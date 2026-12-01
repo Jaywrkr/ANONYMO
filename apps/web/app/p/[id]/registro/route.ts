@@ -23,8 +23,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     });
     if (valor?.avisar) {
       await avisarCelulares(accion === "acepto"
-        ? { titulo: `${valor.nombre} aceptó la propuesta`, texto: "Escríbele hoy para el primer pago (50 %) y arrancar.", url: "/estudio/clientes/tanda" }
-        : { titulo: `${valor.nombre} está viendo su propuesta`, texto: "Está mirando el precio. Buen momento para escribirle.", url: "/estudio/clientes/tanda" });
+        ? { titulo: `${valor.nombre} aceptó la propuesta`, texto: "Escríbele hoy para el primer pago (50 %) y arrancar.", url: "/estudio/clientes/hoy?paso=cobrar" }
+        : { titulo: `${valor.nombre} está viendo su propuesta`, texto: "Está mirando el precio. Buen momento para escribirle.", url: "/estudio/clientes/hoy" });
     }
   } catch (e) { await anotarError("Propuesta", (e as Error).message); }
   return nada();

@@ -12,7 +12,8 @@ import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Clientes nuevos — Estudio", robots: { index: false } };
 
-export default async function Pagina() {
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = String((await searchParams).q ?? "").slice(0, 80);
   await exigirEstudio();
   let inicial: VistaLista = listaVacia();
   let falla = "";
@@ -23,7 +24,7 @@ export default async function Pagina() {
         <Cara id="iman" tam={56} flota />
         <div>
           <p className="text-[13px] text-suave">Ventas · Imán</p>
-          <h1 className={`${titulo}`}>Clientes nuevos.</h1>
+          <h1 className={`${titulo}`}>Lista de Imán.</h1>
         </div>
       </div>
       <PestanasClientes actual="nuevos" nuevos={inicial.prospectos.length} porRevisar={armarTanda(inicial.prospectos, TANDA_DIARIA).porAprobar.length} />
@@ -36,6 +37,7 @@ export default async function Pagina() {
         ciudades={Object.keys(CIUDADES)}
         tope={TANDA_DIARIA}
         clavePublica={clavePublicaAvisos()}
+        buscar={q}
       />
     </div>
   );

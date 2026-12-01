@@ -30,7 +30,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <p className="text-[13px] text-suave">Ventas · Imán</p>
           <h1 className={`${titulo}`}>Revisar muestras.</h1>
         </div>
-        <Link href="/estudio/clientes/tanda" className="hidden min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black md:inline-flex">Ir a la tanda</Link>
+        <Link href="/estudio/clientes/hoy?paso=enviar" className="hidden min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black md:inline-flex">Ir a la tanda</Link>
       </div>
       <PestanasClientes actual="muestras" nuevos={lista.prospectos.length} porRevisar={t.porAprobar.length} />
       {falla && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}

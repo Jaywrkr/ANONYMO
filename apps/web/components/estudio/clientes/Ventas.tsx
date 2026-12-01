@@ -90,7 +90,7 @@ export function VentasHoy({ lista }: { lista: VistaLista }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {hay
-            ? <Link href="/estudio/clientes/tanda" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Escribir ahora →</Link>
+            ? <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Escribir ahora →</Link>
             : revisar ? <Link href="/estudio/clientes/muestras" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium text-tinta">Revisar muestras →</Link>
             : <Link href="/estudio/clientes/nuevos" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium text-tinta">Que Imán busque más →</Link>}
           {hay && revisar > 0 && <Link href="/estudio/clientes/muestras" className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]">{revisar} por revisar</Link>}

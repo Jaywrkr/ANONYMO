@@ -41,7 +41,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const p = buscarPorMuestra(l.prospectos, id);
       return p ? { ...anotarFoto(p, k, total), nombre: nombreDe(p) } : undefined;
     });
-    if (valor?.avisar) await avisarCelulares({ titulo: `${valor.nombre} subió sus fotos`, texto: "Está armando su muestra con sus propias fotos. Buen momento para escribirle.", url: "/estudio/clientes/tanda" });
+    if (valor?.avisar) await avisarCelulares({ titulo: `${valor.nombre} subió sus fotos`, texto: "Está armando su muestra con sus propias fotos. Buen momento para escribirle.", url: "/estudio/clientes/hoy" });
     return Response.json({ ok: true }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     await anotarError("Fotos de la muestra", (e as Error).message);

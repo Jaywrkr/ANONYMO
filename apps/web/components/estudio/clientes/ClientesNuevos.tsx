@@ -57,7 +57,7 @@ async function pedir<T>(url: string, metodo: string, cuerpo?: unknown): Promise<
 /** Las 16 plantillas por su nombre (sistema/136; antes solo estaban las 5 primeras). Las manda el servidor en la lista. */
 let NOMBRE_PLANTILLA: Record<string, string> = {};
 
-export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clavePublica }: { inicial: VistaLista; hayClave: boolean; grupos: Grupo[]; ciudades: string[]; tope: number; clavePublica?: string }) {
+export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clavePublica, buscar: buscarInicial = "" }: { inicial: VistaLista; hayClave: boolean; grupos: Grupo[]; ciudades: string[]; tope: number; clavePublica?: string; buscar?: string }) {
   NOMBRE_PLANTILLA = Object.fromEntries(inicial.plantillas);
   const [listo, setListo] = useState(false);
   const [lista, setLista] = useState(inicial.prospectos);
@@ -77,7 +77,8 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
   const [mas, setMas] = useState(false);
   const [trabajo, setTrabajo] = useState<Trabajo | null>(null);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
-  const [filtro, setFiltro] = useState({ web: "todas", estado: inicial.prospectos.length ? "tanda" : "activos", minimo: 0, celular: false, texto: "" });
+  // Con ?q= (sistema/144, desde Hoy) llega buscando ese negocio entre todos.
+  const [filtro, setFiltro] = useState({ web: "todas", estado: buscarInicial ? "todos" : inicial.prospectos.length ? "tanda" : "activos", minimo: 0, celular: false, texto: buscarInicial });
   // Hasta que la página está lista, los botones no responden: nunca un clic sin respuesta.
   useEffect(() => setListo(true), []);
 
@@ -251,7 +252,7 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
       {lista.length > 0 && (
         <section aria-label="La tanda de hoy" className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-tinta p-4 text-white md:p-5">
           {quedan > 0 && propuestos.length > 0 ? (
-            <Link href="/estudio/clientes/tanda" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#25d366] px-6 text-[15px] font-medium text-black">Empezar la tanda ({enviadosHoy} de {tope})</Link>
+            <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#25d366] px-6 text-[15px] font-medium text-black">Empezar la tanda ({enviadosHoy} de {tope})</Link>
           ) : quedan && porAprobar.length ? (
             <Link href="/estudio/clientes/muestras" className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-tinta">Revisar {porAprobar.length} {porAprobar.length === 1 ? "muestra" : "muestras"}</Link>
           ) : <span className="text-[15px] font-medium">{quedan ? "No hay a quién escribir hoy" : `Tanda hecha: ${enviadosHoy} de ${tope}`}</span>}

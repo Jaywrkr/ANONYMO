@@ -351,6 +351,15 @@ export function mensajeCobro(nombre: string, firma: string, total: number, conIv
   return `¡Gracias por aceptar la propuesta! Para empezar la web de ${nombre}, el primer pago es USD ${mitad}${conIva ? " + IVA" : ""} (50 %). ¿Te paso los datos para la transferencia?\n\n${firma}`;
 }
 
+/**
+ * El mensaje para cobrar a quien tocó «La quiero» y todavía no aceptó la propuesta (sistema/144). Pago directo por
+ * transferencia: 50 % para empezar y 50 % al entregar. Lo manda Luna; la propuesta va para que vea qué incluye.
+ */
+export function mensajePago(nombre: string, firma: string, total: number, conIva: boolean, propuesta: string) {
+  const mitad = Math.round(total / 2);
+  return `¡Hola! Qué bueno que te gustó la web de ${nombre}. Te cuento cómo seguimos: el valor es USD ${total}${conIva ? " + IVA" : ""} y se paga por transferencia, la mitad (USD ${mitad}) para empezar y la otra mitad al entregarla. Aquí ves todo lo que incluye: ${propuesta}\n\n¿Te paso los datos para la transferencia?\n\n${firma}`;
+}
+
 /** Cómo le va a cada plantilla (sistema/81): de las muestras enviadas, cuántas se abrieron, pidieron la web y aceptaron. */
 export function resultadosPlantillas(prospectos: Prospecto[]) {
   const fila = () => ({ enviadas: 0, abiertas: 0, quieren: 0, aceptaron: 0 });
