@@ -45,6 +45,8 @@ export interface EstadoMiWeb {
   /** Si es una web Unmake hecha desde su muestra (sistema/138). Sin esto, es una web del equipo en HTML. */
   plantilla?: WebPlantilla;
   historia: PasoMiWeb[];
+  /** Lo que ya se hizo del cuidado mensual (sistema/152): «informe:2026-11», «temporada:navidad-2026». */
+  cuidado?: Record<string, { cuando: string; quien: QuienMiWeb }>;
   creado: string;
   actualizado: string;
 }
@@ -56,6 +58,8 @@ export const REL_MIWEB = "miweb/estado.json";
 export function leerMiWeb(id: string): EstadoMiWeb | undefined {
   try { return existsSync(archivo(id)) ? (JSON.parse(readFileSync(archivo(id), "utf8")) as EstadoMiWeb) : undefined; } catch { return; }
 }
+/** Para lo que cambia el estado sin pasar por un cambio del cliente (el cuidado mensual, sistema/152). */
+export const guardarEstadoMiWeb = (id: string, e: EstadoMiWeb) => guardar(id, e);
 function guardar(id: string, e: EstadoMiWeb) {
   mkdirSync(dir(id), { recursive: true });
   e.actualizado = new Date().toISOString();

@@ -70,3 +70,4 @@ export * from "./fichas-agentes.ts";
 export * from "./cliches.ts";
 export * from "./consulta-agente.ts";
 export * from "./turnos.ts";
+export * from "./cuidado.ts";

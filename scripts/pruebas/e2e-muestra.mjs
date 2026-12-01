@@ -140,6 +140,7 @@ try {
   exigir((await m.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "Google no la indexa");
   // 4b · La portada viva (sistema/149): con su horario real dice si está abierto ahora; se anota si pasa de la portada y si juega con ella.
   exigir(/^(Abierto ahora|Cerrado ·|Abre hoy)/i.test(await m.locator("[data-vivo]").first().innerText({ timeout: 8000 }).catch(() => "")), "la portada dice si está abierto ahora, con su horario real");
+  await m.waitForTimeout(1500); // que la muestra ya esté escuchando antes del toque
   await m.locator('[data-sec="portada"] h1').first().click({ position: { x: 4, y: 4 } }).catch(() => {});
   await m.evaluate(() => scrollTo(0, innerHeight * 1.6));
   await m.waitForTimeout(2500);

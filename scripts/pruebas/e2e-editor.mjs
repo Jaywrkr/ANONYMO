@@ -108,7 +108,7 @@ try {
   await p.locator("button:has-text('Toda la web')").click();
   for (const m of ["turnos", "catalogo", "cotizador"]) await p.check(`[data-modulo-activo=${m}]`);
   const marcoM = p.frameLocator("iframe[title='Su web en vivo']");
-  exigir(await espera(marcoM.locator("[data-modulo=turnos]")) && await marcoM.locator("[data-modulo=catalogo]").count() === 1 && await marcoM.locator("[data-modulo=cotizador]").count() === 1, "activar Turnos, Catálogo y Cotizador los muestra en la vista previa");
+  exigir(await espera(marcoM.locator("[data-modulo=turnos]")) && await espera(marcoM.locator("[data-modulo=catalogo]")) && await espera(marcoM.locator("[data-modulo=cotizador]")), "activar Turnos, Catálogo y Cotizador los muestra en la vista previa");
   const idsM = await marcoM.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
   exigir(idsM.indexOf("catalogo-pedido") >= 0 && idsM.indexOf("catalogo-pedido") < idsM.indexOf("ubicacion"), "un módulo nuevo va antes de «Ubicación»");
   // Turnos bloqueados (sistema/151).
@@ -116,7 +116,7 @@ try {
   await p.check("[data-bloquear-turnos]");
   await p.locator("[data-seccion=catalogo-pedido] button").first().click();
   await p.getByLabel("Precio del producto 1", { exact: true }).fill("12");
-  exigir(/USD 12/.test(await marcoM.locator("[data-modulo=catalogo] li").first().innerText()), "cambiar un precio se ve al instante");
+  exigir(await espera(marcoM.locator("[data-modulo=catalogo] li").first().filter({ hasText: "USD 12" })), "cambiar un precio se ve al instante");
   await p.locator("[data-seccion=cotizador] button").first().click();
   await p.getByLabel("Precio de la opción 1 de la pregunta 1", { exact: true }).fill("100");
   await p.click("[data-publicar-cambios]");
@@ -174,6 +174,28 @@ try {
   await turnos.scrollIntoViewIfNeeded();
   await w2.screenshot({ path: join(capturas, "5-turnos-celular.png") });
   await w2.context().close();
+
+  // Cuidar (sistema/152): en Hoy sale su informe del mes y el aviso del Día de la Madre (el servidor de prueba vive el 3 de mayo de 2027).
+  await p.goto(`${B}/estudio/clientes/hoy`);
+  const tarjeta = p.locator(`[data-cliente-cuidado="${proyecto}"]`);
+  exigir(await espera(tarjeta), "en Hoy, «Cuidar» muestra al cliente con su web en vivo");
+  exigir(await tarjeta.locator("[data-tarea=informe]").count() === 1 && /informe de abril 2027/i.test(await tarjeta.innerText()), "con su informe del mes que terminó");
+  exigir(/^https:\/\/wa\.me\/593\d+\?text=Hola.+resumen de su web/.test(decodeURIComponent(await tarjeta.locator("[data-tarea=informe] [data-mandar]").getAttribute("href") ?? "")), "que se manda por WhatsApp con el mensaje escrito");
+  exigir(/Día de la Madre en 6 días/.test(await tarjeta.locator("[data-tarea=temporada]").innerText()), "y el aviso del Día de la Madre, 6 días antes");
+  await tarjeta.scrollIntoViewIfNeeded();
+  await p.screenshot({ path: join(capturas, "6a-cuidar-antes.png") });
+  await tarjeta.locator("[data-tarea=temporada] [data-poner-aviso]").click();
+  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('el aviso ya está')")), "«Ponerle el aviso en su web» lo pone");
+  const wAviso = await (await nav.newContext()).newPage();
+  await wAviso.goto(`${B}/web/${proyecto}`);
+  exigir(/Día de la Madre/.test(await wAviso.locator("[data-aviso-web]").innerText().catch(() => "")), "y su web ya lo muestra arriba");
+  await wAviso.context().close();
+  await tarjeta.locator("[data-tarea=informe] [data-ya-esta]").click();
+  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('ya se mandó')")) && !(await tarjeta.locator("[data-tarea=informe]").count()), "«Ya lo mandé» lo saca de la lista");
+  await p.reload();
+  await espera(p.locator("[data-cuidar]"));
+  exigir(!(await p.locator(`[data-cliente-cuidado="${proyecto}"] [data-tarea=informe]`).count()) && !(await p.locator(`[data-cliente-cuidado="${proyecto}"] [data-tarea=temporada]`).count()), "y no vuelve a salir al recargar");
+  await p.screenshot({ path: join(capturas, "6-cuidar.png"), fullPage: true });
 
   // En celular.
   await p.setViewportSize({ width: 390, height: 844 });

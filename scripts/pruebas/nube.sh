@@ -16,6 +16,8 @@ ANONYMO_PROYECTOS="$T/semilla" node --experimental-strip-types -e 'const { subir
 # Avisos al celular (sistema/72): claves VAPID de un solo uso, creadas en cada arranque. Nada se guarda.
 read -r VAPID_PUBLICA VAPID_PRIVADA < <(node -e 'const k=require("web-push").generateVAPIDKeys();console.log(k.publicKey,k.privateKey)')
 export VAPID_PUBLICA VAPID_PRIVADA ANONYMO_AVISOS_PRUEBA=1 CRON_SECRET=cron-de-prueba-solo-local
+# El cuidado mensual (sistema/152) depende del día: las pruebas lo fijan una semana antes del Día de la Madre de 2027.
+export CUIDADO_AHORA=2027-05-03T15:00:00Z
 cd apps/web
 (ANONYMO_PROYECTOS="$T/nube" ESTUDIO=1 ESTUDIO_CLAVE_JAY=prueba-clave-jay ESTUDIO_CLAVE_LUNA=prueba-clave-luna ESTUDIO_SECRETO=secreto-de-prueba-largo-123456789 PORTAL=1 TARIFA_HORA=35 ANTHROPIC_API_KEY=sk-ant-prueba-falsa ANTHROPIC_BASE_URL=http://127.0.0.1:45888 ANONYMO_PLAZO_MS=20000 ANONYMO_MARGEN_MS=2000 ANONYMO_CAPTURA_TIMEOUT_MS=5000 GOOGLE_PLACES_API_KEY=${GOOGLE_PLACES_API_KEY:-clave-google-falsa} GOOGLE_PLACES_URL=${GOOGLE_PLACES_URL:-http://127.0.0.1:45999} PEXELS_API_KEY=${PEXELS_API_KEY:-pexels-falsa} PEXELS_URL=${PEXELS_URL:-http://127.0.0.1:45999} UNSPLASH_ACCESS_KEY=${UNSPLASH_ACCESS_KEY:-unsplash-falsa} UNSPLASH_URL=${UNSPLASH_URL:-http://127.0.0.1:45999} ANONYMO_PERMITIR_LOCAL=1 nohup npx next start -p 3100 > "$T/next.log" 2>&1 &)
 sleep 4
