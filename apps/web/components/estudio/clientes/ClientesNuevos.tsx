@@ -8,7 +8,6 @@ import { Espera } from "@/components/estudio/video/Espera";
 import type { VistaLista, VistaProspecto } from "@/lib/clientes";
 import { armarTanda, diaCuenca } from "@/lib/tanda";
 import { AhoraMismo } from "./AhoraMismo";
-import { NegocioPrueba } from "./NegocioPrueba";
 import { DetalleProspecto } from "./DetalleProspecto";
 import { AvisosCelular } from "./AvisosCelular";
 
@@ -187,7 +186,6 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
   }
 
   const reemplazar = (p: VistaProspecto) => setLista((l) => l.map((x) => (x.id === p.id ? p : x)));
-  const [prueba, setPrueba] = useState(false);
 
   // La tanda de hoy (sistema/71): Imán propone a quién escribir hoy, sin pasar del tope diario.
   const { hoy, enviadosHoy, quedan, propuestos, porAprobar } = useMemo(() => armarTanda(lista, tope), [lista, tope]);
@@ -275,14 +273,12 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
           <button type="button" onClick={() => setBuscar(!buscar)} aria-expanded={buscar} aria-controls="buscar-iman" className={botonChico}>
             {buscar ? "Cerrar búsqueda" : "+ Buscar negocios"}
           </button>
-          <button type="button" onClick={() => setPrueba(!prueba)} aria-expanded={prueba} aria-controls="negocio-prueba" className={botonChico}>
-            {prueba ? "Cerrar prueba" : "+ Negocio de prueba"}
-          </button>
+          {/* El negocio de prueba se crea y se recorre en el paso a paso (sistema/146). */}
+          <Link href="/estudio/clientes/guia" className={botonChico}>+ Negocio de prueba</Link>
           <button type="button" onClick={() => setAjustes(!ajustes)} aria-expanded={ajustes} aria-controls="ajustes-iman" aria-label={ajustes ? "Cerrar ajustes" : "Ajustes"} className={botonChico}>
             {ajustes ? "Cerrar ajustes" : "Ajustes"}
           </button>
         </div>
-        {prueba && <NegocioPrueba alCrear={(l) => { setLista(l); setPrueba(false); }} />}
         {filtros && (
           <div id="filtros-iman" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
             <select value={filtro.estado} onChange={(e) => setFiltro({ ...filtro, estado: e.target.value })} className={selector} aria-label="Qué negocios">

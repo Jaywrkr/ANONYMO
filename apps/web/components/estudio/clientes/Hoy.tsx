@@ -238,6 +238,7 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
           </>
         )}
         {p.telefono && <a href={`tel:${p.telefono.replace(/[^\d+]/g, "")}`} className="text-center text-[13px] text-medio underline underline-offset-4">Llamar</a>}
+        <Link href={`/estudio/clientes/guia?id=${encodeURIComponent(p.id)}`} className="text-center text-[13px] text-medio underline underline-offset-4">Paso a paso</Link>
       </div>
     </li>
   );
@@ -284,6 +285,7 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" data-publicar-web disabled={!!ocupado} onClick={() => void publicar()} className="min-h-12 bg-tinta px-5 text-[15px] font-medium text-white disabled:opacity-60">Publicar su web</button>
             <Link href={editar} className="text-[14px] text-medio underline underline-offset-4">Revisar o editar antes</Link>
+            <Link href={`/estudio/clientes/guia?id=${encodeURIComponent(p.id)}`} className="text-[14px] text-medio underline underline-offset-4">Paso a paso</Link>
           </div>
         ) : (
           <div className="grid gap-2">

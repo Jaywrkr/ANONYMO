@@ -1,0 +1,104 @@
+// El paso a paso (sistema/146), con nube.sh recién levantado: de crear un negocio de prueba a su web entregada,
+// todo desde una sola pantalla. El «La quiero» lo toca Jay en su muestra con su sesión del estudio abierta: en una prueba cuenta.
+// Uso: node scripts/pruebas/e2e-guia.mjs [carpeta-capturas]
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium, devices } from "playwright";
+
+const B = "http://127.0.0.1:3100";
+const capturas = process.argv[2] ?? "/tmp/anonymo-pruebas/capturas-guia";
+mkdirSync(capturas, { recursive: true });
+const fallas = [];
+const exigir = (ok, texto) => { console.log(`${ok ? "✓" : "✗"} ${texto}`); if (!ok) fallas.push(texto); };
+const espera = (loc, ms = 20000) => loc.waitFor({ timeout: ms }).then(() => true, () => false);
+
+const nav = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+try {
+  const ctx = await nav.newContext({ viewport: { width: 1360, height: 950 } });
+  await ctx.route("https://wa.me/**", (r) => r.fulfill({ status: 200, body: "whatsapp falso" }));
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => fallas.push(`error: ${e.message}`));
+  await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
+
+  // 0 · Desde Hoy se entra al paso a paso.
+  await p.goto(`${B}/estudio/clientes/hoy`);
+  await p.click("[data-probar-guia]");
+  await p.waitForURL(/clientes\/guia$/);
+  exigir(await espera(p.locator("[data-guia=crear]")), "«Probar con un negocio de prueba» abre el paso 1: crearlo");
+  // El sector es una lista cerrada, no un texto libre.
+  exigir(await p.locator("select[aria-label=Sector]").count() === 1 && await p.locator("input[aria-label=Rubro]").count() === 0, "el sector se elige de una lista");
+  const malo = await p.evaluate(async () => (await fetch("/estudio/clientes/prueba", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nombre: "Tienda X", rubro: "rropa", telefono: "099 555 0001" }) })).status);
+  exigir(malo === 400, "un sector que no está en la lista no entra");
+  await p.getByLabel("Nombre del negocio de prueba").fill("Barberia Guia Prueba");
+  await p.selectOption("select[aria-label=Sector]", "barbería");
+  await p.getByLabel("Tu WhatsApp").fill("099 555 0001");
+  await p.screenshot({ path: join(capturas, "0-crear.png") });
+  await p.click("[data-guia-crear]");
+
+  // 1 · Revisar.
+  exigir(await espera(p.locator("[data-guia=revisar]")) && await p.waitForURL(/guia\?id=/, { timeout: 10000 }).then(() => true, () => false), "crearlo pasa solo a revisar su muestra, y la dirección lo recuerda");
+  exigir(await p.locator("[data-paso-guia=crear][aria-current]").count() === 0 && await p.locator("[data-paso-guia=revisar][aria-current=step]").count() === 1, "la lista de pasos marca dónde va");
+  await p.waitForTimeout(1200);
+  await p.screenshot({ path: join(capturas, "1-revisar.png") });
+  await p.click("[data-guia-aprobar]");
+
+  // 2 · Enviar: el botón está ahí, a la vista, con el mensaje.
+  exigir(await espera(p.locator("[data-guia=enviar] [data-guia-enviar]")), "aprobarla pasa a «Mandarle el WhatsApp», con el botón a la vista");
+  const wa = await p.locator("[data-guia-enviar]").getAttribute("href");
+  exigir(wa?.startsWith("https://wa.me/593995550001?text="), "el WhatsApp va a tu número");
+  const [w1] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-guia-enviar]")]);
+  await w1.close();
+
+  // 3 · Esperar su «La quiero». Jay abre la muestra con su sesión: en una prueba sí cuenta.
+  exigir(await espera(p.locator("[data-guia=esperar]")), "mandarlo pasa a esperar su «La quiero»");
+  exigir(/Todavía no abre su muestra/.test(await p.locator("[data-esperando]").innerText()), "la vista previa del estudio no cuenta como que la abrió");
+  await p.screenshot({ path: join(capturas, "3-esperar.png") });
+  const muestra = await p.locator("a:has-text('Ábrela aquí')").getAttribute("href");
+  const cel = await nav.newContext({ ...devices["iPhone 13"], storageState: await ctx.storageState() });
+  await cel.route("https://wa.me/**", (r) => r.fulfill({ status: 200, body: "whatsapp falso" }));
+  const c = await cel.newPage();
+  await c.goto(muestra);
+  await c.locator("[data-saludo]").click({ timeout: 3000 }).catch(() => {});
+  await c.waitForTimeout(800);
+  await c.locator("[data-barra-muestra] button:has-text('La quiero')").click();
+  await c.waitForTimeout(1500);
+  await cel.close();
+  exigir(await espera(p.locator("[data-guia=cobrar]"), 20000), "su «La quiero» llega solo, aunque la abra Jay con su sesión (es una prueba)");
+
+  // 4 · Cobrar.
+  await p.screenshot({ path: join(capturas, "4-cobrar.png") });
+  const [w2] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-guia-cobrar]")]);
+  await w2.close();
+  exigir(await espera(p.locator("[data-guia-ya-pago]")), "escribirle para el pago deja listo «Ya pagó»");
+  await p.click("[data-guia-ya-pago]");
+  await p.click("[data-guia-confirmar]");
+
+  // 5 · Publicar.
+  exigir(await espera(p.locator("[data-guia=publicar] [data-guia-publicar]"), 60000), "confirmar el pago crea su web y pasa a publicarla");
+  await p.waitForTimeout(1500);
+  await p.screenshot({ path: join(capturas, "5-publicar.png") });
+  await p.click("[data-guia-publicar]");
+
+  // 6 · Entregada: el mensaje con su web y su panel.
+  exigir(await espera(p.locator("[data-guia=listo] [data-guia-panel]"), 30000), "publicarla deja listo el mensaje con su web y su panel");
+  const panel = decodeURIComponent(await p.locator("[data-guia-panel]").getAttribute("href") ?? "");
+  exigir(/wa\.me\/593995550001\?text=/.test(panel) && /mi-web\?t=/.test(panel), "el mensaje va a tu WhatsApp con su panel");
+  await p.screenshot({ path: join(capturas, "6-listo.png") });
+  // Volver más tarde sigue donde quedó.
+  await p.reload();
+  exigir(await espera(p.locator("[data-guia=listo] [data-guia-preparar]")), "al volver, sigue en «Entregada» y puede preparar otra vez el mensaje");
+
+  // En celular cabe.
+  const m = await (await nav.newContext({ ...devices["iPhone 13"], storageState: await ctx.storageState() })).newPage();
+  await m.goto(`${B}/estudio/clientes/guia`);
+  await m.waitForSelector("[data-guia=crear]");
+  exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "el paso a paso cabe en el celular");
+  await m.screenshot({ path: join(capturas, "7-celular.png") });
+  await m.context().close();
+} catch (x) {
+  fallas.push(`la prueba se cayó: ${x.message}`);
+  console.log(`✗ la prueba se cayó: ${x.message}`);
+}
+await nav.close();
+if (fallas.length) { console.log(`\n${fallas.length} fallas:\n- ${fallas.join("\n- ")}`); process.exit(1); }
+console.log("\nTodo bien.");

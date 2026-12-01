@@ -26,12 +26,12 @@ try {
   exigir(await espera(p.locator("nav[aria-label='Pasos de hoy'] [data-paso]").first()) && await p.locator("nav[aria-label='Pasos de hoy'] [data-paso]").count() === 4, "Clientes abre en Hoy, con sus cuatro pasos");
 
   // Un negocio de prueba.
-  await p.goto(`${B}/estudio/clientes/nuevos`);
-  await p.click("button:has-text('+ Negocio de prueba')");
+  // Desde sistema/146 se crea en el paso a paso; aquí se crea y se vuelve a Hoy para recorrerlo desde ahí.
+  await p.goto(`${B}/estudio/clientes/guia`);
   await p.getByLabel("Nombre del negocio de prueba").fill("Barberia Hoy Prueba");
   await p.getByLabel("Tu WhatsApp").fill("099 555 0001");
-  await p.click("button:has-text('Crear negocio de prueba')");
-  await espera(p.locator("ul[aria-label=Negocios] > li", { hasText: "Barberia Hoy Prueba" }));
+  await p.click("[data-guia-crear]");
+  await p.waitForURL(/guia\?id=/);
 
   // 1 · Revisar: abre solo en ese paso, la muestra grande, y A la aprueba.
   await p.goto(`${B}/estudio/clientes/hoy`);

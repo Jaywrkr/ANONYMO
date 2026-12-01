@@ -72,6 +72,7 @@ export function DetalleProspecto({ p, ocupado, nombres, cambiar, ponerFotos, cop
         {p.proyecto
           ? <Link href={p.proyecto} className="inline-flex min-h-11 md:min-h-9 items-center bg-tinta px-4 text-[13px] font-medium text-white">Ver el proyecto</Link>
           : <Link href={p.pedido} className="inline-flex min-h-11 md:min-h-9 items-center bg-tinta px-4 text-[13px] font-medium text-white">Convertir en pedido</Link>}
+        <Link href={`/estudio/clientes/guia?id=${encodeURIComponent(p.id)}`} data-paso-a-paso className={enlace}>Paso a paso</Link>
         {p.ficha && <Link href={p.ficha} className={enlace}>Ficha del cliente</Link>}
         <a href={p.propuesta} target="_blank" rel="noreferrer" className={enlace}>Su propuesta ↗</a>
         {p.web && <a href={p.web} target="_blank" rel="noreferrer" className={enlace}>Su web ↗</a>}

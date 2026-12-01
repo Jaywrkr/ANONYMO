@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!portalActivo() || !idMuestraValido(id)) return nada();
-  if (await quienEsta().catch(() => undefined)) return nada();
+  // Jay o Luna con sesión no cuentan, salvo en un negocio de prueba (sistema/146): ahí hacen de cliente.
+  const conSesion = !!(await quienEsta().catch(() => undefined));
   const quien = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
   if (BOT.test(req.headers.get("user-agent") ?? "") || frenar(`m:${id}`, 6) || frenar(`ip:${quien}`, 30)) return nada();
   let accion = "";
@@ -27,6 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const { valor } = await cambiarProspectos((l) => {
       const p = buscarPorMuestra(l.prospectos, id);
       if (!p || p.estado === "descartado") return undefined;
+      if (conSesion && !p.prueba) return undefined;
       // Probar el asistente se anota en su historial, sin sonar el celular (sistema/87).
       if (accion === "chat") { anotarChat(p); return { avisar: false, nombre: nombreDe(p), telefono: p.telefono, quiere: false }; }
       if (accion === "color") { const r = anotarColor(p, color); return { avisar: r.avisar, nombre: nombreDe(p), telefono: p.telefono, quiere: false, color: true }; }
