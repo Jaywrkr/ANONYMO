@@ -3,7 +3,7 @@ import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
 import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
-import { accionWebDeMuestra, accionWebEnVivo } from "./acciones";
+import { accionDominio, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
 import { baseUrl } from "@/lib/base";
 import { espacio } from "@/lib/espacio";
@@ -29,6 +29,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   // La web Unmake (sistema/138): si el proyecto viene de una muestra, su web es esa plantilla con sus datos.
   const plantilla = vivo?.plantilla;
   const prospecto = !plantilla && !vivo?.activa ? await leerProspectos().then((l) => Object.values(l.prospectos).find((x) => x.proyecto === id), () => undefined) : undefined;
+  // ¿Su dominio ya muestra su web? (sistema/141). Se pregunta a su dominio, con poco tiempo de espera.
+  const conectado = plantilla && vivo?.dominio ? await fetch(`https://${vivo.dominio}/llms.txt`, { signal: AbortSignal.timeout(4000), cache: "no-store" }).then(async (r) => r.ok && (await r.text()).startsWith(`# ${plantilla.contenido.nombre}`), () => false) : false;
   const porConfirmar = plantilla ? [
     !plantilla.contenido.horarioReal && "el horario (es de ejemplo)",
     !plantilla.contenido.propia && "los servicios (son de ejemplo para su rubro)",
@@ -120,7 +122,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
           {vivo?.activa && p.portal && (() => {
             const panel = `${base0}/portal/${id}/mi-web?t=${p.portal.token}`;
             const n = (plantilla.contenido.telefono ?? "").replace(/\D/g, "").replace(/^0/, "593");
-            const msg = `Hola, ya está lista tu web: ${base0}/web/${id}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
+            const msg = `Hola, ya está lista tu web: ${vivo.dominio ? `https://${vivo.dominio}` : `${base0}/web/${id}`}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
             return (
               <p data-panel-cliente className="flex flex-wrap gap-2">
                 <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Editar su web</a>
@@ -128,6 +130,31 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               </p>
             );
           })()}
+          {/* Su dominio propio (sistema/141): un paso por acción, con su enlace. */}
+          {vivo?.activa && (
+            <section id="dominio" aria-label="Su dominio" data-dominio className="scroll-mt-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
+              <p className="text-[15px] font-medium">Su dominio</p>
+              {vivo.dominio ? (
+                <p className="mt-1 text-[13.5px] text-medio"><span className="font-medium text-tinta">{vivo.dominio}</span> · {conectado ? <span className="text-[#17714a]">conectado: ya muestra su web</span> : <span className="text-[#8a5a00]">todavía no muestra su web</span>}</p>
+              ) : <p className="mt-1 text-[13.5px] text-medio">Mientras no tenga dominio, su web vive en <a href={`/web/${id}`} target="_blank" rel="noopener" className="underline underline-offset-2">{base0.replace(/^https?:\/\//, "")}/web/{id}</a>.</p>}
+              <form action={accionDominio} className="mt-3 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={id} />
+                <label className="sr-only" htmlFor="campo-dominio">Dominio</label>
+                <input id="campo-dominio" name="dominio" defaultValue={vivo.dominio ?? ""} placeholder="clinicasol.com" className="min-h-11 min-w-0 flex-1 basis-[200px] rounded-full bg-[#f1ede6] px-4 text-[14px] outline-none" />
+                <button name="accion" value="poner" data-trabajando="Guardando el dominio…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Usar este dominio</button>
+                {vivo.dominio && <button name="accion" value="quitar" data-trabajando="Quitando el dominio…" className="inline-flex min-h-11 items-center rounded-full px-4 text-[13px] text-[#a33a0b]">Quitar</button>}
+              </form>
+              {vivo.dominio && !conectado && (
+                <ol data-pasos-dominio className="mt-4 grid gap-2 text-[13.5px]">
+                  <li>1. Compra o renueva <b className="font-medium">{vivo.dominio}</b> a nombre del cliente (en Vercel o donde lo tenga): <a href="https://vercel.com/domains" target="_blank" rel="noopener" className="underline underline-offset-2">vercel.com/domains ↗</a></li>
+                  <li>2. Agrégalo al proyecto anonymo, junto con <b className="font-medium">www.{vivo.dominio}</b>: <a href="https://vercel.com/jaywrkr-1498s-projects/anonymo/settings/domains" target="_blank" rel="noopener" className="underline underline-offset-2">Dominios del proyecto ↗</a></li>
+                  <li>3. Si el dominio no está en Vercel, en su proveedor pon un registro A de {vivo.dominio} a 76.76.21.21.</li>
+                  <li>4. En el mismo proveedor, pon un CNAME de www a cname.vercel-dns.com.</li>
+                  <li>5. Vuelve a esta página: cuando diga «conectado», su web ya está en su dominio.</li>
+                </ol>
+              )}
+            </section>
+          )}
           {porConfirmar.length > 0 && <p data-por-confirmar className="rounded-2xl bg-[#fff1d6] px-4 py-3 text-[13.5px] text-[#8a5a00]"><span className="font-medium">{vivo?.activa ? "Confirma con el cliente:" : "Antes de ponerla en vivo, confirma con el cliente:"}</span> {porConfirmar.join(", ")}.</p>}
           {/* Celular y escritorio lado a lado. Sin «sandbox»: el borrador necesita la sesión del estudio para verse. */}
           <div className="grid items-start gap-4 lg:grid-cols-[390px_minmax(0,1fr)]">

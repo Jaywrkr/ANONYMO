@@ -73,3 +73,16 @@ test("el asistente no contesta con una respuesta que solo comparte una palabra",
   assert.equal(responderAsistente(P, "aceptan mascotas"), undefined);
   assert.equal(responderAsistente(P, "aceptan tarjeta de crédito?")?.respuesta, "Sí, todas.");
 });
+
+test("su dominio propio: se limpia, es de una sola web y se puede soltar", async () => {
+  const { limpiarDominio, unirDominio, leerDominios } = await import("../src/index.ts");
+  assert.equal(limpiarDominio("https://www.ClinicaSol.com/inicio"), "clinicasol.com");
+  assert.equal(limpiarDominio("clinica sol"), undefined);
+  assert.equal(limpiarDominio("algo.unmake.studio"), undefined, "nunca un dominio de Unmake");
+  await unirDominio("web-a", "clinicasol.com");
+  await assert.rejects(unirDominio("web-b", "clinicasol.com"), /ya es de otra web/);
+  await unirDominio("web-a", "clinicasol.ec");
+  assert.deepEqual(await leerDominios(), { "clinicasol.ec": "web-a" }, "al cambiar, suelta el anterior");
+  await unirDominio("web-a", null);
+  assert.deepEqual(await leerDominios(), {});
+});

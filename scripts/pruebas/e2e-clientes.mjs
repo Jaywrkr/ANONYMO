@@ -289,10 +289,25 @@ try {
   await c.reload();
   exigir(await c.locator("[data-sin-respuesta]:has-text('llevan a domicilio')").waitFor({ timeout: 15000 }).then(() => true, () => false), "lo que no supo le aparece en su panel para responderlo");
   exigir(await c.evaluate(() => document.documentElement.scrollWidth) <= 392, "el panel cabe en el celular");
+  exigir(await c.locator("[data-parte='Pide reseñas en Google'] svg").count() === 1, "su panel le da un código QR para pedir reseñas en Google");
   await c.locator("[data-parte='Aviso'] summary").scrollIntoViewIfNeeded();
   await c.screenshot({ path: join(capturas, "7-panel-cliente.png"), fullPage: true });
   await vista.context().close();
   await cel.close();
+
+  // Su dominio propio (sistema/141): el estudio lo anota y su dominio muestra su web, sin nada de Unmake.
+  await p.goto(`${B}/estudio/sonrisa-sin-web/web`);
+  await p.fill("#campo-dominio", "https://www.ClinicaSonrisa.com/");
+  await p.locator("[data-dominio] button:has-text('Usar este dominio')").click();
+  exigir(await p.locator("[data-dominio]:has-text('clinicasonrisa.com')").waitFor({ timeout: 15000 }).then(() => true, () => false) && await p.locator("[data-pasos-dominio] li").count() === 5, "anota su dominio y explica cómo conectarlo, paso a paso");
+  const porDominio = async (ruta) => { const r = await fetch(`${B}${ruta}`, { headers: { "x-forwarded-host": "www.clinicasonrisa.com" } }); return { s: r.status, t: await r.text() }; };
+  const inicio = await porDominio("/");
+  exigir(inicio.s === 200 && /Sonrisa Sin Web/.test(inicio.t) && /data-plantilla/.test(inicio.t) && /"url":"https:\/\/clinicasonrisa\.com"/.test(inicio.t), "su dominio muestra su web, con su dirección propia para Google");
+  const resumen = await porDominio("/llms.txt");
+  exigir(resumen.s === 200 && /Web: https:\/\/clinicasonrisa\.com/.test(resumen.t), "y su resumen para la IA en la raíz de su dominio");
+  exigir((await porDominio("/estudio")).s === 404 && (await porDominio("/m/algo")).s === 404, "en su dominio no hay estudio ni nada de Unmake");
+  const icono = await porDominio("/web/sonrisa-sin-web/icon");
+  exigir(icono.s === 200, "su web tiene su propio ícono");
   await p.goto(`${B}/estudio/clientes/nuevos`);
   if (!(await p.locator("#filtros-iman").count())) await p.click("button[aria-controls=filtros-iman]"); await p.selectOption("select[aria-label='Qué negocios']", "todos");
   const ya = p.locator("li:has-text('Sonrisa Sin Web')");

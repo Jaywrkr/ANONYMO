@@ -38,6 +38,8 @@ export interface EstadoMiWeb {
   plan: PlanMensual;
   paginas: Record<string, CambiosPagina>;
   asistente: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string };
+  /** Su dominio propio, sin «www» (sistema/141): «clinicasol.com». */
+  dominio?: string;
   /** Si es una web Unmake hecha desde su muestra (sistema/138). Sin esto, es una web del equipo en HTML. */
   plantilla?: WebPlantilla;
   historia: PasoMiWeb[];
@@ -88,6 +90,16 @@ export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: "jay" | 
   // La web Unmake es para que el cliente la cuide él mismo: por eso nace con un plan que le deja editarla (sistema/139).
   const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: "autonomo", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido } };
   paso(e, quien, `Creó su web desde la muestra (plantilla «${contenido.plantilla}»)`);
+  return guardar(id, e);
+}
+
+/** Anota su dominio propio (sistema/141). El índice que usa el primer filtro lo pone `unirDominio`. */
+export function ponerDominio(id: string, dominio: string | undefined, quien: "jay" | "luna"): EstadoMiWeb {
+  const e = leerMiWeb(id);
+  if (!e) throw new Error("Este proyecto todavía no tiene web.");
+  if ((e.dominio ?? "") === (dominio ?? "")) return e;
+  e.dominio = dominio;
+  paso(e, quien, dominio ? `Su web pasó a su dominio ${dominio}` : "Su web dejó de usar su dominio propio");
   return guardar(id, e);
 }
 

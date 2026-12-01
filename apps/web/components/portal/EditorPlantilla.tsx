@@ -18,7 +18,7 @@ const campo = "min-h-12 w-full rounded-2xl bg-[#f6f3ee] px-4 text-[16px] outline
 const boton = "inline-flex min-h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium disabled:opacity-50";
 const chico = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f6f3ee] text-[16px] disabled:opacity-30";
 
-export function EditorPlantilla({ id, t, inicial, puedeDeshacerInicial, url, asistente, sinRespuesta = [] }: { id: string; t: string; inicial: WebPlantilla; puedeDeshacerInicial: boolean; url: string; asistente?: Asist; sinRespuesta?: { q: string; dia: string; ia?: boolean }[] }) {
+export function EditorPlantilla({ id, t, inicial, puedeDeshacerInicial, url, asistente, sinRespuesta = [], resena }: { id: string; t: string; inicial: WebPlantilla; puedeDeshacerInicial: boolean; url: string; asistente?: Asist; sinRespuesta?: { q: string; dia: string; ia?: boolean }[]; resena?: { url: string; qr: string } }) {
   const [w, setW] = useState(inicial);
   const [puedeDeshacer, setPuedeDeshacer] = useState(puedeDeshacerInicial);
   const [e, setE] = useState<Estado>({ trabajando: "", aviso: null });
@@ -81,6 +81,19 @@ export function EditorPlantilla({ id, t, inicial, puedeDeshacerInicial, url, asi
       <Parte titulo="Color" ayuda="El color de tu marca. Toda tu web lo toma.">
         <Color inicial={c.color ?? null} ocupado={ocupado} guardar={(color) => guardar({ color }, "Cambiando el color")} />
       </Parte>
+
+      {/* Más reseñas en Google (sistema/141): es lo que más pesa para Google y para la IA al recomendar. */}
+      {resena && (
+        <Parte titulo="Pide reseñas en Google" ayuda="Las reseñas son lo que más pesa para que Google y la IA te recomienden. Manda este enlace a tus clientes contentos o imprime el código y ponlo en el mostrador.">
+          <div data-resenas className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center">
+            <div className="w-[180px] overflow-hidden rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(26,24,22,.08)]" aria-label="Código QR para dejar una reseña" role="img" dangerouslySetInnerHTML={{ __html: resena.qr }} />
+            <div className="grid gap-2">
+              <a href={`https://wa.me/?text=${encodeURIComponent(`¡Gracias por venir! Si te gustó, nos ayudas mucho dejándonos una reseña en Google: ${resena.url}`)}`} target="_blank" rel="noopener" className={`${boton} bg-[#25d366] text-black`}>Mandarlo por WhatsApp</a>
+              <a href={resena.url} target="_blank" rel="noopener" className={`${boton} bg-[#f6f3ee]`}>Ver el enlace</a>
+            </div>
+          </div>
+        </Parte>
+      )}
 
       {/* El asistente de su web (sistema/140): responde con sus datos y sus respuestas; lo que no sabe lo manda a su WhatsApp. */}
       {asistente && <PanelAsistente id={id} t={t} inicial={{ ...asistente, whatsapp: asistente.whatsapp ?? c.telefono }} conIA={false} trabajo={e.trabajando} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={0} topeIA={0} conDatos />}

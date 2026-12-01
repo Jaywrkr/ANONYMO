@@ -6,7 +6,7 @@ import { hoySegun, PLANES } from "@anonymo/pipeline";
 import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { quienEsta } from "@/lib/estudio";
 import { baseUrl } from "@/lib/base";
-import { datosNegocio, datosPreguntas, estadoWeb, preguntasFrecuentes, whatsappDe } from "@/lib/web-unmake";
+import { datosNegocio, datosPreguntas, estadoWeb, preguntasFrecuentes, urlWeb, whatsappDe } from "@/lib/web-unmake";
 import { EnVivo } from "./EnVivo";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titulo,
     description: c.bajada,
     robots: e.activa ? { index: true, follow: true } : { index: false, follow: false },
+    // Su dirección propia como la principal (sistema/141). Su ícono sale de icon.tsx, no el de Unmake.
+    alternates: e.dominio ? { canonical: `https://${e.dominio}` } : undefined,
     openGraph: { title: titulo, description: c.bajada, siteName: c.nombre, type: "website", images: e.plantilla.fotos[0]?.startsWith("http") ? [e.plantilla.fotos[0]] : [] },
   };
 }
@@ -40,7 +42,7 @@ export default async function WebEnVivo({ params }: Props) {
   const e = await cargar(id);
   if (!e?.plantilla) notFound();
   const { contenido: c, fotos, creditos } = e.plantilla;
-  const url = `${await baseUrl()}/web/${id}`;
+  const url = urlWeb(e, id, await baseUrl());
   const preguntas = preguntasFrecuentes(c);
   return (
     <>
