@@ -2,7 +2,7 @@
 // Pública cuando Jay o Luna la ponen en vivo; antes, solo ellos la ven como borrador. Lleva lo que leen Google y la IA.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { hoySegun } from "@anonymo/pipeline";
+import { hoySegun, PLANES } from "@anonymo/pipeline";
 import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { quienEsta } from "@/lib/estudio";
 import { baseUrl } from "@/lib/base";
@@ -53,7 +53,8 @@ export default async function WebEnVivo({ params }: Props) {
       {/* «Hoy» se calcula cada vez: la web vive meses, no un día como la muestra. */}
       {/* Sus preguntas frecuentes van dentro de la plantilla, con su estilo (las mismas que leen Google y la IA). */}
       <MuestraVariante c={{ ...c, hoy: hoySegun(c.horario), preguntas }} fotos={fotos} creditos={creditos ?? []} portada enVivo />
-      <EnVivo id={id} nombre={c.nombre} whatsapp={whatsappDe(c)} telefono={c.telefono} activa={e.activa} />
+      <EnVivo id={id} nombre={c.nombre} whatsapp={whatsappDe(c)} telefono={c.telefono} activa={e.activa} c={c}
+        asistente={e.asistente.activo && PLANES[e.plan].asistente ? { preguntas: e.asistente.preguntas, whatsapp: e.asistente.whatsapp } : undefined} />
     </>
   );
 }

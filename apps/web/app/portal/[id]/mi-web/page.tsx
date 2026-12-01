@@ -44,7 +44,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         )}
         {/* Su web Unmake (sistema/139): cambia por partes lo que más se mueve; se publica al guardar. */}
         {plan.editaCliente && e.plantilla ? (
-          <EditorPlantilla id={id} t={t!} inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} url={`/web/${id}`} />
+          <EditorPlantilla id={id} t={t!} inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} url={`/web/${id}`} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} />
         ) : plan.editaCliente ? (
           <EditorMiWeb id={id} t={t!} paginas={paginas} puedeDeshacer={puedeDeshacer} asistente={plan.asistente ? e.asistente : undefined} conIA={plan.asistente === "ia"} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} usoIA={datos.ia ?? 0} topeIA={TOPE_IA_MES} />
         ) : (

@@ -142,14 +142,15 @@ export function EditorMiWeb({ id, t, paginas: inicial, puedeDeshacer: deshacible
         <iframe key={recarga} title="Tu web" src={`/w/${id}/${pag.pagina}`} className="mt-3 h-[70vh] w-full rounded-xl border-0 bg-white" />
       </details>
 
-      {asistente && <Asistente id={id} t={t} inicial={asistente} conIA={conIA} trabajo={trabajo} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={usoIA} topeIA={topeIA} />}
+      {asistente && <PanelAsistente id={id} t={t} inicial={asistente} conIA={conIA} trabajo={trabajo} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={usoIA} topeIA={topeIA} />}
     </div>
   );
 }
 
-function Asistente({ inicial, conIA, trabajo, enviar, sinRespuesta, usoIA, topeIA }: { id: string; t: string; inicial: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string }; conIA: boolean; trabajo: string; enviar: (c: Record<string, unknown>, h: string, d: string) => Promise<boolean>; sinRespuesta: SinResp[]; usoIA: number; topeIA: number }) {
+/** El asistente de su web: también lo usa el panel de la web Unmake (sistema/140), donde además responde con sus datos. */
+export function PanelAsistente({ inicial, conIA, trabajo, enviar, sinRespuesta, usoIA, topeIA, conDatos = false }: { id: string; t: string; inicial: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string }; conIA: boolean; trabajo: string; enviar: (c: Record<string, unknown>, h: string, d: string) => Promise<boolean>; sinRespuesta: SinResp[]; usoIA: number; topeIA: number; conDatos?: boolean }) {
   const [activo, setActivo] = useState(inicial.activo);
-  const [preguntas, setPreguntas] = useState<PreguntaAsistente[]>(inicial.preguntas.length ? inicial.preguntas : [{ pregunta: "", respuesta: "" }]);
+  const [preguntas, setPreguntas] = useState<PreguntaAsistente[]>(inicial.preguntas.length ? inicial.preguntas : conDatos ? [] : [{ pregunta: "", respuesta: "" }]);
   const [whatsapp, setWhatsapp] = useState(inicial.whatsapp ?? "");
   const [prueba, setPrueba] = useState("");
   const listas = preguntas.filter((p) => p.pregunta.trim() && p.respuesta.trim());
@@ -160,7 +161,7 @@ function Asistente({ inicial, conIA, trabajo, enviar, sinRespuesta, usoIA, topeI
     <section aria-label="Asistente de tu web" data-asistente className="grid gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
       <div>
         <h2 className="text-[17px] font-medium">Asistente de tu web</h2>
-        <p className="mt-1 text-[14px] text-medio">Responde las preguntas de tus clientes con tus propias respuestas, a cualquier hora. Lo que no sepa, los manda a tu WhatsApp.{conIA ? ` Con tu plan Pro, lo que no tengas escrito lo responde con IA usando lo que dice tu web (este mes van ${usoIA} de ${topeIA}).` : ""}</p>
+        <p className="mt-1 text-[14px] text-medio">{conDatos ? "Responde a tus clientes a cualquier hora: ya sabe tu horario, dónde estás y tus servicios. Agrega tus propias respuestas para lo demás. Quien quiere una cita o pregunta algo que no sabe, te escribe a tu WhatsApp." : "Responde las preguntas de tus clientes con tus propias respuestas, a cualquier hora. Lo que no sepa, los manda a tu WhatsApp."}{conIA ? ` Con tu plan Pro, lo que no tengas escrito lo responde con IA usando lo que dice tu web (este mes van ${usoIA} de ${topeIA}).` : ""}</p>
       </div>
       <label className="flex min-h-11 items-center gap-3 text-[15px]"><input type="checkbox" checked={activo} disabled={!!trabajo} onChange={(e) => setActivo(e.target.checked)} className="h-5 w-5 accent-[#17714a]" /> Mostrar el asistente en mi web</label>
       {pendientes.length > 0 && (
@@ -182,7 +183,7 @@ function Asistente({ inicial, conIA, trabajo, enviar, sinRespuesta, usoIA, topeI
           <li key={i} data-pregunta={i} className="grid gap-2 rounded-2xl bg-[#faf8f4] p-3">
             <input aria-label={`Pregunta ${i + 1}`} placeholder="Ej.: ¿Cuál es el horario?" maxLength={160} value={p.pregunta} disabled={!!trabajo} onChange={(e) => setPreguntas((x) => x.map((y, j) => (j === i ? { ...y, pregunta: e.target.value } : y)))} className={campo} />
             <textarea aria-label={`Respuesta ${i + 1}`} placeholder="Tu respuesta" rows={2} maxLength={600} value={p.respuesta} disabled={!!trabajo} onChange={(e) => setPreguntas((x) => x.map((y, j) => (j === i ? { ...y, respuesta: e.target.value } : y)))} className={campo} />
-            <button type="button" disabled={!!trabajo} onClick={() => setPreguntas((x) => (x.length > 1 ? x.filter((_, j) => j !== i) : [{ pregunta: "", respuesta: "" }]))} className="justify-self-start text-[12.5px] text-medio underline underline-offset-2">Quitar</button>
+            <button type="button" disabled={!!trabajo} onClick={() => setPreguntas((x) => (x.length > 1 || conDatos ? x.filter((_, j) => j !== i) : [{ pregunta: "", respuesta: "" }]))} className="justify-self-start text-[12.5px] text-medio underline underline-offset-2">Quitar</button>
           </li>
         ))}
       </ol>
@@ -196,7 +197,7 @@ function Asistente({ inicial, conIA, trabajo, enviar, sinRespuesta, usoIA, topeI
         <label className="grid gap-1.5 text-[13px] text-medio">Pruébalo: escribe como lo haría un cliente
           <input data-probar value={prueba} onChange={(e) => setPrueba(e.target.value)} placeholder="Ej.: qué horario tienen" className={campo} />
         </label>
-        {prueba.trim() && <p data-prueba-respuesta className="text-[14px]">{r ? `Respondería: ${r.respuesta}` : "No encontraría respuesta: mandaría a tu WhatsApp. Agrega esa pregunta si es común."}</p>}
+        {prueba.trim() && <p data-prueba-respuesta className="text-[14px]">{r ? `Respondería: ${r.respuesta}` : conDatos ? "No la tienes escrita: respondería con tus datos si se trata de horario, ubicación o servicios; si no, mandaría a tu WhatsApp." : "No encontraría respuesta: mandaría a tu WhatsApp. Agrega esa pregunta si es común."}</p>}
       </div>
       <div><button type="button" data-guardar-asistente disabled={!!trabajo} onClick={() => void enviar({ accion: "asistente", activo, preguntas: listas, whatsapp }, "Guardando el asistente", activo ? "Asistente guardado. Ya sale en tu web." : "Asistente guardado y apagado.")} className={lleno}>{trabajo === "Guardando el asistente" ? "Guardando…" : "Guardar el asistente"}</button></div>
     </section>

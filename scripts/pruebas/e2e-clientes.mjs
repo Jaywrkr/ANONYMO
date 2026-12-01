@@ -266,6 +266,28 @@ try {
   exigir(/Limpieza dental/.test(await vista.locator("main, body").first().innerText()) && st === 200, `y su web ya muestra su servicio y su foto (${st})`);
   await c.locator("[role=status] button:has-text('Deshacer')").click();
   exigir(await c.locator("[role=status]:has-text('volvió como estaba')").waitFor({ timeout: 15000 }).then(() => true, () => false), "«Deshacer» vuelve atrás");
+  // Su asistente (sistema/140): lo enciende, le enseña una respuesta y en su web responde con eso y con sus datos.
+  const panelA = c.locator("section[aria-label='Asistente de tu web']");
+  await panelA.locator("input[type=checkbox]").check();
+  await panelA.locator("button:has-text('Agregar pregunta')").click();
+  await panelA.getByLabel("Pregunta 1", { exact: true }).fill("¿Aceptan tarjeta?");
+  await panelA.getByLabel("Respuesta 1", { exact: true }).fill("Sí, aceptamos todas las tarjetas.");
+  await panelA.locator("button:has-text('Guardar el asistente')").click();
+  exigir(await c.locator("[role=status]:has-text('Ya sale en tu web')").waitFor({ timeout: 15000 }).then(() => true, () => false), "enciende su asistente y le enseña una respuesta");
+  const visitante = await (await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1" })).newPage();
+  await visitante.goto(`${B}/web/sonrisa-sin-web`);
+  await visitante.locator("button[aria-label='Hacer una pregunta']").click();
+  const chatV = visitante.locator("[data-asistente]");
+  const preguntar = async (q) => { await chatV.getByLabel("Escribe una pregunta").fill(q); await chatV.getByLabel("Enviar").click(); await visitante.waitForTimeout(1200); };
+  await preguntar("aceptan tarjeta de crédito?");
+  exigir(/Sí, aceptamos todas las tarjetas/.test(await chatV.innerText()), "en su web responde con lo que él le enseñó");
+  await preguntar("quiero una cita para el lunes");
+  exigir(/wa\.me\/593990000003/.test(await chatV.locator("a[data-escribir-wa]").last().getAttribute("href") ?? ""), "quien quiere una cita va directo a su WhatsApp");
+  await preguntar("llevan a domicilio los fines de semana");
+  await visitante.waitForTimeout(800);
+  await visitante.context().close();
+  await c.reload();
+  exigir(await c.locator("[data-sin-respuesta]:has-text('llevan a domicilio')").waitFor({ timeout: 15000 }).then(() => true, () => false), "lo que no supo le aparece en su panel para responderlo");
   exigir(await c.evaluate(() => document.documentElement.scrollWidth) <= 392, "el panel cabe en el celular");
   await c.locator("[data-parte='Aviso'] summary").scrollIntoViewIfNeeded();
   await c.screenshot({ path: join(capturas, "7-panel-cliente.png"), fullPage: true });

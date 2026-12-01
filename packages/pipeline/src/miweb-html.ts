@@ -123,5 +123,6 @@ export function responderAsistente(preguntas: PreguntaAsistente[], texto: string
     const s = comunes / Math.max(1, Math.min(q.size, w.size));
     if (comunes && s > puntos) { puntos = s; mejor = p; }
   }
-  return puntos >= 0.5 ? mejor : undefined;
+  // Con 0.75 una sola palabra en común entre preguntas de dos palabras ya no basta (sistema/140): «aceptan mascotas» no es «aceptan tarjeta».
+  return puntos >= 0.75 ? mejor : undefined;
 }

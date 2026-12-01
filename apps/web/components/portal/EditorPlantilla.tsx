@@ -7,6 +7,10 @@ import { useRef, useState, type ReactNode } from "react";
 import type { CambiosPlantilla, WebPlantilla } from "@anonymo/pipeline";
 import { achicar } from "@/lib/achicar";
 import { ElegirColor } from "@/components/muestra/ColorMuestra";
+import { PanelAsistente } from "./EditorMiWeb";
+import type { PreguntaAsistente } from "@anonymo/pipeline/src/miweb-html.ts";
+
+type Asist = { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string };
 
 type Estado = { trabajando: string; aviso: { ok: boolean; texto: string } | null };
 
@@ -14,14 +18,14 @@ const campo = "min-h-12 w-full rounded-2xl bg-[#f6f3ee] px-4 text-[16px] outline
 const boton = "inline-flex min-h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium disabled:opacity-50";
 const chico = "grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f6f3ee] text-[16px] disabled:opacity-30";
 
-export function EditorPlantilla({ id, t, inicial, puedeDeshacerInicial, url }: { id: string; t: string; inicial: WebPlantilla; puedeDeshacerInicial: boolean; url: string }) {
+export function EditorPlantilla({ id, t, inicial, puedeDeshacerInicial, url, asistente, sinRespuesta = [] }: { id: string; t: string; inicial: WebPlantilla; puedeDeshacerInicial: boolean; url: string; asistente?: Asist; sinRespuesta?: { q: string; dia: string; ia?: boolean }[] }) {
   const [w, setW] = useState(inicial);
   const [puedeDeshacer, setPuedeDeshacer] = useState(puedeDeshacerInicial);
   const [e, setE] = useState<Estado>({ trabajando: "", aviso: null });
   const [vista, setVista] = useState(0);
   const c = w.contenido;
 
-  async function enviar(cuerpo: Record<string, unknown>, haciendo: string): Promise<boolean> {
+  async function enviar(cuerpo: Record<string, unknown>, haciendo: string, hecho?: string): Promise<boolean> {
     if (e.trabajando) return false;
     setE({ trabajando: haciendo, aviso: null });
     try {
@@ -31,7 +35,7 @@ export function EditorPlantilla({ id, t, inicial, puedeDeshacerInicial, url }: {
       setW(j.plantilla);
       setPuedeDeshacer(!!j.puedeDeshacer);
       setVista((n) => n + 1);
-      setE({ trabajando: "", aviso: { ok: true, texto: cuerpo.accion === "deshacer" ? "Listo: volvió como estaba." : `Listo: ya está en tu web. ${j.ultimo ?? ""}.` } });
+      setE({ trabajando: "", aviso: { ok: true, texto: hecho ?? (cuerpo.accion === "deshacer" ? "Listo: volvió como estaba." : `Listo: ya está en tu web. ${j.ultimo ?? ""}.`) } });
       return true;
     } catch (x) {
       setE({ trabajando: "", aviso: { ok: false, texto: (x as Error).message } });
@@ -77,6 +81,9 @@ export function EditorPlantilla({ id, t, inicial, puedeDeshacerInicial, url }: {
       <Parte titulo="Color" ayuda="El color de tu marca. Toda tu web lo toma.">
         <Color inicial={c.color ?? null} ocupado={ocupado} guardar={(color) => guardar({ color }, "Cambiando el color")} />
       </Parte>
+
+      {/* El asistente de su web (sistema/140): responde con sus datos y sus respuestas; lo que no sabe lo manda a su WhatsApp. */}
+      {asistente && <PanelAsistente id={id} t={t} inicial={{ ...asistente, whatsapp: asistente.whatsapp ?? c.telefono }} conIA={false} trabajo={e.trabajando} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={0} topeIA={0} conDatos />}
 
       <section aria-label="Así se ve tu web" className="overflow-hidden rounded-[22px] bg-white shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
         <div className="flex items-center justify-between gap-3 px-5 py-4">

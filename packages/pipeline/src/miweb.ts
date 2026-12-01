@@ -256,7 +256,8 @@ export function guardarAsistente(id: string, a: { activo: boolean; preguntas: Pr
   if (!e?.activa) throw new Error("Esta web no está en vivo.");
   if (quien === "cliente" && !PLANES[e.plan].asistente) throw new Error(`El asistente viene en los planes ${PLANES.autonomo.nombre} y ${PLANES.pro.nombre}.`);
   const preguntas = a.preguntas.map((p) => ({ pregunta: String(p.pregunta ?? "").trim().slice(0, 160), respuesta: String(p.respuesta ?? "").trim().slice(0, 600) })).filter((p) => p.pregunta && p.respuesta).slice(0, 30);
-  if (a.activo && !preguntas.length) throw new Error("Escribe al menos una pregunta con su respuesta para encender el asistente.");
+  // En la web Unmake ya sabe sus datos (horario, dirección, servicios): puede encenderse sin respuestas escritas (sistema/140).
+  if (a.activo && !preguntas.length && !e.plantilla) throw new Error("Escribe al menos una pregunta con su respuesta para encender el asistente.");
   const wa = numeroInternacional(a.whatsapp);
   e.asistente = { activo: a.activo, preguntas, ...(wa ? { whatsapp: wa } : {}) };
   paso(e, quien, `${a.activo ? "Asistente encendido" : "Asistente apagado"} con ${preguntas.length} ${preguntas.length === 1 ? "respuesta" : "respuestas"}`);
@@ -269,7 +270,7 @@ export const asistenteVisible = (e: EstadoMiWeb) => e.activa && e.asistente.acti
 /** La misma búsqueda que responderAsistente, en JavaScript simple para la web del cliente (sin librerías). */
 export const CODIGO_RESPONDER = `var VACIAS=new Set("a al algo como con cual cuales cuando de del donde el ella en es esta este hay la las lo los me mi mis o para pero por que quien se si sin su sus te tu tus un una uno y ya yo usted ustedes tienen tiene hacen hace puedo puede quiero".split(" "));
 function palabras(s){return s.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9ñ ]/g," ").split(/\\s+/).filter(function(w){return w.length>1&&!VACIAS.has(w)}).map(function(w){return w.length>4?w.replace(/(es|s)$/,""):w})}
-function responder(P,t){var q=new Set(palabras(t));if(!q.size)return;var mejor,puntos=0;P.forEach(function(p){var w=new Set(palabras(p.pregunta)),c=0;q.forEach(function(x){if(w.has(x))c++});var s=c/Math.max(1,Math.min(q.size,w.size));if(c&&s>puntos){puntos=s;mejor=p}});return puntos>=0.5?mejor:undefined}`;
+function responder(P,t){var q=new Set(palabras(t));if(!q.size)return;var mejor,puntos=0;P.forEach(function(p){var w=new Set(palabras(p.pregunta)),c=0;q.forEach(function(x){if(w.has(x))c++});var s=c/Math.max(1,Math.min(q.size,w.size));if(c&&s>puntos){puntos=s;mejor=p}});return puntos>=0.75?mejor:undefined}`;
 
 /** El asistente que se suma a la web en vivo: un botón abajo a la derecha y un panel accesible. */
 export function scriptAsistente(e: EstadoMiWeb, negocio: string, urlIA?: string) {

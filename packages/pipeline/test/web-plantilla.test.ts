@@ -56,3 +56,20 @@ test("el cliente cambia su web por partes, se publica al guardar y se deshace", 
   assert.equal(e.plantilla?.contenido.horarioReal, true);
   assert.equal(e.historia.at(-1)!.quien, "luna");
 });
+
+test("el asistente de la web Unmake se enciende sin respuestas escritas: ya sabe sus datos", async () => {
+  const { guardarAsistente } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-asistente", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  crearWebDePlantilla(pedido.id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
+  activarMiWeb(pedido.id, "jay", "autonomo");
+  const e = guardarAsistente(pedido.id, { activo: true, preguntas: [] }, "cliente");
+  assert.equal(e.asistente.activo, true);
+});
+
+test("el asistente no contesta con una respuesta que solo comparte una palabra", async () => {
+  const { responderAsistente } = await import("../src/index.ts");
+  const P = [{ pregunta: "¿Aceptan tarjeta?", respuesta: "Sí, todas." }];
+  assert.equal(responderAsistente(P, "aceptan mascotas"), undefined);
+  assert.equal(responderAsistente(P, "aceptan tarjeta de crédito?")?.respuesta, "Sí, todas.");
+});
