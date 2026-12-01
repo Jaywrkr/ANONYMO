@@ -1,7 +1,7 @@
 // Lo que guarda el cliente desde «Mi web» (sistema/98). El enlace del portal es el permiso.
-// POST JSON: { t, accion: "textos" | "deshacer" | "asistente", ... }. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
-import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, tokenValido, type CambiosPagina, type PreguntaAsistente } from "@anonymo/pipeline";
-import { portalActivo } from "@/lib/estudio";
+// POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
+import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, guardarPlantilla, tokenValido, type CambiosPagina, type CambiosPlantilla, type PreguntaAsistente } from "@anonymo/pipeline";
+import { portalActivo, quienEsta } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (url.searchParams.get("foto") === "1") {
     const t = url.searchParams.get("t") ?? "";
     await traer(id);
-    if (!existe(id) || !tokenValido(id, t)) return resp({ error: "Este enlace ya no es válido. Pide uno nuevo a Jay o a Luna." }, 403);
+    if (!existe(id) || (!tokenValido(id, t) && !(await quienEsta().catch(() => undefined)))) return resp({ error: "Este enlace ya no es válido. Pide uno nuevo a Jay o a Luna." }, 403);
     const datos = new Uint8Array(await req.arrayBuffer());
     try {
       return resp({ nombre: await conNube([id], () => guardarFotoMiWeb(id, datos, req.headers.get("content-type") ?? "")) });
@@ -22,18 +22,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return resp({ error: (e as Error).message }, 400);
     }
   }
-  let c: { t?: unknown; accion?: unknown; pagina?: unknown; textos?: unknown; fotos?: unknown; activo?: unknown; preguntas?: unknown; whatsapp?: unknown };
+  let c: { t?: unknown; accion?: unknown; pagina?: unknown; textos?: unknown; fotos?: unknown; activo?: unknown; preguntas?: unknown; whatsapp?: unknown; cambios?: unknown };
   try { c = await req.json(); } catch { return resp({ error: "Pedido no válido." }, 400); }
   await traer(id);
-  if (!existe(id) || !tokenValido(id, typeof c.t === "string" ? c.t : undefined)) return resp({ error: "Este enlace ya no es válido. Pide uno nuevo a Jay o a Luna." }, 403);
+  // El enlace del portal es el permiso del cliente; Jay y Luna entran con su sesión y quedan anotados con su nombre.
+  const socio = tokenValido(id, typeof c.t === "string" ? c.t : undefined) ? undefined : await quienEsta().catch(() => undefined);
+  if (!existe(id) || (!socio && !tokenValido(id, typeof c.t === "string" ? c.t : undefined))) return resp({ error: "Este enlace ya no es válido. Pide uno nuevo a Jay o a Luna." }, 403);
+  const quien = socio ?? "cliente";
   try {
     const estado = await conNube([id], () => {
-      if (c.accion === "textos") return guardarCambios(id, String(c.pagina ?? ""), { textos: (c.textos ?? {}) as Record<string, string>, fotos: (c.fotos ?? {}) as CambiosPagina["fotos"] }, "cliente");
-      if (c.accion === "deshacer") return deshacerMiWeb(id, "cliente");
-      if (c.accion === "asistente") return guardarAsistente(id, { activo: c.activo === true, preguntas: Array.isArray(c.preguntas) ? (c.preguntas as PreguntaAsistente[]) : [], whatsapp: typeof c.whatsapp === "string" ? c.whatsapp : undefined }, "cliente");
+      if (c.accion === "textos") return guardarCambios(id, String(c.pagina ?? ""), { textos: (c.textos ?? {}) as Record<string, string>, fotos: (c.fotos ?? {}) as CambiosPagina["fotos"] }, quien);
+      if (c.accion === "deshacer") return deshacerMiWeb(id, quien);
+      if (c.accion === "plantilla") return guardarPlantilla(id, (c.cambios ?? {}) as CambiosPlantilla, quien);
+      if (c.accion === "asistente") return guardarAsistente(id, { activo: c.activo === true, preguntas: Array.isArray(c.preguntas) ? (c.preguntas as PreguntaAsistente[]) : [], whatsapp: typeof c.whatsapp === "string" ? c.whatsapp : undefined }, quien);
       throw new Error("Esa acción no existe.");
     });
-    return resp({ ok: true, paginas: estado.paginas, puedeDeshacer: estado.historia.some((h) => h.antes) });
+    return resp({ ok: true, paginas: estado.paginas, plantilla: estado.plantilla, puedeDeshacer: estado.historia.some((h) => h.antes), ultimo: estado.historia.at(-1)?.que });
   } catch (e) {
     return resp({ error: (e as Error).message }, 400);
   }

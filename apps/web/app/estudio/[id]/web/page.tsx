@@ -5,6 +5,7 @@ import { agentePorId } from "@anonymo/agentes";
 import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
 import { accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
+import { baseUrl } from "@/lib/base";
 import { espacio } from "@/lib/espacio";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { urlSitio } from "@/lib/sitio";
@@ -42,6 +43,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   const archivos = v ? archivosSitio(id, v) : [];
   const paginas = archivos.filter((x) => x.ruta.endsWith(".html")).map((x) => x.ruta);
   const base = v ? urlSitio(id, v, "").replace(/\/$/, "") : "";
+  const base0 = await baseUrl();
   // Lista para Google y para la IA (sistema/137): lo que le falta a esta versión, revisado en sus archivos.
   const textos = Object.fromEntries(archivos.filter((x) => /\.(html|txt|xml|json)$/i.test(x.ruta)).map((x) => [x.ruta, leerArchivoSitio(id, v!, x.ruta)?.toString() ?? ""]));
   const faltaIA = v ? faltaParaIA(textos) : [];
@@ -88,7 +90,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             <form action={accionWebEnVivo} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={id} />
               <label className="sr-only" htmlFor="plan-web">Plan mensual</label>
-              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "cuidado"} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
+              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? (plantilla ? "autonomo" : "cuidado")} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
                 {ORDEN_PLANES.map((k) => <option key={k} value={k}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes</option>)}
               </select>
               {vivo?.activa ? (
@@ -114,6 +116,18 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
       {plantilla ? (
         <section aria-label="Su web Unmake" data-web-plantilla className="mt-6 grid gap-4">
           <p className="text-[14px] text-medio">Su web es la plantilla «{PLANTILLAS_MUESTRA[plantilla.contenido.plantilla].nombre}» de la muestra que vio, con sus datos. Lo que vio es lo que recibe. <a href={`/web/${id}`} target="_blank" rel="noopener" className="underline underline-offset-2">Abrirla ↗</a></p>
+          {/* Su panel (sistema/139): él mismo cambia su web desde el celular. El enlace le llega por WhatsApp. */}
+          {vivo?.activa && p.portal && (() => {
+            const panel = `${base0}/portal/${id}/mi-web?t=${p.portal.token}`;
+            const n = (plantilla.contenido.telefono ?? "").replace(/\D/g, "").replace(/^0/, "593");
+            const msg = `Hola, ya está lista tu web: ${base0}/web/${id}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
+            return (
+              <p data-panel-cliente className="flex flex-wrap gap-2">
+                <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Editar su web</a>
+                {n.length >= 11 && <a href={`https://wa.me/${n}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[13px] font-medium text-black">Mandarle su panel por WhatsApp</a>}
+              </p>
+            );
+          })()}
           {porConfirmar.length > 0 && <p data-por-confirmar className="rounded-2xl bg-[#fff1d6] px-4 py-3 text-[13.5px] text-[#8a5a00]"><span className="font-medium">{vivo?.activa ? "Confirma con el cliente:" : "Antes de ponerla en vivo, confirma con el cliente:"}</span> {porConfirmar.join(", ")}.</p>}
           {/* Celular y escritorio lado a lado. Sin «sandbox»: el borrador necesita la sesión del estudio para verse. */}
           <div className="grid items-start gap-4 lg:grid-cols-[390px_minmax(0,1fr)]">

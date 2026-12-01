@@ -29,3 +29,30 @@ test("«hoy» sale del horario agrupado, el día que sea", () => {
   assert.equal(hoySegun(h, new Date("2026-12-05T17:00:00Z")), "9:00 – 13:00");
   assert.equal(hoySegun(h, new Date("2026-12-06T17:00:00Z")), "Cerrado");
 });
+
+test("el cliente cambia su web por partes, se publica al guardar y se deshace", async () => {
+  const { guardarPlantilla, deshacerMiWeb } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-panel", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: ["https://images.unsplash.com/a", "https://images.unsplash.com/b"] }, "jay");
+  activarMiWeb(id, "jay", "cuidado");
+  assert.throws(() => guardarPlantilla(id, { aviso: "Hola" }, "cliente"), /incluye cambios hechos por nosotros/, "con Cuidado los cambios los hacen ellos");
+  activarMiWeb(id, "jay", "autonomo");
+  let e = guardarPlantilla(id, { aviso: "Cerrado el lunes por feriado", servicios: [{ nombre: "Corte clásico", detalle: "USD 8" }, { nombre: "Barba", detalle: "USD 5" }] }, "cliente");
+  assert.equal(e.plantilla?.aviso, "Cerrado el lunes por feriado");
+  assert.deepEqual(e.plantilla?.contenido.servicios, ["Corte clásico", "Barba"]);
+  assert.equal(e.plantilla?.contenido.propia, true, "los servicios ya no son de ejemplo");
+  assert.match(e.historia.at(-1)!.que, /Cambió los servicios, el aviso|Cambió el aviso|servicios/);
+  e = guardarPlantilla(id, { color: "#1E5BC6", fotos: ["https://images.unsplash.com/b", `/w/${id}/img/mw-0123456789abcdef.webp`, "https://otro.com/x.jpg"] }, "cliente");
+  assert.equal(e.plantilla?.contenido.color, "#1E5BC6");
+  assert.deepEqual(e.plantilla?.fotos, ["https://images.unsplash.com/b", `/w/${id}/img/mw-0123456789abcdef.webp`], "solo sus fotos o las que ya tenía");
+  assert.throws(() => guardarPlantilla(id, { telefono: "llámame" }, "cliente"), /solo lleva números/);
+  assert.throws(() => guardarPlantilla(id, { aviso: "Cerrado el lunes por feriado" }, "cliente"), /nada distinto/);
+  e = deshacerMiWeb(id, "cliente");
+  assert.equal(e.plantilla?.contenido.color, contenidoMuestra(p).color, "deshacer vuelve al color de antes");
+  assert.equal(e.plantilla?.aviso, "Cerrado el lunes por feriado", "y deja lo anterior");
+  e = guardarPlantilla(id, { horario: [["Lunes a sábado", "9:00 – 19:00"]], telefono: "099 999 0000" }, "luna");
+  assert.equal(e.plantilla?.contenido.horarioReal, true);
+  assert.equal(e.historia.at(-1)!.quien, "luna");
+});

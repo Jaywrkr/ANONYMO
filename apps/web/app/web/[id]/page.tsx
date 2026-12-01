@@ -47,6 +47,8 @@ export default async function WebEnVivo({ params }: Props) {
       {/* Lo que leen Google y la IA (sistema/137): los datos del negocio y sus preguntas frecuentes. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosNegocio(c, url) }} />
       {preguntas.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosPreguntas(preguntas) }} />}
+      {/* El aviso que pone el cliente desde su panel (sistema/139): «Cerrado por feriado», «Promo de la semana». */}
+      {e.plantilla.aviso && <p data-aviso-web className="relative z-[65] px-5 py-2.5 text-center text-[14px] font-medium" style={{ background: c.paleta.bloque, color: c.paleta.sobreBloque }}>{e.plantilla.aviso}</p>}
       {!e.activa && <p data-borrador className="sticky top-0 z-[70] bg-[#F0602A] px-4 py-2 text-center text-[13px] font-medium text-white">Borrador: solo lo ven Jay y Luna. Ponla en vivo desde el estudio.</p>}
       {/* «Hoy» se calcula cada vez: la web vive meses, no un día como la muestra. */}
       {/* Sus preguntas frecuentes van dentro de la plantilla, con su estilo (las mismas que leen Google y la IA). */}
