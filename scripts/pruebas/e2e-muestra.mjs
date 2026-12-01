@@ -252,15 +252,20 @@ try {
   exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("quiero la web de Barbería Don Bigote"), "«Quiero esta web» abre el WhatsApp de Unmake con el mensaje listo");
   exigir(await esperarAvisos(4), "y vuelve a sonar el celular");
   await negocio.close();
+  // El inicio lo pone primero (sistema/153); la Lista de Imán lo marca en su tarjeta.
+  const ini = await p.context().newPage();
+  await ini.goto(`${B}/estudio`);
+  exigir(/Barbería Don Bigote quiere su web/.test(await ini.locator("section[aria-label='Ahora mismo']").innerText()), "el escritorio lo pone primero: quiere su web");
+  await ini.close();
   await p.reload();
-  exigir(/Barbería Don Bigote quiere su web/.test(await p.locator("section[aria-label='Ahora mismo']").innerText()), "el escritorio lo pone primero: quiere su web");
+  exigir(await p.locator("ul[aria-label=Negocios] li", { hasText: "Barbería Don Bigote" }).locator("text=Quiere su web").count() === 1, "y en la lista su tarjeta dice que quiere su web");
 
   // 5a · Ventas de un vistazo (sistema/89): el inicio dice qué toca hoy, el marcador cuenta la semana y el tablero ordena por etapa.
   const v = await p.context().newPage();
   v.on("pageerror", (e) => fallas.push(`error en ventas: ${e.message}`));
   await v.goto(`${B}/estudio`);
   const hoyVentas = v.locator("[data-ventas-hoy]");
-  exigir(await espera(hoyVentas) && /Hoy en ventas/.test(await hoyVentas.innerText()) && /de 20 enviados hoy/.test(await hoyVentas.innerText()), "el inicio abre con lo que toca hoy en ventas");
+  exigir(await espera(hoyVentas) && /Hoy en ventas/.test(await hoyVentas.innerText()) && /de 20 mensajes enviados hoy/.test(await hoyVentas.innerText()), "el inicio abre con lo que toca hoy en ventas");
   exigir(/de 50 mensajes/.test(await v.locator("[data-marcador]").first().innerText()) && /1\s*abrió su muestra/.test(await v.locator("[data-marcador]").first().innerText()), "y con el marcador de la semana: mensajes contra la meta y quién abrió");
   await v.screenshot({ path: join(capturas, "3-inicio-ventas.png"), fullPage: true });
   await hoyVentas.locator("a:has-text('Ver el tablero')").click();

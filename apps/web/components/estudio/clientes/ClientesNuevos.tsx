@@ -241,24 +241,32 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
     <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 md:mt-7 md:gap-5">
       {trabajo && <Espera titulo={trabajo.titulo} texto={trabajo.texto} avance={trabajo.avance} desde={trabajo.desde} estimado={60} aviso="Puedes esperar aquí. Cada búsqueda tarda unos segundos y luego Imán revisa las webs." />}
 
+      <AhoraMismo inicial={inicial.prospectos} soloViendo />
+
       {!hayClave && (
         <p role="alert" className="rounded-2xl bg-[#fff6ee] p-4 text-[14px] text-[#8a3a0c]">
           Falta la clave de Google Maps. Jay la pone en Vercel como <code className="font-mono">GOOGLE_PLACES_API_KEY</code> (Places API nueva) y vuelve a desplegar. Mientras tanto puedes ver y trabajar la lista guardada.
         </p>
       )}
 
+      {/* Una sola franja (sistema/153): cuánto hay en la lista, cómo va la tanda de hoy y su único botón. La tanda se trabaja en Hoy. */}
       {lista.length > 0 && (
-        <section aria-label="La tanda de hoy" className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-tinta p-4 text-white md:p-5">
-          {quedan > 0 && propuestos.length > 0 ? (
-            <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#25d366] px-6 text-[15px] font-medium text-black">Empezar la tanda ({enviadosHoy} de {tope})</Link>
-          ) : quedan && porAprobar.length ? (
-            <Link href="/estudio/clientes/muestras" className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-tinta">Revisar {porAprobar.length} {porAprobar.length === 1 ? "muestra" : "muestras"}</Link>
-          ) : <span className="text-[15px] font-medium">{quedan ? "No hay a quién escribir hoy" : `Tanda hecha: ${enviadosHoy} de ${tope}`}</span>}
-          {quedan > 0 && propuestos.length > 0 && porAprobar.length > 0 && <Link href="/estudio/clientes/muestras" className="text-[13px] text-white/80 underline underline-offset-4">{porAprobar.length} por revisar</Link>}
-          <div className="flex min-w-[160px] flex-1 items-center gap-1" role="img" aria-label={`${enviadosHoy} de ${tope} enviados hoy`}>
-            {Array.from({ length: tope }, (_, i) => <i key={i} className={`h-2 flex-1 rounded-full ${i < enviadosHoy ? "bg-[#25d366]" : i < enviadosHoy + tanda.size ? "bg-white/45" : "bg-white/15"}`} />)}
+        <section aria-label="La tanda de hoy" className="grid items-center gap-x-6 gap-y-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:grid-cols-[minmax(0,1fr)_minmax(180px,260px)_auto]">
+          <p className="text-[13px] text-medio" aria-label="Resumen">
+            <span className="font-medium text-tinta">{cuenta.total}</span> negocios · <span className="font-medium text-tinta">{cuenta.sinWeb}</span> sin web real · <span className="font-medium text-tinta">{cuenta.contactados}</span> contactados · <span className="font-medium text-tinta">{cuenta.clientes}</span> clientes
+            {pendientes > 0 && <> · faltan {pendientes} webs por revisar <button type="button" onClick={terminarRevision} disabled={!listo || !!trabajo} className="underline underline-offset-4 disabled:opacity-50">revisarlas ahora</button></>}
+          </p>
+          <div className="grid gap-1.5">
+            <span className="text-[12px] text-suave">{quedan ? `Hoy: ${enviadosHoy} de ${tope} mensajes` : `Tanda hecha: ${enviadosHoy} de ${tope}`}</span>
+            <div className="flex items-center gap-[3px]" role="img" aria-label={`${enviadosHoy} de ${tope} enviados hoy`} title={`Hasta ${tope} al día para que WhatsApp no bloquee el número.`}>
+              {Array.from({ length: tope }, (_, i) => <i key={i} className={`h-1.5 flex-1 rounded-full ${i < enviadosHoy ? "bg-[#25d366]" : i < enviadosHoy + tanda.size ? "bg-tinta/40" : "bg-[#eee9e0]"}`} />)}
+            </div>
           </div>
-          <span className="w-full text-[12px] text-white/60">Hasta {tope} al día para que WhatsApp no bloquee el número. Solo se mandan las muestras aprobadas.</span>
+          {quedan > 0 && propuestos.length > 0 ? (
+            <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Empezar la tanda ({enviadosHoy} de {tope})</Link>
+          ) : quedan && porAprobar.length ? (
+            <Link href="/estudio/clientes/muestras" className="inline-flex min-h-11 items-center justify-center rounded-full bg-tinta px-5 text-[14px] font-medium text-white">Revisar {porAprobar.length} {porAprobar.length === 1 ? "muestra" : "muestras"}</Link>
+          ) : <span className="text-[13px] text-suave md:text-right">{quedan ? "Nadie por escribir hoy" : "Listo por hoy"}</span>}
         </section>
       )}
 
@@ -365,16 +373,7 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
         </section>
       )}
 
-      <AhoraMismo inicial={inicial.prospectos} />
-
       {aviso && <p role="status" className={`rounded-2xl p-4 text-[14px] ${aviso.ok ? "bg-[#e6f6ee] text-[#17714a]" : "bg-[#fde8e4] text-[#8a1c0c]"}`}>{aviso.texto}</p>}
-
-      {lista.length > 0 && (
-        <p className="text-[13px] text-medio" aria-label="Resumen">
-          <span className="font-medium text-tinta">{cuenta.total}</span> negocios · <span className="font-medium text-tinta">{cuenta.sinWeb}</span> sin web real · <span className="font-medium text-tinta">{cuenta.contactados}</span> contactados · <span className="font-medium text-tinta">{cuenta.clientes}</span> clientes
-          {pendientes > 0 && <> · faltan {pendientes} webs por revisar <button type="button" onClick={terminarRevision} disabled={!listo || !!trabajo} className="underline underline-offset-4 disabled:opacity-50">revisarlas ahora</button></>}
-        </p>
-      )}
 
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:gap-2" aria-label="Negocios">
         {!vista.length && <li className="py-10 text-center text-[14px] text-medio">{lista.length ? "Nada con estos filtros." : "Toca «+ Buscar negocios», elige rubros y dile a Imán que busque."}</li>}
@@ -473,8 +472,15 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
                   : p.vistas > 0 && <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Vio su muestra {p.vistas === 1 ? "1 vez" : `${p.vistas} veces`}</span>}
               </>
             )}
-            <details className="relative ml-auto shrink-0" data-estado={p.estado}>
-              <summary aria-label={`Estado: ${ESTADOS.find(([v]) => v === p.estado)?.[1]}. Cambiar`} className={`flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-full px-3 text-[12px] font-medium [&::-webkit-details-marker]:hidden ${COLOR_ESTADO[p.estado] ?? "bg-hueso"} ${ocupado ? "pointer-events-none opacity-60" : ""}`}>
+          </div>
+        </div>
+      </div>
+
+      {/* Tres botones a la vista (sistema/74); el resto, en «Más». */}
+      <div data-acciones className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:flex sm:flex-wrap md:mt-0 md:shrink-0 md:flex-nowrap">
+        {/* El estado junto a los botones (sistema/153): todo lo que se hace con el negocio, en un solo lugar. */}
+            <details className="relative col-span-3 justify-self-start sm:col-auto" data-estado={p.estado}>
+              <summary aria-label={`Estado: ${ESTADOS.find(([v]) => v === p.estado)?.[1]}. Cambiar`} className={`flex min-h-10 cursor-pointer list-none items-center gap-1 rounded-full px-3 text-[12px] font-medium [&::-webkit-details-marker]:hidden ${COLOR_ESTADO[p.estado] ?? "bg-hueso"} ${ocupado ? "pointer-events-none opacity-60" : ""}`}>
                 {ESTADOS.find(([v]) => v === p.estado)?.[1]}<span aria-hidden className="text-[10px] opacity-70">▾</span>
               </summary>
               <div role="menu" aria-label="Cambiar estado" className="absolute right-0 top-[calc(100%+4px)] z-20 grid min-w-[150px] gap-0.5 rounded-xl bg-white p-1.5 shadow-[0_0_0_1px_rgba(26,24,22,.08),0_14px_30px_-14px_rgba(40,30,20,.4)]">
@@ -487,12 +493,6 @@ function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; l
                 ))}
               </div>
             </details>
-          </div>
-        </div>
-      </div>
-
-      {/* Tres botones a la vista (sistema/74); el resto, en «Más». */}
-      <div data-acciones className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:flex sm:flex-wrap md:mt-0 md:shrink-0 md:flex-nowrap">
         {tope ? <span className="inline-flex min-h-11 md:min-h-10 items-center justify-center rounded-full bg-hueso px-3 text-[13px] text-medio" title="Mañana sigue la tanda">Tope de hoy: {tope}</span> : p.whatsapp ? (
           <a href={p.whatsapp} target="_blank" rel="noreferrer" aria-disabled={ocupado}
             onClick={() => { if (p.estado === "nuevo") void cambiar({ estado: "contactado" }, "Marcando como contactado", "Marcado como contactado."); }}

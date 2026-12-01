@@ -45,13 +45,14 @@ export function Cuidar({ inicial }: { inicial: ClienteCuidado[] }) {
       {!clientes.length ? (
         <p data-cuidar-vacio className={`mt-4 bg-white p-5 text-[14px] text-medio ${linea}`}>Todo al día con tus clientes.</p>
       ) : (
-        <ul className="mt-4 grid gap-3 lg:grid-cols-2">
+        <ul className="mt-4 grid gap-3">
           {clientes.map((c) => (
             <li key={c.id} data-cliente-cuidado={c.id} className={`bg-white p-5 ${linea}`}>
-              <p className="text-[17px] font-medium">{c.nombre}</p>
-              <ul className="mt-3 grid gap-4">
+              {/* Un cliente por fila y sus tareas lado a lado (sistema/153): se ve todo lo del cliente de una vez. */}
+              <p className="flex items-baseline gap-2 text-[17px] font-medium">{c.nombre}<span className="text-[13px] font-normal text-suave">{c.tareas.length === 1 ? "1 cosa" : `${c.tareas.length} cosas`}</span></p>
+              <ul className="mt-3 grid gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
                 {c.tareas.map((t) => (
-                  <li key={t.clave ?? t.tipo} data-tarea={t.tipo} className="border-l-[3px] pl-3" style={{ borderColor: MARCA[t.tipo] }}>
+                  <li key={t.clave ?? t.tipo} data-tarea={t.tipo} className="flex flex-col border-l-[3px] pl-3" style={{ borderColor: MARCA[t.tipo] }}>
                     <p className="text-[15px]">{t.titulo}</p>
                     {t.texto && <p className="text-[13px] text-medio">{t.texto}</p>}
                     {t.mensaje && (
@@ -60,7 +61,7 @@ export function Cuidar({ inicial }: { inicial: ClienteCuidado[] }) {
                         <p className="whitespace-pre-line bg-[#f6f3ee] p-3 text-[13px]">{t.mensaje}</p>
                       </details>
                     )}
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-auto flex flex-wrap gap-2 pt-2">
                       {t.mensaje && c.whatsapp && <a href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.mensaje)}`} target="_blank" rel="noopener" data-mandar className="inline-flex min-h-11 items-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Mandar por WhatsApp</a>}
                       {t.mensaje && !c.whatsapp && <button type="button" className={boton} onClick={() => void navigator.clipboard.writeText(t.mensaje!).then(() => setAviso({ ok: true, texto: "Mensaje copiado: no tenemos su WhatsApp." }))}>Copiar el mensaje</button>}
                       {t.aviso && <button type="button" data-poner-aviso disabled={!!ocupado} className={boton} onClick={() => void ponerAviso(c, t)}>{ocupado === `${c.id}:aviso:${t.clave}` ? "Poniendo…" : "Ponerle el aviso en su web"}</button>}

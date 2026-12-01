@@ -13,10 +13,8 @@ export function InicioMovil({proyectos,nombre,error,avisos=[],pendientes=0}:{pro
  useEffect(()=>{const cambiar=()=>{if(location.hash==='#te-toca')setFiltro('revisar');};cambiar();addEventListener('hashchange',cambiar);return()=>removeEventListener('hashchange',cambiar);},[]);
  const encontrados=proyectos.filter(p=>(filtro==='todos'||(filtro==='revisar'?p.toca:p.estado==='en-curso'))&&normal([p.nombre,p.texto,...p.entregas.map(e=>e.titulo+' '+e.resumen)].join(' ')).includes(normal(q)));
  return <div className="px-4 pb-8 pt-6 lg:hidden" data-testid="inicio-movil">
-  <p className="text-[13px] text-medio">{nombre} · tu estudio</p>
-  {/* El mismo titular que en computadora (sistema/76): dice qué hacer, no solo qué pasa. */}
-  <h1 className="font-serif font-normal tracking-[-0.01em] text-[26px] leading-[1.1] md:text-[32px] mt-1">{pendientes?`Tienes ${pendientes===1?'una cosa':`${pendientes} cosas`} por decidir.`:'Todo al día.'}</h1>
-  <div className="mt-3"><SeguimientoMovil/></div>
+  {/* El saludo y lo que toca van arriba de todo, en la página (sistema/153): aquí empieza la lista. */}
+  <SeguimientoMovil/>
   <form role="search" action="/estudio/biblioteca" className="sticky top-2 z-10 mt-5 flex min-w-0 items-center gap-2 rounded-2xl bg-white p-2 shadow-sm">
    <label className="min-w-0 flex-1"><span className="sr-only">Buscar proyectos y entregas</span><input name="q" value={q} onChange={e=>setQ(e.target.value)} placeholder="Busca un cliente, una idea, una entrega…" className="w-full rounded-xl bg-transparent px-2 py-3 text-[16px] outline-none"/></label>
    <button className="min-h-11 rounded-xl bg-tinta px-3 text-[13px] text-white">Buscar todo</button>

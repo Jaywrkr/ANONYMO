@@ -1,3 +1,4 @@
+import { yaEsSuWeb } from "@/lib/web-unmake";
 import {urlBoceto} from "@/lib/sitio";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -24,6 +25,14 @@ export const metadata = { title: "Tu proyecto — Unmake", robots: { index: fals
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; m?: string; ver?: string }> };
 
 // Lo que ve el cliente (sistema/32, mismo marco que el estudio): su proyecto, lo que dice cada agente y dónde aprobar o comentar. Nada interno.
+// Lo que el cliente lee de su pedido (sistema/153): el pedido de una web hecha desde su muestra lleva notas para los agentes
+// («Lo encontró Imán…», «PARTE DE SU MUESTRA…») que el cliente no debe ver. Se queda solo la primera frase, sin la fama.
+function paraElCliente(descripcion: string) {
+  const primera = descripcion.split(/(?<=\.)\s/)[0] ?? descripcion;
+  if (/PARTE DE SU MUESTRA|Lo encontró Imán/i.test(descripcion)) return primera.replace(/\s*\([^)]*\)/g, "").replace(/\.?$/, ". Hecha a partir de la muestra que ya viste.");
+  return descripcion;
+}
+
 export default async function Portal({ params, searchParams }: Props) {
   const { id } = await params;
   const { t, m, ver } = await searchParams;
@@ -44,6 +53,26 @@ export default async function Portal({ params, searchParams }: Props) {
   const tx = TEXTOS_PORTAL[p.pedido.idioma ?? "es"];
   const ocultos = <><input type="hidden" name="id" value={id} /><input type="hidden" name="t" value={t} /></>;
   const tramos = calendario(p);
+  // Una web hecha desde su muestra (sistema/153): no tiene plan de agentes que mostrar. El portal es su web, un
+  // comentario y sus archivos; nada de entregas «en camino» ni preguntas de brief.
+  const deMuestra = yaEsSuWeb(p);
+
+  const formasCliente = (<>
+            <form action={portalComentar} className="grid gap-2 rounded-[18px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.05)]">
+              {ocultos}
+              <label className="grid gap-2">
+                <span className={`${serif} text-[24px] leading-tight`}>{tx.comentario}</span>
+                <textarea name="texto" rows={4} required maxLength={2000} placeholder={tx.comentarioEj} className={campo} />
+              </label>
+              <div><button className={botonLleno}>{tx.enviarCom}</button></div>
+            </form>
+            <form action={portalSubir} className="grid gap-3 rounded-[18px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.05)]">
+              {ocultos}
+              <span className={`${serif} text-[24px] leading-tight`}>{tx.archivos}</span>
+              <ZonaArchivos nube={nubeActiva()} proyecto={id} t={t} texto={tx.archivos} en={p.pedido.idioma === "en"} />
+              <div><button className={botonLleno}>{tx.enviarArch}</button></div>
+            </form>
+  </>);
 
   return (
     <div className="estudio-marco p-2" style={{ background: e.marco }} lang={p.pedido.idioma ?? "es"}>
@@ -54,14 +83,15 @@ export default async function Portal({ params, searchParams }: Props) {
         </div>
 
         <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-4">
-          <div className="min-w-0 flex-1">
+          {/* Con base de 320 px: en el celular el nombre y su texto ocupan toda la fila (antes se aplastaban a una palabra por línea). */}
+          <div className="min-w-0 flex-[1_1_320px]">
             <h1 className={`${serif} text-[clamp(42px,6vw,84px)] leading-[0.95]`}>{p.pedido.cliente}</h1>
-            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-medio">{p.pedido.descripcion}</p>
+            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-medio">{paraElCliente(p.pedido.descripcion)}</p>
           </div>
-          <div className="w-full max-w-[260px]">
+          {!deMuestra && <div className="w-full max-w-[260px]">
             <p className="text-[13px] text-medio">{tx.listas(listas, visibles.length, fase?.nombre)}</p>
             <div className="mt-2"><Avance valor={listas / Math.max(1, visibles.length)} color={e.punto} vivo={p.estado === "en-curso"} /></div>
-          </div>
+          </div>}
         </div>
 
         {leerMiWeb(id)?.activa && (
@@ -103,7 +133,7 @@ export default async function Portal({ params, searchParams }: Props) {
           </form>
         )}
 
-        {p.plan.preguntas.length > 0 && (
+        {!deMuestra && p.plan.preguntas.length > 0 && (
           <form action={portalResponder} className="mt-8 grid max-w-2xl gap-4 rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-8">
             {ocultos}
             <p className={`${serif} text-[clamp(28px,3vw,38px)] leading-[1.02]`}>{tx.antes}</p>
@@ -118,6 +148,9 @@ export default async function Portal({ params, searchParams }: Props) {
           </form>
         )}
 
+        {deMuestra ? (
+          <div data-portal-muestra className="mt-8 grid max-w-4xl gap-4 md:grid-cols-2">{formasCliente}</div>
+        ) : (
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
           <section aria-label="Entregas" className="grid content-start gap-6">
             {p.plan.fases.map((f) => {
@@ -159,20 +192,7 @@ export default async function Portal({ params, searchParams }: Props) {
               </div>
             )}
 
-            <form action={portalComentar} className="grid gap-2 rounded-[18px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.05)]">
-              {ocultos}
-              <label className="grid gap-2">
-                <span className={`${serif} text-[24px] leading-tight`}>{tx.comentario}</span>
-                <textarea name="texto" rows={4} required maxLength={2000} placeholder={tx.comentarioEj} className={campo} />
-              </label>
-              <div><button className={botonLleno}>{tx.enviarCom}</button></div>
-            </form>
-            <form action={portalSubir} className="grid gap-3 rounded-[18px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.05)]">
-              {ocultos}
-              <span className={`${serif} text-[24px] leading-tight`}>{tx.archivos}</span>
-              <ZonaArchivos nube={nubeActiva()} proyecto={id} t={t} texto={tx.archivos} en={p.pedido.idioma === "en"} />
-              <div><button className={botonLleno}>{tx.enviarArch}</button></div>
-            </form>
+            {formasCliente}
           </section>
 
           <article aria-live="polite" className="min-w-0">
@@ -198,6 +218,7 @@ export default async function Portal({ params, searchParams }: Props) {
             )}
           </article>
         </div>
+        )}
       </main>
     </div>
   );

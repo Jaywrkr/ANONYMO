@@ -7,6 +7,7 @@ import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { armarTanda } from "@/lib/tanda";
 import { Cara } from "@/components/estudio/piezas";
+import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { RevisarMuestras } from "@/components/estudio/clientes/RevisarMuestras";
 
@@ -24,14 +25,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const nombres = Object.fromEntries(lista.plantillas);
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <div className="flex items-center gap-4">
-        <Cara id="iman" tam={56} flota />
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-suave">Ventas · Imán</p>
-          <h1 className={`${titulo}`}>Revisar muestras.</h1>
-        </div>
-        <Link href="/estudio/clientes/hoy?paso=enviar" className="hidden min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black md:inline-flex">Ir a la tanda</Link>
-      </div>
+      <EncabezadoClientes donde="Clientes · antes de mandarlas" titulo="Revisar muestras." />
       <PestanasClientes actual="muestras" nuevos={lista.prospectos.length} porRevisar={t.porAprobar.length} />
       {falla && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <RevisarMuestras porRevisar={t.porAprobar} aprobadas={aprobadas} quedanHoy={t.quedan} nombres={nombres} ver={ver === "aprobadas" ? "aprobadas" : "revisar"} />

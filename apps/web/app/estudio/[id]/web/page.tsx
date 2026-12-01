@@ -9,6 +9,7 @@ import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
 import { baseUrl } from "@/lib/base";
 import { urlWeb } from "@/lib/web-unmake";
+import { idFicha } from "@anonymo/pipeline";
 import { espacio } from "@/lib/espacio";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { urlSitio } from "@/lib/sitio";
@@ -57,6 +58,165 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   // Lista para Google y para la IA (sistema/137): lo que le falta a esta versión, revisado en sus archivos.
   const textos = Object.fromEntries(archivos.filter((x) => /\.(html|txt|xml|json)$/i.test(x.ruta)).map((x) => [x.ruta, leerArchivoSitio(id, v!, x.ruta)?.toString() ?? ""]));
   const faltaIA = v ? faltaParaIA(textos) : [];
+
+  // Su dominio propio (sistema/141): un paso por acción, con su enlace. Se usa en las dos vistas.
+  const DOMINIO = vivo?.activa ? (
+    <section id="dominio" aria-label="Su dominio" data-dominio className="scroll-mt-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
+              <p className="text-[15px] font-medium">Su dominio</p>
+              {vivo.dominio ? (
+                <p className="mt-1 text-[13.5px] text-medio"><span className="font-medium text-tinta">{vivo.dominio}</span> · {conectado ? <span className="text-[#17714a]">conectado: ya muestra su web</span> : <span className="text-[#8a5a00]">todavía no muestra su web</span>}</p>
+              ) : <p className="mt-1 text-[13.5px] text-medio">Mientras no tenga dominio propio, su web vive en <a href={direccion} target="_blank" rel="noopener" data-direccion-web className="underline underline-offset-2">{direccion.replace(/^https?:\/\//, "")}</a>.</p>}
+              <form action={accionDominio} className="mt-3 flex max-w-xl flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={id} />
+                <label className="sr-only" htmlFor="campo-dominio">Dominio</label>
+                <input id="campo-dominio" name="dominio" defaultValue={vivo.dominio ?? ""} placeholder="clinicasol.com" className="min-h-11 min-w-0 flex-1 basis-[200px] rounded-full bg-[#f1ede6] px-4 text-[14px] outline-none" />
+                <button name="accion" value="poner" data-trabajando="Guardando el dominio…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Usar este dominio</button>
+                {vivo.dominio && <button name="accion" value="quitar" data-trabajando="Quitando el dominio…" className="inline-flex min-h-11 items-center rounded-full px-4 text-[13px] text-[#a33a0b]">Quitar</button>}
+              </form>
+              {vivo.dominio && !conectado && (
+                <ol data-pasos-dominio className="mt-4 grid gap-2 text-[13.5px]">
+                  <li>1. Compra o renueva <b className="font-medium">{vivo.dominio}</b> a nombre del cliente (en Vercel o donde lo tenga): <a href="https://vercel.com/domains" target="_blank" rel="noopener" className="underline underline-offset-2">vercel.com/domains ↗</a></li>
+                  <li>2. Agrégalo al proyecto anonymo, junto con <b className="font-medium">www.{vivo.dominio}</b>: <a href="https://vercel.com/jaywrkr-1498s-projects/anonymo/settings/domains" target="_blank" rel="noopener" className="underline underline-offset-2">Dominios del proyecto ↗</a></li>
+                  <li>3. Si el dominio no está en Vercel, en su proveedor pon un registro A de {vivo.dominio} a 76.76.21.21.</li>
+                  <li>4. En el mismo proveedor, pon un CNAME de www a cname.vercel-dns.com.</li>
+                  <li>5. Vuelve a esta página: cuando diga «conectado», su web ya está en su dominio.</li>
+                </ol>
+              )}
+            </section>
+  ) : null;
+
+  // Una web Unmake (sistema/153): una sola pantalla ordenada como se trabaja — en qué estado está, los tres accesos de
+  // todos los días (editar, su panel, sus números), lo que falta confirmar, turnos y dominio, y su web al final.
+  if (plantilla) {
+    const plan = vivo ? PLANES[vivo.plan] : undefined;
+    const panel = vivo?.activa && p.portal ? `${base0}/portal/${id}/mi-web?t=${p.portal.token}` : undefined;
+    const wa = (plantilla.contenido.telefono ?? "").replace(/\D/g, "").replace(/^0/, "593");
+    const msgPanel = `Hola, ya está lista tu web: ${direccion}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
+    const tarjeta = "rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6";
+    const etiqueta = "text-[12px] text-suave";
+    return (
+      <div data-su-web className="px-5 pb-20 pt-7 md:px-10 md:pt-9">
+        <Link href={`/estudio/cliente/${p.pedido.ficha ?? idFicha(p.pedido.cliente)}`} className="inline-flex min-h-11 md:min-h-9 items-center gap-2 text-[13px] text-medio hover:text-tinta">
+          <i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: espacio(id, p.marca).punto }} /> ← Ficha de {p.pedido.cliente}
+        </Link>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className={etiqueta}>Su web · plantilla «{PLANTILLAS_MUESTRA[plantilla.contenido.plantilla].nombre}»</p>
+            <h1 className={`${titulo} mt-1`}>{plantilla.contenido.nombre}</h1>
+          </div>
+          <p data-estado-web className={`inline-flex min-h-9 items-center gap-2 px-3 text-[13px] ${vivo?.activa ? "bg-[#e6f6ee] text-[#17714a]" : "bg-[#fff1d6] text-[#8a5a00]"}`}>
+            <i className={`h-2 w-2 rounded-full ${vivo?.activa ? "bg-[#17714a]" : "bg-[#c7811b]"}`} />{vivo?.activa ? "En línea" : "Borrador: solo la ven ustedes"}
+          </p>
+        </div>
+
+        {/* 1 · Estado: dónde vive, qué plan tiene y los botones de encender, cambiar plan o apagar. */}
+        <section id="en-vivo" aria-label="Su web en vivo" data-en-vivo className={`mt-5 scroll-mt-6 ${tarjeta}`}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 flex-[1_1_320px]">
+              {vivo?.activa ? (
+                <>
+                  <p className={etiqueta}>Su dirección</p>
+                  <a href={direccion} target="_blank" rel="noopener" data-ver-en-vivo className="mt-0.5 block truncate text-[18px] font-medium underline-offset-4 hover:underline">{direccion.replace(/^https?:\/\//, "")} ↗</a>
+                  <p className="mt-1 text-[13.5px] text-medio">Plan {plan!.nombre} · USD {plan!.precio} al mes · {plan!.editaCliente ? "él la cambia desde su panel" : "los cambios los hacen ustedes"}</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-[15px] font-medium">Todavía no está en línea</p>
+                  <p className="mt-1 max-w-xl text-[13.5px] text-medio">Al ponerla en vivo queda en su dirección pública y le llega su panel. Nada sale hasta que toques el botón.</p>
+                </>
+              )}
+            </div>
+            <form action={accionWebEnVivo} className="flex flex-wrap items-center gap-2">
+              <input type="hidden" name="id" value={id} />
+              <label className="sr-only" htmlFor="plan-web">Plan mensual</label>
+              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "autonomo"} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
+                {ORDEN_PLANES.map((k) => <option key={k} value={k}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes</option>)}
+              </select>
+              {vivo?.activa ? (
+                <>
+                  <button name="accion" value="plan" data-trabajando="Cambiando el plan…" className="inline-flex min-h-11 items-center rounded-full bg-[#f1ede6] px-4 text-[13px]">Cambiar plan</button>
+                  <button name="accion" value="apagar" data-trabajando="Sacando de línea…" className="inline-flex min-h-11 items-center rounded-full px-3 text-[13px] text-[#a33a0b]">Sacar de línea</button>
+                </>
+              ) : (
+                <button name="accion" value="activar" data-trabajando="Poniendo en vivo…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Poner en vivo</button>
+              )}
+            </form>
+          </div>
+          {(ok || error) && <p role={error ? "alert" : "status"} className={`mt-3 text-[13.5px] ${error ? "text-[#a33a0b]" : "text-[#17714a]"}`}>{error ?? ok}</p>}
+        </section>
+
+        {/* 2 · Lo de todos los días: editarla, su panel y sus números. */}
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          <section aria-label="Editar su web" className="flex flex-col justify-between gap-5 rounded-[20px] bg-tinta p-5 text-white md:p-6">
+            <div>
+              <p className="text-[15px] font-medium">Editar su web</p>
+              <p className="mt-1 text-[13.5px] text-white/70">Secciones, textos, fotos, módulos y plantilla, con su web al lado.</p>
+            </div>
+            <Link href={`/estudio/${id}/web/editar`} data-abrir-editor className="inline-flex min-h-11 items-center justify-center bg-white px-5 text-[14px] font-medium text-tinta">Abrir el editor</Link>
+          </section>
+          <section aria-label="Su panel" className={`flex flex-col justify-between gap-5 ${tarjeta}`}>
+            <div>
+              <p className="text-[15px] font-medium">Su panel</p>
+              <p className="mt-1 text-[13.5px] text-medio">{panel ? "Él cambia su web desde el celular. Mándaselo una vez y que lo guarde." : "Le llega cuando su web esté en línea."}</p>
+            </div>
+            {panel && (
+              <p data-panel-cliente className="grid gap-2">
+                {wa.length >= 11 && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(msgPanel)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center bg-[#25d366] px-5 text-[14px] font-medium text-black">Mandarle su panel por WhatsApp</a>}
+                <a href={`/portal/${id}/mi-web?t=${p.portal!.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center px-5 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Su panel (como lo ve él) ↗</a>
+              </p>
+            )}
+          </section>
+          <section aria-label="Sus números" className={`flex flex-col justify-between gap-5 ${tarjeta}`}>
+            <div>
+              <p className="text-[15px] font-medium">Este mes</p>
+              <p className="mt-2 flex items-baseline gap-2"><span className={`${serif} text-[44px] leading-none tabular-nums`}>{esteMes?.visita ?? 0}</span><span className="text-[13.5px] text-medio">{esteMes?.visita === 1 ? "visita" : "visitas"}</span></p>
+              <p className="mt-1 text-[13.5px] text-medio">{esteMes?.whatsapp ?? 0} por WhatsApp · {esteMes?.llamada ?? 0} llamadas</p>
+            </div>
+            {vivo && esteMes && <Link href={`/estudio/${id}/web/informe`} data-ir-informe className="text-[13px] underline underline-offset-4"><span className="sr-only">Este mes: {esteMes.visita} {esteMes.visita === 1 ? "visita" : "visitas"} · {esteMes.whatsapp} por WhatsApp · {esteMes.llamada} llamadas → </span>Ver el informe →</Link>}
+          </section>
+        </div>
+
+        {/* 3 · Lo que falta confirmar con el cliente: una lista, no un párrafo. */}
+        {porConfirmar.length > 0 && (
+          <section aria-label="Por confirmar" data-por-confirmar className="mt-4 rounded-[20px] bg-[#fff6e3] p-5 text-[#6b4700] md:p-6">
+            <p className="text-[15px] font-medium">{vivo?.activa ? "Confirma con el cliente" : "Antes de ponerla en vivo, confirma con el cliente"}</p>
+            <ul className="mt-3 grid gap-2 text-[14px]">
+              {porConfirmar.map((x) => <li key={x} className="flex gap-3"><span aria-hidden className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-[#c7811b]" />{x.charAt(0).toUpperCase() + x.slice(1)}</li>)}
+            </ul>
+          </section>
+        )}
+
+        {/* 4 · Turnos pedidos y su dominio, lado a lado. */}
+        {(turnos || vivo?.activa) && (
+          <div className={`mt-4 grid items-start gap-4 ${turnos && vivo?.activa ? "lg:grid-cols-2" : ""}`}>
+            {turnos && <TurnosPedidos id={id} inicial={turnos} tu={false} />}
+            {vivo?.activa && DOMINIO}
+          </div>
+        )}
+
+        {/* 5 · Su web, en celular y en computadora. */}
+        <section aria-label="Su web Unmake" data-web-plantilla className="mt-8">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <p className="text-[15px] font-medium">Así se ve</p>
+            <a href={`/web/${id}`} target="_blank" rel="noopener" className="text-[13px] underline underline-offset-4">Abrirla en otra pestaña ↗</a>
+          </div>
+          <div className="grid items-start gap-4 lg:grid-cols-[390px_minmax(0,1fr)]">
+            <iframe src={`/web/${id}`} title="Su web en celular" loading="lazy" className="h-[760px] w-full max-w-[390px] rounded-[24px] border-0 bg-white shadow-[0_0_0_6px_#1a1816]" />
+            <iframe src={`/web/${id}`} title="Su web en escritorio" loading="lazy" className="hidden h-[760px] w-full rounded-[14px] border-0 bg-white shadow-[0_0_0_1px_rgba(26,24,22,.1)] lg:block" />
+          </div>
+        </section>
+
+        <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
+          {vivo && vivo.historia.length > 0 ? (
+            <details><summary className="min-h-11 cursor-pointer content-center text-[13px] text-medio">Lo último que cambió</summary>
+              <ul className="mt-1 grid gap-1 text-[13px] text-medio">{[...vivo.historia].reverse().slice(0, 8).map((h, i) => <li key={i}>{new Date(h.cuando).toLocaleString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })} · {h.quien === "cliente" ? "El cliente" : h.quien === "luna" ? "Luna" : "Jay"}: {h.que}</li>)}</ul>
+            </details>
+          ) : <span />}
+          <Link href={`/estudio/${id}?ver=cliente`} className="min-h-11 content-center text-[13px] text-medio underline underline-offset-4">Notas, archivos y marca del proyecto →</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="px-5 pb-20 pt-7 md:px-10 md:pt-9">
@@ -123,57 +283,6 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
         </section>
       )}
       {e && <ControlCalidad p={p} e={e}/>}
-      {turnos && <div className="mt-6"><TurnosPedidos id={id} inicial={turnos} tu={false} /></div>}
-      {plantilla ? (
-        <section aria-label="Su web Unmake" data-web-plantilla className="mt-6 grid gap-4">
-          <p className="text-[14px] text-medio">Su web es la plantilla «{PLANTILLAS_MUESTRA[plantilla.contenido.plantilla].nombre}» de la muestra que vio, con sus datos. Lo que vio es lo que recibe. <a href={`/web/${id}`} target="_blank" rel="noopener" className="underline underline-offset-2">Abrirla ↗</a></p>
-          {/* El editor del estudio (sistema/147): secciones, plantilla y textos, con su web en vivo al lado. */}
-          <p><Link href={`/estudio/${id}/web/editar`} data-abrir-editor className="inline-flex min-h-11 items-center bg-tinta px-5 text-[14px] font-medium text-white">Abrir el editor</Link></p>
-          {/* Su panel (sistema/139): él mismo cambia su web desde el celular. El enlace le llega por WhatsApp. */}
-          {vivo?.activa && p.portal && (() => {
-            const panel = `${base0}/portal/${id}/mi-web?t=${p.portal.token}`;
-            const n = (plantilla.contenido.telefono ?? "").replace(/\D/g, "").replace(/^0/, "593");
-            const msg = `Hola, ya está lista tu web: ${direccion}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
-            return (
-              <p data-panel-cliente className="flex flex-wrap gap-2">
-                <a href={`/portal/${id}/mi-web?t=${p.portal.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Su panel (como lo ve él) ↗</a>
-                {n.length >= 11 && <a href={`https://wa.me/${n}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[13px] font-medium text-black">Mandarle su panel por WhatsApp</a>}
-              </p>
-            );
-          })()}
-          {/* Su dominio propio (sistema/141): un paso por acción, con su enlace. */}
-          {vivo?.activa && (
-            <section id="dominio" aria-label="Su dominio" data-dominio className="scroll-mt-6 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
-              <p className="text-[15px] font-medium">Su dominio</p>
-              {vivo.dominio ? (
-                <p className="mt-1 text-[13.5px] text-medio"><span className="font-medium text-tinta">{vivo.dominio}</span> · {conectado ? <span className="text-[#17714a]">conectado: ya muestra su web</span> : <span className="text-[#8a5a00]">todavía no muestra su web</span>}</p>
-              ) : <p className="mt-1 text-[13.5px] text-medio">Mientras no tenga dominio propio, su web vive en <a href={direccion} target="_blank" rel="noopener" data-direccion-web className="underline underline-offset-2">{direccion.replace(/^https?:\/\//, "")}</a>.</p>}
-              <form action={accionDominio} className="mt-3 flex flex-wrap items-center gap-2">
-                <input type="hidden" name="id" value={id} />
-                <label className="sr-only" htmlFor="campo-dominio">Dominio</label>
-                <input id="campo-dominio" name="dominio" defaultValue={vivo.dominio ?? ""} placeholder="clinicasol.com" className="min-h-11 min-w-0 flex-1 basis-[200px] rounded-full bg-[#f1ede6] px-4 text-[14px] outline-none" />
-                <button name="accion" value="poner" data-trabajando="Guardando el dominio…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Usar este dominio</button>
-                {vivo.dominio && <button name="accion" value="quitar" data-trabajando="Quitando el dominio…" className="inline-flex min-h-11 items-center rounded-full px-4 text-[13px] text-[#a33a0b]">Quitar</button>}
-              </form>
-              {vivo.dominio && !conectado && (
-                <ol data-pasos-dominio className="mt-4 grid gap-2 text-[13.5px]">
-                  <li>1. Compra o renueva <b className="font-medium">{vivo.dominio}</b> a nombre del cliente (en Vercel o donde lo tenga): <a href="https://vercel.com/domains" target="_blank" rel="noopener" className="underline underline-offset-2">vercel.com/domains ↗</a></li>
-                  <li>2. Agrégalo al proyecto anonymo, junto con <b className="font-medium">www.{vivo.dominio}</b>: <a href="https://vercel.com/jaywrkr-1498s-projects/anonymo/settings/domains" target="_blank" rel="noopener" className="underline underline-offset-2">Dominios del proyecto ↗</a></li>
-                  <li>3. Si el dominio no está en Vercel, en su proveedor pon un registro A de {vivo.dominio} a 76.76.21.21.</li>
-                  <li>4. En el mismo proveedor, pon un CNAME de www a cname.vercel-dns.com.</li>
-                  <li>5. Vuelve a esta página: cuando diga «conectado», su web ya está en su dominio.</li>
-                </ol>
-              )}
-            </section>
-          )}
-          {porConfirmar.length > 0 && <p data-por-confirmar className="rounded-2xl bg-[#fff1d6] px-4 py-3 text-[13.5px] text-[#8a5a00]"><span className="font-medium">{vivo?.activa ? "Confirma con el cliente:" : "Antes de ponerla en vivo, confirma con el cliente:"}</span> {porConfirmar.join(", ")}.</p>}
-          {/* Celular y escritorio lado a lado. Sin «sandbox»: el borrador necesita la sesión del estudio para verse. */}
-          <div className="grid items-start gap-4 lg:grid-cols-[390px_minmax(0,1fr)]">
-            <iframe src={`/web/${id}`} title="Su web en celular" loading="lazy" className="h-[760px] w-full max-w-[390px] rounded-[24px] border-0 bg-white shadow-[0_0_0_6px_#1a1816]" />
-            <iframe src={`/web/${id}`} title="Su web en escritorio" loading="lazy" className="hidden h-[760px] w-full rounded-[14px] border-0 bg-white shadow-[0_0_0_1px_rgba(26,24,22,.1)] lg:block" />
-          </div>
-        </section>
-      ) : null}
       {!plantilla && prospecto && (
         <section aria-label="Crear su web desde la muestra" data-crear-desde-muestra className="mt-8 rounded-[20px] bg-white p-8 text-center shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
           <p className={`${serif} text-[28px]`}>Su web sale de la muestra que vio.</p>

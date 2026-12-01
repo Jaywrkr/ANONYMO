@@ -19,6 +19,20 @@ export function InformeWeb({ mes, datos, r }: { mes: string; datos: MesVisitas; 
   const dias = new Date(Date.UTC(a, m, 0)).getUTCDate();
   const serie = Array.from({ length: dias }, (_, i) => { const d = `${mes}-${String(i + 1).padStart(2, "0")}`; return { d, n: datos.dias[d]?.visita ?? 0, c: (datos.dias[d]?.whatsapp ?? 0) + (datos.dias[d]?.llamada ?? 0) }; });
   const max = Math.max(1, ...serie.map((x) => x.n));
+  // Sin visitas todavía (sistema/153): en vez de cuatro ceros y un gráfico en blanco, una sola frase que explica.
+  if (!r.visita && !r.whatsapp && !r.llamada) return (
+    <div className="grid gap-4" data-informe-web data-informe-vacio>
+      <div className="grid items-center gap-5 rounded-2xl bg-[#faf8f4] p-5 md:grid-cols-[auto_minmax(0,1fr)] md:p-6">
+        <div aria-hidden className="flex h-16 items-end gap-[3px]">
+          {[3, 5, 4, 7, 6, 9, 8].map((h, i) => <span key={i} className="w-2.5 rounded-t-[2px] bg-tinta/15" style={{ height: `${h * 10}%` }} />)}
+        </div>
+        <div>
+          <p className="text-[17px] font-medium">Todavía no hay visitas en {nombreDelMes(mes)}.</p>
+          <p className="mt-1 max-w-xl text-[14px] text-medio">Se cuentan desde que la web está en vivo, sin cookies ni datos de las personas. Aquí aparecerán las visitas por día, quién escribió por WhatsApp, quién llamó y de dónde llegaron.</p>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <div className="grid gap-4" data-informe-web>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -52,7 +66,6 @@ export function InformeWeb({ mes, datos, r }: { mes: string; datos: MesVisitas; 
           </ul>
         </div>
       )}
-      {!r.visita && <p className="text-[13.5px] text-medio">Todavía no hay visitas este mes. Se cuentan desde que la web está en vivo, sin cookies ni datos de las personas.</p>}
     </div>
   );
 }

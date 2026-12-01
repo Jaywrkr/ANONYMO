@@ -7,6 +7,7 @@ import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { clavePublicaAvisos } from "@/lib/avisos-celular";
 import { estadoWeb, urlWeb } from "@/lib/web-unmake";
+import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { Hoy } from "@/components/estudio/clientes/Hoy";
 import { Cuidar } from "@/components/estudio/clientes/Cuidar";
@@ -38,14 +39,10 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const cuidar = await cuidadoDeHoy(lista.prospectos).catch(() => []);
   return (
     <div className="px-4 pb-40 pt-6 md:px-10 md:pt-7">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[13px] text-suave">Clientes · lo que te toca, en orden</p>
-          <h1 className={`${titulo} mt-1`}>Hoy.</h1>
-        </div>
-        {/* Para recorrer todo como cliente (sistema/146): el paso a paso con un negocio de prueba. */}
-        <Link href="/estudio/clientes/guia" data-probar-guia className="inline-flex min-h-11 items-center bg-white px-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Probar con un negocio de prueba</Link>
-      </div>
+      <EncabezadoClientes donde="Clientes · lo que te toca, en orden" titulo="Hoy.">
+        {/* Para recorrer todo como cliente (sistema/146): el paso a paso con un negocio de prueba. Secundario: un enlace. */}
+        <Link href="/estudio/clientes/guia" data-probar-guia className="inline-flex min-h-11 items-center text-[13px] text-medio underline underline-offset-4 hover:text-tinta">Probar con un negocio de prueba</Link>
+      </EncabezadoClientes>
       <PestanasClientes actual="hoy" nuevos={lista.prospectos.length} />
       {falla && <p role="alert" className="mt-4 bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <div className="mt-6"><Hoy key={paso} inicial={lista.prospectos} tope={TANDA_DIARIA} webs={webs} paso={paso} clavePublica={clavePublicaAvisos()} nombres={nombres} /></div>

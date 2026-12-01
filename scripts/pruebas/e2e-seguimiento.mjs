@@ -146,12 +146,14 @@ try {
   await cel.close();
 
   // 3 · El escritorio lo pone primero.
-  await p.goto(`${B}/estudio/clientes/nuevos`);
-  exigir(/Notaría Vega aceptó la propuesta/.test(await p.locator("section[aria-label='Ahora mismo']").innerText()), "«Ahora mismo» dice quién aceptó la propuesta");
-  if (!(await p.locator("#filtros-iman").count())) await p.click("button[aria-controls=filtros-iman]"); await p.selectOption("select[aria-label='Qué negocios']", "todos");
+  // Desde sistema/153 lo dice el inicio (la Lista de Imán solo muestra quién está mirando ahora).
+  await p.goto(`${B}/estudio`);
   const ahora = p.locator("section[aria-label='Ahora mismo']");
+  exigir(/Notaría Vega aceptó la propuesta/.test(await ahora.innerText()), "«Ahora mismo» dice quién aceptó la propuesta");
   // Desde sistema/144 se cobra en Hoy: «Ahora mismo» lleva ahí, y ahí está el mensaje del 50 % listo.
   exigir((await ahora.locator("a:has-text('Cobrarle')").getAttribute("href")) === "/estudio/clientes/hoy?paso=cobrar", "«Ahora mismo» lleva a cobrarle en Hoy");
+  await p.goto(`${B}/estudio/clientes/nuevos`);
+  if (!(await p.locator("#filtros-iman").count())) await p.click("button[aria-controls=filtros-iman]"); await p.selectOption("select[aria-label='Qué negocios']", "todos");
   const hoyPag = await ctx.newPage();
   await hoyPag.goto(`${B}/estudio/clientes/hoy?paso=cobrar`);
   const cobro = await hoyPag.locator("[data-cobrar]", { hasText: "Vega" }).locator("[data-escribir-pago]").getAttribute("href").catch(() => null);
