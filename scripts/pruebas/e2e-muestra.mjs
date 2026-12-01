@@ -147,6 +147,8 @@ try {
   const suya = Object.values(listaNube.prospectos ?? {}).find((x) => x.nombre === "Barbería Don Bigote");
   exigir(!!suya?.muestra?.bajo && !!suya?.muestra?.toco && suya?.muestra?.portada === "v2", `se anota que pasó de la portada y que jugó con ella, con la portada v2 (${JSON.stringify(suya?.muestra ?? {})})`);
   await m.evaluate(() => scrollTo(0, 0));
+  // La web completa (sistema/151): la barbería trae Turnos en su muestra.
+  exigir(await m.locator("[data-modulo=turnos]").count() === 1, "la muestra de la barbería ya trae Turnos");
   exigir(!(await m.locator("text=Puntaje").count()) && !(await m.locator("text=Sin web").count()), "no muestra nada interno");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la muestra cabe en celular");
   // El saludo de entrada (sistema/87; con la cara de Unmake desde sistema/137): quién la hizo, su nombre, su nota y la IA. Un toque lo salta.
@@ -162,6 +164,12 @@ try {
   await m.locator("[data-abrir-unmake]").click();
   const hojaU = m.locator("[data-hoja-unmake]");
   const tHoja = await hojaU.innerText();
+  // El precio de la web completa y, debajo, sin el módulo (sistema/151).
+  const precios = await hojaU.locator("[data-precios]").innerText().catch(() => "");
+  exigir(/Tu web completa/.test(precios) && /USD 49 al mes/.test(precios) && /Sin Turnos: .*USD 29 al mes/.test(precios), "la hoja da el precio de la web completa (con Turnos) y el de sin Turnos");
+  await hojaU.locator("[data-precios]").scrollIntoViewIfNeeded().catch(() => {});
+  await m.waitForTimeout(700);
+  await m.screenshot({ path: join(capturas, "0c-precios.png") });
   exigir(/Un boceto de la web de Barbería Don Bigote/.test(tHoja) && /Lo hizo Jay Jaramillo, de Unmake/.test(tHoja) && await hojaU.locator("a[href='/jay']").count() === 1, "la hoja dice que es un boceto, quién la hizo y enlaza a su página");
   exigir(/Lista en 7 días · USD 390 \+ IVA/.test(tHoja), "y el plazo y el precio, junto a «Quiero esta web»");
   exigir(/a quién me recomiendas/.test(tHoja) && /Te recomiendo Barbería Don Bigote/.test(tHoja) && /Es un ejemplo/.test(tHoja), "enseña cómo la IA podría recomendarlo, dicho como ejemplo");

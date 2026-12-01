@@ -76,8 +76,14 @@ try {
   await p.selectOption("select[aria-label=Plantilla]", "navaja");
   await espera(vista.locator("[data-plantilla=navaja]"));
   await espera(p.locator("[data-seccion=preguntas]"));
-  // Al cambiar de plantilla se pierde el orden: se vuelve a subir la ubicación y a ocultar el cierre.
-  await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
+  // Al cambiar de plantilla se pierde el orden: se vuelve a subir la ubicación (por encima de las preguntas; desde la 151
+  // la barbería trae Turnos justo antes de la ubicación) y a ocultar el cierre.
+  for (let i = 0; i < 4; i++) {
+    const lis = await p.locator("[data-secciones] li").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-seccion")));
+    if (lis.indexOf("ubicacion") < lis.indexOf("preguntas")) break;
+    await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
+    await p.waitForTimeout(250);
+  }
   await p.click("[data-ocultar=cierre]");
   await p.waitForTimeout(400);
   await p.screenshot({ path: join(capturas, "2-borrador.png") });
@@ -100,11 +106,14 @@ try {
 
   // Los módulos (sistema/150): se activan en «Toda la web», salen en la vista previa antes de «Ubicación», se editan y se publican.
   await p.locator("button:has-text('Toda la web')").click();
-  for (const m of ["turnos", "catalogo", "cotizador"]) await p.click(`[data-modulo-activo=${m}]`);
+  for (const m of ["turnos", "catalogo", "cotizador"]) await p.check(`[data-modulo-activo=${m}]`);
   const marcoM = p.frameLocator("iframe[title='Su web en vivo']");
   exigir(await espera(marcoM.locator("[data-modulo=turnos]")) && await marcoM.locator("[data-modulo=catalogo]").count() === 1 && await marcoM.locator("[data-modulo=cotizador]").count() === 1, "activar Turnos, Catálogo y Cotizador los muestra en la vista previa");
   const idsM = await marcoM.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
-  exigir(idsM.indexOf("turnos") >= 0 && idsM.indexOf("turnos") < idsM.indexOf("ubicacion"), "y van antes de «Ubicación»");
+  exigir(idsM.indexOf("catalogo-pedido") >= 0 && idsM.indexOf("catalogo-pedido") < idsM.indexOf("ubicacion"), "un módulo nuevo va antes de «Ubicación»");
+  // Turnos bloqueados (sistema/151).
+  await p.locator("[data-seccion=turnos] button").first().click();
+  await p.check("[data-bloquear-turnos]");
   await p.locator("[data-seccion=catalogo-pedido] button").first().click();
   await p.getByLabel("Precio del producto 1", { exact: true }).fill("12");
   exigir(/USD 12/.test(await marcoM.locator("[data-modulo=catalogo] li").first().innerText()), "cambiar un precio se ve al instante");
@@ -112,18 +121,42 @@ try {
   await p.getByLabel("Precio de la opción 1 de la pregunta 1", { exact: true }).fill("100");
   await p.click("[data-publicar-cambios]");
   exigir(await espera(p.locator("[role=status]:has-text('Publicado')")), "se publican los módulos");
-  const w2 = await (await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  // Se pone en vivo: los turnos se separan solo en una web en vivo.
+  await p.goto(`${B}/estudio/${proyecto}/web`);
+  await p.locator("button[value=activar]").click();
+  await espera(p.locator("button[value=apagar]"));
+  const CEL = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1" };
+  const w2 = await (await nav.newContext(CEL)).newPage();
   // WhatsApp no se abre: se anota a dónde iría.
-  await w2.context().addCookies(await ctx.cookies());
   await w2.addInitScript(() => { window.open = (u) => { window.__wa = String(u); return null; }; });
   await w2.goto(`${B}/web/${proyecto}`);
   const turnos = w2.locator("[data-modulo=turnos]");
   await espera(turnos);
-  await turnos.locator("[data-dia]").first().click();
+  await turnos.locator("[data-dia]").nth(1).click();
+  const horaTomada = await turnos.locator("[data-hora]").first().getAttribute("data-hora");
   await turnos.locator("[data-hora]").first().click();
   await turnos.locator("button[data-mensaje]").click();
+  await w2.waitForFunction(() => !!window.__wa, null, { timeout: 10000 }).catch(() => {});
   const wa1 = decodeURIComponent(await w2.evaluate(() => window.__wa ?? ""));
   exigir(/^https:\/\/wa\.me\/\d+\?text=/.test(await w2.evaluate(() => window.__wa ?? "")) && /quiero un turno: .+ a las \d{1,2}:\d{2}/.test(wa1), `en su web, pedir un turno abre su WhatsApp con el turno elegido («${wa1.slice(0, 90)}…»)`);
+  // Otra persona ya no ve esa hora; el estudio la ve pedida y la libera; vuelve a estar libre.
+  const otra = await (await nav.newContext(CEL)).newPage();
+  await otra.goto(`${B}/web/${proyecto}`);
+  const tOtra = otra.locator("[data-modulo=turnos]");
+  await espera(tOtra.locator("[data-dia]").nth(1));
+  await otra.waitForTimeout(1200);
+  await tOtra.locator("[data-dia]").nth(1).click();
+  exigir(!(await tOtra.locator(`[data-hora="${horaTomada}"]`).count()), `con turnos bloqueados, la hora pedida (${horaTomada}) ya no se le ofrece a nadie más`);
+  await p.goto(`${B}/estudio/${proyecto}/web`);
+  const pedidos = p.locator("[data-turnos-pedidos]");
+  exigir(await espera(pedidos.locator("[data-turno-pedido]")) && (await pedidos.innerText()).includes(horaTomada), "el estudio ve el turno pedido");
+  await pedidos.locator("button:has-text('Liberar')").first().click();
+  exigir(await espera(pedidos.locator("[role=status]:has-text('vuelve a estar libre')")), "y lo libera");
+  await otra.reload();
+  await espera(tOtra.locator("[data-dia]").nth(1)); await otra.waitForTimeout(1200);
+  await tOtra.locator("[data-dia]").nth(1).click();
+  exigir(await tOtra.locator(`[data-hora="${horaTomada}"]`).count() === 1, "liberado, la hora vuelve a ofrecerse");
+  await otra.context().close();
   const cat = w2.locator("[data-modulo=catalogo]");
   const primero = await cat.locator("li[data-producto]").first().getAttribute("data-producto");
   await cat.getByLabel(`Agregar ${primero}`, { exact: true }).click(); await cat.getByLabel(`Agregar ${primero}`, { exact: true }).click();

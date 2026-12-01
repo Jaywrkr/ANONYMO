@@ -31,7 +31,7 @@ export function ejemploIA(c: Pick<ContenidoMuestra, "nombre" | "rubro" | "ciudad
   return { pregunta, respuesta };
 }
 
-export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string }; fotos?: number; fotosMax?: number }) {
+export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string; mes?: { completo: number; sinModulo: number } }; fotos?: number; fotosMax?: number }) {
   const [aviso, setAviso] = useState("");
   const [subiendo, setSubiendo] = useState("");
   const [hoja, setHoja] = useState(false);
@@ -44,6 +44,8 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
   const abrirHoja = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const ia = ejemploIA(c);
+  // El módulo de su muestra (sistema/151), para decirle qué incluye la web completa.
+  const modulo = c.modulos?.turnos ? "Turnos" : c.modulos?.catalogo ? "pedidos por catálogo" : c.modulos?.cotizador ? "el cotizador" : "";
 
   const decir = (t: string, ms = 4000) => { setAviso(t); window.setTimeout(() => setAviso(""), ms); };
 
@@ -236,6 +238,19 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
                 Prueba el asistente
               </button>
             </div>
+
+            {/* La web completa, como la ve (sistema/151): con su módulo; y debajo, la opción sin él. */}
+            {oferta.mes && (
+              <div data-precios className="mt-4 rounded-2xl bg-black/[.04] p-4">
+                <p className="text-[15px] font-medium">Tu web completa, como la ves</p>
+                <p className="mt-0.5 text-[15px]">{oferta.precio} una vez · <b className="font-medium">USD {oferta.mes.completo} al mes</b></p>
+                <p className="mt-1 text-[13px] text-black/55">{modulo ? `Con ${modulo}, ` : "Con "}el asistente con IA y cambios hechos por nosotros.</p>
+                {modulo && <>
+                  <div className="my-3 h-px bg-black/10" />
+                  <p className="text-[13.5px] text-black/70">Sin {modulo}: {oferta.precio} una vez · USD {oferta.mes.sinModulo} al mes. Tú cambias textos, fotos y precios.</p>
+                </>}
+              </div>
+            )}
 
             <button type="button" onClick={quiero} disabled={yendo} className="mt-4 flex min-h-14 w-full flex-col items-center justify-center rounded-full bg-[#25d366] px-5 text-[#062b14] disabled:opacity-60">
               <span className="text-[16px] font-medium">{yendo ? "Abriendo WhatsApp…" : "Quiero esta web"}</span>

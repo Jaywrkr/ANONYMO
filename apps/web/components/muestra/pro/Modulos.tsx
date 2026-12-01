@@ -10,9 +10,9 @@ import { diasConTurnos, dolares, estimarCotizacion, mensajeCotizacion, mensajePe
 const V = { fondo: "var(--m-fondo)", tinta: "var(--m-tinta)", texto: "var(--m-texto)", linea: "var(--m-linea)", acento: "var(--m-acento)", sobreAcento: "var(--m-sobreAcento)", suave: "var(--m-suave)", bloque: "var(--m-bloque)", sobreBloque: "var(--m-sobreBloque)" };
 const marco: CSSProperties = { boxShadow: `inset 0 0 0 1px ${V.linea}` };
 
-function Caja({ id, eyebrow, titulo, children }: { id: string; eyebrow: string; titulo: string; children: ReactNode }) {
+function Caja({ id, eyebrow, titulo, children, bloquea }: { id: string; eyebrow: string; titulo: string; children: ReactNode; bloquea?: boolean }) {
   return (
-    <section id={id} data-modulo={id} className="mx-auto max-w-[1180px] px-5 py-16 md:px-8 md:py-24" style={{ color: V.tinta }}>
+    <section id={id} data-modulo={id} data-bloquea={bloquea ? "" : undefined} className="mx-auto max-w-[1180px] px-5 py-16 md:px-8 md:py-24" style={{ color: V.tinta }}>
       <p className="text-[13px] uppercase tracking-[.16em]" style={{ color: V.acento }}>{eyebrow}</p>
       <h2 className="mt-3 text-[clamp(32px,5vw,56px)] leading-[1] tracking-[-0.02em]">{titulo}</h2>
       <div className="mt-10">{children}</div>
@@ -28,11 +28,15 @@ function Chip({ activo, children, onClick, ...r }: { activo: boolean; children: 
   );
 }
 
-const Enviar = ({ mensaje, listo, children }: { mensaje: string; listo: boolean; children: ReactNode }) => (
-  <button type="button" data-demo data-mensaje={mensaje} disabled={!listo}
+// Con turnos bloqueados, el botón lleva el turno (data-turno): en la web en vivo, EnVivo lo separa antes de abrir WhatsApp.
+const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string } }) => (
+  <button type="button" data-demo data-mensaje={mensaje} data-turno={turno ? JSON.stringify(turno) : undefined} disabled={!listo}
     className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[16px] font-medium transition-opacity disabled:opacity-35 sm:w-auto"
     style={{ background: V.acento, color: V.sobreAcento }}>{children}</button>
 );
+
+// Los precios de ejemplo de la muestra se dicen como tales: nada inventado sobre el negocio.
+const Ejemplo = () => <p data-precios-ejemplo className="-mt-4 mb-8 inline-flex rounded-full px-4 py-1.5 text-[13px]" style={{ ...marco, color: V.texto }}>Precios de ejemplo: los pones tú.</p>;
 
 const Nombre = ({ valor, poner }: { valor: string; poner: (v: string) => void }) => (
   <label className="block max-w-sm">
@@ -42,19 +46,39 @@ const Nombre = ({ valor, poner }: { valor: string; poner: (v: string) => void })
   </label>
 );
 
+/** Con turnos bloqueados (sistema/151), la web en vivo avisa qué horas ya están tomadas (EnVivo las trae). */
+export const EVENTO_OCUPADOS = "unmake:ocupados";
+export const EVENTO_TURNO_FALLO = "unmake:turno-fallo";
+type Ocupados = Record<string, [number, number][]>;
+
 export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const [servicio, setServicio] = useState(0);
   const [dias, setDias] = useState<ReturnType<typeof diasConTurnos>>([]);
+  const [ocupados, setOcupados] = useState<Ocupados>({});
+  const [fallo, setFallo] = useState("");
+  useEffect(() => {
+    const f = (e: Event) => setFallo(String((e as CustomEvent<string>).detail ?? ""));
+    addEventListener(EVENTO_TURNO_FALLO, f);
+    return () => removeEventListener(EVENTO_TURNO_FALLO, f);
+  }, []);
+  useEffect(() => {
+    if (!t.bloquear) return;
+    const w = window as unknown as { __ocupados?: Ocupados };
+    if (w.__ocupados) setOcupados(w.__ocupados);
+    const f = (e: Event) => setOcupados((e as CustomEvent<Ocupados>).detail ?? {});
+    addEventListener(EVENTO_OCUPADOS, f);
+    return () => removeEventListener(EVENTO_OCUPADOS, f);
+  }, [t.bloquear]);
   const [dia, setDia] = useState(0);
   const [hora, setHora] = useState("");
   const [nombre, setNombre] = useState("");
   const s = t.servicios[servicio] ?? t.servicios[0]!;
   // Con la hora de Cuenca del navegador: hoy no ofrece horas que ya pasaron.
-  useEffect(() => { setDias(diasConTurnos(c.horario, t, s.minutos)); setHora(""); }, [c.horario, t, s.minutos]);
+  useEffect(() => { setDias(diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados)); setHora(""); }, [c.horario, t, s.minutos, ocupados]);
   const d = dias[Math.min(dia, Math.max(0, dias.length - 1))];
   const mensaje = d && hora ? mensajeTurno(c.nombre, s.nombre, d.etiqueta, hora, nombre) : "";
   return (
-    <Caja id="turnos" eyebrow="Turnos" titulo="Pide tu turno en un minuto.">
+    <Caja id="turnos" eyebrow="Turnos" titulo="Pide tu turno en un minuto." bloquea={!!t.bloquear}>
       <p className="mb-3 text-[14px]" style={{ color: V.texto }}>1 · Qué necesitas</p>
       <div className="flex flex-wrap gap-2">{t.servicios.map((x, i) => <Chip key={i} activo={i === servicio} onClick={() => setServicio(i)}>{x.nombre}<span className="ml-2 text-[13px] opacity-70">{x.minutos} min</span></Chip>)}</div>
       <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>2 · Qué día</p>
@@ -64,14 +88,15 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
       {d && (
         <>
           <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>3 · A qué hora</p>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">{d.horas.map((h) => <Chip key={h} activo={h === hora} data-hora={h} onClick={() => setHora(h)}>{h}</Chip>)}</div>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">{d.horas.map((h) => <Chip key={h} activo={h === hora} data-hora={h} onClick={() => { setHora(h); setFallo(""); }}>{h}</Chip>)}</div>
         </>
       )}
       <div className="mt-8 grid gap-4 sm:flex sm:items-end">
         <Nombre valor={nombre} poner={setNombre} />
-        <Enviar mensaje={mensaje} listo={!!mensaje}>{hora && d ? `Pedir ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
+        <Enviar mensaje={mensaje} listo={!!mensaje} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre } : undefined}>{hora && d ? `Pedir ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
       </div>
-      <p className="mt-3 text-[13px]" style={{ color: V.texto }}>Te llega la confirmación por WhatsApp.</p>
+      {fallo && <p role="alert" data-turno-fallo className="mt-3 text-[14px] font-medium" style={{ color: V.acento }}>{fallo}</p>}
+      <p className="mt-3 text-[13px]" style={{ color: V.texto }}>{t.bloquear ? "La hora queda separada para ti; te confirmamos por WhatsApp." : "Te llega la confirmación por WhatsApp."}</p>
     </Caja>
   );
 }
@@ -89,6 +114,7 @@ export function Catalogo({ c, k }: { c: ContenidoMuestra; k: ModuloCatalogo }) {
   const cambiar = (i: number, d: number) => setN((x) => ({ ...x, [i]: Math.max(0, Math.min(99, (x[i] ?? 0) + d)) }));
   return (
     <Caja id="catalogo" eyebrow="Pedidos" titulo={k.titulo}>
+      {k.ejemplo && <Ejemplo />}
       <div className="grid gap-10">
         {grupos.map(([g, idx]) => (
           <div key={g}>
@@ -134,6 +160,7 @@ export function Cotizador({ c, k }: { c: ContenidoMuestra; k: ModuloCotizador })
   const r = estimarCotizacion(k, el);
   return (
     <Caja id="cotizador" eyebrow="Cotizador" titulo={k.titulo}>
+      {k.ejemplo && <Ejemplo />}
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
         <div className="grid gap-8">
           {k.preguntas.map((p, i) => (

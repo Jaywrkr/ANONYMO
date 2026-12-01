@@ -2,12 +2,14 @@
 import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { leerTurnos, vigentes } from "@anonymo/pipeline";
 import { existe, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
 import { EditorMiWeb } from "@/components/portal/EditorMiWeb";
 import { ExtrasPlantilla } from "@/components/portal/EditorPlantilla";
+import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { EditorWeb } from "@/components/estudio/EditorWeb";
 import QR from "qrcode";
 
@@ -31,6 +33,8 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   const informe = resumenVisitas(datos, Object.keys(antes.dias).length ? antes : undefined);
   // Pedir reseñas en Google (sistema/141): su enlace directo para dejar una reseña y un código QR para el mostrador.
   const resena = e.plantilla ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(e.plantilla.prospecto)}` : undefined;
+  // Turnos bloqueados (sistema/151): los que pidieron desde su web, para liberarlos.
+  const turnos = e.plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
   const qr = resena ? await QR.toString(resena, { type: "svg", margin: 1, color: { dark: "#1a1816", light: "#ffffff" } }) : undefined;
   return (
     <main className="min-h-dvh bg-[#f6f3ee] px-5 pb-24 pt-8 text-tinta md:px-10">
@@ -54,6 +58,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
             <section aria-label="Editar tu web" data-editor-cliente className="-mx-5 mt-8 overflow-clip bg-[#fbfaf7] shadow-[0_0_0_1px_rgba(26,24,22,.08)] md:mx-0">
               <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} />
             </section>
+            {turnos && <div className="mt-6"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
             <div className="mt-6">
               <ExtrasPlantilla id={id} t={t!} inicial={e.plantilla} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} />
             </div>

@@ -37,7 +37,7 @@ export type PlanMensual = "cuidado" | "autonomo" | "pro";
 export const PLANES: Record<PlanMensual, { nombre: string; precio: number; editaCliente: boolean; asistente: false | "respuestas" | "ia"; cambiosNuestros: number; incluye: string[] }> = {
   cuidado: { nombre: "Cuidado", precio: 19, editaCliente: false, asistente: false, cambiosNuestros: 1, incluye: ["Hosting, dominio, seguridad y copias", "Un cambio pequeño al mes, lo hacemos nosotros", "Informe mensual de visitas y clics a WhatsApp"] },
   autonomo: { nombre: "Autónomo", precio: 29, editaCliente: true, asistente: "respuestas", cambiosNuestros: 1, incluye: ["Todo lo de Cuidado", "Cambias tú mismo textos, fotos, horario y precios, cuando quieras", "Asistente en tu web que responde con tus propias respuestas"] },
-  pro: { nombre: "Pro", precio: 49, editaCliente: true, asistente: "ia", cambiosNuestros: 2, incluye: ["Todo lo de Autónomo", "Asistente con IA, con un tope de mensajes al mes", "Dos cambios al mes hechos por nosotros"] },
+  pro: { nombre: "Pro", precio: 49, editaCliente: true, asistente: "ia", cambiosNuestros: 2, incluye: ["Todo lo de Autónomo", "Un módulo para tu negocio: Turnos, Catálogo con pedido o Cotizador", "Asistente con IA, con un tope de mensajes al mes", "Dos cambios al mes hechos por nosotros"] },
 };
 export const ORDEN_PLANES = Object.keys(PLANES) as PlanMensual[];
 export const esPlan = (x: unknown): x is PlanMensual => typeof x === "string" && x in PLANES;

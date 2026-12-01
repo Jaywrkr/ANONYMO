@@ -7,7 +7,7 @@ import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, type PlantillaMuestra, type Prospecto }
 import { colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
 export type { Tono } from "./paleta.ts";
 import { nombreDe } from "./nombre.ts";
-import type { Modulos } from "./modulos.ts";
+import { modulosDeMuestra, type Modulos } from "./modulos.ts";
 
 /** El id de la muestra: el nombre y una huella del lugar. No hace falta guardarlo: siempre sale igual. */
 export function idMuestra(p: Pick<Prospecto, "id" | "nombre">) {
@@ -243,6 +243,8 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
     horario: real ?? HORARIO_EJEMPLO,
     horarioReal: !!real,
     hoy: real ? horasDe(p.horario![diaCuenca(ahora)]!) : HORARIO_EJEMPLO[0]![1],
+    // La web completa (sistema/151): su muestra ya trae el módulo que más le sirve a su rubro.
+    modulos: modulosDeMuestra(grupoFotos(p.rubro), { servicios, detalles: pares.map(([, d]) => d) }),
   };
 }
 

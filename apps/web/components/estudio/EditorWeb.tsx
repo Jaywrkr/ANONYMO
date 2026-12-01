@@ -287,6 +287,10 @@ function PanelTurnos({ b, cambiar }: Prop) {
   return (
     <div className="grid gap-4">
       <p className="text-[13px] text-medio">Las horas salen de su horario (en «Ubicación y horario»). Hoy no se ofrecen horas que ya pasaron.</p>
+      <label className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
+        <input type="checkbox" data-bloquear-turnos checked={!!t.bloquear} className="mt-1 h-4 w-4" onChange={(e) => { const v = e.target.checked; poner((y) => { if (v) y.bloquear = true; else delete y.bloquear; }); }} />
+        <span><span className="block text-[14px] font-medium">Bloquear los turnos ya pedidos</span><span className="block text-[12px] leading-snug text-medio">Una hora pedida ya no se le ofrece a nadie más. Sin esto, el negocio confirma cada turno por WhatsApp. Los pedidos se ven en «Su web» y se pueden liberar.</span></span>
+      </label>
       {t.servicios.map((s, i) => (
         <div key={i} className={`grid grid-cols-[1fr_88px] gap-2 bg-white p-3 ${linea}`}>
           <input value={s.nombre} maxLength={50} aria-label={`Servicio del turno ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.servicios[i]!.nombre = v; }); }} className={campo} />
@@ -306,7 +310,8 @@ function PanelTurnos({ b, cambiar }: Prop) {
 function PanelCatalogo({ b, cambiar }: Prop) {
   const k = b.c.modulos?.catalogo;
   if (!k) return null;
-  const poner = (f: (x: NonNullable<Modulos["catalogo"]>) => void) => cambiar((x) => { if (x.c.modulos?.catalogo) f(x.c.modulos.catalogo); });
+  // Al tocar un precio, deja de decir «precios de ejemplo».
+  const poner = (f: (x: NonNullable<Modulos["catalogo"]>) => void) => cambiar((x) => { if (x.c.modulos?.catalogo) { f(x.c.modulos.catalogo); delete x.c.modulos.catalogo.ejemplo; } });
   return (
     <div className="grid gap-3">
       <Etiqueta t="Título"><input value={k.titulo} maxLength={50} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del catálogo" /></Etiqueta>
@@ -328,7 +333,7 @@ function PanelCatalogo({ b, cambiar }: Prop) {
 function PanelCotizador({ b, cambiar }: Prop) {
   const k = b.c.modulos?.cotizador;
   if (!k) return null;
-  const poner = (f: (x: NonNullable<Modulos["cotizador"]>) => void) => cambiar((x) => { if (x.c.modulos?.cotizador) f(x.c.modulos.cotizador); });
+  const poner = (f: (x: NonNullable<Modulos["cotizador"]>) => void) => cambiar((x) => { if (x.c.modulos?.cotizador) { f(x.c.modulos.cotizador); delete x.c.modulos.cotizador.ejemplo; } });
   return (
     <div className="grid gap-3">
       <Etiqueta t="Título"><input value={k.titulo} maxLength={50} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del cotizador" /></Etiqueta>

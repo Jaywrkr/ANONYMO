@@ -58,3 +58,33 @@ test("en su web: el estudio activa los módulos; el cliente cambia precios pero 
   e = guardarPlantilla(pedido.id, { modulos: {} }, "jay");
   assert.equal(e.plantilla?.contenido.modulos, undefined);
 });
+
+test("turnos bloqueados: una hora pedida no se ofrece a nadie más, ni las que se cruzan, hasta liberarla", async () => {
+  const { pedirTurno, liberarTurno, leerTurnos, ocupadosDe, vigentes } = await import("../src/index.ts");
+  const t = { servicios: [{ nombre: "Corte", minutos: 30 }, { nombre: "Color", minutos: 90 }], cada: 30, dias: 7, bloquear: true };
+  const ahora = new Date("2026-12-01T15:00:00Z"); // martes 10:00 en Cuenca
+  const id = `turnos-${Date.now()}`;
+  const manana = diasConTurnos(HORARIO, t, 30, ahora)[1]!;
+  await pedirTurno(id, t, HORARIO, { dia: manana.clave, hora: "9:00", servicio: "Color", nombre: "Ana" }, ahora);
+  await assert.rejects(() => pedirTurno(id, t, HORARIO, { dia: manana.clave, hora: "9:00", servicio: "Corte" }, ahora), /ya no está libre/, "la misma hora, no");
+  await assert.rejects(() => pedirTurno(id, t, HORARIO, { dia: manana.clave, hora: "10:00", servicio: "Corte" }, ahora), /ya no está libre/, "un Color de 90 min ocupa hasta las 10:30");
+  await assert.rejects(() => pedirTurno(id, t, HORARIO, { dia: manana.clave, hora: "9:15", servicio: "Corte" }, ahora), /ya no está libre/, "una hora que la web no ofrece, tampoco");
+  await assert.rejects(() => pedirTurno(id, t, HORARIO, { dia: manana.clave, hora: "11:00", servicio: "Masaje" }, ahora), /no está en la lista/);
+  const libres = diasConTurnos(HORARIO, t, 30, ahora, ocupadosDe(await leerTurnos(id), ahora))[1]!.horas;
+  assert.ok(!libres.includes("9:00") && !libres.includes("10:00") && libres.includes("10:30"), "la web ya no ofrece 9:00 ni 10:00");
+  const l = await leerTurnos(id);
+  assert.equal(vigentes(l, ahora)[0]!.nombre, "Ana");
+  await liberarTurno(id, l.pedidos[0]!.id, ahora);
+  assert.equal(vigentes(await leerTurnos(id), ahora).length, 0);
+  await pedirTurno(id, t, HORARIO, { dia: manana.clave, hora: "9:00", servicio: "Corte" }, ahora);
+});
+
+test("la muestra trae el módulo de su rubro: turnos al odontólogo, catálogo a la hamburguesería, cotizador a la carpintería", () => {
+  const muestra = (rubro: string) => contenidoMuestra({ id: `m-${rubro}`, nombre: `Negocio ${rubro}`, rubro, ciudad: "Cuenca", direccion: "Calle 1", estado: "nuevo", agregado: "", actualizado: "" } as Prospecto).modulos;
+  assert.ok(muestra("odontólogo")?.turnos && !muestra("odontólogo")?.catalogo);
+  assert.ok(muestra("barbería")?.turnos);
+  const comida = muestra("hamburguesas");
+  assert.ok(comida?.catalogo?.ejemplo && comida.catalogo.items.every((x) => x.precio > 0), "con precios de ejemplo, que la web dice que son de ejemplo");
+  const taller = muestra("carpintería");
+  assert.ok(taller?.cotizador?.ejemplo && taller.cotizador.preguntas.length === 2);
+});

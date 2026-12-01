@@ -5,6 +5,8 @@ import { agentePorId } from "@anonymo/agentes";
 import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
 import { accionDominio, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
+import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
+import { leerTurnos, vigentes } from "@anonymo/pipeline";
 import { baseUrl } from "@/lib/base";
 import { urlWeb } from "@/lib/web-unmake";
 import { espacio } from "@/lib/espacio";
@@ -37,7 +39,10 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
     !plantilla.contenido.propia && "los servicios (son de ejemplo para su rubro)",
     !plantilla.fotos.some((f) => f.includes("/fotos/")) && "las fotos (son de ejemplo)",
     !plantilla.contenido.telefono && "su WhatsApp (no lo tenemos: los botones no llevan a ningún lado)",
+    (plantilla.contenido.modulos?.catalogo?.ejemplo || plantilla.contenido.modulos?.cotizador?.ejemplo) && "los precios del catálogo o del cotizador (son de ejemplo: cámbialos en el editor o quita el módulo si no tomó el plan Pro)",
   ].filter(Boolean) as string[] : [];
+  // Turnos bloqueados (sistema/151): los pedidos desde su web, con «Liberar».
+  const turnos = plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
   const esteMes = vivo ? resumenVisitas(await leerVisitas(id, mesDe())) : undefined;
   const v = versiones.includes(Number(vCruda)) ? Number(vCruda) : versiones[0];
   const tarea = (p.plan.tareas.find((t) => t.endsWith(".vector")) ?? "4.vector") as TareaId;
@@ -118,6 +123,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
         </section>
       )}
       {e && <ControlCalidad p={p} e={e}/>}
+      {turnos && <div className="mt-6"><TurnosPedidos id={id} inicial={turnos} tu={false} /></div>}
       {plantilla ? (
         <section aria-label="Su web Unmake" data-web-plantilla className="mt-6 grid gap-4">
           <p className="text-[14px] text-medio">Su web es la plantilla «{PLANTILLAS_MUESTRA[plantilla.contenido.plantilla].nombre}» de la muestra que vio, con sus datos. Lo que vio es lo que recibe. <a href={`/web/${id}`} target="_blank" rel="noopener" className="underline underline-offset-2">Abrirla ↗</a></p>
