@@ -3,6 +3,9 @@
 // El editor de su web (sistema/147). A la izquierda, sus secciones (subir, bajar, arrastrar, ocultar) y los campos de la
 // que elegiste; a la derecha, su web en vivo en un marco, que cambia mientras escribes. Todo queda en borrador hasta
 // «Publicar cambios», y «Deshacer» (o ⌘Z) vuelve un paso atrás.
+// Nivel cliente (sistema/148): el mismo editor en su «Mi web», con su enlace del portal. Cambia textos, servicios y precios,
+// horario, WhatsApp, preguntas, fotos y aviso; el orden de las secciones, la plantilla y el color quedan para el estudio.
+// En el celular, «Editar» y «Ver mi web» se turnan la pantalla. Tocar una parte de la web abre lo que se edita de ella.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ContenidoMuestra, PlantillaMuestra, WebPlantilla } from "@anonymo/pipeline";
@@ -12,12 +15,20 @@ import { EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
 type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
 type Seccion = { id: string; oculta: boolean };
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
-const campo = `min-h-10 w-full min-w-0 bg-white px-3 text-[14px] outline-none ${linea} focus:shadow-[inset_0_0_0_1px_var(--color-tinta)]`;
+const campo = `min-h-11 w-full min-w-0 bg-white px-3 text-[16px] md:min-h-10 md:text-[14px] outline-none ${linea} focus:shadow-[inset_0_0_0_1px_var(--color-tinta)]`;
 const chico = `inline-flex min-h-9 items-center gap-1.5 bg-white px-3 text-[13px] ${linea} transition hover:shadow-[inset_0_0_0_1px_rgba(26,24,22,.45)] disabled:opacity-40`;
 const copia = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const inicialDe = (w: WebPlantilla): Borrador => ({ c: copia(w.contenido), fotos: [...w.fotos], aviso: w.aviso ?? "" });
 
-export function EditorWeb({ id, inicial, plantillas }: { id: string; inicial: WebPlantilla; plantillas: { id: PlantillaMuestra; nombre: string; deSuRubro: boolean }[] }) {
+type Nivel = "estudio" | "cliente";
+
+export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, volver, puedeDeshacerInicial = false }: {
+  id: string; inicial: WebPlantilla; plantillas?: { id: PlantillaMuestra; nombre: string; deSuRubro: boolean }[];
+  nivel?: Nivel; t?: string; volver?: { href: string; texto: string }; puedeDeshacerInicial?: boolean;
+}) {
+  const cliente = nivel === "cliente";
+  const [puedeDeshacer, setPuedeDeshacer] = useState(puedeDeshacerInicial);
+  const [panel, setPanel] = useState<"editar" | "ver">("editar");
   const [publicado, setPublicado] = useState<Borrador>(() => inicialDe(inicial));
   const [b, setB] = useState<Borrador>(() => inicialDe(inicial));
   const [atras, setAtras] = useState<Borrador[]>([]);
@@ -49,11 +60,17 @@ export function EditorWeb({ id, inicial, plantillas }: { id: string; inicial: We
       if (e.origin !== location.origin || e.source !== marco.current?.contentWindow) return;
       if (e.data?.tipo === "lista-vacia") mandar();
       if (e.data?.tipo === "lista") setSecciones(e.data.secciones);
+      if (e.data?.tipo === "tocada") {
+        const base = e.data.id.replace(/-\d+$/, "");
+        // El cliente solo abre lo que puede cambiar; el estudio abre cualquier sección (para moverla u ocultarla).
+        if (!cliente || EDITABLE[base]) { setElegida(e.data.id); setPanel("editar"); }
+      }
     };
     addEventListener("message", f);
     return () => removeEventListener("message", f);
-  }, [mandar]);
-  useEffect(() => { marco.current?.contentWindow?.postMessage({ tipo: "senalar", id: elegida }, location.origin); }, [elegida, b.c.plantilla]);
+  }, [mandar, cliente]);
+  // Al volver a ver la web (en el celular estaba escondida), se la lleva otra vez a la parte elegida.
+  useEffect(() => { marco.current?.contentWindow?.postMessage({ tipo: "senalar", id: elegida }, location.origin); }, [elegida, b.c.plantilla, panel]);
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !(e.target as HTMLElement)?.matches?.("input,textarea")) { e.preventDefault(); deshacer(); }
@@ -82,19 +99,23 @@ export function EditorWeb({ id, inicial, plantillas }: { id: string; inicial: We
   }, [b, publicado]);
   const nCambios = Object.keys(cambios).length;
 
-  async function publicar() {
-    if (!nCambios || ocupado) return;
-    setOcupado("Publicando"); setAviso(null);
+  // Publicar (o volver a como estaba): va con el enlace del portal si es el cliente; el estudio entra con su sesión.
+  async function mandarAlServidor(cuerpo: Record<string, unknown>, haciendo: string, hecho: (ultimo?: string) => string) {
+    if (ocupado) return;
+    setOcupado(haciendo); setAviso(null);
     try {
-      const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion: "plantilla", cambios }) });
-      const j = (await r.json().catch(() => ({}))) as { plantilla?: WebPlantilla; ultimo?: string; error?: string };
-      if (!r.ok || !j.plantilla) throw new Error(j.error ?? "No se pudo publicar. Vuelve a intentarlo.");
+      const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...(t ? { t } : {}), ...cuerpo }) });
+      const j = (await r.json().catch(() => ({}))) as { plantilla?: WebPlantilla; ultimo?: string; puedeDeshacer?: boolean; error?: string };
+      if (!r.ok || !j.plantilla) throw new Error(j.error ?? "No se pudo guardar. Vuelve a intentarlo.");
       const nuevo = inicialDe(j.plantilla);
       setPublicado(nuevo); setB(nuevo); setAtras([]);
-      setAviso({ ok: true, texto: `Publicado. ${j.ultimo ?? ""}`.trim() });
+      setPuedeDeshacer(!!j.puedeDeshacer);
+      setAviso({ ok: true, texto: hecho(j.ultimo) });
     } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
     finally { setOcupado(""); }
   }
+  const publicar = () => nCambios ? mandarAlServidor({ accion: "plantilla", cambios }, "Publicando", (u) => `Publicado: ya está en ${cliente ? "tu" : "su"} web. ${u ?? ""}`.trim()) : undefined;
+  const volverAtras = () => mandarAlServidor({ accion: "deshacer" }, "Volviendo a como estaba", () => "Listo: volvió como estaba.");
 
   // Ordenar: parte del orden del borrador más reciente (no de la lista que llegó del marco,
   // que puede ir un paso atrás), así dos clics seguidos no se pisan.
@@ -121,28 +142,53 @@ export function EditorWeb({ id, inicial, plantillas }: { id: string; inicial: We
   const tipo = elegida ? EDITABLE[elegida.replace(/-\d+$/, "")] : undefined;
 
   return (
-    <div className="flex h-[calc(100dvh-16px)] min-h-[560px] flex-col">
+    <div className="flex flex-col md:h-[calc(100dvh-16px)] md:min-h-[560px]">
       {/* Arriba: qué es, cómo va el borrador, deshacer, celular o compu, y un solo botón: publicar. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6">
-        <Link href={`/estudio/${id}/web`} className="text-[13px] text-medio underline underline-offset-4">← Su web</Link>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6 ${cliente ? "sticky top-0 z-10 bg-[#fbfaf7] md:static" : ""}`}>
+        {(!cliente || volver) && <Link href={volver?.href ?? `/estudio/${id}/web`} className="text-[13px] text-medio underline underline-offset-4">← {volver?.texto ?? "Su web"}</Link>}
         <p className="min-w-0 truncate text-[16px] font-medium">{b.c.nombre}</p>
         <p data-estado-borrador className="text-[13px] text-suave">{nCambios ? `Borrador · ${nCambios} ${nCambios === 1 ? "cambio" : "cambios"} sin publicar` : "Todo publicado"}</p>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" onClick={deshacer} disabled={!atras.length || !!ocupado} className={chico} title="⌘Z">Deshacer</button>
-          <div role="group" aria-label="Ver en" className={`flex ${linea}`}>
+          {/* En el celular no caben los dos lados: se turnan. */}
+          <div role="group" aria-label="Qué ver" className={`flex md:hidden ${linea}`}>
+            {(["editar", "ver"] as const).map((a) => (
+              <button key={a} type="button" aria-pressed={panel === a} data-panel-editor={a} onClick={() => setPanel(a)} className={`min-h-11 px-3 text-[13px] ${panel === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "editar" ? "Editar" : cliente ? "Ver mi web" : "Ver su web"}</button>
+            ))}
+          </div>
+          <div role="group" aria-label="Ver en" className={`hidden md:flex ${linea}`}>
             {(["celular", "compu"] as const).map((a) => (
               <button key={a} type="button" aria-pressed={aparato === a} onClick={() => setAparato(a)} className={`min-h-9 px-3 text-[13px] ${aparato === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "celular" ? "Celular" : "Computadora"}</button>
             ))}
           </div>
-          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-9 bg-tinta px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? "Publicando…" : "Publicar cambios"}</button>
+          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-9 bg-tinta px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? `${ocupado}…` : "Publicar cambios"}</button>
         </div>
-        {aviso && <p role="status" className={`w-full text-[13px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>{aviso.texto}</p>}
+        {aviso && (
+          <p role="status" data-aviso-editor className={`flex w-full flex-wrap items-center gap-x-3 text-[13px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>
+            {aviso.texto}
+            {aviso.ok && puedeDeshacer && !nCambios && <button type="button" data-volver-como-estaba onClick={() => void volverAtras()} disabled={!!ocupado} className="min-h-9 font-medium underline underline-offset-4">Volver a como estaba</button>}
+          </p>
+        )}
       </div>
 
       <div className="grid min-h-0 flex-1 md:grid-cols-[340px_minmax(0,1fr)]">
         {/* Izquierda: toda la web, sus secciones y los campos de la elegida. */}
-        <aside className="min-h-0 overflow-y-auto border-b border-borde p-4 md:border-b-0 md:border-r">
-          <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>
+        <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`}>
+          <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>{cliente ? "Aviso arriba de tu web" : "Toda la web: plantilla, color y aviso"}</button>
+          {cliente ? (
+            <>
+              <p className="mb-2 text-[12px] text-suave">Elige qué cambiar, o tócalo en tu web</p>
+              <ul data-secciones className="grid gap-1">
+                {secciones.filter((s) => !s.oculta && EDITABLE[s.id.replace(/-\d+$/, "")]).map((s) => (
+                  <li key={s.id} data-seccion={s.id}>
+                    <button type="button" onClick={() => setElegida(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-11 w-full items-center justify-between px-3 text-left text-[15px] ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : `bg-white ${linea}`}`}>
+                      {nombreSeccion(s.id)}<span aria-hidden className="text-suave">›</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (<>
           <p className="mb-2 text-[12px] text-suave">Secciones · arrastra o usa las flechas para ordenar</p>
           <ul data-secciones className="grid gap-1">
             {secciones.map((s, i) => (
@@ -157,23 +203,24 @@ export function EditorWeb({ id, inicial, plantillas }: { id: string; inicial: We
               </li>
             ))}
           </ul>
+          </>)}
 
           <div className="mt-5 border-t border-borde pt-4">
-            {elegida === null && <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />}
+            {elegida === null && (cliente ? <AvisoWeb b={b} cambiar={cambiar} /> : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
             {elegida && <p className="mb-3 text-[15px] font-medium">{nombreSeccion(elegida)}</p>}
             {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
             {tipo === "servicios" && <Servicios b={b} cambiar={cambiar} />}
             {tipo === "ubicacion" && <Ubicacion b={b} cambiar={cambiar} />}
             {tipo === "preguntas" && <Preguntas b={b} cambiar={cambiar} />}
-            {tipo === "galeria" && <Fotos id={id} b={b} cambiar={cambiar} />}
+            {tipo === "galeria" && <Fotos id={id} t={t} b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
         </aside>
 
         {/* Derecha: su web, en vivo. */}
-        <div className="flex min-h-[520px] items-start justify-center overflow-auto bg-hueso p-4 md:p-6">
-          <div className={`h-full bg-white ${aparato === "celular" ? "w-[390px] max-w-full shadow-[0_0_0_8px_#1a1816]" : `w-full ${linea}`}`}>
-            <iframe ref={marco} src="/web/vista-previa" title="Su web en vivo" className="h-full min-h-[500px] w-full border-0" onLoad={mandar} />
+        <div className={`h-[80dvh] min-h-[520px] items-start justify-center overflow-auto bg-hueso p-3 md:flex md:h-auto md:p-6 ${panel === "editar" ? "hidden" : "flex"}`}>
+          <div className={`h-full bg-white ${aparato === "celular" ? "w-full md:w-[390px] md:max-w-full md:shadow-[0_0_0_8px_#1a1816]" : `w-full ${linea}`}`}>
+            <iframe ref={marco} src="/web/vista-previa" title={cliente ? "Tu web en vivo" : "Su web en vivo"} className="h-full min-h-[500px] w-full border-0" onLoad={mandar} />
           </div>
         </div>
       </div>
@@ -203,6 +250,14 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
         <input value={b.aviso} maxLength={90} placeholder="Cerrado por feriado" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} />
       </Etiqueta>
     </div>
+  );
+}
+
+function AvisoWeb({ b, cambiar }: Prop) {
+  return (
+    <Etiqueta t="Una línea arriba de tu web: «Cerrado por feriado», «Promo de la semana». Vacío para quitarlo.">
+      <input value={b.aviso} maxLength={90} placeholder="Cerrado por feriado" aria-label="Aviso" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} />
+    </Etiqueta>
   );
 }
 
@@ -267,7 +322,7 @@ function Preguntas({ b, cambiar }: Prop) {
   );
 }
 
-function Fotos({ id, b, cambiar }: Prop & { id: string }) {
+function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState("");
   const entrada = useRef<HTMLInputElement>(null);
@@ -276,7 +331,7 @@ function Fotos({ id, b, cambiar }: Prop & { id: string }) {
     if (!f) return;
     setSubiendo(true); setError("");
     try {
-      const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar?foto=1`, { method: "POST", headers: { "content-type": f.type }, body: f });
+      const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar?foto=1${t ? `&t=${encodeURIComponent(t)}` : ""}`, { method: "POST", headers: { "content-type": f.type }, body: f });
       const j = (await r.json().catch(() => ({}))) as { nombre?: string; error?: string };
       if (!r.ok || !j.nombre) throw new Error(j.error ?? "No se pudo subir la foto.");
       const nombre = j.nombre;

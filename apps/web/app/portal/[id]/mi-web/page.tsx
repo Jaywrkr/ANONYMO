@@ -7,7 +7,8 @@ import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
 import { EditorMiWeb } from "@/components/portal/EditorMiWeb";
-import { EditorPlantilla } from "@/components/portal/EditorPlantilla";
+import { ExtrasPlantilla } from "@/components/portal/EditorPlantilla";
+import { EditorWeb } from "@/components/estudio/EditorWeb";
 import QR from "qrcode";
 
 export const dynamic = "force-dynamic";
@@ -33,10 +34,10 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   const qr = resena ? await QR.toString(resena, { type: "svg", margin: 1, color: { dark: "#1a1816", light: "#ffffff" } }) : undefined;
   return (
     <main className="min-h-dvh bg-[#f6f3ee] px-5 pb-24 pt-8 text-tinta md:px-10">
-      <div className="mx-auto max-w-3xl">
+      <div className={`mx-auto ${e.plantilla && plan.editaCliente ? "max-w-[1400px]" : "max-w-3xl"}`}>
         <Link href={`/portal/${id}?t=${encodeURIComponent(t!)}`} className="inline-flex min-h-11 items-center text-[13px] text-medio hover:text-tinta">← {p.pedido.cliente}</Link>
         <h1 className={`${serif} mt-2 text-[clamp(38px,6vw,56px)] leading-none`}>Mi web</h1>
-        <p className="mt-3 text-[15px] text-medio">Plan {plan.nombre}. {plan.editaCliente ? "Cambia lo que quieras: al guardar, se publica al instante. Si te equivocas, deshaces." : "Tu plan incluye cambios hechos por nosotros: escríbenos qué quieres cambiar y lo hacemos."}</p>
+        <p className="mt-3 text-[15px] text-medio">Plan {plan.nombre}. {plan.editaCliente && e.plantilla ? "Cambia lo que quieras y míralo al instante en tu web. Nada sale hasta que toques «Publicar cambios»." : plan.editaCliente ? "Cambia lo que quieras: al guardar, se publica al instante. Si te equivocas, deshaces." : "Tu plan incluye cambios hechos por nosotros: escríbenos qué quieres cambiar y lo hacemos."}</p>
         <p className="mt-3"><a href={e.plantilla ? (e.dominio ? `https://${e.dominio}` : `/web/${id}`) : `/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-web className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Ver mi web ↗</a></p>
         {/* En la web Unmake lo primero es cambiarla; el informe va después (sistema/139). */}
         {!e.plantilla && (
@@ -48,7 +49,15 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         )}
         {/* Su web Unmake (sistema/139): cambia por partes lo que más se mueve; se publica al guardar. */}
         {plan.editaCliente && e.plantilla ? (
-          <EditorPlantilla id={id} t={t!} inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} url={`/web/${id}`} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} />
+          <>
+            {/* El editor con su web en vivo (sistema/148): cambia textos, fotos, precios y horario; publica de una vez. */}
+            <section aria-label="Editar tu web" data-editor-cliente className="-mx-5 mt-8 overflow-clip bg-[#fbfaf7] shadow-[0_0_0_1px_rgba(26,24,22,.08)] md:mx-0">
+              <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} />
+            </section>
+            <div className="mt-6">
+              <ExtrasPlantilla id={id} t={t!} inicial={e.plantilla} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} />
+            </div>
+          </>
         ) : plan.editaCliente ? (
           <EditorMiWeb id={id} t={t!} paginas={paginas} puedeDeshacer={puedeDeshacer} asistente={plan.asistente ? e.asistente : undefined} conIA={plan.asistente === "ia"} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} usoIA={datos.ia ?? 0} topeIA={TOPE_IA_MES} />
         ) : (

@@ -29,4 +29,4 @@ export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "p
 export type MensajeVista =
   | { tipo: "web"; c: unknown; fotos: string[]; creditos: unknown[]; aviso?: string }
   | { tipo: "senalar"; id: string | null };
-export type RespuestaVista = { tipo: "lista"; secciones: { id: string; oculta: boolean }[] } | { tipo: "lista-vacia" };
+export type RespuestaVista = { tipo: "lista"; secciones: { id: string; oculta: boolean }[] } | { tipo: "lista-vacia" } | { tipo: "tocada"; id: string };

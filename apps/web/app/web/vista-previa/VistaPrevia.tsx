@@ -36,10 +36,22 @@ export function VistaPrevia() {
     hijos[0]?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [senal, d]);
 
+  // Tocar una parte de la web la elige en el editor (sistema/148). Los enlaces no se abren dentro de la vista previa.
+  useEffect(() => {
+    const f = (e: MouseEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("a, button, form")) e.preventDefault();
+      const sec = el?.closest<HTMLElement>("[data-sec]")?.dataset.sec;
+      if (sec) parent.postMessage({ tipo: "tocada", id: sec } satisfies RespuestaVista, location.origin);
+    };
+    document.addEventListener("click", f, true);
+    return () => document.removeEventListener("click", f, true);
+  }, []);
+
   if (!d) return <p style={{ padding: 24, fontFamily: "system-ui", color: "#777" }}>Cargando la vista previa…</p>;
   return (
     <>
-      <style>{`[data-senalada] { outline: 3px solid #378ADD; outline-offset: -3px; } [data-demo] { cursor: default; }`}</style>
+      <style>{`[data-senalada] { outline: 3px solid #378ADD; outline-offset: -3px; } [data-demo] { cursor: default; } [data-sec] > * { cursor: pointer; }`}</style>
       {d.aviso && <p data-aviso-web style={{ background: d.c.paleta.bloque, color: d.c.paleta.sobreBloque }} className="px-4 py-2 text-center text-[14px]">{d.aviso}</p>}
       <MuestraVariante c={d.c} fotos={d.fotos} creditos={d.creditos} enVivo />
     </>
