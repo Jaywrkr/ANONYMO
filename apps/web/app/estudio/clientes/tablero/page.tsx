@@ -55,7 +55,7 @@ function Tarjeta({ p, e }: { p: VistaProspecto; e: Etapa }) {
   const texto = e === "nuevo" ? "Escribirle" : e === "escrito" && p.tocaSeguimiento ? "Recordatorio" : p.acepto ? "Cobrar el 50 %" : "WhatsApp";
   return (
     <li className="rounded-2xl bg-white p-3.5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
-      <p className="text-[14.5px] font-medium leading-snug">{p.nombreMuestra}</p>
+      <p className="text-[14.5px] font-medium leading-snug">{p.nombreMuestra}{p.prueba && <span className="ml-1.5 rounded-md bg-[#1a1816] px-1.5 py-0.5 align-middle text-[10px] font-medium text-white">Prueba</span>}</p>
       <p className="mt-0.5 text-[12px] text-suave">{p.rubro} · {p.ciudad}</p>
       <p className="mt-2 text-[13px] leading-snug text-medio">{senal(p, e)}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">

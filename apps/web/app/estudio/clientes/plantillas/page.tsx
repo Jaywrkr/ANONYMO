@@ -18,7 +18,7 @@ const TABLERO: Record<string, string | undefined> = {
 export default async function Plantillas() {
   await exigirEstudio();
   // Cómo le va a cada una (sistema/81). Si la nube no responde, la página se ve igual sin la tabla.
-  const res = await leerProspectos().then((l) => resultadosPlantillas(Object.values(l.prospectos)), () => undefined);
+  const res = await leerProspectos().then((l) => resultadosPlantillas(Object.values(l.prospectos).filter((p) => !p.prueba)), () => undefined);
   const total = res ? VARIANTES.reduce((n, v) => n + res[v].enviadas, 0) : 0;
   const pct = (n: number, de: number) => (de ? `${Math.round((n / de) * 100)} %` : "—");
   return (

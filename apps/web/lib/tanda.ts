@@ -5,13 +5,14 @@ export const diaCuenca = (iso?: string | Date) => (iso ? new Date(iso).toLocaleD
 
 export function armarTanda(lista: VistaProspecto[], tope: number, ahora = new Date()) {
   const hoy = diaCuenca(ahora);
-  const enviadosHoy = lista.filter((p) => diaCuenca(p.contactado) === hoy).length;
+  // Un negocio de prueba (sistema/142) no gasta el tope del día y va primero.
+  const enviadosHoy = lista.filter((p) => !p.prueba && diaCuenca(p.contactado) === hoy).length;
   const quedan = Math.max(0, tope - enviadosHoy);
   // Los que se le pueden escribir, los mejores primero. Solo van a la tanda los que tienen su muestra aprobada (sistema/136).
   const listos = lista
     .filter((p) => p.estado === "nuevo" && p.revisada && p.whatsapp && p.puntaje >= 50)
-    .sort((a, b) => b.puntaje - a.puntaje || (b.resenas ?? 0) - (a.resenas ?? 0));
-  const propuestos = listos.filter((p) => p.aprobada).slice(0, quedan);
+    .sort((a, b) => Number(b.prueba) - Number(a.prueba) || b.puntaje - a.puntaje || (b.resenas ?? 0) - (a.resenas ?? 0));
+  const propuestos = [...listos.filter((p) => p.aprobada && p.prueba), ...listos.filter((p) => p.aprobada && !p.prueba).slice(0, quedan)];
   /** Las muestras que faltan revisar antes de mandarlas, en el mismo orden en que irían. */
   const porAprobar = listos.filter((p) => !p.aprobada);
   // Los recordatorios (sistema/80) van primero y no cuentan para el tope: son chats que ya existen.

@@ -114,6 +114,7 @@ export function Tanda({ inicial, tope, clavePublica }: { inicial: VistaProspecto
             <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-[20px] font-medium ${colorOportunidad(actual.puntaje)}`} aria-label={`Oportunidad ${actual.puntaje} de 100`}><span className="grid place-items-center leading-none">{actual.puntaje}<span className="mt-1 text-[9px] font-normal opacity-75">oportunidad</span></span></div>
             <div className="min-w-0">
               <h2 className="text-[20px] font-medium leading-tight">{actual.nombre}</h2>
+              {actual.prueba && <p className="mt-1 w-fit rounded-md bg-[#1a1816] px-2 py-0.5 text-[11px] font-medium text-white">Prueba: el WhatsApp es tuyo y no cuenta en el tope</p>}
               <p className="text-[13px] text-suave">{actual.rubro} · {actual.ciudad}{actual.estrellas ? ` · ★ ${actual.estrellas} (${actual.resenas})` : ""}</p>
             </div>
           </div>

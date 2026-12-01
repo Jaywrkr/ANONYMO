@@ -8,6 +8,7 @@ import { Espera } from "@/components/estudio/video/Espera";
 import type { VistaLista, VistaProspecto } from "@/lib/clientes";
 import { armarTanda, diaCuenca } from "@/lib/tanda";
 import { AhoraMismo } from "./AhoraMismo";
+import { NegocioPrueba } from "./NegocioPrueba";
 import { AvisosCelular } from "./AvisosCelular";
 
 const ESTADOS: [VistaProspecto["estado"], string][] = [
@@ -184,6 +185,7 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
   }
 
   const reemplazar = (p: VistaProspecto) => setLista((l) => l.map((x) => (x.id === p.id ? p : x)));
+  const [prueba, setPrueba] = useState(false);
 
   // La tanda de hoy (sistema/71): Imán propone a quién escribir hoy, sin pasar del tope diario.
   const { hoy, enviadosHoy, quedan, propuestos, porAprobar } = useMemo(() => armarTanda(lista, tope), [lista, tope]);
@@ -264,10 +266,14 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
           <button type="button" onClick={() => setBuscar(!buscar)} aria-expanded={buscar} aria-controls="buscar-iman" className={botonChico}>
             {buscar ? "Cerrar búsqueda" : "+ Buscar negocios"}
           </button>
+          <button type="button" onClick={() => setPrueba(!prueba)} aria-expanded={prueba} aria-controls="negocio-prueba" className={botonChico}>
+            {prueba ? "Cerrar prueba" : "+ Negocio de prueba"}
+          </button>
           <button type="button" onClick={() => setAjustes(!ajustes)} aria-expanded={ajustes} aria-controls="ajustes-iman" aria-label={ajustes ? "Cerrar ajustes" : "Ajustes"} className={botonChico}>
             {ajustes ? "Cerrar ajustes" : "Ajustes"}
           </button>
         </div>
+        {prueba && <NegocioPrueba alCrear={(l) => { setLista(l); setPrueba(false); }} />}
         {filtros && (
           <div id="filtros-iman" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
             <select value={filtro.estado} onChange={(e) => setFiltro({ ...filtro, estado: e.target.value })} className={selector} aria-label="Qué negocios">
@@ -367,13 +373,13 @@ export function ClientesNuevos({ inicial, hayClave, grupos, ciudades, tope, clav
 
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:gap-2" aria-label="Negocios">
         {!vista.length && <li className="py-10 text-center text-[14px] text-medio">{lista.length ? "Nada con estos filtros." : "Toca «+ Buscar negocios», elige rubros y dile a Imán que busque."}</li>}
-        {vista.map((p) => <Tarjeta key={p.id} p={p} listo={listo} alCambiar={reemplazar} tope={p.estado === "nuevo" && quedan === 0 ? tope : undefined} />)}
+        {vista.map((p) => <Tarjeta key={p.id} p={p} listo={listo} alCambiar={reemplazar} alBorrar={setLista} tope={p.estado === "nuevo" && quedan === 0 ? tope : undefined} />)}
       </ul>
     </div>
   );
 }
 
-function Tarjeta({ p, listo, alCambiar, tope }: { p: VistaProspecto; listo: boolean; alCambiar: (p: VistaProspecto) => void; tope?: number }) {
+function Tarjeta({ p, listo, alCambiar, alBorrar, tope }: { p: VistaProspecto; listo: boolean; alCambiar: (p: VistaProspecto) => void; alBorrar?: (l: VistaProspecto[]) => void; tope?: number }) {
   const [abierta, setAbierta] = useState(false);
   const [guardando, setGuardando] = useState("");
   const [resultado, setResultado] = useState<{ ok: boolean; texto: string } | null>(null);
@@ -465,6 +471,7 @@ function Tarjeta({ p, listo, alCambiar, tope }: { p: VistaProspecto; listo: bool
                 {p.fotos > 0 && !p.fotosEstudio && <span className="rounded-md bg-[#e8e5ff] px-2 py-0.5 text-[11px] text-[#3b2bb5]">Subió {p.fotos === 1 ? "1 foto" : `${p.fotos} fotos`}</span>}
                 {p.fotosEstudio && <span className="rounded-md bg-hueso px-2 py-0.5 text-[11px] text-medio">Muestra con fotos</span>}
                 {p.proboAsistente && <span className="rounded-md bg-[#e8e5ff] px-2 py-0.5 text-[11px] text-[#3b2bb5]">Probó el asistente</span>}
+                {p.prueba && <span data-prueba className="rounded-md bg-[#1a1816] px-2 py-0.5 text-[11px] font-medium text-white">Prueba</span>}
                 {p.estado === "nuevo" && (p.aprobada
                   ? <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11px] text-[#17714a]">Muestra aprobada</span>
                   : <Link href="/estudio/clientes/muestras" className="rounded-md bg-[#fff1d6] px-2 py-0.5 text-[11px] text-[#8a5a00]">Muestra por revisar</Link>)}
@@ -518,6 +525,14 @@ function Tarjeta({ p, listo, alCambiar, tope }: { p: VistaProspecto; listo: bool
             {p.ficha && <Link href={p.ficha} className={botonChico}>Ficha del cliente</Link>}
             <button type="button" onClick={copiar} disabled={ocupado} className={botonChico}>{copiado ? "Copiado ✓" : "Copiar mensaje"}</button>
             {p.web && <a href={p.web} target="_blank" rel="noreferrer" className={botonChico}>Su web</a>}
+            {p.prueba && alBorrar && <button type="button" disabled={ocupado} onClick={async () => {
+              setGuardando("Borrando la prueba"); setResultado(null);
+              const r = await fetch("/estudio/clientes/prueba", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: p.id }) }).catch(() => undefined);
+              const j = (await r?.json().catch(() => ({}))) as { prospectos?: VistaProspecto[]; error?: string } | undefined;
+              setGuardando("");
+              if (r?.ok && j?.prospectos) alBorrar(j.prospectos);
+              else setResultado({ ok: false, texto: j?.error ?? "No se pudo borrar. Vuelve a intentarlo." });
+            }} className={`${botonChico} text-[#a33a0b]`}>{guardando === "Borrando la prueba" ? "Borrando…" : "Borrar esta prueba"}</button>}
             {p.mapa && <a href={p.mapa} target="_blank" rel="noreferrer" className={botonChico}>Mapa</a>}
           </div>
           {/* La plantilla de su muestra (sistema/79): se cambia aquí y la muestra se ve distinta al instante. */}
