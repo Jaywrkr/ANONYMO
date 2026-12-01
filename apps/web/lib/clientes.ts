@@ -69,6 +69,8 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string) {
     /** Quién revisó su muestra y cuándo (sistema/136): solo las aprobadas entran a la tanda. */
     aprobada: p.aprobada?.cuando,
     aprobadaPor: p.aprobada?.por,
+    /** Negocio de prueba (sistema/142). */
+    prueba: !!p.prueba,
     /** El color de su muestra y de dónde salió (sistema/85): a mano, de su web o de su rubro. */
     color: colorDe(p, tonoDe(p.rubro)).color,
     colorOrigen: colorDe(p, tonoDe(p.rubro)).origen,
@@ -102,7 +104,8 @@ export const vistaLista = (l: ListaProspectos, base: string) => ({
   firma: l.firma,
   numero: l.numero ?? "",
   /** El marcador de la semana y su meta de mensajes (sistema/89). */
-  semana: marcadorSemana(Object.values(l.prospectos), OFERTA.web.precio),
+  // Los negocios de prueba (sistema/142) no cuentan en el marcador.
+  semana: marcadorSemana(Object.values(l.prospectos).filter((p) => !p.prueba), OFERTA.web.precio),
   meta: l.meta ?? META_SEMANA,
   prospectos: Object.values(l.prospectos).map((p) => vistaProspecto(p, l.firma, base)),
   /** Las 16 plantillas por su nombre (sistema/136), para elegir sin importar el pipeline en el navegador. */

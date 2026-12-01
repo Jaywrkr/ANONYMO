@@ -78,6 +78,8 @@ export interface Prospecto {
   fotosEstudio?: boolean;
   /** Cuándo se le mandó el seguimiento (sistema/80): un solo recordatorio a los 3 días sin respuesta. */
   seguimiento?: string;
+  /** Un negocio inventado para probar todo el recorrido (sistema/142): no cuenta en el tope del día, el marcador ni los resultados. */
+  prueba?: boolean;
   /** Quién revisó su muestra y la dio por buena para mandarla (sistema/136). Solo las aprobadas entran a la tanda; si la muestra cambia, vuelve a revisión. */
   aprobada?: { cuando: string; por: string };
   /** Lo que pasó con su propuesta (sistema/80): cuántas veces la abrió y cuándo tocó «Aceptar». */

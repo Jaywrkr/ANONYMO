@@ -128,3 +128,20 @@ export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
   p.actualizado = new Date().toISOString();
   p.por = por;
 }
+
+/** Un negocio de prueba (sistema/142): con el WhatsApp de Jay o Luna, para recorrer todo como si fuera un cliente. */
+export function negocioDePrueba(d: { nombre: string; rubro: string; telefono: string; ciudad?: string }, por: string, ahora = new Date()): Prospecto {
+  const nombre = d.nombre.replace(/\s+/g, " ").trim().slice(0, 60);
+  const rubro = d.rubro.replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40);
+  const telefono = d.telefono.replace(/[^\d+ ]/g, "").trim().slice(0, 20);
+  if (nombre.length < 3) throw new Error("Ponle un nombre al negocio de prueba.");
+  if (rubro.length < 3) throw new Error("Elige su rubro (por ejemplo: barbería, odontólogo, restaurante).");
+  if (telefono.replace(/\D/g, "").length < 9) throw new Error("Pon tu WhatsApp (el de Jay o Luna): ahí te llega todo lo que haría el cliente.");
+  const iso = ahora.toISOString();
+  return {
+    id: `prueba-${ahora.getTime().toString(36)}`, nombre, rubro, ciudad: (d.ciudad ?? "Cuenca").trim() || "Cuenca", direccion: "Calle de prueba 1-23",
+    resenas: 48, estrellas: 4.8, telefono, estado: "nuevo", agregado: iso, actualizado: iso, por, prueba: true,
+    horario: ["Monday: 9:00 AM – 6:00 PM", "Tuesday: 9:00 AM – 6:00 PM", "Wednesday: 9:00 AM – 6:00 PM", "Thursday: 9:00 AM – 6:00 PM", "Friday: 9:00 AM – 6:00 PM", "Saturday: 9:00 AM – 1:00 PM", "Sunday: Closed"],
+    historial: [{ cuando: iso, que: "Negocio de prueba creado", por }],
+  };
+}

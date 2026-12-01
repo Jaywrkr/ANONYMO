@@ -10,6 +10,7 @@ import { PLANES, type PlanMensual } from "./oferta.ts";
 import { numeroInternacional } from "./prospectos/puntaje.ts";
 import { archivosSitio, rutaSitio, versionesSitio } from "./sitio.ts";
 import type { ContenidoMuestra } from "./prospectos/muestra.ts";
+import { paletaMuestra } from "./prospectos/paleta.ts";
 
 /**
  * La web Unmake (sistema/138): la misma plantilla de la muestra que el cliente vio, con sus datos.
@@ -22,10 +23,12 @@ export interface WebPlantilla {
   /** Las fotos, en el orden en que las usa la plantilla. */
   fotos: string[];
   creditos?: { fuente: string; autores: string[]; enlace: string }[];
+  /** Un aviso corto arriba de su web, que pone él mismo: «Cerrado por feriado», «Promo de la semana» (sistema/139). */
+  aviso?: string;
 }
 
 export type QuienMiWeb = "cliente" | "jay" | "luna";
-export interface PasoMiWeb { cuando: string; quien: QuienMiWeb; que: string; antes?: Pick<EstadoMiWeb, "paginas"> }
+export interface PasoMiWeb { cuando: string; quien: QuienMiWeb; que: string; antes?: Pick<EstadoMiWeb, "paginas"> & { plantilla?: WebPlantilla } }
 export interface EstadoMiWeb {
   /** La versión de la web del equipo que está en vivo. */
   base: number;
@@ -35,6 +38,8 @@ export interface EstadoMiWeb {
   plan: PlanMensual;
   paginas: Record<string, CambiosPagina>;
   asistente: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string };
+  /** Su dominio propio, sin «www» (sistema/141): «clinicasol.com». */
+  dominio?: string;
   /** Si es una web Unmake hecha desde su muestra (sistema/138). Sin esto, es una web del equipo en HTML. */
   plantilla?: WebPlantilla;
   historia: PasoMiWeb[];
@@ -59,7 +64,7 @@ function guardar(id: string, e: EstadoMiWeb) {
   return e;
 }
 const paso = (e: EstadoMiWeb, quien: QuienMiWeb, que: string, conAntes = false) =>
-  e.historia.push({ cuando: new Date().toISOString(), quien, que, ...(conAntes ? { antes: { paginas: JSON.parse(JSON.stringify(e.paginas)) } } : {}) });
+  e.historia.push({ cuando: new Date().toISOString(), quien, que, ...(conAntes ? { antes: JSON.parse(JSON.stringify({ paginas: e.paginas, ...(e.plantilla ? { plantilla: e.plantilla } : {}) })) } : {}) });
 
 /** Pone la web en vivo con la versión más nueva del equipo. Solo Jay o Luna: publicar es decisión de ellos. */
 export function activarMiWeb(id: string, quien: "jay" | "luna", plan: PlanMensual = "cuidado"): EstadoMiWeb {
@@ -82,8 +87,19 @@ export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: "jay" | 
   const ahora = new Date().toISOString();
   // Lo que era de ejemplo en la muestra ya no lo es: la web dice lo que el cliente confirme (se cambia en su panel).
   const contenido: ContenidoMuestra = { ...w.contenido };
-  const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: "cuidado", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido } };
+  // La web Unmake es para que el cliente la cuide él mismo: por eso nace con un plan que le deja editarla (sistema/139).
+  const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: "autonomo", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido } };
   paso(e, quien, `Creó su web desde la muestra (plantilla «${contenido.plantilla}»)`);
+  return guardar(id, e);
+}
+
+/** Anota su dominio propio (sistema/141). El índice que usa el primer filtro lo pone `unirDominio`. */
+export function ponerDominio(id: string, dominio: string | undefined, quien: "jay" | "luna"): EstadoMiWeb {
+  const e = leerMiWeb(id);
+  if (!e) throw new Error("Este proyecto todavía no tiene web.");
+  if ((e.dominio ?? "") === (dominio ?? "")) return e;
+  e.dominio = dominio;
+  paso(e, quien, dominio ? `Su web pasó a su dominio ${dominio}` : "Su web dejó de usar su dominio propio");
   return guardar(id, e);
 }
 
@@ -161,8 +177,75 @@ export function deshacerMiWeb(id: string, quien: QuienMiWeb): EstadoMiWeb {
   if (!e || i < 0) throw new Error("No hay cambios para deshacer.");
   const h = e.historia[i]!;
   e.paginas = h.antes!.paginas;
+  if (h.antes!.plantilla) e.plantilla = h.antes!.plantilla;
   delete h.antes;
   paso(e, quien, `Deshizo: ${h.que.charAt(0).toLowerCase()}${h.que.slice(1)}`);
+  return guardar(id, e);
+}
+
+/** Lo que el cliente cambia de su web Unmake desde su panel (sistema/139). */
+export interface CambiosPlantilla {
+  nombre?: string;
+  bajada?: string;
+  telefono?: string;
+  direccion?: string;
+  horario?: [string, string][];
+  servicios?: { nombre: string; detalle: string }[];
+  /** #RRGGBB, o null para volver a los colores de su plantilla. */
+  color?: string | null;
+  /** Las fotos en orden: las que ya tenía o las que subió (img/mw-…). */
+  fotos?: string[];
+  aviso?: string;
+}
+
+const corto = (x: unknown, max: number, que: string) => {
+  const t = String(x ?? "").replace(/\s+/g, " ").trim();
+  if (t.length > max) throw new Error(`${que}: máximo ${max} letras.`);
+  return t;
+};
+
+/** Guarda lo que cambió el cliente en su web Unmake. Se publica al instante y se puede deshacer. */
+export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMiWeb): EstadoMiWeb {
+  const e = leerMiWeb(id);
+  if (!e?.plantilla) throw new Error("Esta web no está hecha desde su muestra.");
+  if (quien === "cliente" && !PLANES[e.plan].editaCliente) throw new Error(`Tu plan ${PLANES[e.plan].nombre} incluye cambios hechos por nosotros. Escríbenos y lo cambiamos.`);
+  const w = e.plantilla, k = w.contenido;
+  const que: string[] = [];
+  const antes = JSON.stringify(w);
+  paso(e, quien, "", true);
+  if (c.nombre !== undefined) { const n = corto(c.nombre, 60, "El nombre"); if (!n) throw new Error("El nombre no puede quedar vacío."); if (n !== k.nombre) { k.nombre = n; e.negocio = n; que.push("el nombre"); } }
+  if (c.bajada !== undefined) { const b = corto(c.bajada, 160, "La frase principal"); if (b && b !== k.bajada) { k.bajada = b; que.push("la frase principal"); } }
+  if (c.telefono !== undefined) { const t = corto(c.telefono, 20, "El teléfono"); if (t && !/^[+\d][\d\s-]{6,}$/.test(t)) throw new Error("El teléfono solo lleva números (por ejemplo 099 123 4567)."); if (t !== (k.telefono ?? "")) { k.telefono = t || undefined; que.push("el WhatsApp"); } }
+  if (c.direccion !== undefined) { const d = corto(c.direccion, 120, "La dirección"); if (d !== k.direccion) { k.direccion = d; que.push("la dirección"); } }
+  if (c.horario !== undefined) {
+    if (!Array.isArray(c.horario) || c.horario.length > 7) throw new Error("El horario va en hasta 7 filas.");
+    const h = c.horario.map(([d, x]) => [corto(d, 40, "Los días"), corto(x, 40, "Las horas")] as [string, string]).filter(([d, x]) => d && x);
+    if (JSON.stringify(h) !== JSON.stringify(k.horario) || !k.horarioReal) { k.horario = h; k.horarioReal = true; que.push("el horario"); }
+  }
+  if (c.servicios !== undefined) {
+    if (!Array.isArray(c.servicios) || c.servicios.length > 8) throw new Error("Hasta 8 servicios.");
+    const s = c.servicios.map((x) => ({ nombre: corto(x.nombre, 50, "El servicio"), detalle: corto(x.detalle, 140, "El detalle") })).filter((x) => x.nombre);
+    if (!s.length) throw new Error("Deja al menos un servicio.");
+    if (JSON.stringify(s.map((x) => x.nombre)) !== JSON.stringify(k.servicios) || JSON.stringify(s.map((x) => x.detalle)) !== JSON.stringify(k.detalles) || !k.propia) {
+      k.servicios = s.map((x) => x.nombre); k.detalles = s.map((x) => x.detalle); k.propia = true; que.push("los servicios");
+    }
+  }
+  if (c.color !== undefined && (c.color ?? undefined)?.toUpperCase() !== k.color) {
+    k.color = c.color ? c.color.toUpperCase() : undefined;
+    k.paleta = paletaMuestra(k.plantilla, k.tono, k.color);
+    k.colorOrigen = k.color ? "cliente" : "rubro";
+    que.push("el color");
+  }
+  if (c.fotos !== undefined) {
+    if (!Array.isArray(c.fotos) || c.fotos.length > 12) throw new Error("Hasta 12 fotos.");
+    const validas = new Set(w.fotos);
+    const f = c.fotos.filter((x) => validas.has(x) || /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x));
+    if (JSON.stringify(f) !== JSON.stringify(w.fotos)) { w.fotos = f; que.push("las fotos"); }
+  }
+  if (c.aviso !== undefined) { const a = corto(c.aviso, 90, "El aviso"); if (a !== (w.aviso ?? "")) { w.aviso = a || undefined; que.push(a ? "el aviso" : "el aviso (lo quitó)"); } }
+  const h = e.historia.at(-1)!;
+  if (!que.length || JSON.stringify(w) === antes) { e.historia.pop(); throw new Error("No hay nada distinto para guardar."); }
+  h.que = `Cambió ${que.join(", ")}`;
   return guardar(id, e);
 }
 
@@ -185,7 +268,8 @@ export function guardarAsistente(id: string, a: { activo: boolean; preguntas: Pr
   if (!e?.activa) throw new Error("Esta web no está en vivo.");
   if (quien === "cliente" && !PLANES[e.plan].asistente) throw new Error(`El asistente viene en los planes ${PLANES.autonomo.nombre} y ${PLANES.pro.nombre}.`);
   const preguntas = a.preguntas.map((p) => ({ pregunta: String(p.pregunta ?? "").trim().slice(0, 160), respuesta: String(p.respuesta ?? "").trim().slice(0, 600) })).filter((p) => p.pregunta && p.respuesta).slice(0, 30);
-  if (a.activo && !preguntas.length) throw new Error("Escribe al menos una pregunta con su respuesta para encender el asistente.");
+  // En la web Unmake ya sabe sus datos (horario, dirección, servicios): puede encenderse sin respuestas escritas (sistema/140).
+  if (a.activo && !preguntas.length && !e.plantilla) throw new Error("Escribe al menos una pregunta con su respuesta para encender el asistente.");
   const wa = numeroInternacional(a.whatsapp);
   e.asistente = { activo: a.activo, preguntas, ...(wa ? { whatsapp: wa } : {}) };
   paso(e, quien, `${a.activo ? "Asistente encendido" : "Asistente apagado"} con ${preguntas.length} ${preguntas.length === 1 ? "respuesta" : "respuestas"}`);
@@ -198,7 +282,7 @@ export const asistenteVisible = (e: EstadoMiWeb) => e.activa && e.asistente.acti
 /** La misma búsqueda que responderAsistente, en JavaScript simple para la web del cliente (sin librerías). */
 export const CODIGO_RESPONDER = `var VACIAS=new Set("a al algo como con cual cuales cuando de del donde el ella en es esta este hay la las lo los me mi mis o para pero por que quien se si sin su sus te tu tus un una uno y ya yo usted ustedes tienen tiene hacen hace puedo puede quiero".split(" "));
 function palabras(s){return s.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9ñ ]/g," ").split(/\\s+/).filter(function(w){return w.length>1&&!VACIAS.has(w)}).map(function(w){return w.length>4?w.replace(/(es|s)$/,""):w})}
-function responder(P,t){var q=new Set(palabras(t));if(!q.size)return;var mejor,puntos=0;P.forEach(function(p){var w=new Set(palabras(p.pregunta)),c=0;q.forEach(function(x){if(w.has(x))c++});var s=c/Math.max(1,Math.min(q.size,w.size));if(c&&s>puntos){puntos=s;mejor=p}});return puntos>=0.5?mejor:undefined}`;
+function responder(P,t){var q=new Set(palabras(t));if(!q.size)return;var mejor,puntos=0;P.forEach(function(p){var w=new Set(palabras(p.pregunta)),c=0;q.forEach(function(x){if(w.has(x))c++});var s=c/Math.max(1,Math.min(q.size,w.size));if(c&&s>puntos){puntos=s;mejor=p}});return puntos>=0.75?mejor:undefined}`;
 
 /** El asistente que se suma a la web en vivo: un botón abajo a la derecha y un panel accesible. */
 export function scriptAsistente(e: EstadoMiWeb, negocio: string, urlIA?: string) {

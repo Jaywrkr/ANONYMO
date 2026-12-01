@@ -114,3 +114,6 @@ export function resumenIA(c: ContenidoMuestra, url: string) {
   for (const [q, r] of preguntasFrecuentes(c)) l.push("", `## ${q}`, r);
   return l.join("\n") + "\n";
 }
+
+/** La dirección pública de su web: su dominio propio si lo tiene (sistema/141), si no /web/<id>. */
+export const urlWeb = (e: Pick<EstadoMiWeb, "dominio">, id: string, base: string) => (e.dominio ? `https://${e.dominio}` : `${base}/web/${id}`);

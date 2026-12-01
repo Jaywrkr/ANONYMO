@@ -29,3 +29,71 @@ test("«hoy» sale del horario agrupado, el día que sea", () => {
   assert.equal(hoySegun(h, new Date("2026-12-05T17:00:00Z")), "9:00 – 13:00");
   assert.equal(hoySegun(h, new Date("2026-12-06T17:00:00Z")), "Cerrado");
 });
+
+test("el cliente cambia su web por partes, se publica al guardar y se deshace", async () => {
+  const { guardarPlantilla, deshacerMiWeb } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-panel", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: ["https://images.unsplash.com/a", "https://images.unsplash.com/b"] }, "jay");
+  activarMiWeb(id, "jay", "cuidado");
+  assert.throws(() => guardarPlantilla(id, { aviso: "Hola" }, "cliente"), /incluye cambios hechos por nosotros/, "con Cuidado los cambios los hacen ellos");
+  activarMiWeb(id, "jay", "autonomo");
+  let e = guardarPlantilla(id, { aviso: "Cerrado el lunes por feriado", servicios: [{ nombre: "Corte clásico", detalle: "USD 8" }, { nombre: "Barba", detalle: "USD 5" }] }, "cliente");
+  assert.equal(e.plantilla?.aviso, "Cerrado el lunes por feriado");
+  assert.deepEqual(e.plantilla?.contenido.servicios, ["Corte clásico", "Barba"]);
+  assert.equal(e.plantilla?.contenido.propia, true, "los servicios ya no son de ejemplo");
+  assert.match(e.historia.at(-1)!.que, /Cambió los servicios, el aviso|Cambió el aviso|servicios/);
+  e = guardarPlantilla(id, { color: "#1E5BC6", fotos: ["https://images.unsplash.com/b", `/w/${id}/img/mw-0123456789abcdef.webp`, "https://otro.com/x.jpg"] }, "cliente");
+  assert.equal(e.plantilla?.contenido.color, "#1E5BC6");
+  assert.deepEqual(e.plantilla?.fotos, ["https://images.unsplash.com/b", `/w/${id}/img/mw-0123456789abcdef.webp`], "solo sus fotos o las que ya tenía");
+  assert.throws(() => guardarPlantilla(id, { telefono: "llámame" }, "cliente"), /solo lleva números/);
+  assert.throws(() => guardarPlantilla(id, { aviso: "Cerrado el lunes por feriado" }, "cliente"), /nada distinto/);
+  e = deshacerMiWeb(id, "cliente");
+  assert.equal(e.plantilla?.contenido.color, contenidoMuestra(p).color, "deshacer vuelve al color de antes");
+  assert.equal(e.plantilla?.aviso, "Cerrado el lunes por feriado", "y deja lo anterior");
+  e = guardarPlantilla(id, { horario: [["Lunes a sábado", "9:00 – 19:00"]], telefono: "099 999 0000" }, "luna");
+  assert.equal(e.plantilla?.contenido.horarioReal, true);
+  assert.equal(e.historia.at(-1)!.quien, "luna");
+});
+
+test("el asistente de la web Unmake se enciende sin respuestas escritas: ya sabe sus datos", async () => {
+  const { guardarAsistente } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-asistente", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  crearWebDePlantilla(pedido.id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
+  activarMiWeb(pedido.id, "jay", "autonomo");
+  const e = guardarAsistente(pedido.id, { activo: true, preguntas: [] }, "cliente");
+  assert.equal(e.asistente.activo, true);
+});
+
+test("el asistente no contesta con una respuesta que solo comparte una palabra", async () => {
+  const { responderAsistente } = await import("../src/index.ts");
+  const P = [{ pregunta: "¿Aceptan tarjeta?", respuesta: "Sí, todas." }];
+  assert.equal(responderAsistente(P, "aceptan mascotas"), undefined);
+  assert.equal(responderAsistente(P, "aceptan tarjeta de crédito?")?.respuesta, "Sí, todas.");
+});
+
+test("su dominio propio: se limpia, es de una sola web y se puede soltar", async () => {
+  const { limpiarDominio, unirDominio, leerDominios } = await import("../src/index.ts");
+  assert.equal(limpiarDominio("https://www.ClinicaSol.com/inicio"), "clinicasol.com");
+  assert.equal(limpiarDominio("clinica sol"), undefined);
+  assert.equal(limpiarDominio("algo.unmake.studio"), undefined, "nunca un dominio de Unmake");
+  await unirDominio("web-a", "clinicasol.com");
+  await assert.rejects(unirDominio("web-b", "clinicasol.com"), /ya es de otra web/);
+  await unirDominio("web-a", "clinicasol.ec");
+  assert.deepEqual(await leerDominios(), { "clinicasol.ec": "web-a" }, "al cambiar, suelta el anterior");
+  await unirDominio("web-a", null);
+  assert.deepEqual(await leerDominios(), {});
+});
+
+test("negocio de prueba: con el WhatsApp de Jay o Luna, marcado y con lo mínimo para recorrer todo", async () => {
+  const { negocioDePrueba, contenidoMuestra: cm } = await import("../src/index.ts");
+  const x = negocioDePrueba({ nombre: "Barbería Prueba Unmake", rubro: "Barbería", telefono: "099 123 4567" }, "jay");
+  assert.equal(x.prueba, true);
+  assert.match(x.id, /^prueba-/);
+  assert.equal(x.rubro, "barbería");
+  assert.ok(cm(x).horarioReal, "con horario, para probar el «abierto hoy»");
+  assert.throws(() => negocioDePrueba({ nombre: "Ba", rubro: "barbería", telefono: "099 123 4567" }, "jay"), /nombre/);
+  assert.throws(() => negocioDePrueba({ nombre: "Barbería X", rubro: "barbería", telefono: "123" }, "jay"), /WhatsApp/);
+});

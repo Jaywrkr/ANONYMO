@@ -7,6 +7,8 @@ import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
 import { EditorMiWeb } from "@/components/portal/EditorMiWeb";
+import { EditorPlantilla } from "@/components/portal/EditorPlantilla";
+import QR from "qrcode";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mi web — Unmake", robots: { index: false, follow: false } };
@@ -26,25 +28,41 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   const mes = mesDe();
   const [datos, antes] = await Promise.all([leerVisitas(id, mes), leerVisitas(id, mesAnterior(mes))]);
   const informe = resumenVisitas(datos, Object.keys(antes.dias).length ? antes : undefined);
+  // Pedir reseñas en Google (sistema/141): su enlace directo para dejar una reseña y un código QR para el mostrador.
+  const resena = e.plantilla ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(e.plantilla.prospecto)}` : undefined;
+  const qr = resena ? await QR.toString(resena, { type: "svg", margin: 1, color: { dark: "#1a1816", light: "#ffffff" } }) : undefined;
   return (
     <main className="min-h-dvh bg-[#f6f3ee] px-5 pb-24 pt-8 text-tinta md:px-10">
       <div className="mx-auto max-w-3xl">
         <Link href={`/portal/${id}?t=${encodeURIComponent(t!)}`} className="inline-flex min-h-11 items-center text-[13px] text-medio hover:text-tinta">← {p.pedido.cliente}</Link>
         <h1 className={`${serif} mt-2 text-[clamp(38px,6vw,56px)] leading-none`}>Mi web</h1>
         <p className="mt-3 text-[15px] text-medio">Plan {plan.nombre}. {plan.editaCliente ? "Cambia lo que quieras: al guardar, se publica al instante. Si te equivocas, deshaces." : "Tu plan incluye cambios hechos por nosotros: escríbenos qué quieres cambiar y lo hacemos."}</p>
-        <p className="mt-3"><a href={`/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-web className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Ver mi web ↗</a></p>
-        <section aria-label="Tu web este mes" data-informe-cliente className="mt-8 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
+        <p className="mt-3"><a href={e.plantilla ? (e.dominio ? `https://${e.dominio}` : `/web/${id}`) : `/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-web className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Ver mi web ↗</a></p>
+        {/* En la web Unmake lo primero es cambiarla; el informe va después (sistema/139). */}
+        {!e.plantilla && (
+          <section aria-label="Tu web este mes" data-informe-cliente className="mt-8 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
           <h2 className="text-[17px] font-medium">Tu web en {nombreDelMes(mes)}</h2>
           <p className="mb-4 mt-1 text-[13.5px] text-medio">Cuántas personas la vieron y cuántas te escribieron o llamaron desde ella.</p>
           <InformeWeb mes={mes} datos={datos} r={informe} />
         </section>
-        {plan.editaCliente ? (
+        )}
+        {/* Su web Unmake (sistema/139): cambia por partes lo que más se mueve; se publica al guardar. */}
+        {plan.editaCliente && e.plantilla ? (
+          <EditorPlantilla id={id} t={t!} inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} url={`/web/${id}`} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} />
+        ) : plan.editaCliente ? (
           <EditorMiWeb id={id} t={t!} paginas={paginas} puedeDeshacer={puedeDeshacer} asistente={plan.asistente ? e.asistente : undefined} conIA={plan.asistente === "ia"} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} usoIA={datos.ia ?? 0} topeIA={TOPE_IA_MES} />
         ) : (
           <section className="mt-8 rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
             <p className="text-[15px] font-medium">¿Quieres cambiarla tú mismo?</p>
             <p className="mt-1 text-[14px] text-medio">Con el plan {PLANES.autonomo.nombre} (USD {PLANES.autonomo.precio} al mes) cambias textos, fotos, horario y precios cuando quieras, y tu web tiene un asistente que responde las preguntas de tus clientes. Pídeselo a Jay o a Luna.</p>
           </section>
+        )}
+        {e.plantilla && (
+        <section aria-label="Tu web este mes" data-informe-cliente className="mt-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
+          <h2 className="text-[17px] font-medium">Tu web en {nombreDelMes(mes)}</h2>
+          <p className="mb-4 mt-1 text-[13.5px] text-medio">Cuántas personas la vieron y cuántas te escribieron o llamaron desde ella.</p>
+          <InformeWeb mes={mes} datos={datos} r={informe} />
+        </section>
         )}
       </div>
     </main>

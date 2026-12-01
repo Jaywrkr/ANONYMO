@@ -129,7 +129,7 @@ function Tarjeta({ p, nombres, alCambiar, avisar }: { p: VistaProspecto; nombres
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
-          <p className="text-[16px] font-medium leading-snug">{p.nombreMuestra}</p>
+          <p className="text-[16px] font-medium leading-snug">{p.nombreMuestra}{p.prueba && <span className="ml-2 rounded-md bg-[#1a1816] px-2 py-0.5 align-middle text-[11px] font-medium text-white">Prueba</span>}</p>
           <p className="text-[13px] text-suave">{p.rubro} · {p.ciudad}{p.estrellas ? ` · ★ ${p.estrellas} (${p.resenas})` : ""} · {p.puntaje}/100</p>
           {p.aprobada && <p className="mt-1 text-[13px] text-[#17714a]">Aprobada por {quien(p.aprobadaPor)} · {hace(p.aprobada)}</p>}
         </div>

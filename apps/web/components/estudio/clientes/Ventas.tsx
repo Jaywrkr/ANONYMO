@@ -55,7 +55,8 @@ export function Marcador({ lista, tira }: { lista: VistaLista; tira?: boolean })
 
 /** Cuántos negocios hay en cada etapa. Cada número lleva a su columna del tablero. */
 export function Embudo({ lista }: { lista: VistaLista }) {
-  const cuenta = (e: Etapa) => lista.prospectos.filter((p) => p.etapa === e).length;
+  // Los negocios de prueba (sistema/142) no cuentan en el embudo.
+  const cuenta = (e: Etapa) => lista.prospectos.filter((p) => p.etapa === e && !p.prueba).length;
   return (
     <nav aria-label="Negocios por etapa" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
       {ETAPAS.map(([e, nombre]) => (
