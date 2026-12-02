@@ -1,6 +1,6 @@
 // El negocio abrió su muestra o tocó «Quiero esta web» (sistema/72): se anota en su historial y suena el celular de Jay y Luna.
 // Si quien la abre es Jay o Luna con sesión en el estudio, no cuenta.
-import { anotarError, nombreDe, anotarChat, anotarColor, esColorDeMarca, anotarQuiere, anotarVista, buscarPorMuestra, cambiarProspectos, idMuestraValido } from "@anonymo/pipeline";
+import { anotarError, anotarRecorrido, nombreDe, anotarChat, anotarColor, esColorDeMarca, anotarQuiere, anotarVista, buscarPorMuestra, cambiarProspectos, idMuestraValido } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { avisarCelulares } from "@/lib/avisos-celular";
 import { BOT, frenar, nada } from "@/lib/freno";
@@ -31,6 +31,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (conSesion && !p.prueba) return undefined;
       // Probar el asistente se anota en su historial, sin sonar el celular (sistema/87).
       if (accion === "chat") { anotarChat(p); return { avisar: false, nombre: nombreDe(p), telefono: p.telefono, quiere: false }; }
+      // La portada (sistema/149): pasó de ella o jugó con ella. Solo se anota para medir; no suena el celular.
+      if (accion === "bajo" || accion === "toco") { anotarRecorrido(p, accion); return { avisar: false, nombre: nombreDe(p), telefono: p.telefono, quiere: false }; }
       if (accion === "color") { const r = anotarColor(p, color); return { avisar: r.avisar, nombre: nombreDe(p), telefono: p.telefono, quiere: false, color: true }; }
       const r = accion === "quiere" ? anotarQuiere(p) : anotarVista(p);
       return { ...r, nombre: nombreDe(p), telefono: p.telefono, quiere: accion === "quiere" };

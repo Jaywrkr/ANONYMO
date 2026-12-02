@@ -7,6 +7,7 @@ import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista, type VistaProspecto } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { Cara } from "@/components/estudio/piezas";
+import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { Marcador } from "@/components/estudio/clientes/Ventas";
 
@@ -79,13 +80,7 @@ export default async function Pagina() {
   const descartados = lista.prospectos.filter((p) => !p.etapa).length;
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <div className="flex items-center gap-4">
-        <Cara id="iman" tam={56} flota />
-        <div>
-          <p className="text-[13px] text-suave">Ventas · Imán</p>
-          <h1 className={`${titulo}`}>Tablero.</h1>
-        </div>
-      </div>
+      <EncabezadoClientes donde="Clientes · cada negocio en su etapa" titulo="Embudo." />
       <PestanasClientes actual="tablero" nuevos={lista.prospectos.length} porRevisar={armarTanda(lista.prospectos, TANDA_DIARIA).porAprobar.length} />
       {falla && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <div className="mt-6"><Marcador lista={lista} tira /></div>

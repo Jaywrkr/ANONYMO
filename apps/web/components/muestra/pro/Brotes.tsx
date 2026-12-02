@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -17,7 +19,7 @@ const redonda: CSSProperties = { fontFamily: "'Fredoka Variable', 'Nunito Variab
 const cuerpo: CSSProperties = { fontFamily: "'Nunito Variable', 'Helvetica Neue', Arial, sans-serif" };
 
 /** Formitas de colores que flotan. */
-function Forma({ tipo, color, className = "", style }: { tipo: number; color: string; className?: string; style?: CSSProperties }) {
+function Forma({ tipo, color, className = "", style, arrastra }: { tipo: number; color: string; className?: string; style?: CSSProperties; arrastra?: number }) {
   const d = [
     <circle key="c" cx="50" cy="50" r="40" fill={color} />,
     <path key="e" d="M50 6l11 28 30 2-23 19 8 29-26-16-26 16 8-29L9 36l30-2z" fill={color} />,
@@ -25,7 +27,7 @@ function Forma({ tipo, color, className = "", style }: { tipo: number; color: st
     <rect key="r" x="18" y="18" width="64" height="64" rx="18" fill={color} />,
     <path key="t" d="M50 10 L90 85 L10 85 Z" fill={color} strokeLinejoin="round" />,
   ];
-  return <svg aria-hidden viewBox="0 0 100 100" className={`br-flota ${className}`} style={style}>{d[tipo % d.length]}</svg>;
+  return <svg aria-hidden viewBox="0 0 100 100" data-arrastra={arrastra} className={`br-flota ${className}`} style={style}>{d[tipo % d.length]}</svg>;
 }
 
 export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
@@ -38,6 +40,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="br min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("br", "opacity: 0; transform: translateY(40px) scale(.9) rotate(var(--g, -3deg));")}
         .br [data-rev] { transition-timing-function: cubic-bezier(.34,1.56,.64,1); transition-duration: .8s; }
         @keyframes br-flota { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(8deg); } }
@@ -53,7 +56,11 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         .br-tarjeta:hover { transform: rotate(0deg) translateY(-6px) !important; }
         .br img[data-foto] { filter: saturate(1.08) brightness(1.04) contrast(1.02); }
         .br [data-cabecera][data-bajo="1"] > div { box-shadow: 0 10px 30px rgba(30,27,75,.12); }
-        @media (prefers-reduced-motion: reduce) { .br-flota, .br-gira, .br-pal, .br-entra { animation: none; } }
+        /* La portada viva (sistema/149): los stickers se agarran y se mueven con el dedo; una manito lo enseña. */
+        @keyframes br-mano { 0%, 100% { translate: 0 0; opacity: 0; } 15%, 70% { opacity: 1; } 45% { translate: 34px -18px; } }
+        .br-mano { animation: br-mano 2.4s ease-in-out calc(var(--entrada, 0s) + 2.2s) 2 both; }
+        [data-arrastra] { touch-action: none; }
+        @media (prefers-reduced-motion: reduce) { .br-flota, .br-gira, .br-pal, .br-entra, .br-mano { animation: none; } .br-mano { display: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-3 z-30 px-3">
@@ -72,14 +79,15 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: la promesa rebota palabra por palabra en colores; la foto es una tarjeta inclinada con stickers. */}
       <section id="inicio" className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-16 pt-12 md:px-8 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
-        <Forma tipo={1} color={k.acento} className="absolute left-[2%] top-6 h-10 w-10 md:h-14 md:w-14" />
-        <Forma tipo={2} color={k.cielo[0]} className="absolute right-[6%] top-2 h-12 w-16 md:h-16 md:w-24" style={{ animationDelay: "-2s" }} />
+        <Forma tipo={1} color={k.acento} arrastra={0} className="absolute left-[2%] top-6 z-10 h-10 w-10 md:h-14 md:w-14" />
+        <Forma tipo={2} color={k.cielo[0]} arrastra={0} className="absolute right-[6%] top-2 z-10 h-12 w-16 md:h-16 md:w-24" style={{ animationDelay: "-2s" }} />
         <div className="relative">
           <p className="br-entra inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-extrabold" style={{ background: k.suave, animationDelay: tras(0.1) }}>{c.rubro} en {c.ciudad}</p>
           <h1 style={redonda} className="mt-6 text-[clamp(46px,9vw,108px)] leading-[.95] tracking-[-0.02em]">
             {t.promesa.split(" ").map((p, i) => <span key={i} className="br-pal mr-[.22em]" style={{ animationDelay: tras(0.2 + i * 0.09), color: i % 3 === 1 ? k.bloque : undefined }}>{p}</span>)}
           </h1>
           <p className="br-entra mt-6 max-w-[36ch] text-[19px] font-semibold leading-relaxed md:text-[21px]" style={{ color: k.texto, animationDelay: tras(0.9) }}>{c.bajada}</p>
+          <div className="br-entra mt-4" style={{ animationDelay: tras(0.95) }}><Vivo c={c} abierto="#22A75A" className="text-[16px] font-extrabold" style={{ color: k.tinta }} /></div>
           <div className="br-entra mt-8 flex flex-wrap gap-4" style={{ animationDelay: tras(1.05) }}>
             <button type="button" data-demo data-iman className={boton} style={{ background: k.bloque, color: k.sobreBloque, ...sombra(k.tinta) }}>Agendar por WhatsApp</button>
             {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={{ background: "#fff", color: k.tinta, ...sombra(k.tinta), outline: `2px solid ${k.tinta}`, outlineOffset: "-2px" }}>Cómo llegar</a> : null}
@@ -89,8 +97,13 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <div className="br-entra relative aspect-[4/5] overflow-hidden rounded-[36px] border-[10px] border-white" style={{ ["--g" as string]: "3deg", boxShadow: "0 30px 60px rgba(30,27,75,.16)", animationDelay: tras(0.4) } as CSSProperties}>
             <Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} />
           </div>
+          {/* Más stickers para jugar: se arrastran con el dedo y se quedan donde los sueltas. */}
+          <Forma tipo={3} color={k.cielo[1] ?? k.acento} arrastra={12} className="absolute -right-3 top-[18%] z-10 h-14 w-14 md:-right-8 md:h-20 md:w-20" style={{ animationDelay: "-1s" }} />
+          <Forma tipo={4} color={k.bloque} arrastra={-8} className="absolute bottom-[22%] -left-4 z-10 h-12 w-12 md:-left-10 md:h-16 md:w-16" style={{ animationDelay: "-3s" }} />
+          <Forma tipo={0} color={k.acento} arrastra={0} className="absolute bottom-[8%] right-[18%] z-10 h-9 w-9 md:h-12 md:w-12" style={{ animationDelay: "-1.5s" }} />
+          <span aria-hidden className="br-mano pointer-events-none absolute -right-1 top-[30%] z-20 text-[30px] md:-right-6">👆</span>
           {c.estrellas ? (
-            <div className="br-entra absolute -left-4 -top-6 grid h-28 w-28 place-items-center md:-left-10 md:h-36 md:w-36" style={{ animationDelay: tras(0.8) }}>
+            <div data-arrastra="0" className="br-entra absolute -left-4 -top-6 z-10 grid h-28 w-28 place-items-center md:-left-10 md:h-36 md:w-36" style={{ animationDelay: tras(0.8) }}>
               <svg aria-hidden viewBox="0 0 100 100" className="br-gira absolute inset-0"><path d="M50 2l7 11 13-4 2 13 13 3-4 13 11 7-11 7 4 13-13 3-2 13-13-4-7 11-7-11-13 4-2-13-13-3 4-13L2 50l11-7-4-13 13-3 2-13 13 4z" fill={k.acento} /></svg>
               <p style={redonda} className="relative text-center leading-none" ><span className="block text-[30px] md:text-[38px]">{nota(c.estrellas)}</span><span className="text-[11px] font-extrabold md:text-[13px]">en Google</span></p>
             </div>

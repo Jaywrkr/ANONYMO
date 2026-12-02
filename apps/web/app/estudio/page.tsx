@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { yaEsSuWeb } from "@/lib/web-unmake";
 import {pendientes as avisosPendientes} from "@/lib/pendientes";
 import { InicioMovil } from "@/components/estudio/InicioMovil";
 import { AbrirPaleta } from "@/components/estudio/AbrirPaleta";
@@ -58,7 +59,8 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
     const caras = m.trabajando.length ? m.trabajando : p.estado === "esperando" ? Object.keys(p.tareas).filter((t) => t.startsWith(`${p.faseActual}.`)).map((t) => t.split(".")[1]) : p.estado === "plan" ? ["atlas"] : [];
     return { p, m, destino, caras };
   });
-  const de = (f: (m: Momento) => boolean) => filas.filter((x) => f(x.m));
+  // Una web hecha desde su muestra no espera un plan de los agentes (sistema/153): se cuida en Clientes → Hoy.
+  const de = (f: (m: Momento) => boolean) => filas.filter((x) => f(x.m) && !(x.p.estado === "plan" && yaEsSuWeb(x.p)));
   const teToca = de((m) => m.teToca);
   const alOtro = de((m) => m.tono === "otro");
   const trabajando = de((m) => m.tono === "vivo");
@@ -87,7 +89,7 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
   const mesesMios = avisosMoviles.avisos.filter((a) => a.clave.startsWith("mes:"));
   const totalToca = pendientes + mesesMios.length;
   const resumen = resumenDe(totalToca);
-  const moviles = filas.map(({p,m})=>({
+  const moviles = filas.filter((x) => !(x.p.estado === "plan" && yaEsSuWeb(x.p))).map(({p,m})=>({
     id:p.pedido.id,nombre:p.pedido.cliente,fase:`Fase ${m.fase.n} de ${m.fase.de} · ${m.fase.nombre}`,
     estado:p.estado,toca:m.teToca,texto:m.ahora,
     accion:p.controlPendiente&&m.tono==='vivo'?'Ver la revisión':m.accion,href:p.controlPendiente&&m.tono==='vivo'?`/estudio/${p.pedido.id}/calidad`:`/estudio/${p.pedido.id}`,
@@ -99,22 +101,19 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
   try { ventas = vistaLista(await leerProspectos(), await baseUrl()); } catch { /* sin lista, sin aviso */ }
   const prospectos = ventas.prospectos;
   return (<>
+    {/* Inicio en orden de lectura (sistema/153): el saludo dice cuánto te toca, luego quién te espera ahora, luego ventas. */}
+    <header className="flex flex-wrap items-end justify-between gap-4 px-4 pt-6 md:px-10 md:pt-9">
+      <div className="min-w-0">
+        <p className="text-[13px] text-suave">{fechaLarga()}</p>
+        <h1 className={`${titulo} mt-1`}>{saludo(nombreYo)} <span className="text-[#b3ab9f]">{resumen}</span></h1>
+      </div>
+      <AbrirPaleta className="hidden min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--color-borde)] lg:inline-flex">Ir a… <kbd className="font-mono text-[10px] text-suave">Ctrl K</kbd></AbrirPaleta>
+    </header>
     <div className="px-4 pt-5 empty:hidden md:px-10"><AhoraMismo inicial={prospectos} /></div>
-    {/* Ventas primero (sistema/89): lo que toca hoy, el marcador de la semana y el embudo. Lo que da clientes va arriba de los proyectos. */}
-    <div className="px-4 pt-5 empty:hidden md:px-10"><VentasHoy lista={ventas} /></div>
+    <div className="px-4 pt-3 empty:hidden md:px-10"><VentasHoy lista={ventas} /></div>
     {!completa&&<InicioMovil proyectos={moviles} nombre={nombreYo} error={errorNube} avisos={avisosMoviles.avisos} pendientes={avisosMoviles.avisos.length+Math.max(0,avisosMoviles.solicitudes-1)}/>}
     <div className={completa?"":"hidden lg:block"}>
-    <div className="px-5 pb-16 pt-7 md:px-10 md:pt-9">
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <div className="min-w-0">
-          <p className="text-[13px] text-suave">{fechaLarga()}</p>
-          <h1 className={`${titulo} mt-1`}>{saludo(nombreYo)} <span className="text-[#b3ab9f]">{resumen}</span></h1>
-        </div>
-        <div className="flex gap-2">
-          <AbrirPaleta className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--color-borde)]">Ir a… <kbd className="font-mono text-[10px] text-suave">Ctrl K</kbd></AbrirPaleta>
-        </div>
-      </div>
-
+    <div className="px-5 pb-16 pt-2 md:px-10">
       {errorNube && <p role="alert" className="mt-6 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]"><span title={errorNube}>La nube tardó en responder, así que lo que ves puede no estar al día. Recarga en un momento.</span></p>}
 
       {proyectos.length === 0 && solicitudes.length === 0 ? (
@@ -129,7 +128,7 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
           <Link href="/estudio/nuevo" className={`${botonLleno} mt-7`}>Contar el primer pedido</Link>
         </section>
       ) : (
-        <div className="mt-9 grid gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="grid content-start gap-10">
             <Grupo id="te-toca" titulo="Te toca" cuenta={totalToca} ayuda="Lo que espera una decisión tuya. Lo más nuevo arriba.">
               {totalToca === 0 && (

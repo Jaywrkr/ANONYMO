@@ -4,6 +4,7 @@ import { leerProspectos, resumenFicha } from "@anonymo/pipeline";
 import { exigirEstudio, serif, campo, botonLleno, titulo } from "@/lib/estudio";
 import { cartera } from "@/lib/cartera";
 import { Cara } from "@/components/estudio/piezas";
+import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { accionNuevaFicha } from "@/app/estudio/cliente/acciones";
 
@@ -17,13 +18,7 @@ export default async function Pagina() {
   const [{ fichas, fallas }, nuevos] = await Promise.all([cartera(), leerProspectos().then((l) => Object.keys(l.prospectos).length).catch(() => undefined)]);
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <div className="flex items-center gap-4">
-        <Cara id="atlas" tam={56} flota />
-        <div>
-          <p className="text-[13px] text-suave">Cada cliente en un solo lugar · Atlas</p>
-          <h1 className={`${titulo}`}>Clientes.</h1>
-        </div>
-      </div>
+      <EncabezadoClientes donde="Clientes · cada cliente en un solo lugar" titulo="Cartera." />
       <PestanasClientes actual="cartera" cartera={fichas.length} nuevos={nuevos} />
       <p className="mt-5 hidden max-w-2xl text-[15px] text-medio md:block">
         Cada ficha junta lo que hay de un cliente: de dónde vino, sus pedidos y proyectos, sus videos, su marca, su contacto y tus notas. Se arma sola con el nombre del cliente; los prospectos de Imán entran cuando responden.

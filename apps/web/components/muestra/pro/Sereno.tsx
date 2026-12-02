@@ -10,6 +10,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -26,6 +28,7 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="se min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("se", "opacity: 0; transform: translateY(14px);")}
         .se [data-rev] { transition-duration: 2s; }
         [data-mov] .se [data-rev="papel"]:not([data-visto]) { opacity: 1; transform: none; clip-path: inset(0 0 90% 0); }
@@ -36,7 +39,11 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         .se-baja { animation: se-baja 2.4s cubic-bezier(.65,0,.15,1) both; }
         .se img[data-foto] { filter: saturate(.62) contrast(.92) brightness(1.06) sepia(.08); }
         .se [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 92%, transparent); }
-        @media (prefers-reduced-motion: reduce) { .se-aparece, .se-baja { animation: none; } }
+        /* La portada viva (sistema/149): todo entra desenfocado y se pone nítido, como piel sana; una luz suave sigue el dedo sobre la foto. */
+        @keyframes se-enfoca { from { filter: blur(14px); opacity: .2; } to { filter: blur(0); opacity: 1; } }
+        .se-enfoca { animation: se-enfoca 2.2s cubic-bezier(.2,.6,.2,1) calc(var(--entrada, 0s) + .6s) both; }
+        .se-luz { background: radial-gradient(circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), rgba(255,248,236,.38), rgba(255,248,236,0) 45%); mix-blend-mode: soft-light; }
+        @media (prefers-reduced-motion: reduce) { .se-aparece, .se-baja, .se-enfoca { animation: none; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-700">
@@ -50,11 +57,12 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: una foto alta a la izquierda, una columna vertical de texto y mucho aire. */}
       <section id="inicio" className="mx-auto grid max-w-[1280px] items-end gap-10 px-6 pb-24 pt-10 md:grid-cols-[1.1fr_auto_1fr] md:gap-16 md:px-12 md:pb-40 md:pt-16">
-        <div className="se-baja relative aspect-[3/4] overflow-hidden" style={{ animationDelay: tras(0.2) }}><div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
+        <div data-toque className="se-baja relative aspect-[3/4] overflow-hidden" style={{ animationDelay: tras(0.2) }}><div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div><div aria-hidden className="se-luz pointer-events-none absolute inset-0" /></div>
         <p aria-hidden style={fina} className="se-aparece hidden text-[22px] tracking-[.3em] [writing-mode:vertical-rl] md:block" >{c.rubro} · {c.ciudad}</p>
         <div className="se-aparece" style={{ animationDelay: tras(0.8) }}>
-          <h1 style={fina} className="text-[clamp(48px,6.4vw,104px)] leading-[1.02]">{t.promesa}</h1>
+          <h1 style={fina} className="se-enfoca text-[clamp(48px,6.4vw,104px)] leading-[1.02]">{t.promesa}</h1>
           <p className="mt-8 max-w-[34ch] text-[17px] leading-[1.9]" style={{ color: k.texto }}>{c.bajada}</p>
+          <Vivo c={c} abierto={k.acento} className="mt-5 text-[13px] tracking-[.12em]" style={{ color: k.texto }} />
           <button type="button" data-demo data-iman className={`${boton} mt-10`} style={{ boxShadow: `inset 0 0 0 1px ${k.tinta}` }}>Reservar</button>
         </div>
       </section></Sec>

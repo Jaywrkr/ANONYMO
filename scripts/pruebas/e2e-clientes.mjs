@@ -247,30 +247,39 @@ try {
   const c = await cel.newPage();
   c.on("pageerror", (e) => fallas.push(`error en el panel: ${e.message}`));
   await c.goto(`${B}${enlacePanel}`);
-  const editor = c.locator("[data-editor-plantilla]");
+  // El editor con su web en vivo (sistema/148): edita en borrador, ve su web al lado y publica de una vez.
+  const editor = c.locator("[data-editor-cliente]");
   exigir(await editor.waitFor({ timeout: 15000 }).then(() => true, () => false), "el cliente abre su panel sin clave, con su enlace");
-  const parte = (n) => c.locator(`[data-parte='${n}']`);
-  await parte("Aviso").locator("summary").click();
-  await parte("Aviso").getByLabel("Aviso").fill("Cerrado el lunes por feriado");
-  await parte("Aviso").locator("button:has-text('Poner el aviso')").click();
-  exigir(await c.locator("[role=status]:has-text('ya está en tu web')").waitFor({ timeout: 15000 }).then(() => true, () => false), "poner un aviso dice que ya está en su web");
+  exigir(await editor.locator("[data-seccion=servicios]").waitFor({ timeout: 20000 }).then(() => true, () => false), "ve las partes de su web que puede cambiar");
+  exigir(await editor.locator("button[aria-label^='Subir'], [data-ocultar], select[aria-label='Plantilla'], input[type=color]").count() === 0, "pero no mueve secciones ni cambia plantilla ni color: eso es del estudio");
+  const marcoC = c.frameLocator("iframe[title='Tu web en vivo']");
+  await editor.getByLabel("Aviso", { exact: true }).fill("Cerrado el lunes por feriado");
+  await editor.locator("[data-panel-editor=ver]").click();
+  exigir(/Cerrado el lunes por feriado/.test(await marcoC.locator("[data-aviso-web]").innerText({ timeout: 10000 }).catch(() => "")), "en el celular toca «Ver mi web» y ya ve el aviso, sin publicar");
+  // Tocar una parte de su web abre lo que se edita de ella.
+  await marcoC.locator("[data-sec=ubicacion] > *").first().click();
+  exigir(await editor.locator("[data-seccion=ubicacion] button[aria-pressed=true]").waitFor({ timeout: 8000 }).then(() => true, () => false), "toca su ubicación en la web y se abre para editarla");
+  await editor.locator("[data-seccion=servicios] button").click();
+  await editor.getByLabel("Servicio 1", { exact: true }).fill("Limpieza dental");
+  await editor.getByLabel("Detalle del servicio 1").fill("Desde USD 30");
+  await editor.locator("[data-seccion=galeria] button").click();
+  await editor.locator("input[type=file]").setInputFiles("scripts/pruebas/imagen.png");
+  exigir(await editor.locator("img[src*='/img/mw-']").waitFor({ timeout: 20000 }).then(() => true, () => false), "sube una foto suya desde el celular");
+  exigir(/3 cambios sin publicar/.test(await editor.locator("[data-estado-borrador]").innerText()), "y todo queda en borrador hasta publicar");
   const vista = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await vista.goto(`${B}/web/sonrisa-sin-web`);
-  exigir(/Cerrado el lunes por feriado/.test(await vista.locator("[data-aviso-web]").innerText().catch(() => "")), "y el aviso sale arriba de su web");
-  await parte("Servicios y precios").locator("summary").click();
-  await parte("Servicios y precios").getByLabel("Servicio 1", { exact: true }).fill("Limpieza dental");
-  await parte("Servicios y precios").getByLabel("Detalle del servicio 1").fill("Desde USD 30");
-  await parte("Servicios y precios").locator("button:has-text('Guardar servicios')").click();
-  await c.locator("[role=status]:has-text('Cambió los servicios')").waitFor({ timeout: 15000 });
-  await parte("Fotos").locator("summary").click();
-  await c.locator("input[aria-label='Elegir una foto']").setInputFiles("scripts/pruebas/imagen.png");
-  exigir(await c.locator("[role=status]:has-text('Cambió las fotos')").waitFor({ timeout: 20000 }).then(() => true, () => false), "sube una foto suya desde el celular");
+  exigir(!(await vista.locator("[data-aviso-web]").count()), "su web todavía no cambió");
+  await editor.locator("[data-publicar-cambios]").click();
+  exigir(await editor.locator("[data-aviso-editor]:has-text('ya está en tu web')").waitFor({ timeout: 15000 }).then(() => true, () => false), "«Publicar cambios» dice que ya está en su web");
   await vista.reload();
+  exigir(/Cerrado el lunes por feriado/.test(await vista.locator("[data-aviso-web]").innerText().catch(() => "")), "y el aviso sale arriba de su web");
   const fotoSuya = await vista.locator("img[src*='/img/mw-']").first().getAttribute("src").catch(() => null);
   const st = fotoSuya ? await vista.evaluate(async (u) => (await fetch(u)).status, fotoSuya) : 0;
   exigir(/Limpieza dental/.test(await vista.locator("main, body").first().innerText()) && st === 200, `y su web ya muestra su servicio y su foto (${st})`);
-  await c.locator("[role=status] button:has-text('Deshacer')").click();
-  exigir(await c.locator("[role=status]:has-text('volvió como estaba')").waitFor({ timeout: 15000 }).then(() => true, () => false), "«Deshacer» vuelve atrás");
+  await editor.locator("[data-volver-como-estaba]").click();
+  exigir(await editor.locator("[data-aviso-editor]:has-text('volvió como estaba')").waitFor({ timeout: 15000 }).then(() => true, () => false), "«Volver a como estaba» deshace lo publicado");
+  await vista.reload();
+  exigir(!(await vista.locator("[data-aviso-web]").count()), "y su web vuelve a como estaba");
   // Su asistente (sistema/140): lo enciende, le enseña una respuesta y en su web responde con eso y con sus datos.
   const panelA = c.locator("section[aria-label='Asistente de tu web']");
   await panelA.locator("input[type=checkbox]").check();
@@ -295,7 +304,7 @@ try {
   exigir(await c.locator("[data-sin-respuesta]:has-text('llevan a domicilio')").waitFor({ timeout: 15000 }).then(() => true, () => false), "lo que no supo le aparece en su panel para responderlo");
   exigir(await c.evaluate(() => document.documentElement.scrollWidth) <= 392, "el panel cabe en el celular");
   exigir(await c.locator("[data-parte='Pide reseñas en Google'] svg").count() === 1, "su panel le da un código QR para pedir reseñas en Google");
-  await c.locator("[data-parte='Aviso'] summary").scrollIntoViewIfNeeded();
+  await c.evaluate(() => scrollTo(0, 0));
   await c.screenshot({ path: join(capturas, "7-panel-cliente.png"), fullPage: true });
   await vista.context().close();
   await cel.close();
@@ -328,9 +337,9 @@ try {
   await m.waitForSelector("ul[aria-label=Negocios] > li");
   const ancho = await m.evaluate(() => document.documentElement.scrollWidth);
   exigir(ancho <= 392, `en celular no se sale de la pantalla (${ancho}px)`);
-  // Orden en celular (sistema/74): la tanda antes que la lista, buscar plegado, tres botones por tarjeta en una fila.
+  // Orden en celular (sistema/74): la tanda antes que la lista, buscar plegado, tres botones por tarjeta en una fila (el estado va en su propia fila encima, sistema/153).
   exigir(!(await m.locator("section[aria-label='Buscar negocios']").count()) && await m.locator("button:has-text('+ Buscar negocios')").count() === 1, "en celular buscar queda plegado");
-  const filas = await m.locator("ul[aria-label=Negocios] > li").first().evaluate((li) => [...li.querySelectorAll("[data-acciones] > *")].map((x) => Math.round(x.getBoundingClientRect().top)));
+  const filas = await m.locator("ul[aria-label=Negocios] > li").first().evaluate((li) => [...li.querySelectorAll("[data-acciones] > :not(details)")].map((x) => Math.round(x.getBoundingClientRect().top)));
   exigir(filas.length === 3 && new Set(filas).size === 1, `cada tarjeta muestra sus tres botones en una sola fila (${filas.join(",")})`);
   exigir(!(await m.locator("select[aria-label='Tipo de web']").isVisible()) && await m.locator("button:has-text('Filtrar')").isVisible(), "los filtros van en «Filtrar»");
   await m.screenshot({ path: join(capturas, "4-celular.png"), fullPage: true });

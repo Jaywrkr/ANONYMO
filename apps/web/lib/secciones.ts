@@ -17,16 +17,20 @@ export const NOMBRE_SECCION: Record<string, string> = {
   preguntas: "Preguntas",
   ubicacion: "Ubicación y horario",
   cierre: "Cierre",
+  turnos: "Turnos",
+  "catalogo-pedido": "Catálogo con pedido",
+  cotizador: "Cotizador",
 };
 export const nombreSeccion = (id: string) => NOMBRE_SECCION[id] ?? NOMBRE_SECCION[id.replace(/-\d+$/, "")] ?? "Sección";
 
 /** Las secciones que se pueden editar en el panel (las demás se arman solas con lo que sabemos del negocio). */
-export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "preguntas" | "galeria"> = {
+export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "preguntas" | "galeria" | "turnos" | "catalogo" | "cotizador"> = {
   portada: "portada", servicios: "servicios", carta: "servicios", ubicacion: "ubicacion", preguntas: "preguntas", galeria: "galeria",
+  turnos: "turnos", "catalogo-pedido": "catalogo", cotizador: "cotizador",
 };
 
 /** Lo que se manda a la vista previa y lo que ella responde. */
 export type MensajeVista =
   | { tipo: "web"; c: unknown; fotos: string[]; creditos: unknown[]; aviso?: string }
   | { tipo: "senalar"; id: string | null };
-export type RespuestaVista = { tipo: "lista"; secciones: { id: string; oculta: boolean }[] } | { tipo: "lista-vacia" };
+export type RespuestaVista = { tipo: "lista"; secciones: { id: string; oculta: boolean }[] } | { tipo: "lista-vacia" } | { tipo: "tocada"; id: string };

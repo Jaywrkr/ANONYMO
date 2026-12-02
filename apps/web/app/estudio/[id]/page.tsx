@@ -4,11 +4,12 @@ import { PestanaVisible } from "@/components/estudio/PestanaVisible";
 import {urlBoceto} from "@/lib/sitio";
 import Link from "next/link";
 import { SeguimientoMovil } from "@/components/estudio/SeguimientoMovil";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FASES, PEDIDOS, agentePorId } from "@anonymo/agentes";
 import { ESTILOS, esInterno, estadoEntrega, TEXTO_CALIDAD, contratoPorId, dependientes, repartir, esImagen, existe, listarArchivos, leerBitacora, leerEntrega, leerNota, leerProyecto, nombreTarea, type TareaId, calendario, sumar, PRECIOS, plantillaPorId, presupuestoVivo, responsable, nubeActiva, modoDe, versionesSitio } from "@anonymo/pipeline";
 import { Calendario } from "@/components/estudio/Calendario";
 import { PlanAtlas } from "@/components/estudio/PlanAtlas";
+import { yaEsSuWeb } from "@/lib/web-unmake";
 import { EquipoVivo } from "@/components/estudio/EquipoVivo";
 import { Camino } from "@/components/estudio/Camino";
 import { Copiar } from "@/components/estudio/Copiar";
@@ -75,6 +76,9 @@ export default async function ProyectoEstudio({ params, searchParams }: Props) {
   const plantilla = plantillaPorId(p.pedido.plantilla);
   const tramos = calendario(p);
   const preguntasSinResponder = p.plan.preguntas.filter((q) => !(p.pedido.contexto?.respuestas ?? []).some((r) => r.pregunta === q && r.respuesta.trim()));
+  // Una web hecha desde su muestra (sistema/153): lo suyo es «Su web» (estado, editor, panel, dominio). El resumen de los agentes
+  // y su plan no aplican; las pestañas (notas, archivos, marca) siguen a mano con ?ver=.
+  if (yaEsSuWeb(p) && !verCrudo && !vista && !p.papelera) redirect(`/estudio/${id}/web`);
   // Si viene un comentario para repartir, se abre la pestaña del cliente.
   const ver = (vista ? "cliente" : ["entregas", "cliente", "archivos", "marca", "numeros", "ajustes"].includes(verCrudo ?? "") ? verCrudo : "") as Ver;
 
@@ -219,7 +223,7 @@ export default async function ProyectoEstudio({ params, searchParams }: Props) {
           ))}
         </section>
       )}
-      {!p.papelera && p.estado === "plan" && <div className="mt-6"><PlanAtlas p={p} conIA={!!process.env.ANTHROPIC_API_KEY} /></div>}
+      {!p.papelera && p.estado === "plan" && !yaEsSuWeb(p) && <div className="mt-6"><PlanAtlas p={p} conIA={!!process.env.ANTHROPIC_API_KEY} /></div>}
 
       {/* Pestañas */}
       <nav aria-label="Secciones del proyecto" id="pestanas-proyecto" className="sticky top-0 z-10 -mx-5 mt-8 overflow-x-auto [scrollbar-width:none] border-b border-borde bg-carta/95 px-5 backdrop-blur md:-mx-10 md:px-10">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ETAPAS, TANDA_DIARIA, type Etapa } from "@anonymo/pipeline";
 import type { VistaLista } from "@/lib/clientes";
-import { armarTanda } from "@/lib/tanda";
+import { armarTanda, calientes } from "@/lib/tanda";
 import { serif } from "@/lib/estudio";
 
 const dolares = (n: number) => `USD ${n.toLocaleString("es-EC")}`;
@@ -70,35 +70,42 @@ export function Embudo({ lista }: { lista: VistaLista }) {
 }
 
 /** Lo de ventas en el inicio: lo que toca hoy, el marcador y el embudo. Sin negocios en la lista, invita a buscar. */
-export function VentasHoy({ lista }: { lista: VistaLista }) {
+export function VentasHoy({ lista, embudo = false }: { lista: VistaLista; embudo?: boolean }) {
   if (!lista.prospectos.length) return null;
   const t = armarTanda(lista.prospectos, TANDA_DIARIA);
   const porEscribir = t.propuestos.length, recordatorios = t.seguimientos.length;
   // Lo que falta revisar antes de mandar (sistema/136), si todavía queda lugar en la tanda de hoy.
   const revisar = t.quedan > porEscribir ? t.porAprobar.length : 0;
   const hay = porEscribir + recordatorios > 0;
+  // Quien ya quiere su web sale arriba, en «Ahora mismo» (sistema/153). Aquí no se contradice: si no hay a quién
+  // escribir pero sí a quién cobrar, lo pendiente de hoy es cobrar.
+  const porCobrar = hay ? [] : calientes(lista.prospectos).filter((p) => !p.pago);
+  const titular = porCobrar.length
+    ? `Lo pendiente de hoy es cobrar${porCobrar.length > 1 ? ` a ${porCobrar.length} negocios` : ""}.`
+    : hay ? `${porEscribir > 0 ? `${porEscribir} ${porEscribir === 1 ? "negocio" : "negocios"} por escribir` : ""}${porEscribir > 0 && recordatorios > 0 ? " y " : ""}${recordatorios > 0 ? `${recordatorios} ${recordatorios === 1 ? "recordatorio" : "recordatorios"}` : ""}.`
+    : revisar ? `${revisar} ${revisar === 1 ? "muestra" : "muestras"} por revisar.` : t.enviadosHoy ? "La tanda de hoy está hecha." : "Hoy no hay a quién escribir.";
+  const secundario = "inline-flex min-h-11 items-center rounded-full px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]";
   return (
-    <section aria-label="Ventas de hoy" data-ventas-hoy className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section aria-label="Ventas de hoy" data-ventas-hoy className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div className="flex flex-col justify-between gap-4 rounded-[18px] bg-tinta p-5 text-white">
         <div>
           <h2 className="text-[13px] text-white/70">Hoy en ventas</h2>
-          <p className={`${serif} mt-2 text-[30px] leading-[1.05]`}>
-            {hay ? <>{porEscribir > 0 && `${porEscribir} ${porEscribir === 1 ? "negocio" : "negocios"} por escribir`}{porEscribir > 0 && recordatorios > 0 && " y "}{recordatorios > 0 && `${recordatorios} ${recordatorios === 1 ? "recordatorio" : "recordatorios"}`}.</>
-              : revisar ? `${revisar} ${revisar === 1 ? "muestra" : "muestras"} por revisar.` : t.enviadosHoy ? "La tanda de hoy está hecha." : "No hay a quién escribir hoy."}
-          </p>
-          <p className="mt-2 text-[13px] text-white/70">{t.enviadosHoy} de {TANDA_DIARIA} enviados hoy. Los mejores horarios: de 9 a 11 y de 15 a 17.</p>
+          <p className={`${serif} mt-2 text-[28px] leading-[1.08]`}>{titular}</p>
+          <p className="mt-2 text-[13px] text-white/70">{t.enviadosHoy} de {TANDA_DIARIA} mensajes enviados hoy · mejor de 9 a 11 y de 15 a 17.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {hay
-            ? <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Escribir ahora →</Link>
+          {porCobrar.length
+            ? <Link href="/estudio/clientes/hoy?paso=cobrar" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Cobrar →</Link>
+            : hay ? <Link href="/estudio/clientes/hoy?paso=enviar" className="inline-flex min-h-11 items-center rounded-full bg-[#25d366] px-5 text-[14px] font-medium text-black">Escribir ahora →</Link>
             : revisar ? <Link href="/estudio/clientes/muestras" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium text-tinta">Revisar muestras →</Link>
             : <Link href="/estudio/clientes/nuevos" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium text-tinta">Que Imán busque más →</Link>}
-          {hay && revisar > 0 && <Link href="/estudio/clientes/muestras" className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]">{revisar} por revisar</Link>}
-          <Link href="/estudio/clientes/tablero" className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.35)]">Ver el tablero</Link>
+          {hay && revisar > 0 && <Link href="/estudio/clientes/muestras" className={secundario}>{revisar} por revisar</Link>}
+          <Link href="/estudio/clientes/tablero" className={secundario}>Ver el tablero</Link>
         </div>
       </div>
       <Marcador lista={lista} />
-      <div className="min-w-0 lg:col-span-2"><Embudo lista={lista} /></div>
+      {/* El embudo repetía los mismos números del marcador (sistema/153): en el inicio solo si se pide; vive en el tablero. */}
+      {embudo && <div className="min-w-0 lg:col-span-2"><Embudo lista={lista} /></div>}
     </section>
   );
 }

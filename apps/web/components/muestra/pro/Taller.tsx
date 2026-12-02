@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Comparar } from "./Comparar";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
@@ -35,6 +37,7 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   return (
     <div style={{ ...grotesca, background: k.fondo, color: k.tinta }} className="tl min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("tl", "opacity: 0; transform: translateY(24px);")}
         @keyframes tl-traza { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
         @keyframes tl-franja { to { background-position: 56px 0; } }
@@ -45,7 +48,10 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         .tl-tarjeta { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s; }
         .tl-tarjeta:hover { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--m-acento); }
         .tl [data-cabecera][data-bajo="1"] { background: var(--m-fondo); box-shadow: 0 1px 0 var(--m-tinta); }
-        @media (prefers-reduced-motion: reduce) { .tl-traza, .tl-franja { animation: none; } }
+        /* La portada viva (sistema/149): una escuadra sigue el dedo por el plano, y la cuadrícula se enciende donde pasa. */
+        .tl-mira { -webkit-mask-image: radial-gradient(circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), #000 0, transparent 220px); mask-image: radial-gradient(circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), #000 0, transparent 220px); }
+        .tl-eje-x { top: calc(var(--ty, .4) * 100%); } .tl-eje-y { left: calc(var(--tx, .5) * 100%); }
+        @media (prefers-reduced-motion: reduce) { .tl-traza, .tl-franja { animation: none; } .tl-mira, .tl-eje-x, .tl-eje-y { display: none; } }
       `}</style>
 
       <div aria-hidden className="tl-franja h-2" style={{ backgroundImage: franja, backgroundSize: "56px 100%" }} />
@@ -59,7 +65,10 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada sobre cuadrícula de plano, con cotas. */}
-      <section id="inicio" className="relative" style={{ backgroundImage: PLANO, backgroundSize: "32px 32px" }}>
+      <section id="inicio" data-toque className="relative isolate overflow-hidden" style={{ backgroundImage: PLANO, backgroundSize: "32px 32px" }}>
+        <div aria-hidden className="tl-mira pointer-events-none absolute inset-0 -z-10" style={{ backgroundImage: `linear-gradient(${k.acento} 1px, transparent 1px), linear-gradient(90deg, ${k.acento} 1px, transparent 1px)`, backgroundSize: "32px 32px", opacity: 0.55 }} />
+        <div aria-hidden className="tl-eje-x pointer-events-none absolute inset-x-0 -z-10 h-px" style={{ background: `repeating-linear-gradient(90deg, ${k.acento} 0 6px, transparent 6px 10px)`, opacity: 0.7 }} />
+        <div aria-hidden className="tl-eje-y pointer-events-none absolute inset-y-0 -z-10 w-px" style={{ background: `repeating-linear-gradient(180deg, ${k.acento} 0 6px, transparent 6px 10px)`, opacity: 0.7 }} />
         <div className="mx-auto grid max-w-[1360px] gap-12 px-5 pb-20 pt-12 md:px-8 md:pt-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <p className="tl-traza text-[12px] uppercase" style={{ ...mono, color: k.texto, animationDelay: tras(0.05) }}>{c.rubro} / {c.ciudad} / Desde la primera visita</p>
@@ -68,6 +77,7 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             </h1>
             <div className="tl-traza mt-6 max-w-[520px]" style={{ animationDelay: tras(0.6) }}><Cota texto="Presupuesto por escrito" color={k.acento} /></div>
             <p className="tl-traza mt-6 max-w-[44ch] text-[18px] leading-relaxed" style={{ color: k.texto, animationDelay: tras(0.7) }}>{t.intro}</p>
+            <div className="tl-traza mt-4" style={{ animationDelay: tras(0.75) }}><Vivo c={c} abierto={k.acento} className="text-[12px] uppercase" style={{ ...mono, color: k.tinta }} /></div>
             <div className="tl-traza mt-8 flex flex-wrap gap-3" style={{ animationDelay: tras(0.85) }}>
               <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Pedir presupuesto gratis</button>
               {c.telefono ? <span className="inline-flex min-h-14 items-center px-5 text-[15px]" style={{ ...mono, boxShadow: `inset 0 0 0 2px ${k.tinta}` }}>{c.telefono}</span> : null}

@@ -2,6 +2,8 @@
 // Solo existe si Jay o Luna la pusieron en vivo. Sin sesión: es la web pública del negocio.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { frenar } from "@/lib/freno";
+import { leerTurnos, ocupadosDe, pedirTurno } from "@anonymo/pipeline";
 import { anotarSinRespuesta, aplicarCambios, carpeta, editablesDe, esRobot, responderConIA, leerRemotoBytes, nubeActiva, origenDe, paginaEnVivo, registrarVisita, REL_MIWEB, rutaSegura, scriptAsistente, asistenteVisible, TIPOS_SITIO, type EstadoMiWeb } from "@anonymo/pipeline";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +24,14 @@ const no = () => new Response("No encontrado", { status: 404, headers: { "conten
 export async function GET(req: Request, { params }: { params: Promise<{ id: string; ruta?: string[] }> }) {
   const { id, ruta } = await params;
   if (!/^[a-z0-9_-]+$/.test(id)) return no();
+  // Turnos bloqueados (sistema/151): las horas ya tomadas, sin decir quién las pidió.
+  if (ruta?.length === 1 && ruta[0] === "_turnos") {
+    try {
+      const e = await estadoDe(id);
+      if (!e?.activa || !e.plantilla?.contenido.modulos?.turnos?.bloquear) return Response.json({ ocupados: {} }, { headers: { "cache-control": "no-store" } });
+      return Response.json({ ocupados: ocupadosDe(await leerTurnos(id)) }, { headers: { "cache-control": "no-store" } });
+    } catch { return Response.json({ ocupados: {} }, { headers: { "cache-control": "no-store" } }); }
+  }
   // Las rutas relativas de la web necesitan un archivo en la dirección: /w/id → /w/id/index.html.
   // Una web Unmake (sistema/138) vive en /web/<id>: la misma plantilla de su muestra.
   try { const e0 = await estadoDe(id); if (e0?.plantilla && (!ruta?.length || /\.html$/.test(ruta.at(-1)!))) return Response.redirect(new URL(`/web/${id}`, req.url), 308); } catch { /* sigue como web del equipo */ }
@@ -56,10 +66,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id, ruta } = await params;
   const listo = new Response(null, { status: 204 });
   const destino = ruta?.join("/");
-  if (!/^[a-z0-9][a-z0-9_-]{2,80}$/.test(id) || esRobot(req.headers.get("user-agent"))) return destino === "_asistente" ? Response.json({}) : listo;
+  if (!/^[a-z0-9][a-z0-9_-]{2,80}$/.test(id) || esRobot(req.headers.get("user-agent"))) return destino === "_asistente" ? Response.json({}) : destino === "_turno" ? Response.json({ error: "No se pudo separar el turno." }, { status: 403 }) : listo;
   let c: { e?: unknown; p?: unknown; r?: unknown; q?: unknown };
   try { const t = await req.text(); if (t.length > 1000) return listo; c = JSON.parse(t); } catch { return listo; }
   if (destino === "_asistente") return asistente(id, typeof c.q === "string" ? c.q : "");
+  if (destino === "_turno") return turno(id, c as Record<string, unknown>, req);
   if (destino !== "_registro") return listo;
   if (c.e === "sin-respuesta") {
     try { if ((await estadoDe(id))?.activa && typeof c.q === "string") await anotarSinRespuesta(id, c.q); } catch { /* nunca rompe la web */ }
@@ -87,4 +98,24 @@ async function asistente(id: string, q: string) {
   } catch {
     return vacio;
   }
+}
+
+/** Separa un turno (sistema/151): solo en una web en vivo con turnos bloqueados, y una hora que la web ofrece de verdad.
+ *  Con freno: una misma conexión no puede llenar la agenda. */
+async function turno(id: string, c: Record<string, unknown>, req: Request) {
+  const sin = (error: string, status = 400, ocupados?: Record<string, [number, number][]>) => Response.json({ error, ...(ocupados ? { ocupados } : {}) }, { status, headers: { "cache-control": "no-store" } });
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
+  if (frenar(`turno:${ip}`, 4) || frenar(`turno-web:${id}`, 30)) return sin("Muchos pedidos seguidos. Espera un minuto o escríbenos por WhatsApp.", 429);
+  try {
+    const e = await estadoDe(id);
+    const t = e?.plantilla?.contenido.modulos?.turnos;
+    if (!e?.activa || !t?.bloquear) return sin("Los turnos de esta web se confirman por WhatsApp.");
+    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? "") };
+    try {
+      await pedirTurno(id, t, e.plantilla!.contenido.horario, p);
+    } catch (x) {
+      return sin((x as Error).message, 409, ocupadosDe(await leerTurnos(id)));
+    }
+    return Response.json({ ok: true, ocupados: ocupadosDe(await leerTurnos(id)) }, { headers: { "cache-control": "no-store" } });
+  } catch { return sin("No se pudo separar el turno. Inténtalo otra vez.", 503); }
 }

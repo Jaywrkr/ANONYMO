@@ -31,7 +31,7 @@ export function ejemploIA(c: Pick<ContenidoMuestra, "nombre" | "rubro" | "ciudad
   return { pregunta, respuesta };
 }
 
-export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string }; fotos?: number; fotosMax?: number }) {
+export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string; mes?: { completo: number; sinModulo: number } }; fotos?: number; fotosMax?: number }) {
   const [aviso, setAviso] = useState("");
   const [subiendo, setSubiendo] = useState("");
   const [hoja, setHoja] = useState(false);
@@ -44,6 +44,8 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
   const abrirHoja = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const ia = ejemploIA(c);
+  // El módulo de su muestra (sistema/151), para decirle qué incluye la web completa.
+  const modulo = c.modulos?.turnos ? "Turnos" : c.modulos?.catalogo ? "pedidos por catálogo" : c.modulos?.cotizador ? "el cotizador" : "";
 
   const decir = (t: string, ms = 4000) => { setAviso(t); window.setTimeout(() => setAviso(""), ms); };
 
@@ -88,6 +90,37 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
     void marcar(id, {});
   }, [id]);
 
+  // La portada (sistema/149): se anota una vez si pasó de ella (bajó casi una pantalla) y si jugó con ella.
+  // Sirve para saber qué portada engancha más.
+  useEffect(() => {
+    const hecho = { bajo: false, toco: false };
+    const una = (que: "bajo" | "toco") => {
+      if (hecho[que]) return;
+      hecho[que] = true;
+      const clave = `muestra-${que}-${id}`;
+      try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, "1"); } catch { /* se cuenta igual */ }
+      void marcar(id, { accion: que });
+    };
+    const bajar = () => { if (scrollY > innerHeight * 0.9) una("bajo"); };
+    // Agarrar algo (un sticker, el disco, un sello) cuenta al instante; tocar la portada solo si fue un toque, no el
+    // dedo que la desliza para bajar.
+    let inicio: { x: number; y: number; t: number } | null = null;
+    const tocar = (e: PointerEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!el?.closest('[data-sec="portada"]') || el.closest("a, button")) { inicio = null; return; }
+      if (el.closest("[data-arrastra], [data-gira]")) { una("toco"); return; }
+      inicio = { x: e.clientX, y: e.clientY, t: performance.now() };
+    };
+    const soltar = (e: PointerEvent) => {
+      if (inicio && performance.now() - inicio.t < 400 && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < 12) una("toco");
+      inicio = null;
+    };
+    addEventListener("scroll", bajar, { passive: true });
+    addEventListener("pointerdown", tocar, { passive: true });
+    addEventListener("pointerup", soltar, { passive: true });
+    return () => { removeEventListener("scroll", bajar); removeEventListener("pointerdown", tocar); removeEventListener("pointerup", soltar); };
+  }, [id]);
+
   // La primera vez, después del saludo, un globo chico enseña dónde probar su color. Se va solo.
   useEffect(() => {
     const clave = `muestra-globo-${id}`;
@@ -99,8 +132,11 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
   // Los botones de la muestra todavía no llevan a ningún lado: se explica en vez de no hacer nada.
   useEffect(() => {
     const alTocar = (e: Event) => {
-      if (!(e.target as HTMLElement).closest("[data-demo]")) return;
-      decir("En tu web, este botón abrirá tu WhatsApp con el mensaje listo para agendar.", 3500);
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-demo]");
+      if (!b) return;
+      // Un módulo (sistema/150) trae su mensaje: se le enseña tal cual le llegaría a su WhatsApp.
+      if (b.dataset.mensaje) decir(`En tu web, esto te llegaría a tu WhatsApp: «${b.dataset.mensaje.replace(/\n/g, " ")}»`, 6000);
+      else decir("En tu web, este botón abrirá tu WhatsApp con el mensaje listo para agendar.", 3500);
     };
     document.addEventListener("click", alTocar);
     return () => document.removeEventListener("click", alTocar);
@@ -202,6 +238,19 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
                 Prueba el asistente
               </button>
             </div>
+
+            {/* La web completa, como la ve (sistema/151): con su módulo; y debajo, la opción sin él. */}
+            {oferta.mes && (
+              <div data-precios className="mt-4 rounded-2xl bg-black/[.04] p-4">
+                <p className="text-[15px] font-medium">Tu web completa, como la ves</p>
+                <p className="mt-0.5 text-[15px]">{oferta.precio} una vez · <b className="font-medium">USD {oferta.mes.completo} al mes</b></p>
+                <p className="mt-1 text-[13px] text-black/55">{modulo ? `Con ${modulo}, ` : "Con "}el asistente con IA y cambios hechos por nosotros.</p>
+                {modulo && <>
+                  <div className="my-3 h-px bg-black/10" />
+                  <p className="text-[13.5px] text-black/70">Sin {modulo}: {oferta.precio} una vez · USD {oferta.mes.sinModulo} al mes. Tú cambias textos, fotos y precios.</p>
+                </>}
+              </div>
+            )}
 
             <button type="button" onClick={quiero} disabled={yendo} className="mt-4 flex min-h-14 w-full flex-col items-center justify-center rounded-full bg-[#25d366] px-5 text-[#062b14] disabled:opacity-60">
               <span className="text-[16px] font-medium">{yendo ? "Abriendo WhatsApp…" : "Quiero esta web"}</span>

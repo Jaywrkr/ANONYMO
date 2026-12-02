@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -37,6 +39,7 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="rv relative min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <span aria-hidden className="pointer-events-none fixed inset-0 z-[5]" style={{ backgroundImage: GRANO }} />
       <style>{`${estiloBase("rv", "opacity: 0; transform: translateY(40px) rotate(-2deg);")}
         .rv [data-rev] { transition-timing-function: cubic-bezier(.34,1.4,.64,1); }
@@ -48,7 +51,10 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .rv-sale { animation: rv-sale 1.2s cubic-bezier(.34,1.56,.64,1) both; }
         .rv img[data-foto] { filter: sepia(.35) saturate(1.2) contrast(1.05) hue-rotate(-8deg); }
         .rv [data-cabecera][data-bajo="1"] { background: var(--m-fondo); box-shadow: 0 4px 0 var(--m-bloque); }
-        @media (prefers-reduced-motion: reduce) { .rv-gira, .rv-letra, .rv-sale { animation: none; } }
+        /* La portada viva (sistema/149): el sol con la foto es un disco: se gira con el dedo y sigue girando al soltarlo. */
+        @keyframes rv-pista { 0%, 100% { translate: 0 0; opacity: 0; } 20%, 70% { opacity: 1; } 50% { translate: 0 -14px; } }
+        .rv-pista { animation: rv-pista 2.2s ease-in-out calc(var(--entrada, 0s) + 2s) 2 both; }
+        @media (prefers-reduced-motion: reduce) { .rv-gira, .rv-letra, .rv-sale, .rv-pista { animation: none; } .rv-pista { display: none; } }
       `}</style>
 
       {franjas(6)}
@@ -69,16 +75,20 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             {t.promesa.split(" ").map((p, i) => <span key={i} className="rv-letra mr-[.22em]" style={{ animationDelay: `${i * 0.18}s`, color: i % 4 === 2 ? k.bloque : undefined }}>{p}</span>)}
           </h1>
           <p className="mt-6 max-w-[38ch] text-[19px] leading-relaxed" style={{ color: k.texto }}>{c.bajada}</p>
+          <Vivo c={c} abierto={k.bloque} className="mt-4 text-[15px] font-semibold" style={{ color: k.tinta }} />
           <div className="mt-8 flex flex-wrap gap-3">
             <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo }}>Pedir por WhatsApp</button>
             {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={{ boxShadow: `inset 0 0 0 2px ${k.tinta}` }}>Cómo llegar</a> : null}
           </div>
         </div>
         <div className="relative mx-auto aspect-square w-full max-w-[520px]">
-          <Sol colores={rayas} className="rv-gira absolute inset-0" />
-          <div className="rv-sale absolute inset-[16%] overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 8px ${k.fondo}`, animationDelay: tras(0.3) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
+          <div data-gira aria-label="Gíralo con el dedo" className="absolute inset-0">
+            <Sol colores={rayas} className="rv-gira absolute inset-0" />
+            <div className="rv-sale absolute inset-[16%] overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 8px ${k.fondo}`, animationDelay: tras(0.3) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
+          </div>
+          <span aria-hidden className="rv-pista pointer-events-none absolute right-[4%] top-[6%] z-20 text-[30px]">↻</span>
           {c.estrellas ? (
-            <div className="rv-sale absolute -left-2 bottom-6 grid h-28 w-28 place-items-center rounded-full md:h-32 md:w-32" style={{ background: k.tinta, color: k.fondo, animationDelay: tras(0.7) }}>
+            <div data-arrastra="0" className="rv-sale absolute -left-2 bottom-6 z-10 grid h-28 w-28 place-items-center rounded-full md:h-32 md:w-32" style={{ background: k.tinta, color: k.fondo, animationDelay: tras(0.7) }}>
               <p style={setenta} className="text-center leading-none"><span className="block text-[38px]">{nota(c.estrellas)}</span><span className="text-[13px] font-semibold" style={cuerpo}>en Google</span></p>
             </div>
           ) : null}

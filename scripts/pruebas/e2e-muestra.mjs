@@ -138,6 +138,18 @@ try {
   exigir(await m.getByText("Lunes a domingo").count() === 1 && await m.getByText("10:00 – 20:00").count() >= 1 && !(await m.getByText(/El horario es de ejemplo/).count()), "lleva su horario real de Google y no lo da por ejemplo");
   exigir(/Lista en \d+ días/.test(await m.locator("[data-barra-muestra]").innerText()) && !(await m.locator("[data-hoja-unmake]").count()), "la barra mínima dice en cuánto está lista (el precio va en la hoja) y no tapa la web");
   exigir((await m.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "Google no la indexa");
+  // 4b · La portada viva (sistema/149): con su horario real dice si está abierto ahora; se anota si pasa de la portada y si juega con ella.
+  exigir(/^(Abierto ahora|Cerrado ·|Abre hoy)/i.test(await m.locator("[data-vivo]").first().innerText({ timeout: 8000 }).catch(() => "")), "la portada dice si está abierto ahora, con su horario real");
+  await m.waitForTimeout(1500); // que la muestra ya esté escuchando antes del toque
+  await m.locator('[data-sec="portada"] h1').first().click({ position: { x: 4, y: 4 } }).catch(() => {});
+  await m.evaluate(() => scrollTo(0, innerHeight * 1.6));
+  await m.waitForTimeout(2500);
+  const listaNube = await fetch("http://127.0.0.1:54321/storage/v1/object/proyectos/_prospectos/lista/lista.json").then((r) => r.json()).catch(() => ({ prospectos: {} }));
+  const suya = Object.values(listaNube.prospectos ?? {}).find((x) => x.nombre === "Barbería Don Bigote");
+  exigir(!!suya?.muestra?.bajo && !!suya?.muestra?.toco && suya?.muestra?.portada === "v2", `se anota que pasó de la portada y que jugó con ella, con la portada v2 (${JSON.stringify(suya?.muestra ?? {})})`);
+  await m.evaluate(() => scrollTo(0, 0));
+  // La web completa (sistema/151): la barbería trae Turnos en su muestra.
+  exigir(await m.locator("[data-modulo=turnos]").count() === 1, "la muestra de la barbería ya trae Turnos");
   exigir(!(await m.locator("text=Puntaje").count()) && !(await m.locator("text=Sin web").count()), "no muestra nada interno");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la muestra cabe en celular");
   // El saludo de entrada (sistema/87; con la cara de Unmake desde sistema/137): quién la hizo, su nombre, su nota y la IA. Un toque lo salta.
@@ -153,6 +165,12 @@ try {
   await m.locator("[data-abrir-unmake]").click();
   const hojaU = m.locator("[data-hoja-unmake]");
   const tHoja = await hojaU.innerText();
+  // El precio de la web completa y, debajo, sin el módulo (sistema/151).
+  const precios = await hojaU.locator("[data-precios]").innerText().catch(() => "");
+  exigir(/Tu web completa/.test(precios) && /USD 49 al mes/.test(precios) && /Sin Turnos: .*USD 29 al mes/.test(precios), "la hoja da el precio de la web completa (con Turnos) y el de sin Turnos");
+  await hojaU.locator("[data-precios]").scrollIntoViewIfNeeded().catch(() => {});
+  await m.waitForTimeout(700);
+  await m.screenshot({ path: join(capturas, "0c-precios.png") });
   exigir(/Un boceto de la web de Barbería Don Bigote/.test(tHoja) && /Lo hizo Jay Jaramillo, de Unmake/.test(tHoja) && await hojaU.locator("a[href='/jay']").count() === 1, "la hoja dice que es un boceto, quién la hizo y enlaza a su página");
   exigir(/Lista en 7 días · USD 390 \+ IVA/.test(tHoja), "y el plazo y el precio, junto a «Quiero esta web»");
   exigir(/a quién me recomiendas/.test(tHoja) && /Te recomiendo Barbería Don Bigote/.test(tHoja) && /Es un ejemplo/.test(tHoja), "enseña cómo la IA podría recomendarlo, dicho como ejemplo");
@@ -234,15 +252,20 @@ try {
   exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("quiero la web de Barbería Don Bigote"), "«Quiero esta web» abre el WhatsApp de Unmake con el mensaje listo");
   exigir(await esperarAvisos(4), "y vuelve a sonar el celular");
   await negocio.close();
+  // El inicio lo pone primero (sistema/153); la Lista de Imán lo marca en su tarjeta.
+  const ini = await p.context().newPage();
+  await ini.goto(`${B}/estudio`);
+  exigir(/Barbería Don Bigote quiere su web/.test(await ini.locator("section[aria-label='Ahora mismo']").innerText()), "el escritorio lo pone primero: quiere su web");
+  await ini.close();
   await p.reload();
-  exigir(/Barbería Don Bigote quiere su web/.test(await p.locator("section[aria-label='Ahora mismo']").innerText()), "el escritorio lo pone primero: quiere su web");
+  exigir(await p.locator("ul[aria-label=Negocios] li", { hasText: "Barbería Don Bigote" }).locator("text=Quiere su web").count() === 1, "y en la lista su tarjeta dice que quiere su web");
 
   // 5a · Ventas de un vistazo (sistema/89): el inicio dice qué toca hoy, el marcador cuenta la semana y el tablero ordena por etapa.
   const v = await p.context().newPage();
   v.on("pageerror", (e) => fallas.push(`error en ventas: ${e.message}`));
   await v.goto(`${B}/estudio`);
   const hoyVentas = v.locator("[data-ventas-hoy]");
-  exigir(await espera(hoyVentas) && /Hoy en ventas/.test(await hoyVentas.innerText()) && /de 20 enviados hoy/.test(await hoyVentas.innerText()), "el inicio abre con lo que toca hoy en ventas");
+  exigir(await espera(hoyVentas) && /Hoy en ventas/.test(await hoyVentas.innerText()) && /de 20 mensajes enviados hoy/.test(await hoyVentas.innerText()), "el inicio abre con lo que toca hoy en ventas");
   exigir(/de 50 mensajes/.test(await v.locator("[data-marcador]").first().innerText()) && /1\s*abrió su muestra/.test(await v.locator("[data-marcador]").first().innerText()), "y con el marcador de la semana: mensajes contra la meta y quién abrió");
   await v.screenshot({ path: join(capturas, "3-inicio-ventas.png"), fullPage: true });
   await hoyVentas.locator("a:has-text('Ver el tablero')").click();

@@ -1,0 +1,18 @@
+// «Ya lo mandé» del cuidado mensual (sistema/152): anota en su web que el informe o el aviso de temporada ya se hizo.
+import { marcarCuidado } from "@anonymo/pipeline";
+import { quienEsta } from "@/lib/estudio";
+import { conNube } from "@/lib/nube";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const quien = await quienEsta().catch(() => undefined);
+  if (!quien) return Response.json({ error: "Entra al estudio." }, { status: 401 });
+  if (!/^[a-z0-9_-]+$/.test(id)) return Response.json({ error: "No encontrado." }, { status: 404 });
+  const b = (await req.json().catch(() => ({}))) as { clave?: unknown };
+  try {
+    await conNube([id], () => marcarCuidado(id, String(b.clave ?? ""), quien));
+    return Response.json({ ok: true });
+  } catch (e) { return Response.json({ error: (e as Error).message }, { status: 400 }); }
+}

@@ -1,5 +1,6 @@
 // Lo que guarda el cliente desde «Mi web» (sistema/98). El enlace del portal es el permiso.
 // POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
+import { liberarTurno, vigentes } from "@anonymo/pipeline";
 import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, guardarPlantilla, tokenValido, type CambiosPagina, type CambiosPlantilla, type PreguntaAsistente } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
@@ -29,6 +30,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const socio = tokenValido(id, typeof c.t === "string" ? c.t : undefined) ? undefined : await quienEsta().catch(() => undefined);
   if (!existe(id) || (!socio && !tokenValido(id, typeof c.t === "string" ? c.t : undefined))) return resp({ error: "Este enlace ya no es válido. Pide uno nuevo a Jay o a Luna." }, 403);
   const quien = socio ?? "cliente";
+  // Liberar un turno pedido (sistema/151): la hora vuelve a estar libre en su web.
+  if (c.accion === "liberar-turno") {
+    try {
+      const l = await liberarTurno(id, String((c as { turno?: unknown }).turno ?? ""));
+      return resp({ ok: true, turnos: vigentes(l) });
+    } catch (e) { return resp({ error: (e as Error).message }, 400); }
+  }
   try {
     const estado = await conNube([id], () => {
       if (c.accion === "textos") return guardarCambios(id, String(c.pagina ?? ""), { textos: (c.textos ?? {}) as Record<string, string>, fotos: (c.fotos ?? {}) as CambiosPagina["fotos"] }, quien);

@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import type { PreguntaAsistente } from "@anonymo/pipeline/src/miweb-html.ts";
 import { Asistente } from "@/components/muestra/Asistente";
+import { EVENTO_OCUPADOS, EVENTO_TURNO_FALLO } from "@/components/muestra/pro/Modulos";
 
 const medir = (id: string, e: "visita" | "whatsapp" | "llamada" | "pregunta" | "sin-respuesta", q?: string) => {
   try {
@@ -21,14 +22,42 @@ export function EnVivo({ id, nombre, whatsapp, telefono, activa, c, asistente }:
     medir(id, "visita");
   }, [id, activa]);
 
+  // Turnos bloqueados (sistema/151): trae las horas ya tomadas y se las pasa al módulo de turnos.
+  useEffect(() => {
+    if (!document.querySelector("[data-modulo=turnos][data-bloquea]")) return;
+    void fetch(`/w/${id}/_turnos`, { cache: "no-store" }).then((r) => r.json()).then((j: { ocupados?: Record<string, [number, number][]> }) => {
+      (window as unknown as { __ocupados?: unknown }).__ocupados = j.ocupados ?? {};
+      dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados ?? {} }));
+    }).catch(() => undefined);
+  }, [id]);
+
   useEffect(() => {
     const alTocar = (ev: MouseEvent) => {
       const b = (ev.target as HTMLElement).closest<HTMLElement>("[data-demo]");
       if (!b) return;
       ev.preventDefault();
+      // Un turno bloqueado se separa primero; si alguien lo tomó un segundo antes, se pide elegir otra hora.
+      if (b.dataset.turno && whatsapp) {
+        const ventana = window.open("", "_blank");
+        void fetch(`/w/${id}/_turno`, { method: "POST", headers: { "content-type": "text/plain" }, body: b.dataset.turno }).then(async (r) => {
+          const j = (await r.json().catch(() => ({}))) as { error?: string; ocupados?: Record<string, [number, number][]> };
+          if (!r.ok) {
+            ventana?.close();
+            if (j.ocupados) dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados }));
+            dispatchEvent(new CustomEvent(EVENTO_TURNO_FALLO, { detail: j.error ?? "No se pudo separar el turno. Inténtalo otra vez." }));
+            return;
+          }
+          if (activa) medir(id, "whatsapp");
+          const destino = `https://wa.me/${whatsapp}?text=${encodeURIComponent(b.dataset.mensaje ?? "")}`;
+          if (ventana) ventana.location.href = destino; else window.open(destino, "_blank", "noopener");
+          if (j.ocupados) dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados }));
+        });
+        return;
+      }
       if (whatsapp) {
         if (activa) medir(id, "whatsapp");
-        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola ${nombre}, vi su web y quisiera agendar.`)}`, "_blank", "noopener");
+        // Los módulos (sistema/150) traen su propio mensaje: el turno, el pedido con total o la cotización.
+        window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(b.dataset.mensaje || `Hola ${nombre}, vi su web y quisiera agendar.`)}`, "_blank", "noopener");
       } else if (telefono) {
         if (activa) medir(id, "llamada");
         window.location.href = `tel:${telefono.replace(/[^\d+]/g, "")}`;

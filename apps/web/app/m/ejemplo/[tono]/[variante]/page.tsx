@@ -25,14 +25,16 @@ const EJEMPLO_RUBRO: Record<string, { nombre: string; rubro: string }> = {
   taller: { nombre: "Carpintería El Roble", rubro: "Carpintería" },
 };
 
-export default async function Ejemplo({ params, searchParams }: { params: Promise<{ tono: string; variante: string }>; searchParams: Promise<{ fotos?: string; nota?: string }> }) {
+export default async function Ejemplo({ params, searchParams }: { params: Promise<{ tono: string; variante: string }>; searchParams: Promise<{ fotos?: string; nota?: string; horario?: string }> }) {
   const { tono, variante } = await params;
   if (!TONOS.includes(tono as Tono) || !VARIANTES.includes(variante as PlantillaMuestra)) notFound();
   // Con «?fotos=psicologia» el negocio de ejemplo también es de ese rubro (sistema/132): así se leen sus textos.
   const g = (await searchParams).fotos;
   const base = ejemploMuestra(tono as Tono, variante as PlantillaMuestra, g ? EJEMPLO_RUBRO[g] : undefined);
   // Con «?nota=0», como un negocio sin nota en Google (sistema/134): para ver que ninguna sección quede vacía.
-  const c = (await searchParams).nota === "0" ? { ...base, estrellas: undefined, resenas: 0 } : base;
+  const sinNota = (await searchParams).nota === "0" ? { ...base, estrellas: undefined, resenas: 0 } : base;
+  // La portada viva (sistema/149): el negocio de ejemplo abre de lunes a sábado, para ver «Abierto ahora». Con «?horario=0», sin horario.
+  const c = (await searchParams).horario === "0" ? sinNota : { ...sinNota, horario: [["Lunes a viernes", "9:00 – 19:00"], ["Sábado", "9:00 – 14:00"]] as [string, string][], horarioReal: true };
   // Con «?fotos=odontologia» (o psicologia, pediatria…) se ve con las fotos elegidas de ese rubro (sistema/131).
   const grupo = (await searchParams).fotos;
   const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeGrupo(grupo).slice(0, 10) : [];

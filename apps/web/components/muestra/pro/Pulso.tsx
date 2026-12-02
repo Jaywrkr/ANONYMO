@@ -9,6 +9,8 @@ import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
+import { Magia } from "./Magia";
+import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -25,6 +27,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="pu min-h-screen overflow-x-clip antialiased">
       <Movimiento />
+      <Magia />
       <style>{`${estiloBase("pu", "opacity: 0; transform: translateX(-40px) skewX(-6deg);")}
         @keyframes pu-entra { from { opacity: 0; transform: translateY(80%) skewY(8deg); } to { opacity: 1; transform: none; } }
         @keyframes pu-late { 0%,100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
@@ -39,7 +42,12 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .pu-barra { transform-origin: left; transform: scaleX(var(--p, 1)); }
         .pu [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
         @media (hover: none) { .pu-prog .pu-fondo { opacity: .35; transform: none; } }
-        @media (prefers-reduced-motion: reduce) { .pu-entra, .pu-late { animation: none; } }
+        /* La portada viva (sistema/149): un latido cruza la portada como en un monitor, y el botón late con él. */
+        @keyframes pu-ecg { 0% { stroke-dashoffset: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 80%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+        .pu-ecg path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pu-ecg 2.6s linear calc(var(--entrada, 0s) + .6s) infinite; }
+        @keyframes pu-latido { 0%, 30%, 100% { scale: 1; } 12% { scale: 1.06; } 20% { scale: .99; } }
+        .pu-latido { animation: pu-latido 2.6s ease-out calc(var(--entrada, 0s) + 2s) infinite; }
+        @media (prefers-reduced-motion: reduce) { .pu-entra, .pu-late, .pu-ecg path, .pu-latido { animation: none; } .pu-ecg path { stroke-dashoffset: 0; opacity: .6; } }
       `}</style>
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-300">
@@ -55,14 +63,18 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <section id="inicio" data-progreso="salida" className="relative min-h-[100svh] overflow-hidden pt-4" style={corte}>
         <div className="pu-duo absolute inset-0"><div data-paralaje="0.2" className="absolute -inset-y-[12%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.1) 40%, rgba(0,0,0,.75))" }} />
+        <svg aria-hidden viewBox="0 0 1000 200" preserveAspectRatio="none" className="pu-ecg pointer-events-none absolute inset-x-0 top-[22%] h-[16%] w-full md:top-[18%]" style={{ filter: `drop-shadow(0 0 8px ${k.acento})` }}>
+          <path d="M0 120 H330 L360 120 L380 60 L400 180 L425 20 L450 160 L470 120 H620 L640 100 L660 120 H1000" pathLength={1} fill="none" stroke={k.acento} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        </svg>
         <div className="relative mx-auto flex min-h-[calc(100svh-1rem)] max-w-[1400px] flex-col justify-end px-5 pb-24 md:px-8 md:pb-32">
           <p className="pu-entra text-[13px] font-bold uppercase tracking-[.16em]" style={{ color: k.acento, animationDelay: tras(0.1) }}>{c.rubro} · {c.ciudad}</p>
           <h1 className="pu-estira mt-4 text-[clamp(48px,8.6vw,148px)] leading-[.86] tracking-[-0.02em]" style={{ ...ancha(125, 900), fontStretch: undefined }}>
             {t.promesa.split(". ").map((x, i) => <span key={i} className="pu-entra block" style={{ animationDelay: tras(0.2 + i * 0.15), color: i ? k.acento : "#fff" }}>{x.replace(/\.$/, "")}{i ? "" : "."}</span>)}
           </h1>
           <div className="pu-entra mt-10 flex flex-wrap items-center gap-4" style={{ animationDelay: tras(0.6) }}>
-            <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Agenda tu clase gratis</button>
+            <span className="pu-latido inline-flex"><button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Agenda tu clase gratis</button></span>
             {c.estrellas ? <span className="flex items-center gap-2 text-[15px] font-bold text-white"><Estrella className="h-4 w-4" color={k.acento} /> {nota(c.estrellas)} · {c.resenas} reseñas en Google</span> : null}
+            <Vivo c={c} abierto={k.acento} className="text-[14px] font-bold uppercase tracking-[.08em] text-white" />
           </div>
         </div>
       </section></Sec>

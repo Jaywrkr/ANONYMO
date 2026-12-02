@@ -2,7 +2,7 @@
 // Es pública (llega por WhatsApp), no se indexa y no muestra nada interno: ni puntaje, ni notas, ni lo que falla en su web.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buscarPorMuestra, contenidoMuestra, idMuestraValido, leerProspectos, FOTOS_MAX, numeroInternacional, OFERTA, precio, precioDe } from "@anonymo/pipeline";
+import { buscarPorMuestra, contenidoMuestra, idMuestraValido, leerProspectos, FOTOS_MAX, numeroInternacional, OFERTA, precio, precioDe, PLANES } from "@anonymo/pipeline";
 import { fotosDeMuestra } from "@/lib/web-unmake";
 import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { portalActivo } from "@/lib/estudio";
@@ -46,7 +46,7 @@ export default async function Muestra({ params, searchParams }: Props) {
   return (
     <>
       <MuestraVariante c={c} fotos={fotos} creditos={creditos} portada saludo={!previa} />
-      <Visto id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto) }} />
+      <Visto id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto), mes: { completo: PLANES.pro.precio, sinModulo: PLANES.autonomo.precio } }} />
     </>
   );
 }

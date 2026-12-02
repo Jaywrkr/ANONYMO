@@ -35,7 +35,9 @@ try {
   await carta.locator("button:has-text('Aprobar')").click();
   await espera(p.locator("[role=status]:has-text('quedó aprobada')"));
   await p.goto(`${B}/estudio/clientes/tanda`);
-  exigir(/Barbería Prueba Unmake/.test(await p.locator("article h2").innerText()) && await p.locator("text=Prueba: el WhatsApp es tuyo").isVisible(), "va primero en la tanda y dice que el WhatsApp es tuyo");
+  // Se espera a que la tanda termine de cargar antes de leerla (antes se leía a veces a medio camino).
+  await p.locator("text=Prueba: el WhatsApp es tuyo").waitFor({ timeout: 15000 }).catch(() => {});
+  exigir(/Barbería Prueba Unmake/.test(await p.locator("article h2").first().innerText()) && await p.locator("text=Prueba: el WhatsApp es tuyo").isVisible(), "va primero en la tanda y dice que el WhatsApp es tuyo");
   const wa = await p.locator("a:has-text('Enviar por WhatsApp')").getAttribute("href");
   exigir(wa?.startsWith("https://wa.me/593995550001"), "el mensaje va a tu WhatsApp");
   await ctx.route("https://wa.me/**", (r) => r.fulfill({ status: 200, body: "whatsapp falso" }));

@@ -61,7 +61,8 @@ export interface Prospecto {
   /** Lo que pasó con este negocio, en orden (sistema/70): lo muestra su ficha de cliente. */
   historial?: { cuando: string; que: string; por?: string }[];
   /** Lo que pasó con su muestra (sistema/72): cuántas veces la abrió y si tocó «Quiero esta web». */
-  muestra?: { vistas: number; primera?: string; ultima?: string; quiere?: string; chat?: string };
+  /** bajo: pasó de la portada; toco: jugó con la portada; portada: la versión de portada que vio primero (sistema/149, sin ella «v1»). */
+  muestra?: { vistas: number; primera?: string; ultima?: string; quiere?: string; chat?: string; bajo?: string; toco?: string; portada?: string };
   /** La plantilla de su muestra (sistema/79). Sin elegir, sale de su id: la se reparten parejo entre las cinco, para comparar cuál responde mejor. */
   plantilla?: PlantillaMuestra;
   /** El color de su marca si Jay lo puso a mano (sistema/85): #RRGGBB. Si no hay, va el de su web o, sin saberlo, la muestra va en blanco y negro (sistema/94). */

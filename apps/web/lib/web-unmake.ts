@@ -2,7 +2,7 @@
 // Aquí vive lo que comparten la muestra, la web en vivo y el estudio: sus fotos, leer su estado y lo que leen Google y la IA.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { carpeta, fotosDeRubro, fotosLibres, avisarUso, FOTOS_MAX, idMuestra, leerRemotoBytes, nubeActiva, REL_MIWEB, rotar, type ContenidoMuestra, type EstadoMiWeb, type Prospecto } from "@anonymo/pipeline";
+import { leerMiWeb, carpeta, fotosDeRubro, fotosLibres, avisarUso, FOTOS_MAX, idMuestra, leerRemotoBytes, nubeActiva, REL_MIWEB, rotar, type ContenidoMuestra, type EstadoMiWeb, type Prospecto } from "@anonymo/pipeline";
 import { nota } from "@/components/muestra/Cielo";
 
 export interface Credito { fuente: string; autores: string[]; enlace: string }
@@ -131,3 +131,8 @@ export const urlWeb = (e: Pick<EstadoMiWeb, "dominio">, id: string, base: string
   const sub = subdominioDe(id, base);
   return sub ? `https://${sub}` : `${base}/web/${id}`;
 };
+
+/** Un proyecto que salió de una muestra (sistema/143): su web ya existe y no pasa por el plan de los agentes (sistema/153). */
+export const esWebDeMuestra = (p: { pedido: { descripcion?: string } }) => !!p.pedido.descripcion?.includes("PARTE DE SU MUESTRA");
+/** Viene de su muestra y su web ya está creada (sistema/153): no hay plan de agentes que mostrar, lo suyo es «Su web». */
+export const yaEsSuWeb = (p: { pedido: { id: string; descripcion?: string } }) => esWebDeMuestra(p) && !!leerMiWeb(p.pedido.id)?.plantilla;
