@@ -167,6 +167,8 @@ try {
   const htmlWeb = await (await fetch(web)).text();
   exigir(new RegExp(`rel="canonical" href="${web.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(htmlWeb), "su web dice cuál es su dirección oficial (canonical)");
   exigir(/"@type":"[A-Za-z]*(LocalBusiness|Store|Barber|Hair|Beauty|Dent|Medical|Restaurant|Professional)/.test(htmlWeb) || /application\/ld\+json/.test(htmlWeb), "y lleva los datos del negocio para Google");
+  // Aviso de privacidad (sistema/163): al pie de su web, con su nombre.
+  exigir(/data-privacidad/.test(htmlWeb) && /Barberia Hoy Prueba es responsable de los datos/.test(htmlWeb.replace(/<!-- -->/g, "")), "su web lleva el aviso de privacidad con el nombre del negocio");
   await p.goto(`${B}/estudio/clientes/hoy?paso=cuidar`);
   const suya = () => p.locator("[data-cliente-cuidado]", { hasText: "Barberia Hoy Prueba" });
   const g = suya().locator("[data-tarea=google]", { hasText: "Avisar a Google" });

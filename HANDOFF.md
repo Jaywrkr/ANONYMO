@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.64 (sistema/163-privacidad):** `Privacidad` en `components/muestra/MuestraVariante.tsx` (solo `enVivo`), en la línea de créditos.
+
 **Trabajo 1.63 (sistema/162-ia-propone):** `proponerRespuesta` en `packages/pipeline/src/asistente-ia.ts` (mismo tope `TOPE_IA_MES`, modelo rápido) y `POST /portal/<id>/mi-web/proponer?t=`; `PanelAsistente` recibe `proponer={{ pro }}` (desde `ExtrasPlantilla pro`). El texto del plan Pro en `PLANES` y `docs/oferta.md` dice ahora que la IA propone y el cliente aprueba (en las webs Unmake no responde sola a los visitantes).
 
 **Trabajo 1.62 (sistema/161-seo):** `app/web/[id]/page.tsx`: `canonical` siempre a `urlWeb` y `verification.google` desde `EstadoMiWeb.googleVerificacion` (`accionGoogle` en `estudio/[id]/web/acciones.ts`). `lib/cuidar.ts`: tareas `google` con claves `google:consola` y `google:perfil` (`marcarCuidado` las acepta y no las borra nunca); `TareaCuidado.externo` para enlaces de afuera. Panel: punto `en-google`. Guía de Atlas: tema `seo`. Requiere que Jay verifique una vez `unmake.studio` como propiedad de dominio en Search Console.
