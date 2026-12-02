@@ -14,6 +14,8 @@ import { EditorWeb } from "@/components/estudio/EditorWeb";
 import { AlPublicar } from "@/components/estudio/AlPublicar";
 import QR from "qrcode";
 import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/MarcoPanel";
+import { InicioPanel } from "@/components/portal/InicioPanel";
+import { datosInicio } from "@/lib/inicio-panel";
 import { urlWeb } from "@/lib/web-unmake";
 import { baseUrl } from "@/lib/base";
 
@@ -70,36 +72,9 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         <AlPublicar id={id} t={t!} v={e.actualizado} />
         <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
           {vista === "inicio" && (<>
-            <TituloVista titulo="Así va tu web." ayuda={`Tu web está ${e.activa ? "en línea" : "sin publicar"}. Aquí ves cómo le va y la cambias cuando quieras.`} />
-            {/* Lo que te espera: primero lo que alguien está esperando de ti. */}
-            {(turnos?.length || sinRespuesta.length || w.aviso) ? (
-              <section aria-label="Lo que te espera" className="grid gap-3 md:grid-cols-3">
-                {!!turnos?.length && <a href="#turnos" className={`${caja} flex flex-col gap-1 hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}><span className="text-[13px] text-suave">Turnos pedidos</span><span className="text-[28px] font-medium leading-none tabular-nums">{turnos.length}</span><span className="text-[13px] text-medio">Míralos abajo →</span></a>}
-                {!!sinRespuesta.length && plan.asistente && <Link href={ir("asistente")} className={`${caja} flex flex-col gap-1 hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}><span className="text-[13px] text-suave">Preguntas sin responder</span><span className="text-[28px] font-medium leading-none tabular-nums">{sinRespuesta.length}</span><span className="text-[13px] text-medio">Enséñale a tu asistente →</span></Link>}
-                {w.aviso && <Link href={ir("editar")} className={`${caja} flex flex-col gap-1 hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}><span className="text-[13px] text-suave">Aviso en tu web</span><span className="line-clamp-2 text-[16px] font-medium">«{w.aviso}»</span><span className="text-[13px] text-medio">Cambiarlo o quitarlo →</span></Link>}
-              </section>
-            ) : null}
-            <section aria-label="Tu web este mes" data-informe-cliente className={caja}>
-              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-[17px] font-medium">Tu web en {nombreDelMes(mes)}</h2>
-                <p className="text-[13px] text-suave">Quién la vio, quién te escribió y quién te llamó</p>
-              </div>
-              <InformeWeb mes={mes} datos={datos} r={informe} />
-            </section>
+            <TituloVista titulo={`Hola, ${w.contenido.nombre || p.pedido.cliente}.`} ayuda={`Tu web está ${e.activa ? "en línea" : "sin publicar"} en ${direccion.replace(/^https?:\/\//, "")}. Así le va y lo que hacemos por ella.`} />
+            <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr ? ir("resenas") : undefined } })} />
             {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
-            {/* Lo que más se hace, a un toque. */}
-            <section aria-label="Atajos" className="grid gap-3 sm:grid-cols-3">
-              {[
-                { v: "editar" as const, t: "Cambiar textos y fotos", d: "Lo ves en tu web antes de publicarlo." },
-                ...(plan.asistente ? [{ v: "asistente" as const, t: "Enseñarle a tu asistente", d: "Responde a tus clientes a cualquier hora." }] : []),
-                ...(resena && qr ? [{ v: "resenas" as const, t: "Pedir reseñas en Google", d: "Un enlace y un código para el mostrador." }] : []),
-              ].map((a) => (
-                <Link key={a.v} href={ir(a.v)} data-atajo={a.v} className={`${caja} group flex flex-col gap-1 transition hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}>
-                  <span className="text-[15px] font-medium">{a.t} <span aria-hidden className="inline-block transition group-hover:translate-x-0.5">→</span></span>
-                  <span className="text-[13px] text-medio">{a.d}</span>
-                </Link>
-              ))}
-            </section>
           </>)}
           {vista === "asistente" && (<>
             <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" />
