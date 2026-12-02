@@ -124,6 +124,13 @@ try {
   await pub.locator("[data-registrar-saldo]").click();
   await pub.locator("[data-confirmar-pago]").click();
   exigir(await espera(pub.locator("[role=status]:has-text('Saldo pagado')")) && /pagada completa/.test(await pub.locator("[data-saldo]").innerText()), "confirmar el saldo deja la web pagada completa");
+  // La nota de calidad (sistema/165): se ve antes de publicar; si hay algo grave, pide «Publicar igual».
+  const nota = await pub.locator("[data-calidad]").getAttribute("data-calidad");
+  exigir(nota !== null && Number(nota) >= 0 && Number(nota) <= 10 && /\/10/.test(await pub.locator("[data-calidad]").innerText()), `Publicar muestra la nota de calidad (${nota}/10) y lo que falta`);
+  if (await pub.locator("[data-publicar-igual]").count()) {
+    exigir(await pub.locator("[data-publicar-web]").isDisabled(), "con algo grave, «Publicar» espera a que lo arregles o decidas publicar igual");
+    await pub.locator("[data-publicar-igual]").click();
+  }
   await pub.locator("[data-publicar-web]").click();
   exigir(await espera(pub.locator("[data-mandar-panel]"), 30000), "publicar la pone en vivo y deja listo el mensaje con su panel");
   const panel = decodeURIComponent(await pub.locator("[data-mandar-panel]").getAttribute("href") ?? "");

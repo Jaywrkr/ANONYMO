@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.66 (sistema/165-calidad):** `notaDeCalidad` en `lib/web-unmake.ts`; `WebDe.calidad` (solo borradores) en `estudio/clientes/hoy/page.tsx`; `APublicar` la muestra y bloquea con `graves` hasta «Publicar igual».
+
 **Trabajo 1.65 (sistema/164-enlace-panel):** `accionNuevoEnlace` (usa `tokenPortal(id, true)`) en `estudio/[id]/web/acciones.ts`, en `<details data-nuevo-enlace>` de Su web.
 
 **Trabajo 1.64 (sistema/163-privacidad):** `Privacidad` en `components/muestra/MuestraVariante.tsx` (solo `enVivo`), en la línea de créditos.

@@ -298,6 +298,8 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
   const [mandado, setMandado] = useState(false);
   const [falta, setFalta] = useState(p.cuenta.faltaSaldo);
   const [saldo, setSaldo] = useState(false);
+  const [igual, setIgual] = useState(false);
+  const q = web?.calidad;
   const editar = p.proyectoId ? `/estudio/${p.proyectoId}/web/editar` : "#";
   async function publicar() {
     setOcupado("Publicando su web"); setAviso(null);
@@ -338,9 +340,17 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
           )) : <p className="text-[14px] text-[#17714a]">✓ Web pagada completa (USD {usd(p.cuenta.total)} con IVA).</p>}
         </div>
         <Estado ocupado={ocupado} aviso={aviso} />
+        {/* La nota de calidad (sistema/165): se mide al publicar, con lo guardado. Lo grave frena hasta arreglarlo o decidir publicar igual. */}
+        {!viva && q && (
+          <div data-calidad={q.nota} className={`p-3 ${q.graves ? "bg-[#fbebeb]" : q.faltan.length ? "bg-[#fff6e6]" : "bg-[#e5f4e4]"}`}>
+            <p className="flex items-baseline gap-2 text-[14px]"><span className="text-[22px] font-medium tabular-nums">{q.nota}/10</span><span className="text-medio">{q.faltan.length ? (q.graves ? "Hay que arreglar algo antes de publicar" : "Se puede publicar; esto la haría mejor") : "Lista para publicar"}</span></p>
+            {q.faltan.length > 0 && <ul className="mt-1.5 grid gap-1 text-[13px]">{q.faltan.map((f) => <li key={f.texto} data-falta-calidad={f.grave ? "grave" : "leve"} className={f.grave ? "text-[#a33a0b]" : "text-[#8a5a00]"}>{f.grave ? "● " : "○ "}{f.texto}</li>)}</ul>}
+          </div>
+        )}
         {!viva ? (
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" data-publicar-web disabled={!!ocupado} onClick={() => void publicar()} className="min-h-12 bg-tinta px-5 text-[15px] font-medium text-white disabled:opacity-60">Publicar su web</button>
+            {q?.graves && !igual ? <button type="button" data-publicar-igual onClick={() => setIgual(true)} className={`min-h-12 bg-white px-5 text-[14px] ${linea}`}>Publicar igual</button> : null}
+            <button type="button" data-publicar-web disabled={!!ocupado || (!!q?.graves && !igual)} onClick={() => void publicar()} className="min-h-12 bg-tinta px-5 text-[15px] font-medium text-white disabled:opacity-60">Publicar su web</button>
             <Link href={editar} className="text-[14px] text-medio underline underline-offset-4">Revisar o editar antes</Link>
             <Link href={`/estudio/clientes/guia?id=${encodeURIComponent(p.id)}`} className="text-[14px] text-medio underline underline-offset-4">Paso a paso</Link>
           </div>

@@ -6,7 +6,7 @@ import { exigirEstudio, titulo } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { clavePublicaAvisos } from "@/lib/avisos-celular";
-import { estadoWeb, urlWeb } from "@/lib/web-unmake";
+import { estadoWeb, notaDeCalidad, urlWeb } from "@/lib/web-unmake";
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { Hoy } from "@/components/estudio/clientes/Hoy";
@@ -30,7 +30,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   await Promise.all(lista.prospectos.filter((p) => p.pago && p.proyectoId).map(async (p) => {
     const id = p.proyectoId!;
     const e = await estadoWeb(id).catch(() => undefined);
-    webs[id] = { activa: !!e?.activa, url: e ? urlWeb(e, id, base) : `${base}/web/${id}`, editar: `/estudio/${id}/web`, vista: `/web/${id}` };
+    webs[id] = { activa: !!e?.activa, url: e ? urlWeb(e, id, base) : `${base}/web/${id}`, editar: `/estudio/${id}/web`, vista: `/web/${id}`, ...(e?.plantilla && !e.activa ? { calidad: notaDeCalidad(e.plantilla) } : {}) };
   }));
   const nombres = Object.fromEntries(lista.plantillas);
   // Cuidar (sistema/152): los que ya tienen su web en vivo y lo que les toca hoy. Desde sistema/154 es el quinto paso.

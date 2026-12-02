@@ -3,7 +3,7 @@ import type { VistaProspecto } from "@/lib/clientes";
 import { armarTanda, calientes } from "@/lib/tanda";
 
 export type Paso = "revisar" | "enviar" | "cobrar" | "publicar";
-export interface WebDe { activa: boolean; url: string; editar: string; vista: string }
+export interface WebDe { activa: boolean; url: string; editar: string; vista: string; calidad?: { nota: number; faltan: { texto: string; grave: boolean }[]; graves: boolean } }
 
 /** Lo que hay en cada paso, calculado igual en el servidor (para abrir el paso correcto) y en el navegador. */
 export function colas(lista: VistaProspecto[], tope: number, webs: Record<string, WebDe>, publicados: Set<string> = new Set()) {
