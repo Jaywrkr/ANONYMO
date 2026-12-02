@@ -12,7 +12,7 @@ import { salir } from "@/app/entrar/acciones";
 import { Version } from "./Version";
 import { Paleta } from "./Paleta";
 
-const ATAJOS: [string, string][] = [["Ctrl K", "Ir a cualquier lado (y buscar)"], ["N", "Nuevo pedido"], ["A", "Hablar con Atlas"], ["I", "Inicio"], ["B", "Biblioteca"], ["O", "La oficina"], ["?", "Ver estos atajos"], ["Esc", "Cerrar"]];
+const ATAJOS: [string, string][] = [["Ctrl K", "Ir a cualquier lado (y buscar)"], ["[", "Plegar o abrir la barra"], ["N", "Nuevo pedido"], ["A", "Hablar con Atlas"], ["I", "Inicio"], ["B", "Biblioteca"], ["O", "La oficina"], ["?", "Ver estos atajos"], ["Esc", "Cerrar"]];
 
 function Ayuda({ cerrar }: { cerrar: () => void }) {
   return (
@@ -97,6 +97,8 @@ const I = {
   clientes: "M6 4v8a6 6 0 0 0 12 0V4M6 8h4M14 8h4",
   taller: "M14 7a4 4 0 0 0-5.3 5.3L4 17l3 3 4.7-4.7A4 4 0 0 0 17 10l-2.5 2.5-3-3z",
   atlas: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8M12 8v8",
+  plegar: "M4 4h16v16H4zM9 4v16M15 9l-3 3 3 3",
+  desplegar: "M4 4h16v16H4zM9 4v16M13 9l3 3-3 3",
 };
 
 /** Clientes: la cartera, los nuevos de Imán y cada ficha (sistema/70). */
@@ -155,7 +157,7 @@ function Campana({ avisos, alIr }: { avisos: AvisoCampana[]; alIr?: () => void }
   );
 }
 
-function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, alAyuda, avisos }: Omit<Props, "children"> & { activo?: EspacioBarra; ruta: string; alIr?: () => void; alAyuda?: () => void }) {
+function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, alAyuda, avisos, alPlegar }: Omit<Props, "children"> & { activo?: EspacioBarra; ruta: string; alIr?: () => void; alAyuda?: () => void; alPlegar?: () => void }) {
   const enInicio = ruta === "/estudio";
   return (
     <nav aria-label="Estudio" className="flex h-full flex-col gap-5 text-tinta">
@@ -163,6 +165,7 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
         <Link href="/estudio" onClick={alIr} aria-label="Unmake, inicio del estudio" className="block"><LogoUnmake className="h-[26px] w-auto" /></Link>
         <span className="text-[11px] text-tinta/50">estudio</span>
         <span className="ml-auto"><Campana avisos={avisos} alIr={alIr} /></span>
+        {alPlegar && <button type="button" onClick={alPlegar} data-plegar-barra aria-label="Plegar la barra" title="Plegar la barra  [" className="hidden h-9 w-9 items-center justify-center rounded-full text-tinta/60 transition hover:bg-white/50 hover:text-tinta lg:inline-flex"><Icono d={I.plegar} /></button>}
       </div>
 
       <Link href="/estudio/nuevo" onClick={alIr} className="flex min-h-11 items-center justify-center gap-2 rounded-[12px] bg-tinta px-3 text-[14px] font-medium text-white shadow-[0_8px_20px_-10px_rgba(20,15,10,.6)] transition hover:bg-black">
@@ -248,10 +251,42 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
   );
 }
 
+/** La barra plegada (sistema/156): solo íconos, el mismo orden. Lo que espera tu decisión sigue a la vista. */
+function BarraMini({ espacios, tetoca, activo, ruta, avisos, alDesplegar }: Omit<Props, "children"> & { activo?: EspacioBarra; ruta: string; alDesplegar: () => void }) {
+  const ic = (on: boolean) => `relative flex h-10 w-10 items-center justify-center rounded-[10px] transition ${on ? "bg-white/80 shadow-[0_1px_2px_rgba(26,24,22,.06)]" : "hover:bg-white/40"}`;
+  return (
+    <nav aria-label="Estudio" className="flex h-full flex-col items-center gap-3 text-tinta">
+      <button type="button" onClick={alDesplegar} data-desplegar-barra aria-label="Abrir la barra" title="Abrir la barra  [" className="flex h-10 w-10 items-center justify-center rounded-full text-tinta/70 hover:bg-white/50 hover:text-tinta"><Icono d={I.desplegar} /></button>
+      <Campana avisos={avisos} />
+      <Link href="/estudio/nuevo" aria-label="Nuevo pedido" title="Nuevo pedido  N" className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-tinta text-white"><Icono d={I.nuevo} /></Link>
+      <div className="grid gap-1">
+        <Link href="/estudio" aria-label="Inicio" title="Inicio" className={ic(ruta === "/estudio")}><Icono d={I.todo} />{tetoca > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-urgente px-1 text-[10px] text-white">{tetoca}</span>}</Link>
+        <Link href="/estudio/clientes/hoy" aria-label="Clientes" title="Clientes" className={ic(enClientes(ruta))}><Icono d={I.clientes} /></Link>
+        <Link href="/estudio/contenido" aria-label="Contenido" title="Contenido" className={ic(ruta.startsWith("/estudio/contenido"))}><Icono d={I.contenido} /></Link>
+        <Link href="/estudio/video" aria-label="Video" title="Video" className={ic(ruta.startsWith("/estudio/video"))}><Icono d={I.video} /></Link>
+        <button type="button" aria-label="Abrir chat de Atlas" title="Atlas  A" onClick={() => window.dispatchEvent(new CustomEvent("anonymo:atlas", { detail: {} }))} className={ic(false)}><span aria-hidden className="grid h-4 w-4 place-items-center rounded-full bg-tinta font-serif text-[10px] text-white">A</span></button>
+      </div>
+      <span aria-hidden className="h-px w-6 bg-tinta/15" />
+      <div className="grid min-h-0 gap-1 overflow-y-auto">
+        {espacios.map((e) => (
+          <Link key={e.id} href={`/estudio/${e.id}`} aria-label={e.nombre} title={e.nombre} className={ic(activo?.id === e.id)}>
+            <span className="grid h-6 w-6 place-items-center rounded-[6px] text-[10px] font-medium text-white" style={{ background: e.punto }}>{e.nombre.slice(0, 1).toUpperCase()}</span>
+            {e.senal === "toca" && <i className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-urgente" />}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 export function Marco({ children, ...props }: Props) {
   const ruta = usePathname() ?? "/estudio";
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
+  // Plegada o no (sistema/156): se recuerda en este navegador. Tecla «[» para alternar.
+  const [plegada, setPlegada] = useState(false);
+  useEffect(() => { try { setPlegada(localStorage.getItem("estudio:barra") === "plegada"); } catch {} }, []);
+  const alternarBarra = () => setPlegada((x) => { try { localStorage.setItem("estudio:barra", x ? "abierta" : "plegada"); } catch {} return !x; });
   const idRuta = ruta.split("/")[2];
   const activo = props.espacios.find((e) => e.id === idRuta);
 
@@ -271,6 +306,7 @@ export function Marco({ children, ...props }: Props) {
       if (escribiendo || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
       if (e.key === "Escape") { setAyuda(false); setAbierto(false); return; }
       if (e.key === "?") { setAyuda((x) => !x); return; }
+      if (e.key === "[") { alternarBarra(); return; }
       // Atlas vive en la barra (sistema/76): la tecla A lo abre desde cualquier página.
       if (e.key.toLowerCase() === "a") { setAyuda(false); window.dispatchEvent(new CustomEvent("anonymo:atlas", { detail: {} })); return; }
       const destino = ir[e.key.toLowerCase()];
@@ -286,8 +322,10 @@ export function Marco({ children, ...props }: Props) {
 
   return (
     <div className="estudio-marco flex min-h-dvh gap-2 p-2" style={{ background: activo?.marco ?? MARCO_TODO }}>
-      <aside className="sticky top-2 hidden h-[calc(100dvh-16px)] w-[236px] shrink-0 py-2 lg:block">
-        <Barra {...props} activo={activo} ruta={ruta} alAyuda={() => setAyuda(true)} />
+      <aside data-barra={plegada ? "plegada" : "abierta"} className={`sticky top-2 hidden h-[calc(100dvh-16px)] shrink-0 py-2 transition-[width] duration-200 lg:block ${plegada ? "w-[56px]" : "w-[236px]"}`}>
+        {plegada
+          ? <BarraMini {...props} activo={activo} ruta={ruta} alDesplegar={alternarBarra} />
+          : <Barra {...props} activo={activo} ruta={ruta} alAyuda={() => setAyuda(true)} alPlegar={alternarBarra} />}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">

@@ -2,6 +2,9 @@
 
 Lo que sigue, en orden. El plan completo está en [docs/mapa-agencia.md](docs/mapa-agencia.md).
 
+## Anotado por Jay el 2 dic 2026 (hacer solo cuando diga «hazlo»)
+- [ ] **Barra lateral del estudio, reorganizada según cómo la usamos**: mejorar su UI/UX y mostrar arriba lo importante del día (Inicio, Clientes y lo que espera decisión), lo de producción después, y el Taller y lo raro al fondo. Ya se puede plegar (sistema/156); falta la reorganización.
+
 ## Jueves 26 nov 2026
 
 **Jay**

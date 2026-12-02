@@ -46,6 +46,9 @@ export default async function WebEnVivo({ params }: Props) {
   const preguntas = preguntasFrecuentes(c);
   return (
     <>
+      {/* En su dirección propia (<id>.unmake.studio o su dominio) la ruta que ve el navegador es «/», así que el marco de
+          Unmake no sabe que es la web de un cliente: aquí se esconde desde el primer pintado (sistema/156). Su web es suya. */}
+      <style>{"[data-marco-unmake]{display:none!important}"}</style>
       {/* Lo que leen Google y la IA (sistema/137): los datos del negocio y sus preguntas frecuentes. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosNegocio(c, url) }} />
       {preguntas.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: datosPreguntas(preguntas) }} />}

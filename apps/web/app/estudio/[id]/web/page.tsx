@@ -9,6 +9,7 @@ import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
 import { baseUrl } from "@/lib/base";
 import { urlWeb } from "@/lib/web-unmake";
+import { AlPublicar } from "@/components/estudio/AlPublicar";
 import { idFicha } from "@anonymo/pipeline";
 import { espacio } from "@/lib/espacio";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
@@ -96,6 +97,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
     const etiqueta = "text-[12px] text-suave";
     return (
       <div data-su-web className="px-5 pb-20 pt-7 md:px-10 md:pt-9">
+        {vivo && <AlPublicar id={id} v={vivo.actualizado} />}
         <Link href={`/estudio/cliente/${p.pedido.ficha ?? idFicha(p.pedido.cliente)}`} className="inline-flex min-h-11 md:min-h-9 items-center gap-2 text-[13px] text-medio hover:text-tinta">
           <i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: espacio(id, p.marca).punto }} /> ← Ficha de {p.pedido.cliente}
         </Link>
@@ -201,8 +203,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             <a href={`/web/${id}`} target="_blank" rel="noopener" className="text-[13px] underline underline-offset-4">Abrirla en otra pestaña ↗</a>
           </div>
           <div className="grid items-start gap-4 lg:grid-cols-[390px_minmax(0,1fr)]">
-            <iframe src={`/web/${id}`} title="Su web en celular" loading="lazy" className="h-[760px] w-full max-w-[390px] rounded-[24px] border-0 bg-white shadow-[0_0_0_6px_#1a1816]" />
-            <iframe src={`/web/${id}`} title="Su web en escritorio" loading="lazy" className="hidden h-[760px] w-full rounded-[14px] border-0 bg-white shadow-[0_0_0_1px_rgba(26,24,22,.1)] lg:block" />
+            <iframe key={`c-${vivo?.actualizado}`} src={`/web/${id}`} title="Su web en celular" loading="lazy" className="h-[760px] w-full max-w-[390px] rounded-[24px] border-0 bg-white shadow-[0_0_0_6px_#1a1816]" />
+            <iframe key={`e-${vivo?.actualizado}`} src={`/web/${id}`} title="Su web en escritorio" loading="lazy" className="hidden h-[760px] w-full rounded-[14px] border-0 bg-white shadow-[0_0_0_1px_rgba(26,24,22,.1)] lg:block" />
           </div>
         </section>
 
