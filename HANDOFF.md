@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.65 (sistema/164-enlace-panel):** `accionNuevoEnlace` (usa `tokenPortal(id, true)`) en `estudio/[id]/web/acciones.ts`, en `<details data-nuevo-enlace>` de Su web.
+
 **Trabajo 1.64 (sistema/163-privacidad):** `Privacidad` en `components/muestra/MuestraVariante.tsx` (solo `enVivo`), en la línea de créditos.
 
 **Trabajo 1.63 (sistema/162-ia-propone):** `proponerRespuesta` en `packages/pipeline/src/asistente-ia.ts` (mismo tope `TOPE_IA_MES`, modelo rápido) y `POST /portal/<id>/mi-web/proponer?t=`; `PanelAsistente` recibe `proponer={{ pro }}` (desde `ExtrasPlantilla pro`). El texto del plan Pro en `PLANES` y `docs/oferta.md` dice ahora que la IA propone y el cliente aprueba (en las webs Unmake no responde sola a los visitantes).

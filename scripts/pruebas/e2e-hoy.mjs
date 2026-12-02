@@ -212,6 +212,18 @@ try {
   exigir(!(await asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')").count()), "al guardarla, la pregunta ya tiene respuesta");
   await asis.context().close();
 
+  // Enlace nuevo del panel (sistema/164): el anterior deja de servir.
+  await p.goto(`${B}/estudio/${idWeb}/web`);
+  await p.locator("[data-nuevo-enlace] summary").click();
+  await p.locator("[data-nuevo-enlace] button").click();
+  await p.waitForURL(/ok=/);
+  const viejo = await (await nav.newContext()).newPage();
+  await viejo.goto(urlPanel);
+  exigir(!(await viejo.locator("[data-salud]").count()) && !(await viejo.locator("[data-asistente]").count()), "con un enlace nuevo, el panel viejo ya no abre");
+  await viejo.context().close();
+  const nuevoPanel = await p.locator("[data-panel-cliente] a[href*='/portal/']").getAttribute("href");
+  exigir(!!nuevoPanel && !urlPanel.endsWith(nuevoPanel.split("t=")[1] ?? "x"), "y el estudio ya muestra el enlace nuevo");
+
   // Ya no queda nada por hacer con ella.
   await p.goto(`${B}/estudio/clientes/hoy?paso=publicar`);
   exigir(!(await p.locator("[data-publicar]", { hasText: "Barberia Hoy Prueba" }).count()), "una vez publicada, sale de Hoy");

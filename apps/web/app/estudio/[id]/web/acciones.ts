@@ -93,3 +93,13 @@ export async function accionGoogle(f: FormData) {
   revalidatePath(`/estudio/${id}/web`);
   redirect(`/estudio/${id}/web?ok=${encodeURIComponent(codigo ? "Listo: la etiqueta ya está en su web. Vuelve a Search Console y toca «Verificar»." : "Etiqueta quitada.")}#google`, RedirectType.replace);
 }
+
+/** Un enlace nuevo para su panel (sistema/164): el anterior deja de servir. Por si lo perdió o lo reenvió a quien no debía. */
+export async function accionNuevoEnlace(f: FormData) {
+  await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  await conNube([id], () => { tokenPortal(id, true); });
+  revalidatePath(`/estudio/${id}/web`);
+  redirect(`/estudio/${id}/web?ok=${encodeURIComponent("Listo: su panel tiene un enlace nuevo y el anterior ya no sirve. Mándale el nuevo por WhatsApp.")}#panel`, RedirectType.replace);
+}

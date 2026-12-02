@@ -3,7 +3,7 @@ import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
 import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
-import { accionDominio, accionGoogle, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
+import { accionDominio, accionGoogle, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
 import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
@@ -179,6 +179,17 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
                 {wa.length >= 11 && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(msgPanel)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center bg-[#25d366] px-5 text-[14px] font-medium text-black">Mandarle su panel por WhatsApp</a>}
                 <a href={`/portal/${id}/mi-web?t=${p.portal!.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center px-5 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Su panel (como lo ve él) ↗</a>
               </p>
+            )}
+            {/* Enlace nuevo (sistema/164): el enlace es su llave; si lo pierde o lo reenvía, se cambia y el viejo no sirve. */}
+            {panel && (
+              <details id="panel" data-nuevo-enlace className="scroll-mt-6 text-[13px]">
+                <summary className="min-h-10 cursor-pointer content-center text-medio">¿Perdió el enlace o lo reenvió?</summary>
+                <form action={accionNuevoEnlace} className="mt-1 grid gap-2">
+                  <input type="hidden" name="id" value={id} />
+                  <p className="text-medio">Le das un enlace nuevo y el anterior deja de servir. Después, mándale el nuevo.</p>
+                  <button data-trabajando="Cambiando el enlace…" className="inline-flex min-h-11 w-fit items-center bg-white px-4 text-[13px] text-[#a33a0b] shadow-[inset_0_0_0_1px_var(--color-borde)]">Darle un enlace nuevo</button>
+                </form>
+              </details>
             )}
           </section>
           <section aria-label="Sus números" className={`flex flex-col justify-between gap-5 ${tarjeta}`}>
