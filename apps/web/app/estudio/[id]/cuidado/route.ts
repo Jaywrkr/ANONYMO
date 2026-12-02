@@ -10,11 +10,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const quien = await quienEsta().catch(() => undefined);
   if (!quien) return Response.json({ error: "Entra al estudio." }, { status: 401 });
   if (!/^[a-z0-9_-]+$/.test(id)) return Response.json({ error: "No encontrado." }, { status: 404 });
-  const b = (await req.json().catch(() => ({}))) as { clave?: unknown };
+  const b = (await req.json().catch(() => ({}))) as { clave?: unknown; monto?: unknown; fecha?: unknown; nota?: unknown };
   try {
     const clave = String(b.clave ?? "");
     // «Ya pagó» (sistema/159): «pago:2027-01,2027-02» anota esos meses como pagados.
-    await conNube([id], () => clave === "sin-comprobante" ? quitarComprobanteMiWeb(id, quien) : clave.startsWith("pago:") ? marcarPagos(id, clave.slice(5).split(","), quien) : marcarCuidado(id, clave, quien));
+    await conNube([id], () => clave === "sin-comprobante" ? quitarComprobanteMiWeb(id, quien) : clave.startsWith("pago:") ? marcarPagos(id, clave.slice(5).split(","), quien, { monto: typeof b.monto === "number" ? b.monto : undefined, fecha: typeof b.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.fecha) ? b.fecha : undefined, nota: typeof b.nota === "string" ? b.nota : undefined }) : marcarCuidado(id, clave, quien));
     return Response.json({ ok: true });
   } catch (e) { return Response.json({ error: (e as Error).message }, { status: 400 }); }
 }

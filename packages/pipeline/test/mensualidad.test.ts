@@ -68,3 +68,18 @@ test("el comprobante: foto o PDF, hasta 8 MB, con una ruta que el almacén acept
   assert.ok(rutaComprobanteValida(r));
   assert.ok(!rutaComprobanteValida("_comprobantes/../x.jpg"));
 });
+
+test("la cuenta de la web: 400 + IVA en dos mitades de 230, abonos y saldo", async () => {
+  const { cuentaWeb, registrarCobro, montoValido } = await import("../src/index.ts");
+  const p = { id: "x", nombre: "Barbería Sol", historial: [] } as unknown as import("../src/index.ts").Prospecto;
+  let k = cuentaWeb(p);
+  assert.deepEqual([k.total, k.anticipo, k.saldo], [460, 230, 230]);
+  assert.equal(registrarCobro(p, { concepto: "anticipo", monto: 100, fecha: "2026-12-02", nota: "ref 1" }, "luna"), 130);
+  assert.equal(registrarCobro(p, { concepto: "anticipo", monto: 130 }, "jay"), 0);
+  assert.throws(() => registrarCobro(p, { concepto: "saldo", monto: 230 }, "jay"), /anticipo/);
+  (p as { pago?: unknown }).pago = { cuando: "x", por: "jay" };
+  assert.equal(registrarCobro(p, { concepto: "saldo", monto: 230 }, "jay"), 0);
+  k = cuentaWeb(p);
+  assert.equal(k.pagado, 460);
+  assert.ok(montoValido(230.5) && !montoValido(0) && !montoValido(1.234) && !montoValido(50000));
+});

@@ -15,6 +15,8 @@ export interface TareaCuidado {
   /** Para «Ya lo mandé»: «informe:2026-11». */
   clave?: string;
   enlace?: string;
+  /** Solo mensualidad: lo que tiene que pagar, con IVA. */
+  monto?: number;
   /** Solo mensualidad: el comprobante que subió el cliente, para verlo antes de aprobar (sistema/159). */
   comprobante?: { url: string; cuando: string };
   /** Solo mensualidad: en qué punto del acuerdo está. */
@@ -61,6 +63,7 @@ export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyRe
         mensaje: mensajeMensualidad(nombre, plan, cobro),
         clave: `pago:${cobro.meses.join(",")}`,
         etapa: cobro.etapa,
+        monto: cobro.total,
         ...(e.comprobante ? { comprobante: { url: `/estudio/comprobante?r=${encodeURIComponent(e.comprobante.archivo)}`, cuando: e.comprobante.cuando } } : {}),
       });
     }

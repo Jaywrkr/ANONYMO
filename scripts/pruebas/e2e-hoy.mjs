@@ -101,7 +101,15 @@ try {
   exigir((await cobro.locator("[data-ya-pago]").innerText()).includes("Aprobar pago"), "el botón dice «Aprobar pago»");
   await p.screenshot({ path: join(capturas, "3c-cobrar-comprobante.png") });
   await cobro.locator("[data-ya-pago]").click();
-  exigir(await espera(cobro.locator("text=¿Llegó la transferencia")), "«Ya pagó» pide confirmar");
+  exigir(await espera(cobro.locator("[data-registrar-pago]")) && (await cobro.locator("[data-monto]").inputValue()) === "230,00", "«Aprobar pago» pide el monto que llegó, ya escrito con el anticipo con IVA (USD 230)");
+  // Llegó menos: queda como abono y no arranca el trabajo (sistema/159).
+  await cobro.locator("[data-monto]").fill("100");
+  exigir(await espera(cobro.locator("[data-falta]:has-text('130,00')")) && (await cobro.locator("[data-confirmar-pago]").innerText()).includes("Anotar abono"), "si llegó menos, avisa cuánto falta antes de confirmar");
+  await cobro.locator("[data-nota]").fill("Pichincha ref 1");
+  await cobro.locator("[data-confirmar-pago]").click();
+  exigir(await espera(cobro.locator("[role=status]:has-text('Abono anotado. Faltan USD 130,00')")), "el abono se anota y sigue en Cobrar");
+  await cobro.locator("[data-ya-pago]").click();
+  exigir((await cobro.locator("[data-monto]").inputValue()) === "130,00", "y la próxima vez pide solo lo que falta");
   await cobro.locator("[data-confirmar-pago]").click();
   exigir(await espera(p.locator("[role=status]:has-text('Su web ya está creada')"), 60000) && await p.locator("[role=status] a:has-text('Revisarla y publicarla')").isVisible(), "al confirmar el pago se crea su web, sin pedido ni Atlas");
 
@@ -111,6 +119,11 @@ try {
   exigir(await espera(pub) && await p.locator("[data-paso=publicar][aria-current=step]").count() === 1, "lo pagado abre Hoy en «Publicar»");
   await p.waitForTimeout(1500);
   await p.screenshot({ path: join(capturas, "4-publicar.png") });
+  // El saldo (sistema/159): se confirma con el monto antes de publicar.
+  exigir(/Saldo por cobrar: USD 230,00/.test(await pub.locator("[data-saldo]").innerText()), "Publicar muestra el saldo por cobrar (USD 230 con IVA)");
+  await pub.locator("[data-registrar-saldo]").click();
+  await pub.locator("[data-confirmar-pago]").click();
+  exigir(await espera(pub.locator("[role=status]:has-text('Saldo pagado')")) && /pagada completa/.test(await pub.locator("[data-saldo]").innerText()), "confirmar el saldo deja la web pagada completa");
   await pub.locator("[data-publicar-web]").click();
   exigir(await espera(pub.locator("[data-mandar-panel]"), 30000), "publicar la pone en vivo y deja listo el mensaje con su panel");
   const panel = decodeURIComponent(await pub.locator("[data-mandar-panel]").getAttribute("href") ?? "");
@@ -136,7 +149,19 @@ try {
   await mes.scrollIntoViewIfNeeded();
   await p.screenshot({ path: join(capturas, "5c-cuidar-comprobante.png") });
   await mes.locator("[data-ya-pago]").click();
-  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('ya pagó')")), "aprobarlo anota el pago");
+  exigir(await espera(mes.locator("[data-registrar-pago]")) && (await mes.locator("[data-monto]").inputValue()) === "103,50", "aprobarla pide el monto (3 meses de USD 34,50)");
+  await mes.locator("[data-confirmar-pago]").click();
+  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('pagó USD 103,50')")), "aprobarlo anota el pago con su monto");
+
+  // Cobros (sistema/159): todo lo que entró, con su monto, y para el contador.
+  const mesHoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", year: "numeric", month: "2-digit" }).format(new Date());
+  await p.goto(`${B}/estudio/clientes/cobros?mes=${mesHoy}`);
+  exigir(await espera(p.locator("[data-cobros-resumen]")), "Cobros abre con el resumen");
+  const filas = await p.locator("[data-recibidos] tbody tr", { hasText: "Barberia Hoy Prueba" }).allInnerTexts();
+  exigir(filas.some((f) => /Mensualidad/.test(f) && /103,50|34,50/.test(f)), "las mensualidades aprobadas salen en lo que entró");
+  await p.screenshot({ path: join(capturas, "6-cobros.png"), fullPage: true });
+  const csv = await p.evaluate(async (u) => (await fetch(u)).text(), `/estudio/clientes/cobros/csv?mes=${mesHoy}`);
+  exigir(/Fecha;Cliente;Concepto/.test(csv) && /Barberia Hoy Prueba;Anticipo de la web;50 % para empezar;100,00/.test(csv) && /Pichincha ref 1/.test(csv) && /Saldo de la web/.test(csv), "el CSV del mes tiene el abono, el resto del anticipo y el saldo, con su referencia");
 
   // Ya no queda nada por hacer con ella.
   await p.goto(`${B}/estudio/clientes/hoy?paso=publicar`);

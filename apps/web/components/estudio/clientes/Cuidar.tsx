@@ -5,6 +5,7 @@
 // web o anota «ya está» para que no vuelva a salir.
 import { useState } from "react";
 import Link from "next/link";
+import { RegistrarPago } from "./RegistrarPago";
 import type { ClienteCuidado, ResumenCobros, TareaCuidado } from "@/lib/cuidar";
 
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
@@ -18,6 +19,7 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
   const [clientes, setClientes] = useState(inicial);
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [pagando, setPagando] = useState("");
 
   const quitar = (id: string, clave: string) => setClientes((cs) => cs.map((c) => c.id === id ? { ...c, tareas: c.tareas.filter((t) => t.clave !== clave) } : c).filter((c) => c.tareas.length));
 
@@ -34,7 +36,7 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
     } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); return false; }
     finally { setOcupado(""); }
   }
-  const marcar = (id: string, clave: string, hecho: string) => hacer(id, clave, () => fetch(`/estudio/${encodeURIComponent(id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave }) }), hecho, clave);
+  const marcar = (id: string, clave: string, hecho: string, extra: Record<string, unknown> = {}) => hacer(id, clave, () => fetch(`/estudio/${encodeURIComponent(id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave, ...extra }) }), hecho, clave);
   const ponerAviso = (c: ClienteCuidado, t: TareaCuidado) => hacer(c.id, `aviso:${t.clave}`, async () => {
     const r = await fetch(`/portal/${encodeURIComponent(c.id)}/mi-web/cambiar`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion: "plantilla", cambios: { aviso: t.aviso } }) });
     if (r.ok && t.clave) await fetch(`/estudio/${encodeURIComponent(c.id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: t.clave }) });
@@ -79,11 +81,16 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
                         <p className="whitespace-pre-line bg-[#f6f3ee] p-3 text-[13px]">{t.mensaje}</p>
                       </details>
                     )}
+                    {/* Se confirma con el monto que llegó (sistema/159). */}
+                    {t.tipo === "mensualidad" && t.clave && pagando === `${c.id}:${t.clave}` && (
+                      <div className="mt-2"><RegistrarPago esperado={t.monto ?? 0} que="Mensualidad" ocupado={!!ocupado} abono="se anota igual como pagada; avísale lo que falta" botonAbono="Anotar pago" boton="Confirmar pago recibido" alCancelar={() => setPagando("")}
+                        alConfirmar={(x) => void marcar(c.id, t.clave!, `Anotado: ${c.nombre} pagó USD ${x.monto.toFixed(2).replace(".", ",")}. Su próximo pago sale aquí 3 días antes.`, x).then(() => setPagando(""))} /></div>
+                    )}
                     <div className="mt-auto flex flex-wrap gap-2 pt-2">
                       {t.mensaje && c.whatsapp && <a href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.mensaje)}`} target="_blank" rel="noopener" data-mandar className="inline-flex min-h-11 items-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Mandar por WhatsApp</a>}
                       {t.mensaje && !c.whatsapp && <button type="button" className={boton} onClick={() => void navigator.clipboard.writeText(t.mensaje!).then(() => setAviso({ ok: true, texto: "Mensaje copiado: no tenemos su WhatsApp." }))}>Copiar el mensaje</button>}
                       {t.aviso && <button type="button" data-poner-aviso disabled={!!ocupado} className={boton} onClick={() => void ponerAviso(c, t)}>{ocupado === `${c.id}:aviso:${t.clave}` ? "Poniendo…" : "Ponerle el aviso en su web"}</button>}
-                      {t.clave && t.tipo === "mensualidad" && <button type="button" data-ya-pago disabled={!!ocupado} className={t.comprobante ? "inline-flex min-h-11 items-center justify-center bg-tinta px-4 text-[14px] font-medium text-white disabled:opacity-50" : `${boton} font-medium`} onClick={() => void marcar(c.id, t.clave!, `Anotado: ${c.nombre} ya pagó. Su próximo pago sale aquí 3 días antes.`)}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.comprobante ? "Aprobar pago" : "Ya pagó"}</button>}
+                      {t.clave && t.tipo === "mensualidad" && pagando !== `${c.id}:${t.clave}` && <button type="button" data-ya-pago disabled={!!ocupado} className={t.comprobante ? "inline-flex min-h-11 items-center justify-center bg-tinta px-4 text-[14px] font-medium text-white disabled:opacity-50" : `${boton} font-medium`} onClick={() => setPagando(`${c.id}:${t.clave}`)}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.comprobante ? "Aprobar pago" : "Ya pagó"}</button>}
                       {t.comprobante && <button type="button" data-no-llego disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void hacer(c.id, "sin-comprobante", () => fetch(`/estudio/${encodeURIComponent(c.id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: "sin-comprobante" }) }), "Quitado. Escríbele: su mensualidad sigue pendiente.").then((ok) => ok && setClientes((cs) => cs.map((x) => x.id === c.id ? { ...x, tareas: x.tareas.map((y) => y === t ? { ...y, comprobante: undefined } : y) } : x)))}>{ocupado === `${c.id}:sin-comprobante` ? "Quitando…" : "No llegó"}</button>}
                       {t.clave && t.tipo !== "mensualidad" && <button type="button" data-ya-esta disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void marcar(c.id, t.clave!, t.tipo === "informe" ? `Anotado: el informe de ${c.nombre} ya se mandó.` : "Anotado.")}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.tipo === "informe" ? "Ya lo mandé" : "Ya está"}</button>}
                       {t.enlace && <Link href={t.enlace} className={boton}>Ver</Link>}

@@ -93,14 +93,17 @@ export function mensajeMensualidad(negocio: string, plan: string, c: CobroMensua
 }
 
 /** «Ya pagó»: anota los meses pagados. La web la llama dentro de conNube, como los demás cambios de una web. */
-export function marcarPagos(id: string, meses: string[], quien: "jay" | "luna"): EstadoMiWeb {
+export function marcarPagos(id: string, meses: string[], quien: "jay" | "luna", recibido?: { monto?: number; fecha?: string; nota?: string }): EstadoMiWeb {
   if (!meses.length || meses.some((k) => !/^\d{4}-(0[1-9]|1[0-2])$/.test(k))) throw new Error("No se reconoce qué mes marcar.");
   const e = leerMiWeb(id);
   if (!e) throw new Error("Esta web no existe.");
-  const monto = conIva(PLANES[e.plan].precio);
+  // El monto que llegó (si se escribió), repartido entre los meses; si no, el precio del plan.
+  if (recibido?.monto !== undefined && !(recibido.monto > 0 && recibido.monto <= 20_000)) throw new Error("Escribe el monto que llegó, en dólares.");
+  const monto = recibido?.monto !== undefined ? Math.round((recibido.monto / meses.length) * 100) / 100 : conIva(PLANES[e.plan].precio);
   const cuando = new Date().toISOString();
+  const nota = recibido?.nota?.trim().slice(0, 140) || undefined;
   const pagos = { ...(e.pagos ?? {}) };
-  for (const k of meses) pagos[k] = { cuando, quien, monto };
+  for (const k of meses) pagos[k] = { cuando, quien, monto, ...(recibido?.fecha ? { fecha: recibido.fecha } : {}), ...(nota ? { nota } : {}) };
   delete e.comprobante;
   // Los últimos 36 meses: suficiente para ver el historial, sin crecer sin fin.
   e.pagos = Object.fromEntries(Object.entries(pagos).sort((x, y) => y[0].localeCompare(x[0])).slice(0, 36));

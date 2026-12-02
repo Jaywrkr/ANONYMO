@@ -50,7 +50,7 @@ export interface EstadoMiWeb {
   /** Cuándo salió en vivo por primera vez (sistema/159): desde ahí cuentan los meses incluidos y el día de pago. */
   publicada?: string;
   /** Las mensualidades pagadas, por mes que vence: «2027-01» (sistema/159). */
-  pagos?: Record<string, { cuando: string; quien: QuienMiWeb; monto: number }>;
+  pagos?: Record<string, { cuando: string; quien: QuienMiWeb; monto: number; fecha?: string; nota?: string }>;
   /** El comprobante de transferencia que subió el cliente y espera aprobación (sistema/159). */
   comprobante?: { cuando: string; archivo: string; meses: string[] };
   creado: string;

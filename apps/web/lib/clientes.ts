@@ -1,5 +1,5 @@
 // Ayudas del escritorio de Imán, clientes nuevos (sistema/66).
-import { datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
+import { cuentaWeb, datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 
 export const mal = (error: string, status = 400) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -111,6 +111,8 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     /** El comprobante que subió desde su propuesta (sistema/159): se ve en Cobrar para aprobar el pago. */
     comprobante: p.comprobante?.cuando,
     comprobanteUrl: p.comprobante ? `/estudio/comprobante?r=${encodeURIComponent(p.comprobante.archivo)}` : undefined,
+    /** Su cuenta (sistema/159): total con IVA, anticipo, saldo, lo pagado y lo que falta. */
+    cuenta: cuentaWeb(p),
     proyectoId: p.proyecto,
   };
 }

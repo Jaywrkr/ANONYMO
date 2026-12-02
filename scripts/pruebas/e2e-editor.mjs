@@ -215,7 +215,8 @@ try {
   await mens.scrollIntoViewIfNeeded();
   await p.screenshot({ path: join(capturas, "6b-mensualidad.png") });
   await mens.locator("[data-ya-pago]").click();
-  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('ya pagó')")) && !(await mens.count()), "«Ya pagó» la saca de la lista");
+  await mens.locator("[data-confirmar-pago]").click();
+  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('pagó USD')")) && !(await mens.count()), "«Ya pagó» la saca de la lista");
   await p.reload();
   await espera(p.locator("[data-cuidar]"));
   exigir(!(await p.locator(`[data-cliente-cuidado="${proyecto}"] [data-tarea=mensualidad]`).count()), "y no vuelve a salir al recargar");
