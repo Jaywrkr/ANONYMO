@@ -7,7 +7,7 @@ import { NOMBRE_ORIGEN, type MesVisitas, type ResumenVisitas, type OrigenVisita 
 import { PonerAviso } from "./PonerAviso";
 
 export interface MesCorto { mes: string; corto: string; visita: number; contactos: number }
-export interface PuntoSalud { id: string; ok: boolean; titulo: string; detalle: string; accion?: { texto: string; href: string } }
+export interface PuntoSalud { id: string; ok: boolean; titulo: string; detalle: string; accion?: { texto: string; href: string; externo?: boolean } }
 export interface PasoHecho { cuando: string; quien: "tú" | "Unmake"; que: string }
 
 const caja = "rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6";
@@ -51,6 +51,9 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
   const serieV = meses.map((m) => m.visita), serieC = meses.map((m) => m.contactos);
   const hechos = salud.filter((s) => s.ok).length;
   const nota = Math.round((hechos / Math.max(1, salud.length)) * 100);
+  // Lo que falta, primero lo que más ayuda (sistema/167): fotos y servicios antes que el dominio.
+  const ORDEN = ["fotos", "servicios", "en-google", "horario", "whatsapp", "asistente", "plan", "dominio"];
+  const faltan = salud.filter((s) => !s.ok).sort((a, b) => (ORDEN.indexOf(a.id) + 99) % 99 - (ORDEN.indexOf(b.id) + 99) % 99);
   const dias = Object.entries(datos.dias).sort(([a], [b]) => a.localeCompare(b));
   const maxDia = Math.max(1, ...dias.map(([, d]) => d.visita));
   const k0 = dias[0]?.[0];
@@ -165,20 +168,23 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className={h2}>Tu web, al día</h2>
-            <p className="mt-1 text-[14px] text-medio">{nota === 100 ? "Está completa. Seguimos cuidándola cada mes." : "Lo que falta para que trabaje al máximo. Cada punto suma clientes."}</p>
+            {/* Sin porcentaje (sistema/167): justo después de pagar, «50 %» se leía como «a medias». Se dice cuántas cosas faltan. */}
+            <p className="mt-1 text-[14px] text-medio">{nota === 100 ? "Está completa. Seguimos cuidándola cada mes." : `${faltan.length === 1 ? "Una cosa" : `${faltan.length} cosas`} para que trabaje al máximo. Lo demás ya está.`}</p>
           </div>
-          <div className="flex items-center gap-3"><span className={`${num} text-[30px] font-medium`}>{nota} %</span><span className="h-2 w-32 overflow-hidden rounded-full bg-[#efebe4]"><b className="block h-full rounded-full bg-[#2fb47c]" style={{ width: `${nota}%` }} /></span></div>
+          <div aria-hidden className="flex items-center gap-1">{salud.map((s) => <i key={s.id} className={`block h-2 w-4 rounded-full ${s.ok ? "bg-[#2fb47c]" : "bg-[#efebe4]"}`} />)}</div>
         </div>
         {/* Primero lo que falta, con su botón; lo que ya está bien, junto y plegado (sistema/158). */}
         {salud.some((s) => !s.ok) && (
           <ul className="mt-5 grid gap-2 md:grid-cols-2">
-            {salud.filter((s) => !s.ok).map((s) => (
+            {faltan.map((s) => (
               <li key={s.id} data-punto={s.id} data-ok="false" className="flex items-start gap-3 rounded-xl bg-[#fff6e6] p-3.5">
                 <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white text-[11px] text-[#a35a0b] shadow-[inset_0_0_0_1.5px_#e8a33d]">!</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14.5px] font-medium">{s.titulo}</span>
                   <span className="block text-[13px] text-medio">{s.detalle}</span>
-                  {s.accion && <Link href={s.accion.href} className="mt-1 inline-flex min-h-9 items-center text-[13.5px] font-medium underline underline-offset-4">{s.accion.texto} →</Link>}
+                  {s.accion && (s.accion.externo
+                    ? <a href={s.accion.href} target="_blank" rel="noopener" data-accion-externa className="mt-1 inline-flex min-h-9 items-center text-[13.5px] font-medium underline underline-offset-4">{s.accion.texto} ↗</a>
+                    : <Link href={s.accion.href} className="mt-1 inline-flex min-h-9 items-center text-[13.5px] font-medium underline underline-offset-4">{s.accion.texto} →</Link>)}
                 </span>
               </li>
             ))}

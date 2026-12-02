@@ -80,6 +80,7 @@ try {
   exigir(await espera(cobro) && await p.locator("[data-paso=cobrar][aria-current=step]").count() === 1, "quien tocó «La quiero» abre Hoy en «Cobrar»");
   const href = await cobro.locator("[data-escribir-pago]").getAttribute("href");
   exigir(/wa\.me\/593995550001/.test(href ?? "") && /transferencia/.test(decodeURIComponent(href ?? "")) && /Luna · Unmake/.test(decodeURIComponent(href ?? "")), "el mensaje de pago va a su WhatsApp, habla de la transferencia y lo firma Luna");
+  exigir(/\/pagar\/barberia-hoy-prueba-/.test(decodeURIComponent(href ?? "")), "y lleva el enlace a su página de pago");
   await p.screenshot({ path: join(capturas, "3-cobrar.png") });
   const [wa2] = await Promise.all([ctx.waitForEvent("page"), cobro.locator("[data-escribir-pago]").click()]);
   await wa2.close();
@@ -87,8 +88,9 @@ try {
   // Pago por transferencia (sistema/159): el negocio sube su comprobante desde su propuesta y el estudio lo aprueba.
   const cel2 = await nav.newContext({ ...devices["iPhone 13"] });
   const prop = await cel2.newPage();
-  await prop.goto(`${B}${enlace.replace("/m/", "/p/")}#pagar`);
-  exigir(await espera(prop.locator("[data-pagar]")) && /Cuenta de ahorros/.test(await prop.locator("[data-datos-cuenta]").innerText()), "su propuesta muestra el primer pago y la cuenta para transferir");
+  await prop.goto(`${B}${enlace.replace("/m/", "/pagar/")}`);
+  exigir(await espera(prop.locator("[data-pagar]")) && /Cuenta de ahorros/.test(await prop.locator("[data-datos-cuenta]").innerText()) && /230,00/.test(await prop.locator("[data-pagar]").innerText()), "su página de pago muestra el monto con IVA y la cuenta para transferir");
+  exigir(await prop.locator("[data-copiar-cuenta]").count() === 1, "con un botón para copiar los datos");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
   await prop.locator("[data-subir-comprobante]").setInputFiles({ name: "comprobante.png", mimeType: "image/png", buffer: png });
   exigir(await espera(prop.locator("[data-comprobante-enviado]")), "sube la foto del comprobante y le dice que lo revisamos");
@@ -146,6 +148,10 @@ try {
   const cli = await (await nav.newContext({ ...devices["iPhone 13"] })).newPage();
   await cli.goto(urlPanel);
   exigir(await espera(cli.locator("[data-pagar-mensualidad]")), "su panel le muestra la mensualidad pendiente con la cuenta");
+  // Arreglos del recorrido (sistema/167): el asistente sale encendido, Google tiene su botón y no hay porcentaje.
+  exigir(!(await cli.locator("[data-punto=asistente][data-ok=false]").count()), "su asistente salió encendido al publicar");
+  exigir(/google\.com\/maps/.test(await cli.locator("[data-punto=en-google] [data-accion-externa]").getAttribute("href") ?? ""), "«Tu web en tu perfil de Google» tiene el botón para abrir su perfil");
+  exigir(!/\d+ %/.test(await cli.locator("[data-salud]").innerText()), "y «Tu web, al día» dice cuántas cosas faltan, sin porcentaje");
   await cli.locator("[data-pagar-mensualidad] [data-subir-comprobante]").setInputFiles({ name: "mes.png", mimeType: "image/png", buffer: png });
   exigir(await espera(cli.locator("[data-pagar-mensualidad] [data-comprobante-enviado]")), "sube el comprobante de su mensualidad desde su panel");
   await cli.screenshot({ path: join(capturas, "5b-panel-mensualidad.png") });

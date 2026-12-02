@@ -2,7 +2,7 @@
 // 1. «Ya pagó»: se crea su proyecto con su web en borrador, desde la muestra que vio, y el negocio pasa a cliente.
 // 2. «Publicar»: su web sale en vivo y queda listo el mensaje con su web y su panel para mandárselo por WhatsApp.
 import {
-  activarMiWeb, aplicarCambio, bitacora, cambiarProspectos, contenidoMuestra, crear, crearWebDePlantilla, existe, idFicha,
+  PLANES, guardarEstadoMiWeb, activarMiWeb, aplicarCambio, bitacora, cambiarProspectos, contenidoMuestra, crear, crearWebDePlantilla, existe, idFicha,
   leerMiWeb, leerProspectos, nombreDe, nubeActiva, pedidoDesdeProspecto, planificar, proyectosEnNube, slug, tokenPortal, type Pedido,
 } from "@anonymo/pipeline";
 import { conNube } from "@/lib/nube";
@@ -49,6 +49,11 @@ export async function publicarVenta(id: string, yo: "jay" | "luna", base: string
     if (!e?.plantilla) throw new Error("Este proyecto todavía no tiene su web. Toca «Ya pagó» de nuevo.");
     const token = tokenPortal(id);
     const vivo = e.activa ? e : activarMiWeb(id, yo, e.plan);
+    // Al publicar por primera vez, su asistente sale encendido (sistema/167): ya sabe su horario, dirección y servicios.
+    if (!e.activa && !e.publicada && PLANES[vivo.plan].asistente && !vivo.asistente.activo) {
+      vivo.asistente.activo = true;
+      guardarEstadoMiWeb(id, vivo);
+    }
     const direccion = urlWeb(vivo, id, base);
     const panel = `${base}/portal/${id}/mi-web?t=${token}`;
     return { direccion, panel, mensaje: mensajePanel(direccion, panel) };
