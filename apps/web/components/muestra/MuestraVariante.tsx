@@ -42,9 +42,11 @@ export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], 
       {conPortada && <Portada c={c} foto={fotos[0]!} />}
       <Variante c={c} k={k} fotos={conPortada ? fotos.slice(1) : fotos} />
       {/* El crédito a los fotógrafos, con enlace a donde salen las fotos (sistema/131). */}
-      {creditos.length > 0 && (
+      {/* En su web en vivo, en la misma línea y discreto: «Web hecha por unmake.» (sistema/156). Nada de Unmake arriba. */}
+      {(creditos.length > 0 || enVivo) && (
         <p data-creditos className={`relative px-5 pt-6 text-center text-[11px] ${enVivo ? "pb-8" : "-mt-28 pb-28"}`} style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
-          {creditos.map((x, i) => <span key={x.fuente}>{i ? " · " : ""}{enVivo ? "Fotos" : "Fotos de ejemplo"} de {x.autores.join(", ")} en <a href={x.enlace} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x.fuente}</a></span>)}.
+          {creditos.map((x, i) => <span key={x.fuente}>{i ? " · " : ""}{enVivo ? "Fotos" : "Fotos de ejemplo"} de {x.autores.join(", ")} en <a href={x.enlace} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x.fuente}</a></span>)}{creditos.length > 0 && "."}
+          {enVivo && <span data-credito-unmake className="mt-2 block opacity-70"><a href="https://unmake.studio" target="_blank" rel="noopener" className="underline-offset-2 hover:underline">Web hecha por unmake.</a></span>}
         </p>
       )}
     </div>

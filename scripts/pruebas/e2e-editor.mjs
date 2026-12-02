@@ -11,6 +11,8 @@ mkdirSync(capturas, { recursive: true });
 const fallas = [];
 const exigir = (ok, texto) => { console.log(`${ok ? "✓" : "✗"} ${texto}`); if (!ok) fallas.push(texto); };
 const espera = (loc, ms = 20000) => loc.waitFor({ timeout: ms }).then(() => true, () => false);
+// Desde sistema/156 una sección se abre sola en el panel: para volver a la lista, «← Secciones».
+const aLista = async (q) => { const v = q.locator("[data-volver-secciones]"); if (await v.count()) await v.click(); };
 
 const nav = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 try {
@@ -50,6 +52,7 @@ try {
   // Ordenar y ocultar.
   const orden = async () => vista.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
   const antes = await orden();
+  await aLista(p);
   await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
   await p.waitForTimeout(400);
   const despues = await orden();
@@ -58,6 +61,7 @@ try {
   exigir(await vista.locator("[data-sec=cierre][data-oculta]").waitFor({ state: "attached", timeout: 10000 }).then(() => true, () => false), "ocultar una sección la saca de su web (y queda en la lista para volver a mostrarla)");
 
   // Servicios.
+  await aLista(p);
   await p.locator("[data-seccion=servicios], [data-seccion=carta]").first().locator("button").first().click();
   await p.click("[data-agregar-servicio]");
   await p.locator("input[aria-label^='Servicio']").last().fill("Diseño de barba");
@@ -70,18 +74,21 @@ try {
   await p.locator("input[aria-label^='Servicio']").last().fill("Diseño de barba");
 
   // Otra plantilla.
+  await aLista(p);
   await p.click("button:has-text('Toda la web')");
   await p.selectOption("select[aria-label=Plantilla]", "noche");
   exigir(await espera(vista.locator("[data-plantilla=noche]")), "cambiar la plantilla cambia su web al instante");
   await p.selectOption("select[aria-label=Plantilla]", "navaja");
   await espera(vista.locator("[data-plantilla=navaja]"));
+  await aLista(p);
   await espera(p.locator("[data-seccion=preguntas]"));
   // Al cambiar de plantilla se pierde el orden: se vuelve a subir la ubicación (por encima de las preguntas; desde la 151
   // la barbería trae Turnos justo antes de la ubicación) y a ocultar el cierre.
   for (let i = 0; i < 4; i++) {
     const lis = await p.locator("[data-secciones] li").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-seccion")));
     if (lis.indexOf("ubicacion") < lis.indexOf("preguntas")) break;
-    await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
+    await aLista(p);
+  await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
     await p.waitForTimeout(250);
   }
   await p.click("[data-ocultar=cierre]");
@@ -105,6 +112,7 @@ try {
   exigir(await espera(p.locator("[data-estado-borrador]:has-text('Todo publicado')")), "al volver al editor, sigue todo publicado");
 
   // Los módulos (sistema/150): se activan en «Toda la web», salen en la vista previa antes de «Ubicación», se editan y se publican.
+  await aLista(p);
   await p.locator("button:has-text('Toda la web')").click();
   for (const m of ["turnos", "catalogo", "cotizador"]) await p.check(`[data-modulo-activo=${m}]`);
   const marcoM = p.frameLocator("iframe[title='Su web en vivo']");
@@ -112,11 +120,14 @@ try {
   const idsM = await marcoM.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
   exigir(idsM.indexOf("catalogo-pedido") >= 0 && idsM.indexOf("catalogo-pedido") < idsM.indexOf("ubicacion"), "un módulo nuevo va antes de «Ubicación»");
   // Turnos bloqueados (sistema/151).
+  await aLista(p);
   await p.locator("[data-seccion=turnos] button").first().click();
   await p.check("[data-bloquear-turnos]");
+  await aLista(p);
   await p.locator("[data-seccion=catalogo-pedido] button").first().click();
   await p.getByLabel("Precio del producto 1", { exact: true }).fill("12");
   exigir(await espera(marcoM.locator("[data-modulo=catalogo] li").first().filter({ hasText: "USD 12" })), "cambiar un precio se ve al instante");
+  await aLista(p);
   await p.locator("[data-seccion=cotizador] button").first().click();
   await p.getByLabel("Precio de la opción 1 de la pregunta 1", { exact: true }).fill("100");
   await p.click("[data-publicar-cambios]");

@@ -258,15 +258,19 @@ try {
   exigir(await editor.locator("[data-seccion=servicios]").waitFor({ timeout: 20000 }).then(() => true, () => false), "ve las partes de su web que puede cambiar");
   exigir(await editor.locator("button[aria-label^='Subir'], [data-ocultar], select[aria-label='Plantilla'], input[type=color]").count() === 0, "pero no mueve secciones ni cambia plantilla ni color: eso es del estudio");
   const marcoC = c.frameLocator("iframe[title='Tu web en vivo']");
+  // Desde sistema/156 cada cosa se abre sola: el aviso, al final de la lista.
+  await editor.locator("[data-elegir-aviso]").click();
   await editor.getByLabel("Aviso", { exact: true }).fill("Cerrado el lunes por feriado");
   await editor.locator("[data-panel-editor=ver]").click();
   exigir(/Cerrado el lunes por feriado/.test(await marcoC.locator("[data-aviso-web]").innerText({ timeout: 10000 }).catch(() => "")), "en el celular toca «Ver mi web» y ya ve el aviso, sin publicar");
   // Tocar una parte de su web abre lo que se edita de ella.
   await marcoC.locator("[data-sec=ubicacion] > *").first().click();
-  exigir(await editor.locator("[data-seccion=ubicacion] button[aria-pressed=true]").waitFor({ timeout: 8000 }).then(() => true, () => false), "toca su ubicación en la web y se abre para editarla");
+  exigir(await editor.locator("[data-seccion-abierta=ubicacion]").waitFor({ timeout: 8000 }).then(() => true, () => false), "toca su ubicación en la web y se abre para editarla");
+  await editor.locator("[data-volver-secciones]").click();
   await editor.locator("[data-seccion=servicios] button").click();
   await editor.getByLabel("Servicio 1", { exact: true }).fill("Limpieza dental");
   await editor.getByLabel("Detalle del servicio 1").fill("Desde USD 30");
+  await editor.locator("[data-volver-secciones]").click();
   await editor.locator("[data-seccion=galeria] button").click();
   await editor.locator("input[type=file]").setInputFiles("scripts/pruebas/imagen.png");
   exigir(await editor.locator("img[src*='/img/mw-']").waitFor({ timeout: 20000 }).then(() => true, () => false), "sube una foto suya desde el celular");

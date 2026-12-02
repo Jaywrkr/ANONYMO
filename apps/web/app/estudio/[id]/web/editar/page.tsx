@@ -6,6 +6,7 @@ import { existe, leerMiWeb, opcionesDe, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA } f
 import { exigirEstudio } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
 import { EditorWeb } from "@/components/estudio/EditorWeb";
+import { AlPublicar } from "@/components/estudio/AlPublicar";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Editar su web — Estudio", robots: { index: false } };
@@ -16,7 +17,8 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
   if (!/^[a-z0-9_-]+$/.test(id)) notFound();
   await traer(id);
   if (!existe(id)) notFound();
-  const w = leerMiWeb(id)?.plantilla;
+  const estado = leerMiWeb(id);
+  const w = estado?.plantilla;
   if (!w) {
     return (
       <div className="px-5 pt-8 md:px-10">
@@ -26,5 +28,5 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
   }
   const propias = opcionesDe(w.contenido.rubro);
   const plantillas = [...propias, ...ORDEN_PLANTILLAS.filter((x) => !propias.includes(x))].map((x) => ({ id: x, nombre: PLANTILLAS_MUESTRA[x].nombre, deSuRubro: propias.includes(x) }));
-  return <EditorWeb id={id} inicial={w} plantillas={plantillas} />;
+  return <><AlPublicar id={id} v={estado!.actualizado} /><EditorWeb id={id} inicial={w} plantillas={plantillas} /></>;
 }

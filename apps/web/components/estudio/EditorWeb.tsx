@@ -35,11 +35,26 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
   const [atras, setAtras] = useState<Borrador[]>([]);
   const [secciones, setSecciones] = useState<Seccion[]>([]);
   const [elegida, setElegida] = useState<string | null>(null);
+  // Tocar una sección la abre en el panel (sistema/156): la lista se va y queda solo lo de esa sección, con «← Volver».
+  const [abierta, setAbierta] = useState(false);
+  const abrir = (id: string | null) => { setElegida(id); setAbierta(true); };
   const [aparato, setAparato] = useState<"celular" | "compu">("celular");
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const marco = useRef<HTMLIFrameElement>(null);
   const [arrastrando, setArrastrando] = useState<string | null>(null);
+
+  // Si se publicó desde otro lado (el cliente o el estudio) y aquí no hay nada sin publicar, se toma lo nuevo (sistema/156).
+  const llegada = useRef(inicial);
+  useEffect(() => {
+    if (llegada.current === inicial) return;
+    llegada.current = inicial;
+    const nuevo = inicialDe(inicial);
+    setPublicado((viejo) => {
+      setB((actual) => (JSON.stringify(actual) === JSON.stringify(viejo) ? nuevo : actual));
+      return nuevo;
+    });
+  }, [inicial]);
 
   // Cada cambio guarda el anterior para «Deshacer».
   const cambiar = useCallback((f: (x: Borrador) => void) => {
@@ -64,7 +79,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
       if (e.data?.tipo === "tocada") {
         const base = e.data.id.replace(/-\d+$/, "");
         // El cliente solo abre lo que puede cambiar; el estudio abre cualquier sección (para moverla u ocultarla).
-        if (!cliente || EDITABLE[base]) { setElegida(e.data.id); setPanel("editar"); }
+        if (!cliente || EDITABLE[base]) { setElegida(e.data.id); setAbierta(true); setPanel("editar"); }
       }
     };
     addEventListener("message", f);
@@ -152,11 +167,11 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
         {!cliente && <p className="min-w-0 truncate text-[16px] font-medium">{b.c.nombre}</p>}
         <p data-estado-borrador className={`flex items-center gap-2 text-[13px] ${nCambios ? "text-[#a35a0b]" : "text-suave"}`}><span aria-hidden className={`h-2 w-2 rounded-full ${nCambios ? "bg-[#e8a33d]" : "bg-[#2fb47c]"}`} />{nCambios ? `Borrador · ${nCambios} ${nCambios === 1 ? "cambio" : "cambios"} sin publicar` : "Todo publicado"}</p>
         <div className={`ml-auto flex items-center gap-2 ${cliente ? "w-full md:w-auto" : "flex-wrap"}`}>
-          <button type="button" onClick={deshacer} disabled={!atras.length || !!ocupado} className={chico} title="⌘Z">Deshacer</button>
+          <button type="button" onClick={deshacer} disabled={!atras.length || !!ocupado} className={chico} title="⌘Z" aria-label="Deshacer"><span aria-hidden className="md:hidden">↶</span><span className="hidden md:inline">Deshacer</span></button>
           {/* En el celular no caben los dos lados: se turnan. */}
           <div role="group" aria-label="Qué ver" className={`flex md:hidden ${linea}`}>
             {(["editar", "ver"] as const).map((a) => (
-              <button key={a} type="button" aria-pressed={panel === a} data-panel-editor={a} onClick={() => setPanel(a)} className={`min-h-11 px-3 text-[13px] ${panel === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "editar" ? "Editar" : cliente ? "Ver mi web" : "Ver su web"}</button>
+              <button key={a} type="button" aria-pressed={panel === a} data-panel-editor={a} onClick={() => setPanel(a)} className={`min-h-11 whitespace-nowrap px-3 text-[13px] ${panel === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "editar" ? "Editar" : "Vista previa"}</button>
             ))}
           </div>
           <div role="group" aria-label="Ver en" className={`hidden md:flex ${linea}`}>
@@ -164,7 +179,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               <button key={a} type="button" aria-pressed={aparato === a} onClick={() => setAparato(a)} className={`min-h-9 px-3 text-[13px] ${aparato === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "celular" ? "Celular" : "Computadora"}</button>
             ))}
           </div>
-          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-11 flex-1 bg-tinta md:min-h-9 md:flex-none px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? `${ocupado}…` : "Publicar cambios"}</button>
+          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-11 flex-1 whitespace-nowrap bg-tinta md:min-h-9 md:flex-none px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? `${ocupado}…` : "Publicar cambios"}</button>
         </div>
         {aviso && (
           <p role="status" data-aviso-editor className={`flex w-full flex-wrap items-center gap-x-3 text-[13px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>
@@ -177,7 +192,8 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
       <div className="grid min-h-0 flex-1 md:grid-cols-[340px_minmax(0,1fr)]">
         {/* Izquierda: toda la web, sus secciones y los campos de la elegida. */}
         <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`}>
-          {!cliente && <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>}
+          {!abierta && (<>
+          {!cliente && <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>}
           {cliente ? (
             <>
               {/* Lo que puede cambiar, en el orden en que aparece en su web; el aviso aparte, al final (sistema/155). */}
@@ -185,14 +201,14 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               <ul data-secciones className="grid gap-1">
                 {secciones.filter((s) => !s.oculta && EDITABLE[s.id.replace(/-\d+$/, "")]).map((s) => (
                   <li key={s.id} data-seccion={s.id}>
-                    <button type="button" onClick={() => setElegida(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[15px] transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
+                    <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[15px] transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
                       {nombreSeccion(s.id)}<span aria-hidden className="text-suave">›</span>
                     </button>
                   </li>
                 ))}
               </ul>
               <p className="mb-2 mt-5 text-[12px] text-suave">Por unos días</p>
-              <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
+              <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
                 <span className="min-w-0"><span className="block">Aviso arriba de tu web</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
               </button>
             </>
@@ -204,7 +220,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                 onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (arrastrando && arrastrando !== s.id) ordenar(arrastrando, i); setArrastrando(null); }}
                 className={`flex min-h-10 items-center gap-1 ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : `bg-white ${linea}`} ${arrastrando === s.id ? "opacity-50" : ""}`}>
                 <span aria-hidden className="cursor-grab select-none px-2 text-suave">⋮⋮</span>
-                <button type="button" onClick={() => setElegida(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nombreSeccion(s.id)}</button>
+                <button type="button" onClick={() => abrir(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nombreSeccion(s.id)}</button>
                 <button type="button" aria-label={`Subir ${nombreSeccion(s.id)}`} disabled={i === 0} onClick={() => mover(s.id, -1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↑</button>
                 <button type="button" aria-label={`Bajar ${nombreSeccion(s.id)}`} disabled={i === secciones.length - 1} onClick={() => mover(s.id, 1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↓</button>
                 <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nombreSeccion(s.id)}` : `Ocultar ${nombreSeccion(s.id)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>
@@ -212,10 +228,12 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             ))}
           </ul>
           </>)}
+          </>)}
 
-          <div className="mt-5 border-t border-borde pt-4">
-            {cliente && <p className="mb-3 text-[15px] font-medium">{elegida ? nombreSeccion(elegida) : "Aviso arriba de tu web"}</p>}
-            {!cliente && elegida && <p className="mb-3 text-[15px] font-medium">{nombreSeccion(elegida)}</p>}
+          {abierta && (
+          <div data-seccion-abierta={elegida ?? "toda"} className="aparece">
+            <button type="button" onClick={() => setAbierta(false)} data-volver-secciones className="-ml-1 mb-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-[13px] text-medio hover:text-tinta">← {cliente ? "Todo lo que puedes cambiar" : "Secciones"}</button>
+            <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nombreSeccion(elegida) : cliente ? "Aviso arriba de tu web" : "Toda la web"}</p>
             {elegida === null && (cliente ? <AvisoWeb b={b} cambiar={cambiar} /> : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
             {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
             {tipo === "servicios" && <Servicios b={b} cambiar={cambiar} />}
@@ -227,6 +245,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             {tipo === "cotizador" && <PanelCotizador b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
+          )}
         </aside>
 
         {/* Derecha: su web, en vivo. */}
@@ -236,6 +255,18 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Cada texto con su largo según lo que hace en la web (sistema/156): un título no lleva un párrafo.
+ *  Se ve cuánto queda cuando falta poco, y no deja pasar del máximo. */
+function Limite({ v, max, children }: { v: string; max: number; children: React.ReactNode }) {
+  const n = (v ?? "").length, cerca = n >= max * 0.75;
+  return (
+    <div className="relative" data-limite={max}>
+      {children}
+      {cerca && <span aria-live="polite" className={`pointer-events-none absolute bottom-1.5 right-2 rounded bg-white/90 px-1 font-mono text-[11px] tabular-nums ${n >= max ? "text-[#a33a0b]" : "text-[#a35a0b]"}`}>{max - n > 0 ? `quedan ${max - n}` : "al máximo"}</span>}
     </div>
   );
 }
@@ -259,7 +290,7 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
         </span>
       </Etiqueta>
       <Etiqueta t="Aviso arriba de la web (vacío para quitarlo)">
-        <input value={b.aviso} maxLength={90} placeholder="Cerrado por feriado" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} />
+        <Limite v={b.aviso} max={70}><input value={b.aviso} maxLength={70} placeholder="Cerrado por feriado" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} /></Limite>
       </Etiqueta>
       {/* Los módulos (sistema/150): se activan aquí y aparecen como una sección más, antes de «Ubicación». */}
       <div data-modulos className="grid gap-2">
@@ -300,7 +331,7 @@ function PanelTurnos({ b, cambiar }: Prop) {
       </label>
       {t.servicios.map((s, i) => (
         <div key={i} className={`grid grid-cols-[1fr_88px] gap-2 bg-white p-3 ${linea}`}>
-          <input value={s.nombre} maxLength={50} aria-label={`Servicio del turno ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.servicios[i]!.nombre = v; }); }} className={campo} />
+          <Limite v={s.nombre} max={40}><input value={s.nombre} maxLength={40} aria-label={`Servicio del turno ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.servicios[i]!.nombre = v; }); }} className={campo} /></Limite>
           <label className="flex items-center gap-1"><input type="number" min={5} max={480} step={5} value={s.minutos} aria-label={`Minutos ${i + 1}`} onChange={(e) => { const v = Number(e.target.value) || 30; poner((y) => { y.servicios[i]!.minutos = v; }); }} className={campo} /><span className="text-[12px] text-suave">min</span></label>
           {t.servicios.length > 1 && <button type="button" onClick={() => poner((y) => { y.servicios.splice(i, 1); })} className={quitarBtn}>Quitar</button>}
         </div>
@@ -321,14 +352,14 @@ function PanelCatalogo({ b, cambiar }: Prop) {
   const poner = (f: (x: NonNullable<Modulos["catalogo"]>) => void) => cambiar((x) => { if (x.c.modulos?.catalogo) { f(x.c.modulos.catalogo); delete x.c.modulos.catalogo.ejemplo; } });
   return (
     <div className="grid gap-3">
-      <Etiqueta t="Título"><input value={k.titulo} maxLength={50} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del catálogo" /></Etiqueta>
+      <Etiqueta t="Título"><Limite v={k.titulo} max={40}><input value={k.titulo} maxLength={40} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del catálogo" /></Limite></Etiqueta>
       <p className="text-[13px] text-medio">Precio en dólares. Con 0 dice «Consultar». El grupo los junta en la lista («Bebidas», «Postres»).</p>
       {k.items.map((s, i) => (
         <div key={i} data-producto-editor className={`grid grid-cols-[1fr_96px] gap-2 bg-white p-3 ${linea}`}>
-          <input value={s.nombre} maxLength={60} aria-label={`Producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.nombre = v; }); }} className={campo} />
+          <Limite v={s.nombre} max={45}><input value={s.nombre} maxLength={45} aria-label={`Producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.nombre = v; }); }} className={campo} /></Limite>
           <input type="number" min={0} step={0.05} value={s.precio} aria-label={`Precio del producto ${i + 1}`} onChange={(e) => { const v = Math.max(0, Number(e.target.value) || 0); poner((y) => { y.items[i]!.precio = v; }); }} className={campo} />
-          <input value={s.detalle ?? ""} maxLength={120} placeholder="Detalle (opcional)" aria-label={`Detalle del producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.detalle = v; }); }} className={campo} />
-          <input value={s.grupo ?? ""} maxLength={40} placeholder="Grupo" aria-label={`Grupo del producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.grupo = v; }); }} className={campo} />
+          <Limite v={s.detalle ?? ""} max={100}><input value={s.detalle ?? ""} maxLength={100} placeholder="Detalle (opcional)" aria-label={`Detalle del producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.detalle = v; }); }} className={campo} /></Limite>
+          <Limite v={s.grupo ?? ""} max={30}><input value={s.grupo ?? ""} maxLength={30} placeholder="Grupo" aria-label={`Grupo del producto ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.items[i]!.grupo = v; }); }} className={campo} /></Limite>
           {k.items.length > 1 && <button type="button" onClick={() => poner((y) => { y.items.splice(i, 1); })} className={quitarBtn}>Quitar</button>}
         </div>
       ))}
@@ -343,7 +374,7 @@ function PanelCotizador({ b, cambiar }: Prop) {
   const poner = (f: (x: NonNullable<Modulos["cotizador"]>) => void) => cambiar((x) => { if (x.c.modulos?.cotizador) { f(x.c.modulos.cotizador); delete x.c.modulos.cotizador.ejemplo; } });
   return (
     <div className="grid gap-3">
-      <Etiqueta t="Título"><input value={k.titulo} maxLength={50} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del cotizador" /></Etiqueta>
+      <Etiqueta t="Título"><Limite v={k.titulo} max={40}><input value={k.titulo} maxLength={40} onChange={(e) => { const v = e.target.value; poner((y) => { y.titulo = v; }); }} className={campo} aria-label="Título del cotizador" /></Limite></Etiqueta>
       <div className="grid grid-cols-2 gap-3">
         <Etiqueta t="Precio base (USD)"><input type="number" min={0} value={k.base} onChange={(e) => { const v = Math.max(0, Number(e.target.value) || 0); poner((y) => { y.base = v; }); }} className={campo} aria-label="Precio base" /></Etiqueta>
         <Etiqueta t="Puede variar (±%)"><input type="number" min={0} max={60} value={k.margen} onChange={(e) => { const v = Math.min(60, Math.max(0, Number(e.target.value) || 0)); poner((y) => { y.margen = v; }); }} className={campo} aria-label="Margen" /></Etiqueta>
@@ -351,10 +382,10 @@ function PanelCotizador({ b, cambiar }: Prop) {
       <p className="text-[13px] text-medio">El cliente ve un rango: la base más lo que elige, más y menos el margen.</p>
       {k.preguntas.map((p, i) => (
         <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
-          <input value={p.texto} maxLength={100} aria-label={`Pregunta del cotizador ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.preguntas[i]!.texto = v; }); }} className={campo} />
+          <Limite v={p.texto} max={80}><input value={p.texto} maxLength={80} aria-label={`Pregunta del cotizador ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.preguntas[i]!.texto = v; }); }} className={campo} /></Limite>
           {p.opciones.map((o, j) => (
             <div key={j} className="grid grid-cols-[1fr_96px_auto] gap-2">
-              <input value={o.nombre} maxLength={60} aria-label={`Opción ${j + 1} de la pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.preguntas[i]!.opciones[j]!.nombre = v; }); }} className={campo} />
+              <Limite v={o.nombre} max={45}><input value={o.nombre} maxLength={45} aria-label={`Opción ${j + 1} de la pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.preguntas[i]!.opciones[j]!.nombre = v; }); }} className={campo} /></Limite>
               <input type="number" min={0} value={o.precio} aria-label={`Precio de la opción ${j + 1} de la pregunta ${i + 1}`} onChange={(e) => { const v = Math.max(0, Number(e.target.value) || 0); poner((y) => { y.preguntas[i]!.opciones[j]!.precio = v; }); }} className={campo} />
               <button type="button" aria-label="Quitar opción" disabled={p.opciones.length < 2} onClick={() => poner((y) => { y.preguntas[i]!.opciones.splice(j, 1); })} className="w-8 text-suave disabled:opacity-30">×</button>
             </div>
@@ -371,7 +402,7 @@ function PanelCotizador({ b, cambiar }: Prop) {
 function AvisoWeb({ b, cambiar }: Prop) {
   return (
     <Etiqueta t="Una línea arriba de tu web: «Cerrado por feriado», «Promo de la semana». Vacío para quitarlo.">
-      <input value={b.aviso} maxLength={90} placeholder="Cerrado por feriado" aria-label="Aviso" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} />
+      <Limite v={b.aviso} max={70}><input value={b.aviso} maxLength={70} placeholder="Cerrado por feriado" aria-label="Aviso" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} /></Limite>
     </Etiqueta>
   );
 }
@@ -379,8 +410,8 @@ function AvisoWeb({ b, cambiar }: Prop) {
 function Portada({ b, cambiar }: Prop) {
   return (
     <div className="grid gap-4">
-      <Etiqueta t="Nombre"><input value={b.c.nombre} maxLength={60} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.nombre = v; }); }} className={campo} aria-label="Nombre" /></Etiqueta>
-      <Etiqueta t="Frase principal"><textarea value={b.c.bajada} maxLength={160} rows={3} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.bajada = v; }); }} className={`${campo} py-2`} aria-label="Frase principal" /></Etiqueta>
+      <Etiqueta t="Nombre · como está en tu letrero"><Limite v={b.c.nombre} max={45}><input value={b.c.nombre} maxLength={45} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.nombre = v; }); }} className={campo} aria-label="Nombre" /></Limite></Etiqueta>
+      <Etiqueta t="Frase principal · una o dos frases cortas"><Limite v={b.c.bajada} max={120}><textarea value={b.c.bajada} maxLength={120} rows={3} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.bajada = v; }); }} className={`${campo} py-2`} aria-label="Frase principal" /></Limite></Etiqueta>
     </div>
   );
 }
@@ -390,8 +421,8 @@ function Servicios({ b, cambiar }: Prop) {
     <div className="grid gap-3">
       {b.c.servicios.map((s, i) => (
         <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
-          <input value={s} maxLength={50} aria-label={`Servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.servicios[i] = v; }); }} className={campo} />
-          <input value={b.c.detalles[i] ?? ""} maxLength={140} placeholder="Detalle o precio: «Desde USD 10»" aria-label={`Detalle del servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.detalles[i] = v; }); }} className={campo} />
+          <Limite v={s} max={40}><input value={s} maxLength={40} aria-label={`Servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.servicios[i] = v; }); }} className={campo} /></Limite>
+          <Limite v={b.c.detalles[i] ?? ""} max={80}><input value={b.c.detalles[i] ?? ""} maxLength={80} placeholder="Detalle o precio: «Desde USD 10»" aria-label={`Detalle del servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.detalles[i] = v; }); }} className={campo} /></Limite>
           {b.c.servicios.length > 1 && <button type="button" onClick={() => cambiar((x) => { x.c.servicios.splice(i, 1); x.c.detalles.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>}
         </div>
       ))}
@@ -403,14 +434,14 @@ function Servicios({ b, cambiar }: Prop) {
 function Ubicacion({ b, cambiar }: Prop) {
   return (
     <div className="grid gap-4">
-      <Etiqueta t="Dirección"><input value={b.c.direccion} maxLength={120} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.direccion = v; }); }} className={campo} /></Etiqueta>
+      <Etiqueta t="Dirección"><Limite v={b.c.direccion} max={100}><input value={b.c.direccion} maxLength={100} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.direccion = v; }); }} className={campo} /></Limite></Etiqueta>
       <Etiqueta t="WhatsApp"><input value={b.c.telefono ?? ""} maxLength={20} inputMode="tel" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.telefono = v; }); }} className={campo} /></Etiqueta>
       <div className="grid gap-2">
         <span className="text-[12px] text-suave">Horario</span>
         {b.c.horario.map(([d, h], i) => (
           <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-            <input value={d} maxLength={40} aria-label={`Días ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.horario[i]![0] = v; }); }} className={campo} />
-            <input value={h} maxLength={40} aria-label={`Horas ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.horario[i]![1] = v; }); }} className={campo} />
+            <Limite v={d} max={30}><input value={d} maxLength={30} aria-label={`Días ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.horario[i]![0] = v; }); }} className={campo} /></Limite>
+            <Limite v={h} max={30}><input value={h} maxLength={30} aria-label={`Horas ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.horario[i]![1] = v; }); }} className={campo} /></Limite>
             <button type="button" aria-label="Quitar fila" onClick={() => cambiar((x) => { x.c.horario.splice(i, 1); })} className="w-8 text-suave">×</button>
           </div>
         ))}
@@ -427,8 +458,8 @@ function Preguntas({ b, cambiar }: Prop) {
       {!lista.length && <p className="text-[13px] text-medio">Ahora salen preguntas de ejemplo de su rubro. Agrega las suyas para reemplazarlas.</p>}
       {lista.map(([p, r], i) => (
         <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
-          <input value={p} maxLength={120} aria-label={`Pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![0] = v; }); }} className={campo} />
-          <textarea value={r} maxLength={400} rows={3} aria-label={`Respuesta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![1] = v; }); }} className={`${campo} py-2`} />
+          <Limite v={p} max={100}><input value={p} maxLength={100} aria-label={`Pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![0] = v; }); }} className={campo} /></Limite>
+          <Limite v={r} max={280}><textarea value={r} maxLength={280} rows={3} aria-label={`Respuesta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![1] = v; }); }} className={`${campo} py-2`} /></Limite>
           <button type="button" onClick={() => cambiar((x) => { x.c.preguntas!.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>
         </div>
       ))}

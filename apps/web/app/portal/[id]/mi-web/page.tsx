@@ -11,6 +11,7 @@ import { EditorMiWeb } from "@/components/portal/EditorMiWeb";
 import { ExtrasPlantilla } from "@/components/portal/EditorPlantilla";
 import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { EditorWeb } from "@/components/estudio/EditorWeb";
+import { AlPublicar } from "@/components/estudio/AlPublicar";
 import QR from "qrcode";
 import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/MarcoPanel";
 import { urlWeb } from "@/lib/web-unmake";
@@ -56,6 +57,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
     const marco = { id, t: t!, vista, negocio: w.contenido.nombre || p.pedido.cliente, direccion, enLinea: !!e.activa, plan: { nombre: plan.nombre, precio: plan.precio }, partes };
     if (vista === "editar") return (
       <MarcoPanel {...marco}>
+        <AlPublicar id={id} t={t!} v={e.actualizado} />
         {/* El editor ocupa todo el alto: su web al lado, publica de una vez (sistema/148). */}
         <section aria-label="Editar tu web" data-editor-cliente className="bg-[#fbfaf7] md:h-dvh">
           <EditorWeb id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} />
@@ -65,6 +67,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
     const caja = "rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6";
     return (
       <MarcoPanel {...marco}>
+        <AlPublicar id={id} t={t!} v={e.actualizado} />
         <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
           {vista === "inicio" && (<>
             <TituloVista titulo="Así va tu web." ayuda={`Tu web está ${e.activa ? "en línea" : "sin publicar"}. Aquí ves cómo le va y la cambias cuando quieras.`} />

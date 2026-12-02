@@ -17,7 +17,7 @@ export function Encabezado() {
   // El estudio, su entrada y el portal tienen su propio marco (sistema/32).
   if (esInterna(ruta) || esPortal(ruta)) return null;
   return (
-    <header className="flex items-center justify-between px-6 py-6 md:px-12">
+    <header data-marco-unmake className="flex items-center justify-between px-6 py-6 md:px-12">
       <Link href="/" aria-label="Unmake, inicio" className="block text-tinta"><LogoUnmake className="h-[26px] w-auto" /></Link>
       <Link href="/contacto" className="font-mono text-[13px] text-tinta">hablemos</Link>
     </header>
@@ -28,7 +28,7 @@ export function Pie() {
   const ruta = usePathname() ?? "";
   if (esInterna(ruta) || esPortal(ruta)) return null;
   return (
-    <footer className="mt-24 flex flex-wrap justify-between gap-3 border-t border-linea px-6 py-7 font-mono text-[13px] text-gris md:px-12">
+    <footer data-marco-unmake className="mt-24 flex flex-wrap justify-between gap-3 border-t border-linea px-6 py-7 font-mono text-[13px] text-gris md:px-12">
       <span>unmake. © 2026</span>
       <span>diseño, tecnología y comunicación</span>
     </footer>
