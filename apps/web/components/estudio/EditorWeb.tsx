@@ -144,13 +144,14 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
   const tipo = elegida ? EDITABLE[elegida.replace(/-\d+$/, "")] : undefined;
 
   return (
-    <div className="flex flex-col md:h-[calc(100dvh-16px)] md:min-h-[560px]">
+    <div className={`flex flex-col md:min-h-[560px] ${cliente ? "md:h-full" : "md:h-[calc(100dvh-16px)]"}`}>
       {/* Arriba: qué es, cómo va el borrador, deshacer, celular o compu, y un solo botón: publicar. */}
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6 ${cliente ? "sticky top-0 z-10 bg-[#fbfaf7] md:static" : ""}`}>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6 ${cliente ? "sticky top-14 z-20 bg-[#fbfaf7] md:static" : ""}`}>
         {(!cliente || volver) && <Link href={volver?.href ?? `/estudio/${id}/web`} className="text-[13px] text-medio underline underline-offset-4">← {volver?.texto ?? "Su web"}</Link>}
-        <p className="min-w-0 truncate text-[16px] font-medium">{b.c.nombre}</p>
-        <p data-estado-borrador className="text-[13px] text-suave">{nCambios ? `Borrador · ${nCambios} ${nCambios === 1 ? "cambio" : "cambios"} sin publicar` : "Todo publicado"}</p>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        {/* En el panel del cliente el nombre ya está arriba (sistema/155): aquí, solo cómo va el borrador. */}
+        {!cliente && <p className="min-w-0 truncate text-[16px] font-medium">{b.c.nombre}</p>}
+        <p data-estado-borrador className={`flex items-center gap-2 text-[13px] ${nCambios ? "text-[#a35a0b]" : "text-suave"}`}><span aria-hidden className={`h-2 w-2 rounded-full ${nCambios ? "bg-[#e8a33d]" : "bg-[#2fb47c]"}`} />{nCambios ? `Borrador · ${nCambios} ${nCambios === 1 ? "cambio" : "cambios"} sin publicar` : "Todo publicado"}</p>
+        <div className={`ml-auto flex items-center gap-2 ${cliente ? "w-full md:w-auto" : "flex-wrap"}`}>
           <button type="button" onClick={deshacer} disabled={!atras.length || !!ocupado} className={chico} title="⌘Z">Deshacer</button>
           {/* En el celular no caben los dos lados: se turnan. */}
           <div role="group" aria-label="Qué ver" className={`flex md:hidden ${linea}`}>
@@ -163,7 +164,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               <button key={a} type="button" aria-pressed={aparato === a} onClick={() => setAparato(a)} className={`min-h-9 px-3 text-[13px] ${aparato === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "celular" ? "Celular" : "Computadora"}</button>
             ))}
           </div>
-          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-9 bg-tinta px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? `${ocupado}…` : "Publicar cambios"}</button>
+          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-11 flex-1 bg-tinta md:min-h-9 md:flex-none px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? `${ocupado}…` : "Publicar cambios"}</button>
         </div>
         {aviso && (
           <p role="status" data-aviso-editor className={`flex w-full flex-wrap items-center gap-x-3 text-[13px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>
@@ -176,19 +177,24 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
       <div className="grid min-h-0 flex-1 md:grid-cols-[340px_minmax(0,1fr)]">
         {/* Izquierda: toda la web, sus secciones y los campos de la elegida. */}
         <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`}>
-          <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>{cliente ? "Aviso arriba de tu web" : "Toda la web: plantilla, color y aviso"}</button>
+          {!cliente && <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>}
           {cliente ? (
             <>
+              {/* Lo que puede cambiar, en el orden en que aparece en su web; el aviso aparte, al final (sistema/155). */}
               <p className="mb-2 text-[12px] text-suave">Elige qué cambiar, o tócalo en tu web</p>
               <ul data-secciones className="grid gap-1">
                 {secciones.filter((s) => !s.oculta && EDITABLE[s.id.replace(/-\d+$/, "")]).map((s) => (
                   <li key={s.id} data-seccion={s.id}>
-                    <button type="button" onClick={() => setElegida(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-11 w-full items-center justify-between px-3 text-left text-[15px] ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : `bg-white ${linea}`}`}>
+                    <button type="button" onClick={() => setElegida(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[15px] transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
                       {nombreSeccion(s.id)}<span aria-hidden className="text-suave">›</span>
                     </button>
                   </li>
                 ))}
               </ul>
+              <p className="mb-2 mt-5 text-[12px] text-suave">Por unos días</p>
+              <button type="button" onClick={() => setElegida(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
+                <span className="min-w-0"><span className="block">Aviso arriba de tu web</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
+              </button>
             </>
           ) : (<>
           <p className="mb-2 text-[12px] text-suave">Secciones · arrastra o usa las flechas para ordenar</p>
@@ -208,8 +214,9 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           </>)}
 
           <div className="mt-5 border-t border-borde pt-4">
+            {cliente && <p className="mb-3 text-[15px] font-medium">{elegida ? nombreSeccion(elegida) : "Aviso arriba de tu web"}</p>}
+            {!cliente && elegida && <p className="mb-3 text-[15px] font-medium">{nombreSeccion(elegida)}</p>}
             {elegida === null && (cliente ? <AvisoWeb b={b} cambiar={cambiar} /> : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
-            {elegida && <p className="mb-3 text-[15px] font-medium">{nombreSeccion(elegida)}</p>}
             {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
             {tipo === "servicios" && <Servicios b={b} cambiar={cambiar} />}
             {tipo === "ubicacion" && <Ubicacion b={b} cambiar={cambiar} />}

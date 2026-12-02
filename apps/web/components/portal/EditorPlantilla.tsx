@@ -13,7 +13,8 @@ type Estado = { trabajando: string; aviso: { ok: boolean; texto: string } | null
 
 const boton = "inline-flex min-h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium disabled:opacity-50";
 
-export function ExtrasPlantilla({ id, t, inicial, asistente, sinRespuesta = [], resena }: { id: string; t: string; inicial: WebPlantilla; asistente?: Asist; sinRespuesta?: { q: string; dia: string; ia?: boolean }[]; resena?: { url: string; qr: string } }) {
+// Desde sistema/155 cada parte vive en su propia vista del panel (`solo`): reseñas o asistente.
+export function ExtrasPlantilla({ id, t, inicial, asistente, sinRespuesta = [], resena, solo }: { id: string; t: string; inicial: WebPlantilla; asistente?: Asist; sinRespuesta?: { q: string; dia: string; ia?: boolean }[]; resena?: { url: string; qr: string }; solo?: "resenas" | "asistente" }) {
   const [e, setE] = useState<Estado>({ trabajando: "", aviso: null });
   const c = inicial.contenido;
 
@@ -46,11 +47,12 @@ export function ExtrasPlantilla({ id, t, inicial, asistente, sinRespuesta = [], 
       </div>
 
       {/* Más reseñas en Google (sistema/141): es lo que más pesa para Google y para la IA al recomendar. */}
-      {resena && (
-        <Parte titulo="Pide reseñas en Google" ayuda="Las reseñas son lo que más pesa para que Google y la IA te recomienden. Manda este enlace a tus clientes contentos o imprime el código y ponlo en el mostrador.">
+      {resena && solo !== "asistente" && (
+        <Parte abierta={solo === "resenas"} titulo="Pide reseñas en Google" ayuda="Las reseñas son lo que más pesa para que Google y la IA te recomienden. Manda este enlace a tus clientes contentos o imprime el código y ponlo en el mostrador.">
           <div data-resenas className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center">
             <div className="w-[180px] overflow-hidden rounded-2xl bg-white p-2 shadow-[0_0_0_1px_rgba(26,24,22,.08)]" aria-label="Código QR para dejar una reseña" role="img" dangerouslySetInnerHTML={{ __html: resena.qr }} />
-            <div className="grid gap-2">
+            <div className="grid max-w-sm gap-2">
+              <p className="text-[14px] text-medio">Imprime el código y ponlo en el mostrador, o manda el enlace a quien ya te compró.</p>
               <a href={`https://wa.me/?text=${encodeURIComponent(`¡Gracias por venir! Si te gustó, nos ayudas mucho dejándonos una reseña en Google: ${resena.url}`)}`} target="_blank" rel="noopener" className={`${boton} bg-[#25d366] text-black`}>Mandarlo por WhatsApp</a>
               <a href={resena.url} target="_blank" rel="noopener" className={`${boton} bg-[#f6f3ee]`}>Ver el enlace</a>
             </div>
@@ -59,15 +61,17 @@ export function ExtrasPlantilla({ id, t, inicial, asistente, sinRespuesta = [], 
       )}
 
       {/* El asistente de su web (sistema/140): responde con sus datos y sus respuestas; lo que no sabe lo manda a su WhatsApp. */}
-      {asistente && <PanelAsistente id={id} t={t} inicial={{ ...asistente, whatsapp: asistente.whatsapp ?? c.telefono }} conIA={false} trabajo={e.trabajando} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={0} topeIA={0} conDatos />}
+      {asistente && solo !== "resenas" && <PanelAsistente id={id} t={t} inicial={{ ...asistente, whatsapp: asistente.whatsapp ?? c.telefono }} conIA={false} trabajo={e.trabajando} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={0} topeIA={0} conDatos />}
 
     </div>
   );
 }
 
-function Parte({ titulo, ayuda, children }: { titulo: string; ayuda: string; children: ReactNode }) {
+function Parte({ titulo, ayuda, children, abierta = false }: { titulo: string; ayuda: string; children: ReactNode; abierta?: boolean }) {
+  // En su propia vista el título y la ayuda ya están arriba: solo el contenido.
+  if (abierta) return <section aria-label={titulo} data-parte={titulo} className="rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">{children}</section>;
   return (
-    <details className="group rounded-[22px] bg-white shadow-[0_0_0_1px_rgba(26,24,22,.06)]" data-parte={titulo}>
+    <details open={abierta} className="group rounded-[22px] bg-white shadow-[0_0_0_1px_rgba(26,24,22,.06)]" data-parte={titulo}>
       <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 [&::-webkit-details-marker]:hidden">
         <span className="text-[17px] font-medium">{titulo}</span>
         <span aria-hidden className="text-[22px] leading-none text-medio transition group-open:rotate-45">+</span>
