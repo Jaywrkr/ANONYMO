@@ -15,6 +15,8 @@ export interface TareaCuidado {
   /** Para «Ya lo mandé»: «informe:2026-11». */
   clave?: string;
   enlace?: string;
+  /** Solo mensualidad: el comprobante que subió el cliente, para verlo antes de aprobar (sistema/159). */
+  comprobante?: { url: string; cuando: string };
   /** Solo mensualidad: en qué punto del acuerdo está. */
   etapa?: "pronto" | "recordar" | "pausar" | "volvemos" | "termina";
 }
@@ -46,7 +48,7 @@ export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyRe
     // 0 · La mensualidad (sistema/159): primero, porque es lo que sostiene todo. Sale 3 días antes y queda hasta «Ya pagó».
     cobros.clientes++;
     cobros.mensual += conIva(PLANES[e.plan].precio);
-    const cobro = cobroDe(e, ahora);
+    const cobro = cobroDe(e, ahora) ?? (e.comprobante ? cobroDe(e, ahora, 40) : undefined);
     if (cobro) {
       cobros.porCobrar++;
       if (cobro.atraso > 0) { cobros.atrasados++; cobros.deuda += cobro.total; }
@@ -59,6 +61,7 @@ export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyRe
         mensaje: mensajeMensualidad(nombre, plan, cobro),
         clave: `pago:${cobro.meses.join(",")}`,
         etapa: cobro.etapa,
+        ...(e.comprobante ? { comprobante: { url: `/estudio/comprobante?r=${encodeURIComponent(e.comprobante.archivo)}`, cuando: e.comprobante.cuando } } : {}),
       });
     }
     const [vPasado, vAntes, vAhora] = await Promise.all([leerVisitas(id, pasado), leerVisitas(id, mesAnterior(pasado)), leerVisitas(id, mes)]);

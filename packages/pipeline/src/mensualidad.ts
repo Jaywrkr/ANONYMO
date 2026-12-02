@@ -1,9 +1,9 @@
 // Mensualidades (sistema/159): quién tiene que pagar su plan, desde cuándo y qué dice el acuerdo según el atraso.
 // Nada se cobra ni se pausa solo: el estudio muestra el mensaje listo para WhatsApp y Jay o Luna tocan «Ya pagó».
-// El acuerdo de servicio (Docs «Acuerdo de servicio — Web Unmake»): primer mes gratis; se paga el mismo día de cada mes en
-// que se publicó la web; 1–15 días recordatorio, 16–30 se pausan cambios y asistente, 31–89 «Volvemos pronto», 90+ termina.
+// El acuerdo de servicio (Docs «Acuerdo de servicio — Web Unmake»): la web trae 3 meses de plan incluidos; después se paga el
+// mismo día de cada mes en que se publicó; 1–15 días recordatorio, 16–30 se pausan cambios y asistente, 31–89 «Volvemos pronto», 90+ termina.
 import { leerMiWeb, guardarEstadoMiWeb, type EstadoMiWeb } from "./miweb.ts";
-import { PLANES } from "./oferta.ts";
+import { OFERTA, PLANES } from "./oferta.ts";
 
 export const IVA = 0.15;
 /** Lo que paga al mes, con IVA: 19 → 21,85. */
@@ -56,8 +56,8 @@ export function cobroDe(e: EstadoMiWeb, ahora = new Date(), aviso = 3): CobroMen
   const tope = diaLocal(new Date(ahora.getTime() + aviso * 86_400_000));
   const pagados = e.pagos ?? {};
   const meses: { k: string; f: string }[] = [];
-  // El mes 0 es el de la publicación, gratis. Desde el siguiente, el mismo día (o el último del mes si no existe).
-  for (let k = 1; k < 600; k++) {
+  // Los meses incluidos con la web (3) no se cobran. Después, el mismo día (o el último del mes si no existe).
+  for (let k = OFERTA.plan.mesesIncluidos; k < 600; k++) {
     const am = a * 12 + (m - 1) + k, ya = Math.floor(am / 12), mm = am % 12;
     const f = `${ya}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, diasDelMes(ya, mm))).padStart(2, "0")}`;
     if (f > tope) break;
@@ -76,7 +76,7 @@ export function cobroDe(e: EstadoMiWeb, ahora = new Date(), aviso = 3): CobroMen
 export function mensajeMensualidad(negocio: string, plan: string, c: CobroMensual) {
   const varios = c.meses.length > 1;
   const cuanto = varios ? `${c.meses.length} meses (${c.meses.map(mesBonito).join(", ")}): USD ${dolaresMes(c.total)} con IVA` : `USD ${dolaresMes(c.mensual)} con IVA`;
-  const pagar = "Puede pagar por transferencia o Deuna, o le mando el enlace para pagar con tarjeta.";
+  const pagar = "Se paga por transferencia. Cuando la haga, suba la foto del comprobante en su panel (Inicio) y se lo confirmamos.";
   const lineas = c.etapa === "pronto"
     ? [`Hola ${negocio}, le escribe Unmake.`, `${c.atraso === 0 ? "Hoy" : `El ${diaBonito(c.vence)}`} toca la mensualidad de su web (plan ${plan}): ${cuanto}.`, pagar, "¡Gracias!"]
     : [
@@ -101,6 +101,7 @@ export function marcarPagos(id: string, meses: string[], quien: "jay" | "luna"):
   const cuando = new Date().toISOString();
   const pagos = { ...(e.pagos ?? {}) };
   for (const k of meses) pagos[k] = { cuando, quien, monto };
+  delete e.comprobante;
   // Los últimos 36 meses: suficiente para ver el historial, sin crecer sin fin.
   e.pagos = Object.fromEntries(Object.entries(pagos).sort((x, y) => y[0].localeCompare(x[0])).slice(0, 36));
   e.historia.push({ cuando, quien, que: `Pagó su mensualidad de ${meses.map(mesBonito).join(", ")}` });

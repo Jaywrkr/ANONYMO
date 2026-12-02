@@ -43,7 +43,7 @@ export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinR
       // Lo que ya venció (hasta hoy) y, si está al día, el próximo pago (en los próximos 40 días).
       const vencido = cobroDe(e, ahora(), 0), c40 = cobroDe(e, ahora(), 40);
       const debe = vencido && vencido.atraso > 0;
-      return [{ id: "plan", ok: !debe, titulo: debe ? `Tu plan ${plan.nombre}, pendiente` : `Tu plan ${plan.nombre}, al día`, detalle: !c40 ? "Todo pagado." : debe ? `Pendiente desde el ${diaBonito(vencido.vence)}: USD ${dolaresMes(vencido.total)} con IVA. Escríbenos y te mandamos los datos para pagar.` : `Próximo pago: ${c40.atraso === 0 ? "hoy" : `el ${diaBonito(c40.vence)}`}, USD ${dolaresMes(c40.mensual)} con IVA.` }];
+      return [{ id: "plan", ok: !debe, titulo: debe ? `Tu plan ${plan.nombre}, pendiente` : `Tu plan ${plan.nombre}, al día`, detalle: !c40 ? "Todo pagado." : debe ? `Pendiente desde el ${diaBonito(vencido.vence)}: USD ${dolaresMes(vencido.total)} con IVA. Arriba tienes los datos para transferir y subir tu comprobante.` : `Próximo pago: ${c40.atraso === 0 ? "hoy" : `el ${diaBonito(c40.vence)}`}, USD ${dolaresMes(c40.mensual)} con IVA.` }];
     })() : []),
     { id: "dominio", ok: !!e.dominio, titulo: e.dominio ? `Con tu dominio: ${e.dominio}` : "Tu propio dominio", detalle: e.dominio ? "Tu dirección propia, más fácil de recordar." : "Con tunegocio.com te ves más serio y es más fácil de recordar. Pídenoslo y lo conectamos." },
   ];

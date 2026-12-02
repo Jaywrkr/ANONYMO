@@ -83,7 +83,7 @@ export function sumarLugares(l: ListaProspectos, lugares: Lugar[], rubro: string
 /** Los que tienen web y todavía no se revisaron. */
 export const porRevisar = (l: ListaProspectos) => Object.values(l.prospectos).filter((p) => p.web && !p.revision);
 
-export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean; quiereAMano?: boolean }
+export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean; quitarComprobante?: boolean; quiereAMano?: boolean }
 
 /** Un precio a mano: dólares enteros, dentro de lo razonable para no mandar un cero de más. */
 export const PRECIO_MIN = 100;
@@ -129,6 +129,7 @@ export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
   // El cobro directo (sistema/144): primero se le escribe para el pago; después se confirma que pagó.
   if (c.cobro === true && !p.cobro) { p.cobro = { cuando: ahora, por }; anotar("Se le escribió para el pago"); }
   else if (c.cobro === false && p.cobro && !p.pago) { delete p.cobro; anotar("Se deshizo: aún no se le escribe para el pago"); }
+  if (c.quitarComprobante && p.comprobante && !p.pago) { delete p.comprobante; anotar("El comprobante no coincidió con lo recibido"); }
   if (c.pago === true && !p.pago) { p.pago = { cuando: ahora, por }; p.cobro ??= { cuando: ahora, por }; anotar("Pagó"); }
   // Al escribirle se anota con qué versión del mensaje salió (sistema/145).
   if (p.estado === "contactado" && antes.estado === "nuevo" && !p.versionMensaje && !p.mensaje) p.versionMensaje = VERSION_MENSAJE;

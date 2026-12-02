@@ -1,5 +1,5 @@
 // Ayudas del escritorio de Imán, clientes nuevos (sistema/66).
-import { ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
+import { datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 
 export const mal = (error: string, status = 400) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -101,13 +101,16 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     whatsappCobro: p.propuesta?.acepto ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firma, precioDe(p, OFERTA.web.precio), OFERTA.iva)) : undefined,
     /** Cobro directo (sistema/144): el WhatsApp para pedir la transferencia, firmado por quien cobra; si le escribió y si pagó. */
     whatsappPago: p.propuesta?.acepto
-      ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva))
-      : enlaceWhatsapp(p.telefono, mensajePago(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, propuesta)),
+      ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, { datos: datosTransferencia(), subir: `${propuesta}#pagar` }))
+      : enlaceWhatsapp(p.telefono, mensajePago(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, `${propuesta}#pagar`, datosTransferencia())),
     /** El chat con el negocio, sin mensaje armado (para mandarle su web y su panel). */
     chat: enlaceWhatsapp(p.telefono, "")?.replace(/\?text=$/, ""),
     cobro: p.cobro?.cuando,
     cobroPor: p.cobro?.por,
     pago: p.pago?.cuando,
+    /** El comprobante que subió desde su propuesta (sistema/159): se ve en Cobrar para aprobar el pago. */
+    comprobante: p.comprobante?.cuando,
+    comprobanteUrl: p.comprobante ? `/estudio/comprobante?r=${encodeURIComponent(p.comprobante.archivo)}` : undefined,
     proyectoId: p.proyecto,
   };
 }

@@ -22,7 +22,7 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
   const quitar = (id: string, clave: string) => setClientes((cs) => cs.map((c) => c.id === id ? { ...c, tareas: c.tareas.filter((t) => t.clave !== clave) } : c).filter((c) => c.tareas.length));
 
   async function hacer(id: string, que: string, f: () => Promise<Response>, hecho: string, clave?: string) {
-    if (ocupado) return;
+    if (ocupado) return false;
     setOcupado(`${id}:${que}`); setAviso(null);
     try {
       const r = await f();
@@ -30,7 +30,8 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
       if (!r.ok) throw new Error(j.error ?? "No se pudo. Vuelve a intentarlo.");
       if (clave) quitar(id, clave);
       setAviso({ ok: true, texto: hecho });
-    } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
+      return true;
+    } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); return false; }
     finally { setOcupado(""); }
   }
   const marcar = (id: string, clave: string, hecho: string) => hacer(id, clave, () => fetch(`/estudio/${encodeURIComponent(id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave }) }), hecho, clave);
@@ -66,6 +67,12 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
                   <li key={t.clave ?? t.tipo} data-tarea={t.tipo} className="flex flex-col border-l-[3px] pl-3" style={{ borderColor: t.etapa ? ETAPA[t.etapa] : MARCA[t.tipo] }} {...(t.etapa ? { "data-etapa": t.etapa } : {})}>
                     <p className="text-[15px]">{t.titulo}</p>
                     {t.texto && <p className="text-[13px] text-medio">{t.texto}</p>}
+                    {t.comprobante && (
+                      <p data-comprobante className="mt-2 flex flex-wrap items-center gap-x-3 bg-[#e5f4e4] px-3 py-2 text-[13px] text-[#17714a]">
+                        <span className="font-medium">Subió su comprobante</span>
+                        <a href={t.comprobante.url} target="_blank" rel="noopener" data-ver-comprobante className="min-h-9 content-center underline underline-offset-4">Verlo</a>
+                      </p>
+                    )}
                     {t.mensaje && (
                       <details className="mt-1">
                         <summary className="min-h-9 cursor-pointer content-center text-[13px] text-medio">Ver el mensaje</summary>
@@ -76,7 +83,8 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
                       {t.mensaje && c.whatsapp && <a href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.mensaje)}`} target="_blank" rel="noopener" data-mandar className="inline-flex min-h-11 items-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Mandar por WhatsApp</a>}
                       {t.mensaje && !c.whatsapp && <button type="button" className={boton} onClick={() => void navigator.clipboard.writeText(t.mensaje!).then(() => setAviso({ ok: true, texto: "Mensaje copiado: no tenemos su WhatsApp." }))}>Copiar el mensaje</button>}
                       {t.aviso && <button type="button" data-poner-aviso disabled={!!ocupado} className={boton} onClick={() => void ponerAviso(c, t)}>{ocupado === `${c.id}:aviso:${t.clave}` ? "Poniendo…" : "Ponerle el aviso en su web"}</button>}
-                      {t.clave && t.tipo === "mensualidad" && <button type="button" data-ya-pago disabled={!!ocupado} className={`${boton} font-medium`} onClick={() => void marcar(c.id, t.clave!, `Anotado: ${c.nombre} ya pagó. Su próximo pago sale aquí 3 días antes.`)}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : "Ya pagó"}</button>}
+                      {t.clave && t.tipo === "mensualidad" && <button type="button" data-ya-pago disabled={!!ocupado} className={t.comprobante ? "inline-flex min-h-11 items-center justify-center bg-tinta px-4 text-[14px] font-medium text-white disabled:opacity-50" : `${boton} font-medium`} onClick={() => void marcar(c.id, t.clave!, `Anotado: ${c.nombre} ya pagó. Su próximo pago sale aquí 3 días antes.`)}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.comprobante ? "Aprobar pago" : "Ya pagó"}</button>}
+                      {t.comprobante && <button type="button" data-no-llego disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void hacer(c.id, "sin-comprobante", () => fetch(`/estudio/${encodeURIComponent(c.id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: "sin-comprobante" }) }), "Quitado. Escríbele: su mensualidad sigue pendiente.").then((ok) => ok && setClientes((cs) => cs.map((x) => x.id === c.id ? { ...x, tareas: x.tareas.map((y) => y === t ? { ...y, comprobante: undefined } : y) } : x)))}>{ocupado === `${c.id}:sin-comprobante` ? "Quitando…" : "No llegó"}</button>}
                       {t.clave && t.tipo !== "mensualidad" && <button type="button" data-ya-esta disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void marcar(c.id, t.clave!, t.tipo === "informe" ? `Anotado: el informe de ${c.nombre} ya se mandó.` : "Anotado.")}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.tipo === "informe" ? "Ya lo mandé" : "Ya está"}</button>}
                       {t.enlace && <Link href={t.enlace} className={boton}>Ver</Link>}
                     </div>

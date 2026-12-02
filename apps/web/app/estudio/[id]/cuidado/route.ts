@@ -1,5 +1,5 @@
 // «Ya lo mandé» y «Ya pagó» del cuidado mensual (sistema/152): anota en su web que el informe o el aviso de temporada ya se hizo.
-import { marcarCuidado, marcarPagos } from "@anonymo/pipeline";
+import { marcarCuidado, marcarPagos, quitarComprobanteMiWeb } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 import { conNube } from "@/lib/nube";
 
@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     const clave = String(b.clave ?? "");
     // «Ya pagó» (sistema/159): «pago:2027-01,2027-02» anota esos meses como pagados.
-    await conNube([id], () => clave.startsWith("pago:") ? marcarPagos(id, clave.slice(5).split(","), quien) : marcarCuidado(id, clave, quien));
+    await conNube([id], () => clave === "sin-comprobante" ? quitarComprobanteMiWeb(id, quien) : clave.startsWith("pago:") ? marcarPagos(id, clave.slice(5).split(","), quien) : marcarCuidado(id, clave, quien));
     return Response.json({ ok: true });
   } catch (e) { return Response.json({ error: (e as Error).message }, { status: 400 }); }
 }

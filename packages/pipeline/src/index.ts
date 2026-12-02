@@ -72,3 +72,4 @@ export * from "./consulta-agente.ts";
 export * from "./turnos.ts";
 export * from "./cuidado.ts";
 export * from "./mensualidad.ts";
+export * from "./comprobantes.ts";

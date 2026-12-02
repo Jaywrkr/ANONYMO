@@ -222,8 +222,8 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
         </p>
         {/* Dónde está el cobro (sistema/154): tres pasos a la vista en vez de un párrafo. Pago por transferencia: la mitad para empezar. */}
         <ol aria-label="Cómo va el cobro" className="mt-3 grid max-w-xl grid-cols-3 gap-1.5 text-[12px]">
-          {[["Escribirle", "con el precio y la cuenta"], ["Llega el 50 %", `USD ${mitad} por transferencia`], ["Su web se crea", "sola, desde su muestra"]].map(([t, d], i) => {
-            const hecho = i === 0 && !!p.cobro, ahora = i === (p.cobro ? 1 : 0);
+          {[["Escribirle", "con el precio y la cuenta"], ["Llega el 50 %", p.comprobante ? "Subió su comprobante" : `USD ${mitad} por transferencia`], ["Su web se crea", "sola, desde su muestra"]].map(([t, d], i) => {
+            const hecho = (i === 0 && (!!p.cobro || !!p.comprobante)) || (i === 1 && !!p.comprobante), ahora = i === (p.comprobante ? 2 : p.cobro ? 1 : 0);
             return (
               <li key={t} aria-current={ahora ? "step" : undefined} className={`border-t-2 pt-1.5 ${hecho ? "border-[#25d366]" : ahora ? "border-tinta" : "border-borde"}`}>
                 <span className={`block font-medium ${ahora ? "text-tinta" : hecho ? "text-[#17714a]" : "text-suave"}`}>{hecho ? "✓ " : ""}{t}</span>
@@ -232,10 +232,18 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
             );
           })}
         </ol>
+        {/* Pago por transferencia (sistema/159): el negocio sube su comprobante desde su propuesta y aquí se aprueba. */}
+        {p.comprobante && p.comprobanteUrl && (
+          <p data-comprobante className="mt-3 flex max-w-xl flex-wrap items-center gap-x-3 bg-[#e5f4e4] px-3 py-2 text-[13px] text-[#17714a]">
+            <span suppressHydrationWarning className="font-medium">Subió su comprobante {hace(p.comprobante)}</span>
+            <a href={p.comprobanteUrl} target="_blank" rel="noopener" data-ver-comprobante className="min-h-9 content-center underline underline-offset-4">Verlo</a>
+            <span className="text-[#17714a]/80">Revisa que llegó a la cuenta antes de aprobar.</span>
+          </p>
+        )}
         <div className="mt-2"><Estado ocupado={ocupado} aviso={aviso} /></div>
       </div>
       <div className="grid gap-2 md:w-[250px]">
-        {!p.cobro ? (
+        {!p.cobro && !p.comprobante ? (
           <a href={p.whatsappPago} target="_blank" rel="noreferrer" data-escribir-pago aria-disabled={!!ocupado || !p.whatsappPago}
             onClick={(e) => { if (ocupado || !p.whatsappPago) { e.preventDefault(); return; } void correr("Anotando", () => patch(p.id, { cobro: true }), `Le escribiste a ${p.nombreMuestra}. Cuando pague, toca «Ya pagó».`, () => void correr("Deshaciendo", () => patch(p.id, { cobro: false }), "Listo, como antes.")); }}
             className="inline-flex min-h-12 items-center justify-center bg-[#25d366] px-4 text-[15px] font-medium text-black">Escribirle para el pago</a>
@@ -249,7 +257,8 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
           </div>
         ) : (
           <>
-            <button type="button" data-ya-pago disabled={!!ocupado} onClick={() => setConfirmar(true)} className="min-h-12 bg-tinta px-4 text-[15px] font-medium text-white disabled:opacity-60">Ya pagó</button>
+            <button type="button" data-ya-pago disabled={!!ocupado} onClick={() => setConfirmar(true)} className="min-h-12 bg-tinta px-4 text-[15px] font-medium text-white disabled:opacity-60">{p.comprobante ? "Aprobar pago" : "Ya pagó"}</button>
+            {p.comprobante && <button type="button" data-no-llego disabled={!!ocupado} onClick={() => void correr("Quitando", () => patch(p.id, { quitarComprobante: true }), "Quitado. Escríbele: la transferencia todavía no llega.")} className={`min-h-11 bg-white text-[14px] text-medio ${linea}`}>No llegó</button>}
             {p.whatsappPago && <a href={p.whatsappPago} target="_blank" rel="noreferrer" className="text-center text-[13px] text-medio underline underline-offset-4">Volver a escribirle</a>}
           </>
         )}

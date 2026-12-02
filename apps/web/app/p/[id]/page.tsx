@@ -2,9 +2,10 @@
 // Es pública (llega por WhatsApp), no se indexa y no muestra nada interno. Sale de OFERTA: si cambia el precio, cambia aquí solo.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buscarPorMuestra, idMuestraValido, leerProspectos, nombreDe, numeroInternacional, OFERTA, precio, precioDe } from "@anonymo/pipeline";
+import { conIva, datosTransferencia, PLANES, buscarPorMuestra, idMuestraValido, leerProspectos, nombreDe, numeroInternacional, OFERTA, precio, precioDe } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { Aceptar } from "./Aceptar";
+import { Pagar } from "./Pagar";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ async function cargar(id: string) {
   const l = await leerProspectos();
   const p = buscarPorMuestra(l.prospectos, id);
   if (!p || p.estado === "descartado") return undefined;
-  return { nombre: nombreDe(p), monto: precioDe(p, OFERTA.web.precio), acepto: !!p.propuesta?.acepto, numero: numeroInternacional(l.numero) };
+  return { nombre: nombreDe(p), monto: precioDe(p, OFERTA.web.precio), acepto: !!p.propuesta?.acepto, numero: numeroInternacional(l.numero), comprobante: p.comprobante?.cuando, pagado: !!p.pago };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -33,7 +34,7 @@ export default async function Propuesta({ params }: Props) {
   // OFERTA habla de «el cliente»; aquí se le habla al negocio de tú.
   const deTu = (x: string) => x.replace("que ya vio el cliente", "que ya viste").replace("el cliente solo revisa", "tú solo revisas");
   const pasos = [
-    ["Aceptas", "Te escribimos por WhatsApp para el primer pago (50 %)."],
+    ["Aceptas y transfieres", "El primer pago (50 %) por transferencia. Subes el comprobante aquí abajo y empezamos."],
     ["Te preguntamos lo justo", "Tus servicios, horarios y fotos si tienes. Los textos los escribimos nosotros."],
     [`En ${web.dias} días, tu web`, `Partimos de la muestra que viste. Tienes ${web.rondas} rondas de cambios.`],
     ["Publicamos", "Con tu dominio .com. Pagas el otro 50 % al publicar."],
@@ -89,7 +90,7 @@ export default async function Propuesta({ params }: Props) {
         <section aria-labelledby="despues" className="mt-24 grid gap-14 md:grid-cols-2">
           <div>
             <h2 id="despues" className={mono}>Después</h2>
-            <p className="mt-5 text-[17px] leading-relaxed"><span className="font-medium">{plan.nombre}: {precio(plan.precio)} al mes.</span> <span className="text-[#F4EFE9]/70">El primer mes va incluido; después es opcional.</span></p>
+            <p className="mt-5 text-[17px] leading-relaxed"><span className="font-medium">Los primeros {OFERTA.plan.mesesIncluidos} meses ya van incluidos.</span> <span className="text-[#F4EFE9]/70">Después, desde {precio(PLANES.cuidado.precio)} al mes, y lo dejas cuando quieras.</span></p>
             <ul className="mt-4 grid gap-2 text-[15px] text-[#F4EFE9]/70">{plan.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
           <div>
@@ -99,6 +100,8 @@ export default async function Propuesta({ params }: Props) {
             </dl>
           </div>
         </section>
+
+        <Pagar id={id} anticipo={Math.round(d.monto / 2)} conIva={conIva(Math.round(d.monto / 2))} datos={datosTransferencia()} enviado={d.comprobante} pagado={d.pagado} />
 
         <p className={`${mono} mt-24`}>Precios en dólares, más IVA. Hecha por Unmake, Cuenca.</p>
       </main>

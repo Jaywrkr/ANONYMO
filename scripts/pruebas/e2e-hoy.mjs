@@ -84,6 +84,22 @@ try {
   const [wa2] = await Promise.all([ctx.waitForEvent("page"), cobro.locator("[data-escribir-pago]").click()]);
   await wa2.close();
   exigir(await espera(cobro.locator("[role=status]:has-text('Cuando pague')")), "escribirle queda anotado y dice qué sigue");
+  // Pago por transferencia (sistema/159): el negocio sube su comprobante desde su propuesta y el estudio lo aprueba.
+  const cel2 = await nav.newContext({ ...devices["iPhone 13"] });
+  const prop = await cel2.newPage();
+  await prop.goto(`${B}${enlace.replace("/m/", "/p/")}#pagar`);
+  exigir(await espera(prop.locator("[data-pagar]")) && /Cuenta de ahorros/.test(await prop.locator("[data-datos-cuenta]").innerText()), "su propuesta muestra el primer pago y la cuenta para transferir");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await prop.locator("[data-subir-comprobante]").setInputFiles({ name: "comprobante.png", mimeType: "image/png", buffer: png });
+  exigir(await espera(prop.locator("[data-comprobante-enviado]")), "sube la foto del comprobante y le dice que lo revisamos");
+  await prop.screenshot({ path: join(capturas, "3b-propuesta-pagar.png"), fullPage: true });
+  await cel2.close();
+  await p.reload();
+  exigir(await espera(cobro.locator("[data-comprobante]")), "en Cobrar aparece «Subió su comprobante»");
+  const ver = await p.evaluate(async (u) => { const r = await fetch(u); return { s: r.status, t: r.headers.get("content-type") }; }, await cobro.locator("[data-ver-comprobante]").getAttribute("href"));
+  exigir(ver.s === 200 && ver.t === "image/png", "y el comprobante se puede ver desde el estudio");
+  exigir((await cobro.locator("[data-ya-pago]").innerText()).includes("Aprobar pago"), "el botón dice «Aprobar pago»");
+  await p.screenshot({ path: join(capturas, "3c-cobrar-comprobante.png") });
   await cobro.locator("[data-ya-pago]").click();
   exigir(await espera(cobro.locator("text=¿Llegó la transferencia")), "«Ya pagó» pide confirmar");
   await cobro.locator("[data-confirmar-pago]").click();
@@ -104,6 +120,23 @@ try {
   const r = await v.goto(web);
   exigir(r?.status() === 200 && await v.locator("h1").count() > 0, `su web está en vivo (${web})`);
   await v.context().close();
+
+  // La mensualidad por transferencia (sistema/159): el servidor de prueba vive el 3 de mayo de 2027, así que ya le toca.
+  const urlPanel = panel.match(/https?:\/\/\S+\/mi-web\?t=[A-Za-z0-9_-]+/)?.[0];
+  const cli = await (await nav.newContext({ ...devices["iPhone 13"] })).newPage();
+  await cli.goto(urlPanel);
+  exigir(await espera(cli.locator("[data-pagar-mensualidad]")), "su panel le muestra la mensualidad pendiente con la cuenta");
+  await cli.locator("[data-pagar-mensualidad] [data-subir-comprobante]").setInputFiles({ name: "mes.png", mimeType: "image/png", buffer: png });
+  exigir(await espera(cli.locator("[data-pagar-mensualidad] [data-comprobante-enviado]")), "sube el comprobante de su mensualidad desde su panel");
+  await cli.screenshot({ path: join(capturas, "5b-panel-mensualidad.png") });
+  await cli.context().close();
+  await p.goto(`${B}/estudio/clientes/hoy?paso=cuidar`);
+  const mes = p.locator("[data-tarea=mensualidad]", { has: p.locator("[data-comprobante]") }).first();
+  exigir(await espera(mes) && (await mes.locator("[data-ya-pago]").innerText()).includes("Aprobar pago"), "en Cuidar sale con su comprobante y «Aprobar pago»");
+  await mes.scrollIntoViewIfNeeded();
+  await p.screenshot({ path: join(capturas, "5c-cuidar-comprobante.png") });
+  await mes.locator("[data-ya-pago]").click();
+  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('ya pagó')")), "aprobarlo anota el pago");
 
   // Ya no queda nada por hacer con ella.
   await p.goto(`${B}/estudio/clientes/hoy?paso=publicar`);

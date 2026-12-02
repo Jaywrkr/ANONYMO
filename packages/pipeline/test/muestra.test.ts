@@ -68,8 +68,9 @@ test("abrir la muestra se anota y avisa solo si es una visita nueva", () => {
 });
 
 test("la oferta dice el precio con IVA", () => {
-  assert.equal(precio(OFERTA.web.precio), "USD 390 + IVA");
-  assert.equal(OFERTA.plan.precio, 19);
+  assert.equal(precio(OFERTA.web.precio), "USD 400 + IVA");
+  assert.equal(OFERTA.plan.precio, 20);
+  assert.equal(OFERTA.plan.mesesIncluidos, 3);
 });
 
 test("solo se aceptan suscripciones https (http local solo en el estudio de prueba)", () => {

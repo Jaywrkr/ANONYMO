@@ -90,6 +90,8 @@ export interface Prospecto {
   /** Con qué versión del primer mensaje se le escribió (sistema/145): para comparar qué versión abre y convierte más. */
   versionMensaje?: string;
   pago?: { cuando: string; por: string };
+  /** El comprobante de la transferencia que subió desde su propuesta (sistema/159). Lo aprueba el equipo con «Aprobar pago». */
+  comprobante?: { cuando: string; archivo: string };
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */

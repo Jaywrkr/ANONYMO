@@ -47,10 +47,12 @@ export interface EstadoMiWeb {
   historia: PasoMiWeb[];
   /** Lo que ya se hizo del cuidado mensual (sistema/152): «informe:2026-11», «temporada:navidad-2026». */
   cuidado?: Record<string, { cuando: string; quien: QuienMiWeb }>;
-  /** Cuándo salió en vivo por primera vez (sistema/159): desde ahí cuenta el mes gratis y el día de pago. */
+  /** Cuándo salió en vivo por primera vez (sistema/159): desde ahí cuentan los meses incluidos y el día de pago. */
   publicada?: string;
   /** Las mensualidades pagadas, por mes que vence: «2027-01» (sistema/159). */
   pagos?: Record<string, { cuando: string; quien: QuienMiWeb; monto: number }>;
+  /** El comprobante de transferencia que subió el cliente y espera aprobación (sistema/159). */
+  comprobante?: { cuando: string; archivo: string; meses: string[] };
   creado: string;
   actualizado: string;
 }

@@ -50,6 +50,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (typeof c.aprobar === "boolean") cambio.aprobar = c.aprobar;
   // Cobro directo (sistema/144): «Le escribí para el pago» y deshacerlo. «Ya pagó» va por /venta, que crea su web.
   if (typeof c.cobro === "boolean") cambio.cobro = c.cobro;
+  // «No llegó» (sistema/159): el comprobante que subió no coincide con lo recibido; se quita y sigue en Cobrar.
+  if (c.quitarComprobante === true) cambio.quitarComprobante = true;
   if (c.quiereAMano === true) cambio.quiereAMano = true;
   if (typeof c.mensaje === "string" || c.mensaje === null) cambio.mensaje = c.mensaje as string | null;
   try {

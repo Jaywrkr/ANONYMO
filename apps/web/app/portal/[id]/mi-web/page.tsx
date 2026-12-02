@@ -1,4 +1,6 @@
 // «Mi web» en el portal del cliente (sistema/98): cambia textos, fotos y su asistente; se publica al guardar.
+import { cobroDe, conIva, datosTransferencia, diaBonito, dolaresMes } from "@anonymo/pipeline";
+import { PagarMensualidad } from "@/components/portal/PagarMensualidad";
 import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -73,6 +75,16 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
           {vista === "inicio" && (<>
             <TituloVista titulo={`Hola, ${w.contenido.nombre || p.pedido.cliente}.`} ayuda={`Tu web está ${e.activa ? "en línea" : "sin publicar"} en ${direccion.replace(/^https?:\/\//, "")}. Así le va y lo que hacemos por ella.`} />
+            {/* La mensualidad (sistema/159): 5 días antes de su fecha o si está pendiente, con la cuenta y el botón del comprobante. */}
+            {(() => {
+              const hoy = process.env.CUIDADO_AHORA ? new Date(process.env.CUIDADO_AHORA) : new Date();
+              const c = cobroDe(e, hoy, 5) ?? (e.comprobante ? cobroDe(e, hoy, 40) : undefined);
+              if (!c) return null;
+              const debe = c.atraso > 0;
+              return <PagarMensualidad id={id} t={t!} monto={dolaresMes(c.total)} datos={datosTransferencia()} enviado={!!e.comprobante}
+                titulo={debe ? "Tu mensualidad está pendiente" : "Tu próxima mensualidad"}
+                detalle={`Plan ${plan.nombre} · ${debe ? `desde el ${diaBonito(c.vence)}` : c.atraso === 0 ? "vence hoy" : `vence el ${diaBonito(c.vence)}`}${c.meses.length > 1 ? ` · ${c.meses.length} meses de USD ${dolaresMes(conIva(plan.precio))}` : ""}`} />;
+            })()}
             <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr ? ir("resenas") : undefined } })} />
             {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
           </>)}
