@@ -28,9 +28,9 @@ Una sola oferta en el primer contacto. Los extras van en la propuesta, nunca en 
 |---|---|---|
 | Cuidado | USD 20 | Hosting, dominio, seguridad, copias, informe mensual y un cambio pequeño al mes hecho por nosotros. |
 | Autónomo | USD 30 | Lo de Cuidado, más «Mi web»: el cliente cambia textos, fotos, horario y precios cuando quiera, y tiene un asistente en su web que responde con sus propias respuestas. |
-| Pro | USD 50 | Lo de Autónomo, más el asistente con IA (con tope de mensajes al mes) y dos cambios al mes hechos por nosotros. |
+| Pro | USD 50 | Lo de Autónomo, más la IA que le propone las respuestas a lo que sus clientes preguntan (él las aprueba; con tope al mes), un módulo y dos cambios al mes hechos por nosotros. |
 
-En el código: `PLANES` en `packages/pipeline/src/oferta.ts`. El asistente con IA del Pro todavía no está hecho.
+En el código: `PLANES` en `packages/pipeline/src/oferta.ts`. La IA del Pro propone respuestas desde el panel (sistema/162).
 
 ## Extras (en la propuesta)
 

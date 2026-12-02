@@ -89,7 +89,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
             {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
           </>)}
           {vista === "asistente" && (<>
-            <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" />
+            <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" pro={plan.asistente === "ia"} />
           </>)}
           {vista === "resenas" && resena && qr && (<>
             <TituloVista titulo="Reseñas en Google" ayuda="Son lo que más pesa para que Google y la IA te recomienden. Pídelas a tus clientes contentos." />
@@ -124,7 +124,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
             </section>
             {turnos && <div className="mt-6"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
             <div className="mt-6">
-              <ExtrasPlantilla id={id} t={t!} inicial={e.plantilla} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} />
+              <ExtrasPlantilla id={id} t={t!} inicial={e.plantilla} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} pro={plan.asistente === "ia"} />
             </div>
           </>
         ) : plan.editaCliente ? (

@@ -187,6 +187,29 @@ try {
   exigir(await cli2.locator("[data-punto=en-google][data-ok=true]").count() === 1, "y su panel le muestra que ya está registrada en Google y en su perfil");
   await cli2.context().close();
 
+  // Plan Pro (sistema/162): la IA propone la respuesta a lo que el asistente no supo; el cliente la revisa y la guarda.
+  const idWeb = web.split("/web/")[1];
+  // Lo pregunta un visitante cualquiera (sin la sesión del estudio, que no cuenta).
+  const asis = await (await nav.newContext({ ...devices["iPhone 13"] })).newPage();
+  await asis.goto(web);
+  await asis.evaluate(async (u) => { await fetch(u, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ e: "sin-respuesta", p: "inicio", q: "¿Atienden con cita previa?" }) }); }, `/w/${idWeb}/_registro`);
+  await asis.goto(`${urlPanel}&ver=asistente`);
+  exigir(await espera(asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')")) && await asis.locator("[data-pro-propone]").count() === 1 && !(await asis.locator("[data-proponer]").count()), "en Autónomo ve lo que no supo y que el Pro se lo propone");
+  await p.goto(`${B}/estudio/${idWeb}/web`);
+  await p.selectOption("#plan-web", "pro");
+  await p.click("button[name=accion][value=plan]");
+  await p.waitForTimeout(2500);
+  await asis.reload();
+  await asis.locator("[data-sin-respuesta] [data-proponer]").first().click();
+  exigir(await espera(asis.locator("[data-aviso-ia]:has-text('Propuesta lista')")), "con Pro, «Que la IA la proponga» la escribe");
+  exigir((await asis.locator("textarea[aria-label^='Respuesta']").last().inputValue()).includes("cita previa"), "y queda escrita para revisarla");
+  await asis.screenshot({ path: join(capturas, "8-ia-propone.png"), fullPage: true });
+  await asis.locator("[data-guardar-asistente]").click();
+  await asis.waitForTimeout(2500);
+  await asis.reload();
+  exigir(!(await asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')").count()), "al guardarla, la pregunta ya tiene respuesta");
+  await asis.context().close();
+
   // Ya no queda nada por hacer con ella.
   await p.goto(`${B}/estudio/clientes/hoy?paso=publicar`);
   exigir(!(await p.locator("[data-publicar]", { hasText: "Barberia Hoy Prueba" }).count()), "una vez publicada, sale de Hoy");

@@ -97,6 +97,12 @@ http.createServer((req, res) => {
       res.end(JSON.stringify({ stop_reason: "tool_use", content: [{ type: "tool_use", id: "tu_vara", name: "revisar_con_vara", input }], usage: { input_tokens: 2500, output_tokens: 80 } }));
       return;
     }
+    // Plan Pro: la IA propone la respuesta del dueño (sistema/162).
+    if (/^Propones la respuesta/.test(cuerpo.system ?? "")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ content: [{ type: "text", text: "Sí, atendemos con cita previa. Escríbenos por WhatsApp y te damos la hora." }], usage: { input_tokens: 1500, output_tokens: 30 } }));
+      return;
+    }
     // Atlas responde con la guía de Unmake (sistema/160).
     if (cuerpo.tools?.[0]?.name === "responder_guia") {
       res.writeHead(200, { "content-type": "application/json" });

@@ -14,7 +14,7 @@ type Estado = { trabajando: string; aviso: { ok: boolean; texto: string } | null
 const boton = "inline-flex min-h-12 items-center justify-center rounded-full px-5 text-[15px] font-medium disabled:opacity-50";
 
 // Desde sistema/155 cada parte vive en su propia vista del panel (`solo`): reseñas o asistente.
-export function ExtrasPlantilla({ id, t, inicial, asistente, sinRespuesta = [], resena, solo }: { id: string; t: string; inicial: WebPlantilla; asistente?: Asist; sinRespuesta?: { q: string; dia: string; ia?: boolean }[]; resena?: { url: string; qr: string }; solo?: "resenas" | "asistente" }) {
+export function ExtrasPlantilla({ id, t, inicial, asistente, sinRespuesta = [], resena, solo, pro = false }: { pro?: boolean; id: string; t: string; inicial: WebPlantilla; asistente?: Asist; sinRespuesta?: { q: string; dia: string; ia?: boolean }[]; resena?: { url: string; qr: string }; solo?: "resenas" | "asistente" }) {
   const [e, setE] = useState<Estado>({ trabajando: "", aviso: null });
   const c = inicial.contenido;
 
@@ -61,7 +61,7 @@ export function ExtrasPlantilla({ id, t, inicial, asistente, sinRespuesta = [], 
       )}
 
       {/* El asistente de su web (sistema/140): responde con sus datos y sus respuestas; lo que no sabe lo manda a su WhatsApp. */}
-      {asistente && solo !== "resenas" && <PanelAsistente id={id} t={t} inicial={{ ...asistente, whatsapp: asistente.whatsapp ?? c.telefono }} conIA={false} trabajo={e.trabajando} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={0} topeIA={0} conDatos />}
+      {asistente && solo !== "resenas" && <PanelAsistente id={id} t={t} inicial={{ ...asistente, whatsapp: asistente.whatsapp ?? c.telefono }} conIA={false} trabajo={e.trabajando} enviar={enviar} sinRespuesta={sinRespuesta} usoIA={0} topeIA={0} conDatos proponer={{ pro }} />}
 
     </div>
   );

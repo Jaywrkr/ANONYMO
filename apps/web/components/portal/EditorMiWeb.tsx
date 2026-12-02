@@ -148,7 +148,7 @@ export function EditorMiWeb({ id, t, paginas: inicial, puedeDeshacer: deshacible
 }
 
 /** El asistente de su web: también lo usa el panel de la web Unmake (sistema/140), donde además responde con sus datos. */
-export function PanelAsistente({ inicial, conIA, trabajo, enviar, sinRespuesta, usoIA, topeIA, conDatos = false }: { id: string; t: string; inicial: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string }; conIA: boolean; trabajo: string; enviar: (c: Record<string, unknown>, h: string, d: string) => Promise<boolean>; sinRespuesta: SinResp[]; usoIA: number; topeIA: number; conDatos?: boolean }) {
+export function PanelAsistente({ id, t, inicial, conIA, trabajo, enviar, sinRespuesta, usoIA, topeIA, conDatos = false, proponer }: { proponer?: { pro: boolean }; id: string; t: string; inicial: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string }; conIA: boolean; trabajo: string; enviar: (c: Record<string, unknown>, h: string, d: string) => Promise<boolean>; sinRespuesta: SinResp[]; usoIA: number; topeIA: number; conDatos?: boolean }) {
   const [activo, setActivo] = useState(inicial.activo);
   const [preguntas, setPreguntas] = useState<PreguntaAsistente[]>(inicial.preguntas.length ? inicial.preguntas : conDatos ? [] : [{ pregunta: "", respuesta: "" }]);
   const [whatsapp, setWhatsapp] = useState(inicial.whatsapp ?? "");
@@ -157,6 +157,21 @@ export function PanelAsistente({ inicial, conIA, trabajo, enviar, sinRespuesta, 
   const r = prueba.trim() ? responderAsistente(listas, prueba) : undefined;
   const yaEsta = (q: string) => preguntas.some((p) => p.pregunta.trim().toLowerCase() === q.toLowerCase());
   const pendientes = sinRespuesta.filter((x) => !yaEsta(x.q)).slice(-12).reverse();
+  // Plan Pro (sistema/162): la IA propone la respuesta; queda escrita abajo para revisarla y guardarla.
+  const [proponiendo, setProponiendo] = useState("");
+  const [avisoIA, setAvisoIA] = useState<{ ok: boolean; texto: string } | null>(null);
+  async function pedirPropuesta(q: string) {
+    if (proponiendo) return;
+    setProponiendo(q); setAvisoIA(null);
+    try {
+      const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/proponer?t=${encodeURIComponent(t)}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pregunta: q }) });
+      const j = (await r.json().catch(() => ({}))) as { respuesta?: string; error?: string };
+      if (!r.ok || !j.respuesta) throw new Error(j.error ?? "No pude proponerla ahora. Escríbela tú.");
+      setPreguntas((l) => [...l.filter((p) => p.pregunta.trim() || p.respuesta.trim()), { pregunta: q, respuesta: j.respuesta! }]);
+      setAvisoIA({ ok: true, texto: j.respuesta.startsWith("[Revisa]") ? "Propuesta lista abajo. Le faltaba información: revísala y cambia lo que haga falta antes de guardar." : "Propuesta lista abajo. Revísala y toca «Guardar el asistente» para que la use." });
+    } catch (e) { setAvisoIA({ ok: false, texto: (e as Error).message }); }
+    finally { setProponiendo(""); }
+  }
   return (
     <section aria-label="Asistente de tu web" data-asistente className="grid gap-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
       <div>
@@ -172,12 +187,18 @@ export function PanelAsistente({ inicial, conIA, trabajo, enviar, sinRespuesta, 
             {pendientes.map((x) => (
               <li key={x.q} className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
                 <span className="min-w-0">«{x.q}»{x.ia ? <span className="text-[12px] text-suave"> · respondió la IA</span> : null}</span>
-                <button type="button" disabled={!!trabajo || preguntas.length >= 30} onClick={() => setPreguntas((l) => [...l.filter((p) => p.pregunta.trim() || p.respuesta.trim()), { pregunta: x.q, respuesta: "" }])} className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Escribir la respuesta</button>
+                <span className="flex flex-wrap gap-2">
+                  {proponer?.pro && <button type="button" data-proponer disabled={!!trabajo || !!proponiendo || preguntas.length >= 30} onClick={() => void pedirPropuesta(x.q)} className="inline-flex min-h-10 items-center rounded-full bg-tinta px-4 text-[13px] font-medium text-white disabled:opacity-60">{proponiendo === x.q ? "Proponiendo…" : "Que la IA la proponga"}</button>}
+                  <button type="button" disabled={!!trabajo || preguntas.length >= 30} onClick={() => setPreguntas((l) => [...l.filter((p) => p.pregunta.trim() || p.respuesta.trim()), { pregunta: x.q, respuesta: "" }])} className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Escribir la respuesta</button>
+                </span>
               </li>
             ))}
           </ul>
+          {proponer && !proponer.pro && <p data-pro-propone className="mt-2 text-[12.5px] text-medio">Con el plan Pro, la IA te propone estas respuestas y tú solo las apruebas.</p>}
         </div>
       )}
+      {/* Fuera del bloque: al proponerla, la pregunta deja de estar pendiente y el bloque se va. */}
+      {avisoIA && <p role="status" data-aviso-ia className={`rounded-2xl px-3 py-2 text-[13px] ${avisoIA.ok ? "bg-[#e5f4e4] text-[#17714a]" : "bg-[#fbebeb] text-[#a33a0b]"}`}>{avisoIA.texto}</p>}
       <ol className="grid gap-3">
         {preguntas.map((p, i) => (
           <li key={i} data-pregunta={i} className="grid gap-2 rounded-2xl bg-[#faf8f4] p-3">
