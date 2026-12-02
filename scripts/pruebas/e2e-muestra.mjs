@@ -167,12 +167,12 @@ try {
   const tHoja = await hojaU.innerText();
   // El precio de la web completa y, debajo, sin el módulo (sistema/151).
   const precios = await hojaU.locator("[data-precios]").innerText().catch(() => "");
-  exigir(/Tu web completa/.test(precios) && /USD 49 al mes/.test(precios) && /Sin Turnos: .*USD 29 al mes/.test(precios), "la hoja da el precio de la web completa (con Turnos) y el de sin Turnos");
+  exigir(/Tu web completa/.test(precios) && /USD 50 al mes/.test(precios) && /Sin Turnos: .*USD 30 al mes/.test(precios), "la hoja da el precio de la web completa (con Turnos) y el de sin Turnos");
   await hojaU.locator("[data-precios]").scrollIntoViewIfNeeded().catch(() => {});
   await m.waitForTimeout(700);
   await m.screenshot({ path: join(capturas, "0c-precios.png") });
   exigir(/Un boceto de la web de Barbería Don Bigote/.test(tHoja) && /Lo hizo Jay Jaramillo, de Unmake/.test(tHoja) && await hojaU.locator("a[href='/jay']").count() === 1, "la hoja dice que es un boceto, quién la hizo y enlaza a su página");
-  exigir(/Lista en 7 días · USD 390 \+ IVA/.test(tHoja), "y el plazo y el precio, junto a «Quiero esta web»");
+  exigir(/Lista en 7 días · USD 400 \+ IVA/.test(tHoja), "y el plazo y el precio, junto a «Quiero esta web»");
   exigir(/a quién me recomiendas/.test(tHoja) && /Te recomiendo Barbería Don Bigote/.test(tHoja) && /Es un ejemplo/.test(tHoja), "enseña cómo la IA podría recomendarlo, dicho como ejemplo");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la hoja cabe en celular");
   await m.screenshot({ path: join(capturas, "0b-hoja.png") });

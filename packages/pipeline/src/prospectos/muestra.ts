@@ -352,18 +352,25 @@ export function anotarFoto(p: Prospecto, n: number, total?: number, ahora = new 
 export const precioDe = (p: Pick<Prospecto, "precio">, deOferta: number) => p.precio ?? deOferta;
 
 /** El mensaje para cobrar el primer pago a quien aceptó (sistema/81). No lleva datos bancarios: los pasa Jay en el chat. */
-export function mensajeCobro(nombre: string, firma: string, total: number, conIva: boolean) {
+export function mensajeCobro(nombre: string, firma: string, total: number, conIva: boolean, pagar?: { datos?: string; subir?: string }) {
   const mitad = Math.round(total / 2);
-  return `¡Gracias por aceptar la propuesta! Para empezar la web de ${nombre}, el primer pago es USD ${mitad}${conIva ? " + IVA" : ""} (50 %). ¿Te paso los datos para la transferencia?\n\n${firma}`;
+  return `¡Gracias por aceptar la propuesta! Para empezar la web de ${nombre}, el primer pago es USD ${mitad}${conIva ? " + IVA" : ""} (50 %), por transferencia.${comoPagar(pagar)}\n\n${firma}`;
+}
+
+/** Transferencia (sistema/159): los datos de la cuenta y dónde subir el comprobante. Sin datos, se ofrecen por el chat. */
+function comoPagar(pagar?: { datos?: string; subir?: string }) {
+  const datos = pagar?.datos ? `\n\n${pagar.datos}` : "\n\n¿Te paso los datos para la transferencia?";
+  const subir = pagar?.subir ? `\n\nCuando transfieras, sube la foto del comprobante aquí y te confirmamos: ${pagar.subir}` : "";
+  return datos + subir;
 }
 
 /**
  * El mensaje para cobrar a quien tocó «La quiero» y todavía no aceptó la propuesta (sistema/144). Pago directo por
  * transferencia: 50 % para empezar y 50 % al entregar. Lo manda Luna; la propuesta va para que vea qué incluye.
  */
-export function mensajePago(nombre: string, firma: string, total: number, conIva: boolean, propuesta: string) {
+export function mensajePago(nombre: string, firma: string, total: number, conIva: boolean, propuesta: string, datos?: string) {
   const mitad = Math.round(total / 2);
-  return `¡Hola! Qué bueno que te gustó la web de ${nombre}. Te cuento cómo seguimos: el valor es USD ${total}${conIva ? " + IVA" : ""} y se paga por transferencia, la mitad (USD ${mitad}) para empezar y la otra mitad al entregarla. Aquí ves todo lo que incluye: ${propuesta}\n\n¿Te paso los datos para la transferencia?\n\n${firma}`;
+  return `¡Hola! Qué bueno que te gustó la web de ${nombre}. Te cuento cómo seguimos: el valor es USD ${total}${conIva ? " + IVA" : ""} y se paga por transferencia, la mitad (USD ${mitad}) para empezar y la otra mitad al entregarla. Aquí ves todo lo que incluye y puedes subir el comprobante cuando transfieras: ${propuesta}${datos ? `\n\n${datos}` : "\n\n¿Te paso los datos para la transferencia?"}\n\n${firma}`;
 }
 
 /** Cómo le va a cada plantilla (sistema/81): de las muestras enviadas, cuántas se abrieron, pidieron la web y aceptaron. */

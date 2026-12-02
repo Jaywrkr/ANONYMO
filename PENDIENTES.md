@@ -39,3 +39,10 @@ Lo que sigue, en orden. El plan completo está en [docs/mapa-agencia.md](docs/ma
 - Cómo se pasan trabajo dentro del chat.
 - Calendario compartido (shootings, entregas, reuniones).
 - Archivo de material de cada cliente.
+
+## Mensualidades y cobro (después de sistema/159)
+- Pago anual (10 meses pagan 12): hoy «Aprobar pago» marca mes a mes.
+- Pausar solo según el acuerdo (cambios y asistente desde el día 16, «Volvemos pronto» desde el 31): hoy solo se muestra la etapa; lo hace Jay a mano.
+- El saldo (50 % al publicar) todavía no tiene comprobante propio: se cobra por WhatsApp al publicar.
+- Factura electrónica automática (Contífico) al aprobar un pago.
+- Leer los correos que lleguen a hola@unmake.studio (si el cliente manda el comprobante por correo en vez de subirlo): necesita recepción de correos (MX) hacia la app.

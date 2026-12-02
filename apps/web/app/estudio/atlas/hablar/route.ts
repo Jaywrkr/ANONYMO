@@ -2,7 +2,7 @@
 // GET: tu conversación, lo que te toca hoy y los clientes para sugerir. POST: le escribes; Atlas entiende, hace y responde.
 // Lo que gasta IA se confirma antes. Nada sale hacia afuera: los mensajes a clientes se preparan y los mandas tú.
 import { randomUUID } from "node:crypto";
-import { CLAVES_SABER, DATOS, NOMBRE_REGISTRO, agregarCliche, consultaDirecta, consultarAgente, contextoConDireccion, estadoTareas, leerRegistro, nombreDato, ocultarClaves, registrarCaso, saberDe, textoParaCaso, type ClaveSaber } from "@anonymo/pipeline";
+import { guiaUnmake, leerProspectos, pedirEstructura, temasPara, TEMAS, CLAVES_SABER, DATOS, NOMBRE_REGISTRO, agregarCliche, consultaDirecta, consultarAgente, contextoConDireccion, estadoTareas, leerRegistro, nombreDato, ocultarClaves, registrarCaso, saberDe, textoParaCaso, type ClaveSaber } from "@anonymo/pipeline";
 import { AGENTES } from "@anonymo/agentes";
 import { conNube } from "@/lib/nube";
 import { mal, permiso } from "@/lib/clientes";
@@ -13,6 +13,48 @@ import { agenteDeAccion, clienteEnTexto, entender, esAccion, nombreAccion, type 
 import { pendientes } from "@/lib/pendientes";
 import { resumenProyectos } from "@/lib/nube";
 import { consultarProyecto, encargarProyecto } from "@/lib/proyecto-atlas";
+import { vistaLista } from "@/lib/clientes";
+import { baseUrl } from "@/lib/base";
+import { leerCobros, NOMBRE_CONCEPTO } from "@/lib/cobros";
+
+const usd = (n: number) => `USD ${n.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** Cómo van los cobros, con datos de verdad (sistema/160). Sin IA. */
+async function tarjetaCobros(yo: "jay" | "luna") {
+  const l = await leerProspectos();
+  const c = await leerCobros(vistaLista(l, await baseUrl(), yo).prospectos, l.prospectos);
+  const mes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", year: "numeric", month: "2-digit" }).format(process.env.CUIDADO_AHORA ? new Date(process.env.CUIDADO_AHORA) : new Date());
+  const entro = c.recibidos.filter((r) => r.fecha.startsWith(mes)).reduce((s, r) => s + r.monto, 0);
+  const falta = c.porCobrar.reduce((s, r) => s + r.monto, 0);
+  const conComprobante = c.porCobrar.filter((r) => /comprobante/.test(r.detalle));
+  const lineas = [
+    `Este mes entró ${usd(entro)}. Por cobrar: ${usd(falta)}${c.porCobrar.length ? ` en ${c.porCobrar.length} ${c.porCobrar.length === 1 ? "cobro" : "cobros"}` : ""}. Mensualidades: ${usd(c.mensual)} al mes.`,
+    ...(conComprobante.length ? ["", `Por aprobar (subieron comprobante): ${conComprobante.map((r) => r.cliente).join(", ")}. Revisa el banco y toca «Aprobar pago».`] : []),
+    ...(c.porCobrar.length ? ["", ...c.porCobrar.slice(0, 8).map((r) => `· ${r.cliente} — ${NOMBRE_CONCEPTO[r.concepto]}: ${usd(r.monto)}${(r.atraso ?? 0) > 0 ? ` (${r.atraso} días de atraso)` : ""}`)] : ["", "Nadie debe nada. Todos al día."]),
+  ];
+  const ir = c.porCobrar[0]?.ir;
+  return { titulo: "Cómo van los cobros", texto: lineas.join("\n"), botones: [{ texto: "Abrir Cobros", href: "/estudio/clientes/cobros" }, ...(ir ? [{ texto: "Confirmar pagos", href: ir }] : [])] };
+}
+
+/** Cómo funciona Unmake (sistema/160): responde con la guía del estudio. Con IA rápida; sin clave, con el tema que más se parece. */
+async function tarjetaComo(pregunta: string, yo: "jay" | "luna") {
+  const fijos = temasPara(pregunta);
+  try {
+    const r = await pedirEstructura<{ respuesta?: string; temas?: string[] }>(
+      `Eres Atlas, del estudio Unmake. Te pregunta ${yo === "jay" ? "Jay" : "Luna"}, que trabaja en el estudio. Responde SOLO con la guía de abajo, en español simple, de tú, corto y concreto (máximo 8 líneas; pasos numerados si es un proceso). Si la guía no lo dice, dilo en una frase y sugiere a quién preguntar. Nunca inventes precios, montos ni reglas.\n\n# Guía de Unmake\n${guiaUnmake()}`,
+      pregunta,
+      { nombre: "responder_guia", descripcion: "La respuesta y los temas de la guía que usaste.", esquema: { type: "object", properties: { respuesta: { type: "string" }, temas: { type: "array", items: { type: "string", enum: TEMAS.map((t) => t.id) }, maxItems: 3 } }, required: ["respuesta"] } },
+      900, { origen: "atlas", tarea: "guia" }, process.env.ANTHROPIC_MODEL_ATLAS ?? "claude-haiku-5-5", 30000,
+    );
+    if (r?.respuesta?.trim()) {
+      const usados = (r.temas ?? []).map((id) => TEMAS.find((t) => t.id === id)).filter((t): t is (typeof TEMAS)[number] => !!t);
+      const botones = [...usados, ...fijos].filter((t, i, a) => t.enlace && a.findIndex((x) => x.id === t.id) === i).slice(0, 2).map((t) => ({ texto: t.enlace!.texto, href: t.enlace!.href, ...(t.enlace!.href.startsWith("http") ? { externo: true } : {}) }));
+      return { titulo: usados[0]?.titulo ?? "Cómo funciona", texto: r.respuesta.trim(), botones };
+    }
+  } catch { /* sin IA: la guía tal cual */ }
+  const temas = fijos.length ? fijos : [TEMAS[0]!];
+  return { titulo: temas[0]!.titulo, texto: temas.map((t) => (temas.length > 1 ? `${t.titulo}\n${t.texto}` : t.texto)).join("\n\n"), botones: temas.filter((t) => t.enlace).slice(0, 2).map((t) => ({ texto: t.enlace!.texto, href: t.enlace!.href, ...(t.enlace!.href.startsWith("http") ? { externo: true } : {}) })) };
+}
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -139,6 +181,9 @@ export async function POST(req: Request) {
       if (!avisos.length) return responder({ entendi, tarjeta: { titulo: "Hoy no te toca nada", texto: "El equipo sigue trabajando. Te aviso cuando algo necesite tu decisión." } });
       return responder({ entendi, tarjeta: { titulo: `Hoy te toca${avisos.length > 1 ? ` · ${avisos.length}` : ""}`, texto: avisos.slice(0, 6).map((a) => `${a.titulo}: ${a.detalle}`).join("\n"), botones: avisos.slice(0, 4).map((a) => ({ texto: a.titulo.slice(0, 40), href: a.href })) } });
     }
+    // Cobros y cómo funciona Unmake (sistema/160).
+    if (eleccion.accion === "cobros") return responder({ entendi, tarjeta: await tarjetaCobros(yo) });
+    if (eleccion.accion === "como") return responder({ entendi, tarjeta: await tarjetaComo(eleccion.texto || texto, yo) });
     // Lo que el estudio sabe de un cliente, para corregirlo donde está.
     if (eleccion.accion === "memoria") {
       if (!ficha) return responder({ texto: "¿De qué cliente?", opciones: d.fichas.slice(0, 4).map((f) => ({ texto: f.nombre, eleccion: { accion: "memoria", cliente: f.id, texto: "" } })) });
@@ -148,7 +193,7 @@ export async function POST(req: Request) {
       return responder({ entendi, tarjeta: { titulo: `Lo que sé de ${ficha.nombre}`, texto: `${lineas.join("\n") || "Todavía no sé nada: completa su ficha."}${proyectosDe ? `\n\n${proyectosDe} ${proyectosDe === 1 ? "proyecto" : "proyectos"} con el estudio.` : ""}`, botones: [{ texto: "Corregir en su ficha", href: `/estudio/cliente/${ficha.id}#saber` }] } });
     }
     if (eleccion.accion === "ayuda") {
-      return responder({ entendi: undefined, tarjeta: { titulo: "Lo que puedo hacer", texto: "Escríbeme normal, como a una persona. Por ejemplo:\n· ¿cómo va la web de Clínica Sonrisa?\n· que el botón de reservar diga «Agenda tu cita»\n· un reel para el día de la madre\n· el mensaje de WhatsApp para un cliente nuevo\n· ¿qué sabes de Café Lento?\n· ¿qué me toca hoy?\nSi vas rápido: @ para el cliente y / para la acción.\n\nO háblale directo a un agente: «Nova: discúteme esta idea», «Mira rápido: ¿esto va con la marca de Core?», «Sonda: radar de Café Lento», «Tempo: plan para el reel de Core», «Trofeo: arma el caso».\n«registro: …» anota algo para el caso del proyecto. «cliché: …» lo agrega a la lista que el estudio evita." } });
+      return responder({ entendi: undefined, tarjeta: { titulo: "Lo que puedo hacer", texto: "Escríbeme normal, como a una persona. Por ejemplo:\n· ¿cómo va la web de Clínica Sonrisa?\n· que el botón de reservar diga «Agenda tu cita»\n· un reel para el día de la madre\n· el mensaje de WhatsApp para un cliente nuevo\n· ¿qué sabes de Café Lento?\n· ¿qué me toca hoy?\n· ¿quién nos debe? / ¿cuánto entró este mes?\n· ¿cómo apruebo un pago? / ¿qué incluye el plan Autónomo? / ¿qué dice el acuerdo si no paga?\nSi vas rápido: @ para el cliente y / para la acción.\n\nO háblale directo a un agente: «Nova: discúteme esta idea», «Mira rápido: ¿esto va con la marca de Core?», «Sonda: radar de Café Lento», «Tempo: plan para el reel de Core», «Trofeo: arma el caso».\n«registro: …» anota algo para el caso del proyecto. «cliché: …» lo agrega a la lista que el estudio evita." } });
     }
     // Preguntar o pedir un cambio: va al proyecto de la página, o al último del cliente.
     if (eleccion.accion === "proyecto" || eleccion.accion === "cambio") {

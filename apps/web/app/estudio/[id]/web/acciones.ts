@@ -3,7 +3,7 @@ import { agregarEnVercel, quitarDeVercel } from "@/lib/vercel-dominios";
 // La web en vivo del cliente (sistema/98): solo Jay o Luna la ponen en vivo, cambian su plan o la sacan de línea.
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
+import { guardarEstadoMiWeb, leerMiWeb, activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
 import { estadoWeb, fotosDeMuestra } from "@/lib/web-unmake";
 import { exigirEstudio } from "@/lib/estudio";
 import { conNube } from "@/lib/nube";
@@ -73,4 +73,33 @@ export async function accionDominio(f: FormData) {
   }
   revalidatePath(`/estudio/${id}/web`);
   redirect(`/estudio/${id}/web?ok=${encodeURIComponent(aviso)}#dominio`, RedirectType.replace);
+}
+
+/** La etiqueta de Google Search Console para su dominio propio (sistema/161): se pega el código o la etiqueta entera. */
+export async function accionGoogle(f: FormData) {
+  await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  const crudo = String(f.get("codigo") ?? "").trim();
+  // Acepta `<meta name="google-site-verification" content="XYZ" />` o solo `XYZ`.
+  const codigo = (crudo.match(/content=["']([^"']+)["']/)?.[1] ?? crudo).trim();
+  if (codigo && !/^[A-Za-z0-9_-]{10,100}$/.test(codigo)) redirect(`/estudio/${id}/web?error=${encodeURIComponent("Ese código no parece de Google. Copia la etiqueta HTML que da Search Console.")}#google`, RedirectType.replace);
+  await conNube([id], () => {
+    const e = leerMiWeb(id);
+    if (!e) throw new Error("Esta web no existe.");
+    if (codigo) e.googleVerificacion = codigo; else delete e.googleVerificacion;
+    guardarEstadoMiWeb(id, e);
+  });
+  revalidatePath(`/estudio/${id}/web`);
+  redirect(`/estudio/${id}/web?ok=${encodeURIComponent(codigo ? "Listo: la etiqueta ya está en su web. Vuelve a Search Console y toca «Verificar»." : "Etiqueta quitada.")}#google`, RedirectType.replace);
+}
+
+/** Un enlace nuevo para su panel (sistema/164): el anterior deja de servir. Por si lo perdió o lo reenvió a quien no debía. */
+export async function accionNuevoEnlace(f: FormData) {
+  await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  await conNube([id], () => { tokenPortal(id, true); });
+  revalidatePath(`/estudio/${id}/web`);
+  redirect(`/estudio/${id}/web?ok=${encodeURIComponent("Listo: su panel tiene un enlace nuevo y el anterior ya no sirve. Mándale el nuevo por WhatsApp.")}#panel`, RedirectType.replace);
 }

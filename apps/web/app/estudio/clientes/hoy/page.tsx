@@ -6,12 +6,12 @@ import { exigirEstudio, titulo } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { clavePublicaAvisos } from "@/lib/avisos-celular";
-import { estadoWeb, urlWeb } from "@/lib/web-unmake";
+import { estadoWeb, notaDeCalidad, urlWeb } from "@/lib/web-unmake";
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { Hoy } from "@/components/estudio/clientes/Hoy";
 import { Cuidar } from "@/components/estudio/clientes/Cuidar";
-import { cuidadoDeHoy } from "@/lib/cuidar";
+import { cuidadoYCobros } from "@/lib/cuidar";
 import { colas, pasoInicial, type Paso, type WebDe } from "@/lib/hoy";
 
 export const dynamic = "force-dynamic";
@@ -30,11 +30,12 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   await Promise.all(lista.prospectos.filter((p) => p.pago && p.proyectoId).map(async (p) => {
     const id = p.proyectoId!;
     const e = await estadoWeb(id).catch(() => undefined);
-    webs[id] = { activa: !!e?.activa, url: e ? urlWeb(e, id, base) : `${base}/web/${id}`, editar: `/estudio/${id}/web`, vista: `/web/${id}` };
+    webs[id] = { activa: !!e?.activa, url: e ? urlWeb(e, id, base) : `${base}/web/${id}`, editar: `/estudio/${id}/web`, vista: `/web/${id}`, ...(e?.plantilla && !e.activa ? { calidad: notaDeCalidad(e.plantilla) } : {}) };
   }));
   const nombres = Object.fromEntries(lista.plantillas);
   // Cuidar (sistema/152): los que ya tienen su web en vivo y lo que les toca hoy. Desde sistema/154 es el quinto paso.
-  const cuidar = await cuidadoDeHoy(lista.prospectos).catch(() => []);
+  // Desde sistema/159 también las mensualidades: quién tiene que pagar y cuánto entra al mes.
+  const { clientes: cuidar, cobros } = await cuidadoYCobros(lista.prospectos).catch(() => ({ clientes: [], cobros: undefined }));
   const cuidados = cuidar.reduce((n, c) => n + c.tareas.length, 0);
   const pedido = (await searchParams).paso;
   const c = colas(lista.prospectos, TANDA_DIARIA, webs);
@@ -49,7 +50,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </EncabezadoClientes>
       <PestanasClientes actual="hoy" nuevos={lista.prospectos.length} />
       {falla && <p role="alert" className="mt-4 bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
-      <div className="mt-6"><Hoy key={paso} inicial={lista.prospectos} tope={TANDA_DIARIA} webs={webs} paso={paso} clavePublica={clavePublicaAvisos()} nombres={nombres} cuidados={cuidados}><Cuidar inicial={cuidar} /></Hoy></div>
+      <div className="mt-6"><Hoy key={paso} inicial={lista.prospectos} tope={TANDA_DIARIA} webs={webs} paso={paso} clavePublica={clavePublicaAvisos()} nombres={nombres} cuidados={cuidados}><Cuidar inicial={cuidar} cobros={cobros} /></Hoy></div>
     </div>
   );
 }

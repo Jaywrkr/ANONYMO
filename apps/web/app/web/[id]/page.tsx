@@ -31,8 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titulo,
     description: c.bajada,
     robots: e.activa ? { index: true, follow: true } : { index: false, follow: false },
-    // Su dirección propia como la principal (sistema/141). Su ícono sale de icon.tsx, no el de Unmake.
-    alternates: e.dominio ? { canonical: `https://${e.dominio}` } : undefined,
+    // Una sola dirección oficial (sistema/161): su dominio propio o su subdominio. La misma web también se abre en
+    // unmake.studio/web/<id>; sin esto, Google la ve duplicada. Su ícono sale de icon.tsx, no el de Unmake.
+    alternates: { canonical: urlWeb(e, id, await baseUrl()) },
+    // La etiqueta de Search Console para su dominio propio, si Google la pide (sistema/161).
+    ...(e.googleVerificacion ? { verification: { google: e.googleVerificacion } } : {}),
     openGraph: { title: titulo, description: c.bajada, siteName: c.nombre, type: "website", images: e.plantilla.fotos[0]?.startsWith("http") ? [e.plantilla.fotos[0]] : [] },
   };
 }

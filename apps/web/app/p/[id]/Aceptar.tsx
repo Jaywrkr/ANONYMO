@@ -13,14 +13,15 @@ export function Aceptar({ id, nombre, numero, yaAcepto }: { id: string; nombre: 
     void fetch(`/p/${id}/registro`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}", keepalive: true }).catch(() => {});
   }, [id]);
 
-  const wa = numero ? `https://wa.me/${numero}?text=${encodeURIComponent(`Hola, acepto la propuesta de web para ${nombre}. ¿Cómo hacemos el primer pago?`)}` : undefined;
+  const wa = numero ? `https://wa.me/${numero}?text=${encodeURIComponent(`Hola, acepto la propuesta de web para ${nombre}. Tengo una pregunta.`)}` : undefined;
 
   async function aceptar() {
     if (estado) return;
     setEstado("enviando");
     await fetch(`/p/${id}/registro`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ accion: "acepto" }), keepalive: true }).catch(() => {});
     setEstado("listo");
-    if (wa) window.location.href = wa;
+    // Desde sistema/159 el pago es por transferencia en esta misma página: se baja a «Primer pago».
+    document.getElementById("pagar")?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
@@ -28,8 +29,9 @@ export function Aceptar({ id, nombre, numero, yaAcepto }: { id: string; nombre: 
       <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-3">
       {estado === "listo" ? (
         <>
-          <p role="status" className="min-w-0 flex-1 text-[14px] leading-snug"><span className="font-medium">¡Gracias! Propuesta aceptada.</span> <span className="text-[#F4EFE9]/70">Te escribimos hoy para el primer pago y empezamos.</span></p>
-          {wa && <a href={wa} className="inline-flex min-h-12 items-center bg-[#F0602A] px-6 text-[15px] font-medium text-[#0E0C0C]">Escribirnos ahora</a>}
+          <p role="status" className="min-w-0 flex-1 text-[14px] leading-snug"><span className="font-medium">¡Gracias! Propuesta aceptada.</span> <span className="text-[#F4EFE9]/70">Transfiere el primer pago y sube tu comprobante.</span></p>
+          <a href="#pagar" className="inline-flex min-h-12 items-center bg-[#F0602A] px-6 text-[15px] font-medium text-[#0E0C0C]">Ir al pago</a>
+          {wa && <a href={wa} className="inline-flex min-h-12 items-center text-[14px] text-[#F4EFE9]/70 underline underline-offset-4">Escribirnos</a>}
         </>
       ) : (
         <>

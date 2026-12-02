@@ -109,7 +109,7 @@ try {
   await vega.getByLabel("Precio de su web").fill("450");
   await vega.locator("button:has-text('Guardar cambios')").click();
   exigir(await espera(p.locator("[role=status]:has-text('Su propuesta ahora dice USD 450 + IVA')")), "cambiar el precio dice qué pasó");
-  exigir(await vega.locator("button:has-text('Volver a USD 390')").count() === 1, "y deja volver al precio normal");
+  exigir(await vega.locator("button:has-text('Volver a USD 400')").count() === 1, "y deja volver al precio normal");
   const fuera0 = await p.evaluate(async () => (await fetch("/estudio/clientes/seg-uno", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ precio: 39000 }) })).status);
   exigir(fuera0 === 400, "un precio fuera de rango no entra");
 
@@ -128,17 +128,18 @@ try {
   n.on("pageerror", (e) => fallas.push(`error en la propuesta: ${e.message}`));
   const rp = await n.goto(propuesta);
   exigir(rp?.status() === 200 && /Notaría Vega/.test(await n.locator("h1").innerText()), "la propuesta abre con el nombre del negocio");
-  exigir(await n.locator("text=USD 450 + IVA").count() >= 1 && !(await n.locator("text=USD 390 + IVA").count()) && await n.locator("text=Lista en 7 días").count() === 1 && await n.locator("text=50 % al aceptar").count() >= 1, "dice su precio (el que puso Jay), plazo y forma de pago");
-  exigir(await n.locator("text=USD 19 + IVA").count() >= 1 && await n.locator("text=Sesión de fotos con Luna").count() === 1, "y el plan mensual y los extras");
+  exigir(await n.locator("text=USD 450 + IVA").count() >= 1 && !(await n.locator("text=USD 400 + IVA").count()) && await n.locator("text=Lista en 7 días").count() === 1 && await n.locator("text=50 % al aceptar").count() >= 1, "dice su precio (el que puso Jay), plazo y forma de pago");
+  exigir(await n.locator("text=USD 20 + IVA").count() >= 1 && await n.locator("text=3 meses ya van incluidos").count() >= 1 && await n.locator("text=Sesión de fotos con Luna").count() === 1, "y el plan mensual y los extras");
   exigir((await n.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "Google no la indexa");
   exigir(await n.evaluate(() => document.documentElement.scrollWidth) <= 392, "la propuesta cabe en celular");
   exigir(!(await n.locator("header nav").count()) && !(await n.locator("text=Puntaje").count()) && !(await n.getByText(/Despertando agentes/).count()) && await n.locator("text=Parte de la muestra que ya viste").count() === 1, "sin el menú ni el arranque de la web, sin nada interno y hablándole de tú");
   exigir(await esperarAvisos(2), "abrir la propuesta hace sonar el celular");
   await n.screenshot({ path: join(capturas, "2-propuesta.png"), fullPage: true });
   await n.click("button:has-text('Aceptar propuesta')");
-  await n.waitForURL(/wa\.me/, { timeout: 10000 }).catch(() => {});
-  const aAnonymo = wa.find((u) => u.includes("wa.me/593995550000"));
-  exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("acepto la propuesta de web para Notaría Vega"), "«Aceptar» abre el WhatsApp de Unmake con el mensaje listo");
+  // Desde sistema/159 se paga por transferencia en la misma propuesta: «Aceptar» lleva al pago, con la cuenta y el comprobante.
+  exigir(await espera(n.locator("a:has-text('Ir al pago')")) && await n.locator("[data-pagar] [data-subir-comprobante]").count() === 1, "«Aceptar» lleva al pago por transferencia, con el botón del comprobante");
+  const aAnonymo = await n.locator("a:has-text('Escribirnos')").getAttribute("href").catch(() => "");
+  exigir(/wa\.me\/593995550000/.test(aAnonymo ?? "") && decodeURIComponent(aAnonymo ?? "").includes("acepto la propuesta de web para Notaría Vega"), "y deja escribirle a Unmake por WhatsApp");
   exigir(await esperarAvisos(3), "y suena el celular");
   const n2 = await cel.newPage();
   await n2.goto(propuesta);

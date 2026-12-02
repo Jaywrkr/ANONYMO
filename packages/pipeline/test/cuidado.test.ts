@@ -48,4 +48,8 @@ test("lo ya hecho del cuidado queda anotado en su web, para no repetirlo", () =>
   assert.equal(leerMiWeb(pedido.id)?.cuidado?.["informe:2026-11"]?.quien, "luna");
   assert.ok(leerMiWeb(pedido.id)?.cuidado?.["temporada:navidad-2026"]);
   assert.throws(() => marcarCuidado(pedido.id, "otra-cosa", "jay"), /No se reconoce/);
+  // Google (sistema/161): se marca una vez y no se pierde aunque se marquen muchos informes después.
+  marcarCuidado(pedido.id, "google:consola", "jay");
+  for (let m = 1; m <= 30; m++) marcarCuidado(pedido.id, `informe:2027-${String(((m - 1) % 12) + 1).padStart(2, "0")}`.replace("2027", String(2027 + Math.floor((m - 1) / 12))), "luna");
+  assert.ok(leerMiWeb(pedido.id)!.cuidado!["google:consola"]);
 });

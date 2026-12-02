@@ -71,3 +71,8 @@ export * from "./cliches.ts";
 export * from "./consulta-agente.ts";
 export * from "./turnos.ts";
 export * from "./cuidado.ts";
+export * from "./mensualidad.ts";
+export * from "./comprobantes.ts";
+export * from "./cobros.ts";
+export * from "./conocimiento.ts";
+export * from "./vigilancia.ts";

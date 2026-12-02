@@ -44,10 +44,11 @@ export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], 
       {/* El crédito a los fotógrafos, con enlace a donde salen las fotos (sistema/131). */}
       {/* En su web en vivo, en la misma línea y discreto: «Web hecha por unmake.» (sistema/156). Nada de Unmake arriba. */}
       {(creditos.length > 0 || enVivo) && (
-        <p data-creditos className={`relative px-5 pt-6 text-center text-[11px] ${enVivo ? "pb-8" : "-mt-28 pb-28"}`} style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
+        <div data-creditos className={`relative px-5 pt-6 text-center text-[11px] ${enVivo ? "pb-8" : "-mt-28 pb-28"}`} style={{ background: "var(--m-fondo)", color: "var(--m-texto)" }}>
           {creditos.map((x, i) => <span key={x.fuente}>{i ? " · " : ""}{enVivo ? "Fotos" : "Fotos de ejemplo"} de {x.autores.join(", ")} en <a href={x.enlace} target="_blank" rel="noreferrer" className="underline underline-offset-2">{x.fuente}</a></span>)}{creditos.length > 0 && "."}
+          {enVivo && <Privacidad c={c} />}
           {enVivo && <span data-credito-unmake className="mt-2 block opacity-70"><a href="https://unmake.studio" target="_blank" rel="noopener" className="underline-offset-2 hover:underline">Web hecha por unmake.</a></span>}
-        </p>
+        </div>
       )}
     </div>
   );
@@ -67,5 +68,22 @@ function Portada({ c, foto }: { c: ContenidoMuestra; foto: string }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** El aviso de privacidad de su web (sistema/163): lo pide la Ley Orgánica de Protección de Datos Personales cuando la web
+ *  recibe mensajes, turnos o pedidos. Corto, en palabras simples, con el nombre del negocio y cómo pedir sus datos. */
+function Privacidad({ c }: { c: { nombre: string; telefono?: string } }) {
+  const contacto = c.telefono ? `escribiendo al ${c.telefono}` : "escribiendo al negocio";
+  return (
+    <details data-privacidad className="mx-auto mt-2 max-w-xl text-left">
+      <summary className="mx-auto w-fit cursor-pointer list-none text-center opacity-70 underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden">Aviso de privacidad</summary>
+      <div className="mt-2 grid gap-1.5 text-[12px] leading-relaxed opacity-80">
+        <p>{c.nombre} es responsable de los datos que dejes en esta web (tu nombre, teléfono, mensaje, turno o pedido). Los usa solo para responderte y atenderte, y no los vende ni los comparte.</p>
+        <p>Unmake mantiene esta web por encargo de {c.nombre} y guarda esos datos en servidores fuera del Ecuador, con acceso solo para el negocio.</p>
+        <p>Si solo visitas la web, no se guardan tus datos personales ni se usan cookies de seguimiento.</p>
+        <p>Puedes pedir ver, corregir o borrar tus datos {contacto}. Ley Orgánica de Protección de Datos Personales del Ecuador.</p>
+      </div>
+    </details>
   );
 }

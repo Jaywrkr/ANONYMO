@@ -1,6 +1,7 @@
 'use client';
 // Atlas, una sola conversación para todo el estudio (sistema/106; ventana nueva en sistema/108).
-// En computadora vive pegado a la derecha y la página se corre: puedes tocar un enlace y el chat sigue abierto.
+// Desde sistema/160 flota: un botón abajo a la derecha en todas las pantallas del estudio y una ventana chica que no
+// tapa ni corre la página. Puedes tocar un enlace y el chat sigue abierto.
 // En celular es una hoja que se cierra al ir a otra página, porque taparía lo que abriste.
 // Le escribes normal; entiende qué es y para quién (también si nombras a un cliente sin marca), confirma antes de
 // gastar y responde corto, con botones que se pueden usar. Si vas rápido: @ cliente, / acción.
@@ -95,6 +96,8 @@ export function AtlasFlotante({proyectos}:{proyectos:{id:string;nombre:string}[]
   return()=>document.documentElement.removeAttribute('data-atlas-abierto');},[abierto]);
  useEffect(()=>{if(abierto)requestAnimationFrame(()=>caja.current?.focus());},[abierto,datos]);
  useEffect(()=>{hiloRef.current?.scrollTo({top:hiloRef.current.scrollHeight});},[hilo.length,trabajando,abierto]);
+ // El número de pendientes en el botón flotante (sistema/160): se pide una vez, sin apuro, en computadora.
+ useEffect(()=>{if(enCelular())return;const t=setTimeout(()=>{if(!datos)cargar();},2500);return()=>clearTimeout(t);},[]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{if(!abierto)return;const medir=()=>{const vv=window.visualViewport;if(!vv||window.innerWidth>=ESCRITORIO){setVista(undefined);return;}const teclado=vv.height<window.innerHeight*.8;setVista({maxHeight:Math.max(180,vv.height-(teclado?24:112))+'px',...(teclado?{bottom:Math.max(8,window.innerHeight-vv.height-vv.offsetTop+8)}:{})});};medir();window.visualViewport?.addEventListener('resize',medir);window.addEventListener('resize',medir);return()=>{window.visualViewport?.removeEventListener('resize',medir);window.removeEventListener('resize',medir);};},[abierto]);
 
  // Las marcas: lo que se sugiere mientras se escribe y lo que se entendió, antes de mandar.
@@ -162,13 +165,18 @@ export function AtlasFlotante({proyectos}:{proyectos:{id:string;nombre:string}[]
  const nombreYo=datos?.yo==='luna'?'Luna':'Jay';
  // Ideas para empezar, con nombres reales del estudio.
  const ideas=useMemo(()=>{const p=proyectos[0]?.nombre,c=clientes.find(x=>!x.prospecto)?.nombre;
-  return ['¿Qué me toca hoy?',...(p?[`¿Cómo va ${p.split(/[(,]/)[0]!.trim()}?`]:[]),...(c?[`¿Qué sabes de ${c}?`]:[]),'Un guion de reel de 30 segundos'];},[proyectos,clientes]);
+  return ['¿Qué me toca hoy?','¿Quién nos debe?','¿Cómo apruebo un pago?',...(p?[`¿Cómo va ${p.split(/[(,]/)[0]!.trim()}?`]:[]),...(c?[`¿Qué sabes de ${c}?`]:[])].slice(0,5);},[proyectos,clientes]);
  const usarIdea=(t:string)=>{setTexto(t);setCursor(t.length);requestAnimationFrame(()=>{caja.current?.focus();caja.current?.setSelectionRange(t.length,t.length);});};
 
  return <>
-  <button ref={boton} disabled={!listo} aria-busy={!listo} hidden type="button" aria-hidden="true" tabIndex={-1} aria-label="Atlas" onClick={abrir} className="hidden"/>
+  {/* El botón flotante (sistema/160): siempre a mano en computadora; en celular, Atlas está en la barra de abajo. */}
+  <button ref={boton} disabled={!listo} aria-busy={!listo} type="button" data-atlas-boton aria-label={`Abrir Atlas${hoy.length?` · ${hoy.length} pendientes`:''}`} aria-expanded={abierto} aria-controls="atlas-ventana" title="Atlas (A)" onClick={abrir}
+   className={`fixed bottom-5 right-5 z-[44] items-center gap-2.5 border border-[#d3cac0] bg-white py-2 pl-2 pr-4 text-[14px] font-medium text-[#1a1816] shadow-[0_12px_32px_-12px_rgba(20,15,10,.35)] transition hover:border-[#1a1816] ${abierto?'hidden':'hidden lg:inline-flex'}`}>
+   <span className="relative"><Cara id="atlas" tam={28} titulo={false}/><span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 border-2 border-white bg-[#1FCF8F]"/></span>
+   Atlas{hoy.length>0&&<span className="grid h-5 min-w-5 place-items-center bg-[#F0602A] px-1 text-[11px] text-white">{hoy.length}</span>}
+  </button>
   <div ref={panel} id="atlas-ventana" hidden={!abierto} role="dialog" aria-modal="false" aria-label="Chat con Atlas" style={{...vista,...(vista?{maxHeight:`min(calc(100dvh - 112px), ${vista.maxHeight})`}:{}),display:abierto?'flex':'none'}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();cerrar();}}}
-   className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-2 right-2 z-[45] flex h-[680px] max-h-[calc(100dvh-112px)] flex-col overflow-hidden border border-[#d3cac0] bg-[#fbf9f6] text-[#1a1816] shadow-[0_24px_70px_-24px_rgba(20,15,10,.4)] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-dvh lg:max-h-none lg:w-[420px] lg:border-y-0 lg:border-r-0 lg:shadow-none">
+   className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-2 right-2 z-[45] flex h-[680px] max-h-[calc(100dvh-112px)] flex-col overflow-hidden border border-[#d3cac0] bg-[#fbf9f6] text-[#1a1816] shadow-[0_24px_70px_-24px_rgba(20,15,10,.4)] lg:bottom-5 lg:left-auto lg:right-5 lg:h-[min(640px,calc(100dvh-40px))] lg:max-h-none lg:w-[400px] lg:shadow-[0_24px_70px_-20px_rgba(20,15,10,.45)]">
 
    {/* Encabezado: quién es, cómo hablas y dos acciones. */}
    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#e3dcd2] bg-white px-4">

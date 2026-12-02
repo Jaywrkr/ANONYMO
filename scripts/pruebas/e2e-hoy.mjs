@@ -84,8 +84,32 @@ try {
   const [wa2] = await Promise.all([ctx.waitForEvent("page"), cobro.locator("[data-escribir-pago]").click()]);
   await wa2.close();
   exigir(await espera(cobro.locator("[role=status]:has-text('Cuando pague')")), "escribirle queda anotado y dice qué sigue");
+  // Pago por transferencia (sistema/159): el negocio sube su comprobante desde su propuesta y el estudio lo aprueba.
+  const cel2 = await nav.newContext({ ...devices["iPhone 13"] });
+  const prop = await cel2.newPage();
+  await prop.goto(`${B}${enlace.replace("/m/", "/p/")}#pagar`);
+  exigir(await espera(prop.locator("[data-pagar]")) && /Cuenta de ahorros/.test(await prop.locator("[data-datos-cuenta]").innerText()), "su propuesta muestra el primer pago y la cuenta para transferir");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await prop.locator("[data-subir-comprobante]").setInputFiles({ name: "comprobante.png", mimeType: "image/png", buffer: png });
+  exigir(await espera(prop.locator("[data-comprobante-enviado]")), "sube la foto del comprobante y le dice que lo revisamos");
+  await prop.screenshot({ path: join(capturas, "3b-propuesta-pagar.png"), fullPage: true });
+  await cel2.close();
+  await p.reload();
+  exigir(await espera(cobro.locator("[data-comprobante]")), "en Cobrar aparece «Subió su comprobante»");
+  const ver = await p.evaluate(async (u) => { const r = await fetch(u); return { s: r.status, t: r.headers.get("content-type") }; }, await cobro.locator("[data-ver-comprobante]").getAttribute("href"));
+  exigir(ver.s === 200 && ver.t === "image/png", "y el comprobante se puede ver desde el estudio");
+  exigir((await cobro.locator("[data-ya-pago]").innerText()).includes("Aprobar pago"), "el botón dice «Aprobar pago»");
+  await p.screenshot({ path: join(capturas, "3c-cobrar-comprobante.png") });
   await cobro.locator("[data-ya-pago]").click();
-  exigir(await espera(cobro.locator("text=¿Llegó la transferencia")), "«Ya pagó» pide confirmar");
+  exigir(await espera(cobro.locator("[data-registrar-pago]")) && (await cobro.locator("[data-monto]").inputValue()) === "230,00", "«Aprobar pago» pide el monto que llegó, ya escrito con el anticipo con IVA (USD 230)");
+  // Llegó menos: queda como abono y no arranca el trabajo (sistema/159).
+  await cobro.locator("[data-monto]").fill("100");
+  exigir(await espera(cobro.locator("[data-falta]:has-text('130,00')")) && (await cobro.locator("[data-confirmar-pago]").innerText()).includes("Anotar abono"), "si llegó menos, avisa cuánto falta antes de confirmar");
+  await cobro.locator("[data-nota]").fill("Pichincha ref 1");
+  await cobro.locator("[data-confirmar-pago]").click();
+  exigir(await espera(cobro.locator("[role=status]:has-text('Abono anotado. Faltan USD 130,00')")), "el abono se anota y sigue en Cobrar");
+  await cobro.locator("[data-ya-pago]").click();
+  exigir((await cobro.locator("[data-monto]").inputValue()) === "130,00", "y la próxima vez pide solo lo que falta");
   await cobro.locator("[data-confirmar-pago]").click();
   exigir(await espera(p.locator("[role=status]:has-text('Su web ya está creada')"), 60000) && await p.locator("[role=status] a:has-text('Revisarla y publicarla')").isVisible(), "al confirmar el pago se crea su web, sin pedido ni Atlas");
 
@@ -95,6 +119,18 @@ try {
   exigir(await espera(pub) && await p.locator("[data-paso=publicar][aria-current=step]").count() === 1, "lo pagado abre Hoy en «Publicar»");
   await p.waitForTimeout(1500);
   await p.screenshot({ path: join(capturas, "4-publicar.png") });
+  // El saldo (sistema/159): se confirma con el monto antes de publicar.
+  exigir(/Saldo por cobrar: USD 230,00/.test(await pub.locator("[data-saldo]").innerText()), "Publicar muestra el saldo por cobrar (USD 230 con IVA)");
+  await pub.locator("[data-registrar-saldo]").click();
+  await pub.locator("[data-confirmar-pago]").click();
+  exigir(await espera(pub.locator("[role=status]:has-text('Saldo pagado')")) && /pagada completa/.test(await pub.locator("[data-saldo]").innerText()), "confirmar el saldo deja la web pagada completa");
+  // La nota de calidad (sistema/165): se ve antes de publicar; si hay algo grave, pide «Publicar igual».
+  const nota = await pub.locator("[data-calidad]").getAttribute("data-calidad");
+  exigir(nota !== null && Number(nota) >= 0 && Number(nota) <= 10 && /\/10/.test(await pub.locator("[data-calidad]").innerText()), `Publicar muestra la nota de calidad (${nota}/10) y lo que falta`);
+  if (await pub.locator("[data-publicar-igual]").count()) {
+    exigir(await pub.locator("[data-publicar-web]").isDisabled(), "con algo grave, «Publicar» espera a que lo arregles o decidas publicar igual");
+    await pub.locator("[data-publicar-igual]").click();
+  }
   await pub.locator("[data-publicar-web]").click();
   exigir(await espera(pub.locator("[data-mandar-panel]"), 30000), "publicar la pone en vivo y deja listo el mensaje con su panel");
   const panel = decodeURIComponent(await pub.locator("[data-mandar-panel]").getAttribute("href") ?? "");
@@ -104,6 +140,96 @@ try {
   const r = await v.goto(web);
   exigir(r?.status() === 200 && await v.locator("h1").count() > 0, `su web está en vivo (${web})`);
   await v.context().close();
+
+  // La mensualidad por transferencia (sistema/159): el servidor de prueba vive el 3 de mayo de 2027, así que ya le toca.
+  const urlPanel = panel.match(/https?:\/\/\S+\/mi-web\?t=[A-Za-z0-9_-]+/)?.[0];
+  const cli = await (await nav.newContext({ ...devices["iPhone 13"] })).newPage();
+  await cli.goto(urlPanel);
+  exigir(await espera(cli.locator("[data-pagar-mensualidad]")), "su panel le muestra la mensualidad pendiente con la cuenta");
+  await cli.locator("[data-pagar-mensualidad] [data-subir-comprobante]").setInputFiles({ name: "mes.png", mimeType: "image/png", buffer: png });
+  exigir(await espera(cli.locator("[data-pagar-mensualidad] [data-comprobante-enviado]")), "sube el comprobante de su mensualidad desde su panel");
+  await cli.screenshot({ path: join(capturas, "5b-panel-mensualidad.png") });
+  await cli.context().close();
+  await p.goto(`${B}/estudio/clientes/hoy?paso=cuidar`);
+  const mes = p.locator("[data-tarea=mensualidad]", { has: p.locator("[data-comprobante]") }).first();
+  exigir(await espera(mes) && (await mes.locator("[data-ya-pago]").innerText()).includes("Aprobar pago"), "en Cuidar sale con su comprobante y «Aprobar pago»");
+  await mes.scrollIntoViewIfNeeded();
+  await p.screenshot({ path: join(capturas, "5c-cuidar-comprobante.png") });
+  await mes.locator("[data-ya-pago]").click();
+  exigir(await espera(mes.locator("[data-registrar-pago]")) && (await mes.locator("[data-monto]").inputValue()) === "103,50", "aprobarla pide el monto (3 meses de USD 34,50)");
+  await mes.locator("[data-confirmar-pago]").click();
+  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('pagó USD 103,50')")), "aprobarlo anota el pago con su monto");
+
+  // Cobros (sistema/159): todo lo que entró, con su monto, y para el contador.
+  const mesHoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", year: "numeric", month: "2-digit" }).format(new Date());
+  await p.goto(`${B}/estudio/clientes/cobros?mes=${mesHoy}`);
+  exigir(await espera(p.locator("[data-cobros-resumen]")), "Cobros abre con el resumen");
+  const filas = await p.locator("[data-recibidos] tbody tr", { hasText: "Barberia Hoy Prueba" }).allInnerTexts();
+  exigir(filas.some((f) => /Mensualidad/.test(f) && /103,50|34,50/.test(f)), "las mensualidades aprobadas salen en lo que entró");
+  await p.screenshot({ path: join(capturas, "6-cobros.png"), fullPage: true });
+  const csv = await p.evaluate(async (u) => (await fetch(u)).text(), `/estudio/clientes/cobros/csv?mes=${mesHoy}`);
+  exigir(/Fecha;Cliente;Concepto/.test(csv) && /Barberia Hoy Prueba;Anticipo de la web;50 % para empezar;100,00/.test(csv) && /Pichincha ref 1/.test(csv) && /Saldo de la web/.test(csv), "el CSV del mes tiene el abono, el resto del anticipo y el saldo, con su referencia");
+
+  // SEO (sistema/161): una sola dirección oficial y los dos pasos de Google en Cuidar, una vez por web.
+  const htmlWeb = await (await fetch(web)).text();
+  exigir(new RegExp(`rel="canonical" href="${web.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(htmlWeb), "su web dice cuál es su dirección oficial (canonical)");
+  exigir(/"@type":"[A-Za-z]*(LocalBusiness|Store|Barber|Hair|Beauty|Dent|Medical|Restaurant|Professional)/.test(htmlWeb) || /application\/ld\+json/.test(htmlWeb), "y lleva los datos del negocio para Google");
+  // Aviso de privacidad (sistema/163): al pie de su web, con su nombre.
+  exigir(/data-privacidad/.test(htmlWeb) && /Barberia Hoy Prueba es responsable de los datos/.test(htmlWeb.replace(/<!-- -->/g, "")), "su web lleva el aviso de privacidad con el nombre del negocio");
+  await p.goto(`${B}/estudio/clientes/hoy?paso=cuidar`);
+  const suya = () => p.locator("[data-cliente-cuidado]", { hasText: "Barberia Hoy Prueba" });
+  const g = suya().locator("[data-tarea=google]", { hasText: "Avisar a Google" });
+  exigir(await espera(g) && /sitemap\.xml/.test(await g.innerText()) && /search-console/.test(await g.locator("[data-enlace-externo]").getAttribute("href") ?? ""), "Cuidar pide avisar a Google con su sitemap y el enlace a Search Console");
+  const perfil = suya().locator("[data-tarea=google]", { hasText: "Su web en su perfil de Google" });
+  exigir(await espera(perfil) && /Editar perfil/.test(decodeURIComponent(await perfil.locator("[data-mandar]").getAttribute("href") ?? "")), "y mandarle al cliente cómo poner su web en su perfil de Google");
+  await p.screenshot({ path: join(capturas, "7-google.png"), fullPage: true });
+  await g.locator("[data-ya-esta]").click();
+  await espera(p.locator("[data-cuidar] [role=status]:has-text('Anotado')"));
+  await perfil.locator("[data-ya-esta]").click();
+  await p.waitForTimeout(1500);
+  await p.reload();
+  await espera(p.locator("[data-cuidar]"));
+  exigir(!(await suya().locator("[data-tarea=google]").count()), "hechos los dos, no vuelven a salir");
+  const cli2 = await (await nav.newContext()).newPage();
+  await cli2.goto(urlPanel);
+  await espera(cli2.locator("[data-salud]"));
+  exigir(await cli2.locator("[data-punto=en-google][data-ok=true]").count() === 1, "y su panel le muestra que ya está registrada en Google y en su perfil");
+  await cli2.context().close();
+
+  // Plan Pro (sistema/162): la IA propone la respuesta a lo que el asistente no supo; el cliente la revisa y la guarda.
+  const idWeb = web.split("/web/")[1];
+  // Lo pregunta un visitante cualquiera (sin la sesión del estudio, que no cuenta).
+  const asis = await (await nav.newContext({ ...devices["iPhone 13"] })).newPage();
+  await asis.goto(web);
+  await asis.evaluate(async (u) => { await fetch(u, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ e: "sin-respuesta", p: "inicio", q: "¿Atienden con cita previa?" }) }); }, `/w/${idWeb}/_registro`);
+  await asis.goto(`${urlPanel}&ver=asistente`);
+  exigir(await espera(asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')")) && await asis.locator("[data-pro-propone]").count() === 1 && !(await asis.locator("[data-proponer]").count()), "en Autónomo ve lo que no supo y que el Pro se lo propone");
+  await p.goto(`${B}/estudio/${idWeb}/web`);
+  await p.selectOption("#plan-web", "pro");
+  await p.click("button[name=accion][value=plan]");
+  await p.waitForTimeout(2500);
+  await asis.reload();
+  await asis.locator("[data-sin-respuesta] [data-proponer]").first().click();
+  exigir(await espera(asis.locator("[data-aviso-ia]:has-text('Propuesta lista')")), "con Pro, «Que la IA la proponga» la escribe");
+  exigir((await asis.locator("textarea[aria-label^='Respuesta']").last().inputValue()).includes("cita previa"), "y queda escrita para revisarla");
+  await asis.screenshot({ path: join(capturas, "8-ia-propone.png"), fullPage: true });
+  await asis.locator("[data-guardar-asistente]").click();
+  await asis.waitForTimeout(2500);
+  await asis.reload();
+  exigir(!(await asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')").count()), "al guardarla, la pregunta ya tiene respuesta");
+  await asis.context().close();
+
+  // Enlace nuevo del panel (sistema/164): el anterior deja de servir.
+  await p.goto(`${B}/estudio/${idWeb}/web`);
+  await p.locator("[data-nuevo-enlace] summary").click();
+  await p.locator("[data-nuevo-enlace] button").click();
+  await p.waitForURL(/ok=/);
+  const viejo = await (await nav.newContext()).newPage();
+  await viejo.goto(urlPanel);
+  exigir(!(await viejo.locator("[data-salud]").count()) && !(await viejo.locator("[data-asistente]").count()), "con un enlace nuevo, el panel viejo ya no abre");
+  await viejo.context().close();
+  const nuevoPanel = await p.locator("[data-panel-cliente] a[href*='/portal/']").getAttribute("href");
+  exigir(!!nuevoPanel && !urlPanel.endsWith(nuevoPanel.split("t=")[1] ?? "x"), "y el estudio ya muestra el enlace nuevo");
 
   // Ya no queda nada por hacer con ella.
   await p.goto(`${B}/estudio/clientes/hoy?paso=publicar`);

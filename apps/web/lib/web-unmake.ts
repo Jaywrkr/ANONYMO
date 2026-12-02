@@ -136,3 +136,21 @@ export const urlWeb = (e: Pick<EstadoMiWeb, "dominio">, id: string, base: string
 export const esWebDeMuestra = (p: { pedido: { descripcion?: string } }) => !!p.pedido.descripcion?.includes("PARTE DE SU MUESTRA");
 /** Viene de su muestra y su web ya está creada (sistema/153): no hay plan de agentes que mostrar, lo suyo es «Su web». */
 export const yaEsSuWeb = (p: { pedido: { id: string; descripcion?: string } }) => esWebDeMuestra(p) && !!leerMiWeb(p.pedido.id)?.plantilla;
+
+/** La nota de calidad antes de publicar (sistema/165): lo que hace que su web funcione, la encuentre Google y se vea suya.
+ *  Se mide una sola vez, al publicar, con lo que ya está guardado: no gasta nada. «grave» frena la publicación. */
+export function notaDeCalidad(w: { contenido: ContenidoMuestra; fotos: string[] }) {
+  const c = w.contenido;
+  const ejemploModulo = !!(c.modulos?.catalogo?.ejemplo || c.modulos?.cotizador?.ejemplo);
+  const puntos = [
+    { ok: !!whatsappDe(c), texto: "Su WhatsApp", falta: "Falta su WhatsApp: los botones no llevan a ningún lado", grave: true },
+    { ok: !!c.direccion?.trim() && !!c.ciudad?.trim(), texto: "Dirección y ciudad", falta: "Falta su dirección: Google no sabe dónde está", grave: true },
+    { ok: !!c.horarioReal, texto: "Horario confirmado", falta: "El horario es de ejemplo", grave: false },
+    { ok: !!c.propia, texto: "Sus servicios", falta: "Los servicios son de ejemplo para su rubro", grave: false },
+    { ok: w.fotos.some((f) => f.includes("/fotos/")), texto: "Fotos de su negocio", falta: "Las fotos son de ejemplo", grave: false },
+    { ok: (c.bajada ?? "").length >= 50 && (c.bajada ?? "").length <= 180, texto: "Descripción para Google", falta: "La descripción para Google es muy corta o muy larga", grave: false },
+    { ok: !ejemploModulo, texto: "Precios del catálogo", falta: "Los precios del catálogo o cotizador son de ejemplo", grave: true },
+  ];
+  const nota = Math.round((puntos.filter((p) => p.ok).length / puntos.length) * 10);
+  return { nota, faltan: puntos.filter((p) => !p.ok).map((p) => ({ texto: p.falta, grave: p.grave })), graves: puntos.some((p) => !p.ok && p.grave) };
+}

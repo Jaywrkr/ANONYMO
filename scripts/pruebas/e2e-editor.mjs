@@ -207,6 +207,19 @@ try {
   await p.reload();
   await espera(p.locator("[data-cuidar]"));
   exigir(!(await p.locator(`[data-cliente-cuidado="${proyecto}"] [data-tarea=informe]`).count()) && !(await p.locator(`[data-cliente-cuidado="${proyecto}"] [data-tarea=temporada]`).count()), "y no vuelve a salir al recargar");
+  // Mensualidades (sistema/159): la web salió hoy y el servidor vive el 3 de mayo de 2027: debe varios meses.
+  exigir(await p.locator("[data-cobros] [data-por-cobrar]").innerText() !== "0", "arriba, cuánto entra al mes y cuántos hay por cobrar");
+  const mens = p.locator(`[data-cliente-cuidado="${proyecto}"] [data-tarea=mensualidad]`);
+  exigir(await mens.count() === 1 && /Debe \d+ mensualidades · USD [\d,]+/.test(await mens.innerText()), "la mensualidad atrasada sale con lo que debe, con IVA");
+  exigir(/^https:\/\/wa\.me\/593\d+\?text=Hola.+mensualidad de su web/s.test(decodeURIComponent(await mens.locator("[data-mandar]").getAttribute("href") ?? "")), "y el recordatorio va por WhatsApp, escrito según el acuerdo");
+  await mens.scrollIntoViewIfNeeded();
+  await p.screenshot({ path: join(capturas, "6b-mensualidad.png") });
+  await mens.locator("[data-ya-pago]").click();
+  await mens.locator("[data-confirmar-pago]").click();
+  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('pagó USD')")) && !(await mens.count()), "«Ya pagó» la saca de la lista");
+  await p.reload();
+  await espera(p.locator("[data-cuidar]"));
+  exigir(!(await p.locator(`[data-cliente-cuidado="${proyecto}"] [data-tarea=mensualidad]`).count()), "y no vuelve a salir al recargar");
   await p.screenshot({ path: join(capturas, "6-cuidar.png"), fullPage: true });
 
   // En celular.

@@ -94,12 +94,14 @@ export function mensajeInforme(negocio: string, mes: string, r: Resumen, consejo
 /** Anota que ya se hizo algo del cuidado («informe:2026-11», «temporada:navidad-2026»), para no repetirlo.
  *  La web la llama dentro de conNube, como los demás cambios de una web. */
 export function marcarCuidado(id: string, clave: string, quien: "jay" | "luna"): EstadoMiWeb {
-  if (!/^(informe:\d{4}-\d{2}|temporada:[a-z-]+-\d{4})$/.test(clave)) throw new Error("No se reconoce qué marcar.");
+  if (!/^(informe:\d{4}-\d{2}|temporada:[a-z-]+-\d{4}|google:(consola|perfil))$/.test(clave)) throw new Error("No se reconoce qué marcar.");
   const e = leerMiWeb(id);
   if (!e) throw new Error("Esta web no existe.");
   const hecho = { ...(e.cuidado ?? {}), [clave]: { cuando: new Date().toISOString(), quien } };
   // Solo lo de los últimos 24: no crece sin fin.
-  e.cuidado = Object.fromEntries(Object.entries(hecho).sort((a, b) => b[1].cuando.localeCompare(a[1].cuando)).slice(0, 24));
+  // Lo de Google (sistema/161) se hace una vez y se guarda siempre; lo demás, solo lo de los últimos 24.
+  const fijos = Object.entries(hecho).filter(([k]) => k.startsWith("google:"));
+  e.cuidado = Object.fromEntries([...fijos, ...Object.entries(hecho).filter(([k]) => !k.startsWith("google:")).sort((a, b) => b[1].cuando.localeCompare(a[1].cuando)).slice(0, 24)]);
   guardarEstadoMiWeb(id, e);
   return e;
 }

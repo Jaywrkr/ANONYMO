@@ -10,6 +10,7 @@ import { colas, type Paso, type WebDe } from "@/lib/hoy";
 import { Tanda } from "./Tanda";
 import { AhoraMismo } from "./AhoraMismo";
 import { AvisosCelular } from "./AvisosCelular";
+import { RegistrarPago } from "./RegistrarPago";
 
 
 type PasoHoy = Paso | "cuidar";
@@ -30,12 +31,13 @@ const quien = (s?: string) => (s === "luna" ? "Luna" : s === "jay" ? "Jay" : "")
 
 async function pedir(url: string, cuerpo: Record<string, unknown>, metodo = "POST") {
   const r = await fetch(url, { method: metodo, headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
-  const j = (await r.json().catch(() => ({}))) as { prospecto?: VistaProspecto; error?: string; direccion?: string; panel?: string; mensaje?: string };
+  const j = (await r.json().catch(() => ({}))) as { prospecto?: VistaProspecto; error?: string; direccion?: string; panel?: string; mensaje?: string; abono?: boolean; falta?: number };
   if (!r.ok || !j.prospecto) throw new Error(j.error ?? `No se pudo (${r.status}). Vuelve a intentarlo.`);
   return j as typeof j & { prospecto: VistaProspecto };
 }
 const patch = (id: string, cuerpo: Record<string, unknown>) => pedir(`/estudio/clientes/${encodeURIComponent(id)}`, cuerpo, "PATCH");
-const venta = (id: string, accion: "pago" | "publicar") => pedir(`/estudio/clientes/${encodeURIComponent(id)}/venta`, { accion });
+const venta = (id: string, accion: "pago" | "publicar" | "saldo", extra: Record<string, unknown> = {}) => pedir(`/estudio/clientes/${encodeURIComponent(id)}/venta`, { accion, ...extra });
+const usd = (n: number) => n.toFixed(2).replace(".", ",");
 
 export function Hoy({ inicial, tope, webs, paso, clavePublica, nombres, cuidados = 0, children }: { inicial: VistaProspecto[]; tope: number; webs: Record<string, WebDe>; paso: PasoHoy; clavePublica?: string; nombres: Record<string, string>; cuidados?: number; children?: React.ReactNode }) {
   const [lista, setLista] = useState(inicial);
@@ -207,6 +209,7 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string; deshacer?: () => void } | null>(null);
   const [confirmar, setConfirmar] = useState(false);
   const mitad = Math.round(p.precio / 2);
+  const k = p.cuenta;
   async function correr(texto: string, f: () => Promise<{ prospecto: VistaProspecto }>, hecho: string, deshacer?: () => void) {
     setOcupado(texto); setAviso(null);
     try { alCambiar((await f()).prospecto); setAviso({ ok: true, texto: hecho, deshacer }); }
@@ -218,12 +221,12 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-[18px] font-medium leading-tight">{p.nombreMuestra}{p.prueba && <span className="bg-tinta px-2 py-0.5 text-[11px] font-medium text-white">Prueba</span>}</p>
         <p suppressHydrationWarning className="mt-1 text-[14px] text-medio">
-          {p.acepto ? `Aceptó la propuesta ${hace(p.acepto)}` : `Tocó «La quiero» ${hace(p.quiere)}`} · USD {p.precio} + IVA · anticipo USD {mitad}
+          {p.acepto ? `Aceptó la propuesta ${hace(p.acepto)}` : `Tocó «La quiero» ${hace(p.quiere)}`} · USD {p.precio} + IVA · anticipo USD {usd(k.anticipo)} con IVA
         </p>
         {/* Dónde está el cobro (sistema/154): tres pasos a la vista en vez de un párrafo. Pago por transferencia: la mitad para empezar. */}
         <ol aria-label="Cómo va el cobro" className="mt-3 grid max-w-xl grid-cols-3 gap-1.5 text-[12px]">
-          {[["Escribirle", "con el precio y la cuenta"], ["Llega el 50 %", `USD ${mitad} por transferencia`], ["Su web se crea", "sola, desde su muestra"]].map(([t, d], i) => {
-            const hecho = i === 0 && !!p.cobro, ahora = i === (p.cobro ? 1 : 0);
+          {[["Escribirle", "con el precio y la cuenta"], ["Llega el 50 %", k.pagadoAnticipo ? `Abonó USD ${usd(k.pagadoAnticipo)}, faltan ${usd(k.faltaAnticipo)}` : p.comprobante ? "Subió su comprobante" : `USD ${usd(k.anticipo)} por transferencia`], ["Su web se crea", "sola, desde su muestra"]].map(([t, d], i) => {
+            const hecho = (i === 0 && (!!p.cobro || !!p.comprobante)) || (i === 1 && !!p.comprobante), ahora = i === (p.comprobante ? 2 : p.cobro ? 1 : 0);
             return (
               <li key={t} aria-current={ahora ? "step" : undefined} className={`border-t-2 pt-1.5 ${hecho ? "border-[#25d366]" : ahora ? "border-tinta" : "border-borde"}`}>
                 <span className={`block font-medium ${ahora ? "text-tinta" : hecho ? "text-[#17714a]" : "text-suave"}`}>{hecho ? "✓ " : ""}{t}</span>
@@ -232,24 +235,41 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
             );
           })}
         </ol>
+        {/* Pago por transferencia (sistema/159): el negocio sube su comprobante desde su propuesta y aquí se aprueba. */}
+        {p.comprobante && p.comprobanteUrl && (
+          <p data-comprobante className="mt-3 flex max-w-xl flex-wrap items-center gap-x-3 bg-[#e5f4e4] px-3 py-2 text-[13px] text-[#17714a]">
+            <span suppressHydrationWarning className="font-medium">Subió su comprobante {hace(p.comprobante)}</span>
+            <a href={p.comprobanteUrl} target="_blank" rel="noopener" data-ver-comprobante className="min-h-9 content-center underline underline-offset-4">Verlo</a>
+            <span className="text-[#17714a]/80">Revisa que llegó a la cuenta antes de aprobar.</span>
+          </p>
+        )}
         <div className="mt-2"><Estado ocupado={ocupado} aviso={aviso} /></div>
       </div>
       <div className="grid gap-2 md:w-[250px]">
-        {!p.cobro ? (
+        {!p.cobro && !p.comprobante ? (
           <a href={p.whatsappPago} target="_blank" rel="noreferrer" data-escribir-pago aria-disabled={!!ocupado || !p.whatsappPago}
             onClick={(e) => { if (ocupado || !p.whatsappPago) { e.preventDefault(); return; } void correr("Anotando", () => patch(p.id, { cobro: true }), `Le escribiste a ${p.nombreMuestra}. Cuando pague, toca «Ya pagó».`, () => void correr("Deshaciendo", () => patch(p.id, { cobro: false }), "Listo, como antes.")); }}
             className="inline-flex min-h-12 items-center justify-center bg-[#25d366] px-4 text-[15px] font-medium text-black">Escribirle para el pago</a>
         ) : confirmar ? (
-          <div className="grid gap-2" role="group" aria-label="Confirmar el pago">
-            <p className="text-[13px]">¿Llegó la transferencia de USD {mitad}? Se crea su proyecto y su web.</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" data-confirmar-pago disabled={!!ocupado} onClick={() => void correr("Creando su web desde la muestra", async () => { const r = await venta(p.id, "pago"); alPagar(r.prospecto); return r; }, `${p.nombreMuestra} pagó. Su web ya está creada.`)} className="min-h-12 bg-tinta text-[14px] font-medium text-white disabled:opacity-60">Sí, pagó</button>
-              <button type="button" disabled={!!ocupado} onClick={() => setConfirmar(false)} className={`min-h-12 bg-white text-[14px] ${linea}`}>Todavía no</button>
-            </div>
+          <div role="group" aria-label="Confirmar el pago">
+            {/* Se confirma con el monto que llegó (sistema/159): completo, arranca el trabajo; menos, queda como abono. */}
+            <RegistrarPago esperado={k.faltaAnticipo || k.anticipo} que={k.pagadoAnticipo ? "Falta del anticipo" : "Anticipo (50 %)"} ocupado={!!ocupado} abono="se anota como abono y el trabajo empieza cuando complete el anticipo"
+              boton="Confirmar y empezar" alCancelar={() => setConfirmar(false)}
+              alConfirmar={(x) => void (async () => {
+                setOcupado("Anotando el pago"); setAviso(null);
+                try {
+                  const r = await venta(p.id, "pago", x);
+                  alCambiar(r.prospecto);
+                  if (r.abono) setAviso({ ok: true, texto: `Abono anotado. Faltan USD ${usd(Number(r.falta))} del anticipo.` });
+                  else { alPagar(r.prospecto); setAviso({ ok: true, texto: `${p.nombreMuestra} pagó USD ${usd(x.monto)}. Su web ya está creada.` }); }
+                } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
+                finally { setOcupado(""); setConfirmar(false); }
+              })()} />
           </div>
         ) : (
           <>
-            <button type="button" data-ya-pago disabled={!!ocupado} onClick={() => setConfirmar(true)} className="min-h-12 bg-tinta px-4 text-[15px] font-medium text-white disabled:opacity-60">Ya pagó</button>
+            <button type="button" data-ya-pago disabled={!!ocupado} onClick={() => setConfirmar(true)} className="min-h-12 bg-tinta px-4 text-[15px] font-medium text-white disabled:opacity-60">{p.comprobante ? "Aprobar pago" : "Ya pagó"}</button>
+            {p.comprobante && <button type="button" data-no-llego disabled={!!ocupado} onClick={() => void correr("Quitando", () => patch(p.id, { quitarComprobante: true }), "Quitado. Escríbele: la transferencia todavía no llega.")} className={`min-h-11 bg-white text-[14px] text-medio ${linea}`}>No llegó</button>}
             {p.whatsappPago && <a href={p.whatsappPago} target="_blank" rel="noreferrer" className="text-center text-[13px] text-medio underline underline-offset-4">Volver a escribirle</a>}
           </>
         )}
@@ -276,6 +296,10 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [mandado, setMandado] = useState(false);
+  const [falta, setFalta] = useState(p.cuenta.faltaSaldo);
+  const [saldo, setSaldo] = useState(false);
+  const [igual, setIgual] = useState(false);
+  const q = web?.calidad;
   const editar = p.proyectoId ? `/estudio/${p.proyectoId}/web/editar` : "#";
   async function publicar() {
     setOcupado("Publicando su web"); setAviso(null);
@@ -298,10 +322,35 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
           <p className="flex flex-wrap items-center gap-2 text-[18px] font-medium leading-tight">{p.nombreMuestra}{p.prueba && <span className="bg-tinta px-2 py-0.5 text-[11px] font-medium text-white">Prueba</span>}</p>
           <p suppressHydrationWarning className="mt-1 text-[14px] text-medio">Pagó {hace(p.pago)}. Su web es su muestra con sus datos: revisa que esté bien antes de publicarla.</p>
         </div>
+        {/* El saldo (sistema/159): el otro 50 %, que por el acuerdo se paga antes de publicar. Se confirma con el monto. */}
+        <div data-saldo className={`grid gap-2 p-3 ${falta > 0.009 ? "bg-[#fff6e6]" : "bg-[#e5f4e4]"}`}>
+          {falta > 0.009 ? (saldo ? (
+            <RegistrarPago esperado={falta} que="Saldo (50 %)" ocupado={!!ocupado} abono="se anota como abono" alCancelar={() => setSaldo(false)}
+              alConfirmar={(x) => void (async () => {
+                setOcupado("Anotando el saldo"); setAviso(null);
+                try { const r = await venta(p.id, "saldo", x); setFalta(r.prospecto.cuenta.faltaSaldo); setAviso({ ok: true, texto: r.prospecto.cuenta.faltaSaldo > 0.009 ? `Abono anotado. Faltan USD ${usd(r.prospecto.cuenta.faltaSaldo)} del saldo.` : "Saldo pagado. La web está pagada completa." }); }
+                catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
+                finally { setOcupado(""); setSaldo(false); }
+              })()} />
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[14px] text-[#8a5a00]">Saldo por cobrar: <span className="font-medium tabular-nums">USD {usd(falta)}</span> con IVA. Se cobra antes de publicar.</p>
+              <button type="button" data-registrar-saldo disabled={!!ocupado} onClick={() => setSaldo(true)} className={`min-h-11 bg-white px-4 text-[14px] ${linea}`}>Llegó el saldo</button>
+            </div>
+          )) : <p className="text-[14px] text-[#17714a]">✓ Web pagada completa (USD {usd(p.cuenta.total)} con IVA).</p>}
+        </div>
         <Estado ocupado={ocupado} aviso={aviso} />
+        {/* La nota de calidad (sistema/165): se mide al publicar, con lo guardado. Lo grave frena hasta arreglarlo o decidir publicar igual. */}
+        {!viva && q && (
+          <div data-calidad={q.nota} className={`p-3 ${q.graves ? "bg-[#fbebeb]" : q.faltan.length ? "bg-[#fff6e6]" : "bg-[#e5f4e4]"}`}>
+            <p className="flex items-baseline gap-2 text-[14px]"><span className="text-[22px] font-medium tabular-nums">{q.nota}/10</span><span className="text-medio">{q.faltan.length ? (q.graves ? "Hay que arreglar algo antes de publicar" : "Se puede publicar; esto la haría mejor") : "Lista para publicar"}</span></p>
+            {q.faltan.length > 0 && <ul className="mt-1.5 grid gap-1 text-[13px]">{q.faltan.map((f) => <li key={f.texto} data-falta-calidad={f.grave ? "grave" : "leve"} className={f.grave ? "text-[#a33a0b]" : "text-[#8a5a00]"}>{f.grave ? "● " : "○ "}{f.texto}</li>)}</ul>}
+          </div>
+        )}
         {!viva ? (
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" data-publicar-web disabled={!!ocupado} onClick={() => void publicar()} className="min-h-12 bg-tinta px-5 text-[15px] font-medium text-white disabled:opacity-60">Publicar su web</button>
+            {q?.graves && !igual ? <button type="button" data-publicar-igual onClick={() => setIgual(true)} className={`min-h-12 bg-white px-5 text-[14px] ${linea}`}>Publicar igual</button> : null}
+            <button type="button" data-publicar-web disabled={!!ocupado || (!!q?.graves && !igual)} onClick={() => void publicar()} className="min-h-12 bg-tinta px-5 text-[15px] font-medium text-white disabled:opacity-60">Publicar su web</button>
             <Link href={editar} className="text-[14px] text-medio underline underline-offset-4">Revisar o editar antes</Link>
             <Link href={`/estudio/clientes/guia?id=${encodeURIComponent(p.id)}`} className="text-[14px] text-medio underline underline-offset-4">Paso a paso</Link>
           </div>
@@ -311,7 +360,7 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
             <div className="flex flex-wrap items-center gap-3">
               <a href={`${p.chat ?? ""}?text=${encodeURIComponent(viva.mensaje)}`} target="_blank" rel="noreferrer" data-mandar-panel onClick={() => setMandado(true)}
                 className="inline-flex min-h-12 items-center bg-[#25d366] px-5 text-[15px] font-medium text-black">Mandarle su web y su panel</a>
-              {mandado && <span className="text-[14px] text-[#17714a]">Listo. Recuerda cobrar la otra mitad (USD {p.precio - Math.round(p.precio / 2)}).</span>}
+              {mandado && <span className="text-[14px] text-[#17714a]">Listo. {falta > 0.009 ? `Recuerda cobrar el saldo (USD ${usd(falta)}).` : "Pagada completa."} <Link href="/estudio/clientes/hoy?paso=cuidar" data-ir-google className="underline underline-offset-4">Siguiente: avisar a Google</Link></span>}
             </div>
           </div>
         )}
