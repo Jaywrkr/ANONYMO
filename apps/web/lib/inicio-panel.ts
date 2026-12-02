@@ -1,6 +1,6 @@
 // Los datos del Inicio del panel del cliente (sistema/158): sus meses, qué tan completa está su web, cómo lo ve Google,
 // lo que se hizo en su web y lo que se viene. Todo sale de lo que ya guardamos; nada inventado.
-import { avisoDeTemporada, consejoDelMes, fechaBonita, leerVisitas, mesAnterior, nombreDelMes, proximaFecha, resumenVisitas, type EstadoMiWeb, type MesVisitas, type PLANES, type ResumenVisitas, type WebPlantilla } from "@anonymo/pipeline";
+import { cobroDe, diaBonito, dolaresMes, avisoDeTemporada, consejoDelMes, fechaBonita, leerVisitas, mesAnterior, nombreDelMes, proximaFecha, resumenVisitas, type EstadoMiWeb, type MesVisitas, type PLANES, type ResumenVisitas, type WebPlantilla } from "@anonymo/pipeline";
 import type { MesCorto, PasoHecho, PuntoSalud } from "@/components/portal/InicioPanel";
 
 const CORTO = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -38,6 +38,13 @@ export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinR
     { id: "servicios", ok: !!c.propia, titulo: c.propia ? "Tus servicios, con tus palabras" : "Tus servicios", detalle: c.propia ? "Lo que ofreces y sus precios, como lo dices tú." : "Son de ejemplo para tu rubro. Pon los tuyos y, si quieres, sus precios.", accion: { texto: "Poner mis servicios", href: ir.editar } },
     { id: "whatsapp", ok: !!c.telefono, titulo: "Tu WhatsApp en cada botón", detalle: c.telefono ? "Quien quiere algo te escribe con un toque." : "Sin tu número, los botones no llevan a ningún lado.", accion: { texto: "Poner mi WhatsApp", href: ir.editar } },
     ...(plan.asistente ? [{ id: "asistente", ok: e.asistente.activo && !sinRespuesta, titulo: "Tu asistente, respondiendo", detalle: !e.asistente.activo ? "Apagado: enciéndelo y responde a tus clientes a cualquier hora." : sinRespuesta ? `Tiene ${sinRespuesta} ${sinRespuesta === 1 ? "pregunta" : "preguntas"} que no supo responder.` : "Responde solo con tu horario, ubicación y servicios.", accion: ir.asistente ? { texto: e.asistente.activo ? "Responderlas" : "Encenderlo", href: ir.asistente } : undefined }] : []),
+    // Su plan (sistema/159): cuándo es el próximo pago, o desde cuándo está pendiente. Sin cobrarle nada desde aquí.
+    ...(e.activa ? (() => {
+      // Lo que ya venció (hasta hoy) y, si está al día, el próximo pago (en los próximos 40 días).
+      const vencido = cobroDe(e, ahora(), 0), c40 = cobroDe(e, ahora(), 40);
+      const debe = vencido && vencido.atraso > 0;
+      return [{ id: "plan", ok: !debe, titulo: debe ? `Tu plan ${plan.nombre}, pendiente` : `Tu plan ${plan.nombre}, al día`, detalle: !c40 ? "Todo pagado." : debe ? `Pendiente desde el ${diaBonito(vencido.vence)}: USD ${dolaresMes(vencido.total)} con IVA. Escríbenos y te mandamos los datos para pagar.` : `Próximo pago: ${c40.atraso === 0 ? "hoy" : `el ${diaBonito(c40.vence)}`}, USD ${dolaresMes(c40.mensual)} con IVA.` }];
+    })() : []),
     { id: "dominio", ok: !!e.dominio, titulo: e.dominio ? `Con tu dominio: ${e.dominio}` : "Tu propio dominio", detalle: e.dominio ? "Tu dirección propia, más fácil de recordar." : "Con tunegocio.com te ves más serio y es más fácil de recordar. Pídenoslo y lo conectamos." },
   ];
 
@@ -49,7 +56,7 @@ export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinR
 
   // Lo que se hizo: sus cambios y los nuestros, lo más nuevo primero.
   const pasos: PasoHecho[] = [
-    ...e.historia.filter((h) => h.que).map((h) => ({ cuando: h.cuando, quien: (h.quien === "cliente" ? "tú" : "Unmake") as PasoHecho["quien"], que: aTi(h.que, h.quien === "cliente") })),
+    ...e.historia.filter((h) => h.que && !h.que.startsWith("Pagó su mensualidad")).map((h) => ({ cuando: h.cuando, quien: (h.quien === "cliente" ? "tú" : "Unmake") as PasoHecho["quien"], que: aTi(h.que, h.quien === "cliente") })),
     ...Object.entries(e.cuidado ?? {}).map(([k, v]) => ({ cuando: v.cuando, quien: "Unmake" as const, que: k.startsWith("informe:") ? `Te mandamos tu informe de ${nombreDelMes(k.slice(8))}` : "Te propusimos un aviso para la temporada" })),
     ...(e.historia.some((h) => h.que.startsWith("Creó su web")) ? [] : [{ cuando: e.creado, quien: "Unmake" as const, que: "Creamos tu web" }]),
   ].sort((a, b) => b.cuando.localeCompare(a.cuando)).slice(0, 7).map((p) => ({ ...p, cuando: fechaCorta(p.cuando) }));

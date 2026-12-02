@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.60 (sistema/159-mensualidades):** `packages/pipeline/src/mensualidad.ts` (`cobroDe`: primer mes gratis, mismo día de cada mes desde `EstadoMiWeb.publicada` —o la historia en webs viejas—, etapas del acuerdo 1–15/16–30/31–89/90+; `mensajeMensualidad`; `marcarPagos` guarda `EstadoMiWeb.pagos["AAAA-MM"]`). En Hoy → Cuidar: tarjeta «Mensualidad» con WhatsApp y «Ya pagó» (`/estudio/<id>/cuidado` con clave `pago:AAAA-MM,…`) y resumen `[data-cobros]` (`cuidadoYCobros` en `lib/cuidar.ts`). En el panel del cliente, punto «Tu plan, al día/pendiente». Nada se pausa solo: las etapas solo se muestran. Precios con IVA 15 %.
+
 **Trabajo 1.59 (sistema/158-panel-valor):** `components/portal/InicioPanel.tsx` (vista) + `lib/inicio-panel.ts` (`datosInicio`: 6 meses de visitas desde que existe la web, puntos de salud, ficha de Google, historia en segunda persona con `aTi`, `proximaFecha` a 21 días, `consejoDelMes`). `PonerAviso` publica el aviso sugerido con `/portal/<id>/mi-web/cambiar`.
 
 **Trabajo 1.58 (sistema/157-dominio-solo):** `lib/vercel-dominios.ts` (`agregarEnVercel`, `quitarDeVercel`, `vercelConectado`) usa `VERCEL_TOKEN` (opcionales `VERCEL_PROYECTO`, `VERCEL_EQUIPO`) y la API de dominios del proyecto; `accionDominio` lo llama. Sin la clave no hace nada.

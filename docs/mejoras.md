@@ -198,3 +198,4 @@ CHROMIUM=/usr/bin/chromium node scripts/pruebas/e2e-diseno.mjs
 ```
 
 Usa solo datos ficticios y la nube falsa. Comprueba la portada libre y su explicación en estudio, portal y página para PDF, interacción, bloqueo del acceso al estudio y ancho de celular. Las direcciones antiguas mantienen su maqueta; las nuevas entregas reales solicitan HTML propio. El objetivo Lighthouse móvil ≥ 85 es una instrucción de diseño, no una medición automática ni el panel de la Prioridad 2.
+| sistema/159-mensualidades | **Mensualidades**: en Hoy → Cuidar sale quién tiene que pagar su plan (3 días antes y hasta que pague), cuánto con IVA, desde cuándo y qué dice el acuerdo según el atraso, con el recordatorio listo para WhatsApp y «Ya pagó». Arriba, cuánto entra al mes, cuántos hay por cobrar y cuánto está atrasado. En el panel del cliente, «Tu plan, al día» con su próximo pago. El primer mes es gratis y se paga el mismo día de cada mes en que se publicó. | Clientes → Hoy → Cuidar. |

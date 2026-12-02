@@ -5,13 +5,16 @@
 // web o anota «ya está» para que no vuelva a salir.
 import { useState } from "react";
 import Link from "next/link";
-import type { ClienteCuidado, TareaCuidado } from "@/lib/cuidar";
+import type { ClienteCuidado, ResumenCobros, TareaCuidado } from "@/lib/cuidar";
 
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const boton = `inline-flex min-h-11 items-center justify-center px-4 text-[14px] ${linea} bg-white disabled:opacity-50`;
-const MARCA: Record<TareaCuidado["tipo"], string> = { informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a" };
+// El color de la mensualidad dice en qué punto del acuerdo está (sistema/159).
+const ETAPA: Record<NonNullable<TareaCuidado["etapa"]>, string> = { pronto: "#17714a", recordar: "#C7811B", pausar: "#d9600b", volvemos: "#b3261e", termina: "#5c0f0a" };
+const usd = (n: number) => `USD ${n.toFixed(2).replace(".", ",")}`;
+const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a" };
 
-export function Cuidar({ inicial }: { inicial: ClienteCuidado[] }) {
+export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?: ResumenCobros }) {
   const [clientes, setClientes] = useState(inicial);
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
@@ -41,6 +44,14 @@ export function Cuidar({ inicial }: { inicial: ClienteCuidado[] }) {
     <section aria-label="Cuidar clientes" data-cuidar>
       {/* Quinto paso de Hoy (sistema/154): el título ya está en la barra de pasos; aquí, una línea. */}
       <p className="max-w-2xl text-[14px] text-medio">Lo que hace que su mensualidad se sienta. Cada cosa es un toque.</p>
+      {/* Mensualidades (sistema/159): cuánto entra al mes y cuánto falta cobrar, de un vistazo. */}
+      {!!cobros?.clientes && (
+        <dl data-cobros aria-label="Mensualidades" className={`mt-4 grid max-w-2xl grid-cols-3 bg-white ${linea}`}>
+          <div className="p-3 md:p-4"><dt className="text-[12px] text-suave">Al mes, con IVA</dt><dd className="mt-1 whitespace-nowrap text-[17px] tabular-nums md:text-[22px]">{usd(cobros.mensual)}</dd><dd className="text-[12px] text-medio">{cobros.clientes === 1 ? "1 cliente" : `${cobros.clientes} clientes`}</dd></div>
+          <div className="border-l border-borde p-3 md:p-4"><dt className="text-[12px] text-suave">Por cobrar ahora</dt><dd data-por-cobrar className="mt-1 whitespace-nowrap text-[17px] tabular-nums md:text-[22px]">{cobros.porCobrar}</dd><dd className="text-[12px] text-medio">{cobros.porCobrar ? "toca «Ya pagó» al recibir" : "todos al día"}</dd></div>
+          <div className="border-l border-borde p-3 md:p-4"><dt className="text-[12px] text-suave">Atrasado</dt><dd className={`mt-1 whitespace-nowrap text-[17px] tabular-nums md:text-[22px] ${cobros.deuda ? "text-[#b3261e]" : ""}`}>{usd(cobros.deuda)}</dd><dd className="text-[12px] text-medio">{cobros.atrasados === 1 ? "1 cliente" : `${cobros.atrasados} clientes`}</dd></div>
+        </dl>
+      )}
       {aviso && <p role="status" className={`mt-3 text-[14px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>{aviso.texto}</p>}
       {!clientes.length ? (
         <p data-cuidar-vacio className={`mt-4 bg-white p-5 text-[14px] text-medio ${linea}`}>Todo al día con tus clientes.</p>
@@ -52,7 +63,7 @@ export function Cuidar({ inicial }: { inicial: ClienteCuidado[] }) {
               <p className="flex items-baseline gap-2 text-[17px] font-medium">{c.nombre}<span className="text-[13px] font-normal text-suave">{c.tareas.length === 1 ? "1 cosa" : `${c.tareas.length} cosas`}</span></p>
               <ul className="mt-3 grid gap-x-6 gap-y-5 md:grid-cols-2 xl:grid-cols-3">
                 {c.tareas.map((t) => (
-                  <li key={t.clave ?? t.tipo} data-tarea={t.tipo} className="flex flex-col border-l-[3px] pl-3" style={{ borderColor: MARCA[t.tipo] }}>
+                  <li key={t.clave ?? t.tipo} data-tarea={t.tipo} className="flex flex-col border-l-[3px] pl-3" style={{ borderColor: t.etapa ? ETAPA[t.etapa] : MARCA[t.tipo] }} {...(t.etapa ? { "data-etapa": t.etapa } : {})}>
                     <p className="text-[15px]">{t.titulo}</p>
                     {t.texto && <p className="text-[13px] text-medio">{t.texto}</p>}
                     {t.mensaje && (
@@ -65,7 +76,8 @@ export function Cuidar({ inicial }: { inicial: ClienteCuidado[] }) {
                       {t.mensaje && c.whatsapp && <a href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.mensaje)}`} target="_blank" rel="noopener" data-mandar className="inline-flex min-h-11 items-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Mandar por WhatsApp</a>}
                       {t.mensaje && !c.whatsapp && <button type="button" className={boton} onClick={() => void navigator.clipboard.writeText(t.mensaje!).then(() => setAviso({ ok: true, texto: "Mensaje copiado: no tenemos su WhatsApp." }))}>Copiar el mensaje</button>}
                       {t.aviso && <button type="button" data-poner-aviso disabled={!!ocupado} className={boton} onClick={() => void ponerAviso(c, t)}>{ocupado === `${c.id}:aviso:${t.clave}` ? "Poniendo…" : "Ponerle el aviso en su web"}</button>}
-                      {t.clave && <button type="button" data-ya-esta disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void marcar(c.id, t.clave!, t.tipo === "informe" ? `Anotado: el informe de ${c.nombre} ya se mandó.` : "Anotado.")}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.tipo === "informe" ? "Ya lo mandé" : "Ya está"}</button>}
+                      {t.clave && t.tipo === "mensualidad" && <button type="button" data-ya-pago disabled={!!ocupado} className={`${boton} font-medium`} onClick={() => void marcar(c.id, t.clave!, `Anotado: ${c.nombre} ya pagó. Su próximo pago sale aquí 3 días antes.`)}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : "Ya pagó"}</button>}
+                      {t.clave && t.tipo !== "mensualidad" && <button type="button" data-ya-esta disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void marcar(c.id, t.clave!, t.tipo === "informe" ? `Anotado: el informe de ${c.nombre} ya se mandó.` : "Anotado.")}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.tipo === "informe" ? "Ya lo mandé" : "Ya está"}</button>}
                       {t.enlace && <Link href={t.enlace} className={boton}>Ver</Link>}
                     </div>
                   </li>

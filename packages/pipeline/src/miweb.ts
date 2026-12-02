@@ -47,6 +47,10 @@ export interface EstadoMiWeb {
   historia: PasoMiWeb[];
   /** Lo que ya se hizo del cuidado mensual (sistema/152): «informe:2026-11», «temporada:navidad-2026». */
   cuidado?: Record<string, { cuando: string; quien: QuienMiWeb }>;
+  /** Cuándo salió en vivo por primera vez (sistema/159): desde ahí cuenta el mes gratis y el día de pago. */
+  publicada?: string;
+  /** Las mensualidades pagadas, por mes que vence: «2027-01» (sistema/159). */
+  pagos?: Record<string, { cuando: string; quien: QuienMiWeb; monto: number }>;
   creado: string;
   actualizado: string;
 }
@@ -81,6 +85,7 @@ export function activarMiWeb(id: string, quien: "jay" | "luna", plan: PlanMensua
   const era = e.activa && e.historia.length;
   e.activa = true;
   e.plan = plan;
+  e.publicada ??= ahora;
   paso(e, quien, era ? `Cambió el plan a ${PLANES[plan].nombre}` : e.plantilla ? `Puso su web en vivo (plan ${PLANES[plan].nombre})` : `Puso la web en vivo (versión ${e.base}, plan ${PLANES[plan].nombre})`);
   return guardar(id, e);
 }

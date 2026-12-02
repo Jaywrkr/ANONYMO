@@ -1,11 +1,11 @@
 // Lo que toca para cuidar a cada cliente con su web en vivo (sistema/152): informe del mes, aviso de temporada y alertas.
 // Se arma en el servidor para la pantalla Hoy; nada se manda solo (hasta tener la API de WhatsApp Business).
-import { avisoDeTemporada, consejoDelMes, leerTurnos, leerVisitas, mensajeInforme, mesAnterior, mesDe, nombreDelMes, proximaFecha, resumenVisitas, vigentes, fechaBonita } from "@anonymo/pipeline";
+import { cobroDe, ETAPAS_COBRO, dolaresMes, conIva, diaBonito, mensajeMensualidad, PLANES, avisoDeTemporada, consejoDelMes, leerTurnos, leerVisitas, mensajeInforme, mesAnterior, mesDe, nombreDelMes, proximaFecha, resumenVisitas, vigentes, fechaBonita } from "@anonymo/pipeline";
 import type { VistaProspecto } from "@/lib/clientes";
 import { estadoWeb, whatsappDe } from "@/lib/web-unmake";
 
 export interface TareaCuidado {
-  tipo: "informe" | "temporada" | "preguntas" | "turnos";
+  tipo: "mensualidad" | "informe" | "temporada" | "preguntas" | "turnos";
   titulo: string;
   texto?: string;
   /** Lo que se le manda por WhatsApp, ya escrito. */
@@ -15,13 +15,22 @@ export interface TareaCuidado {
   /** Para «Ya lo mandé»: «informe:2026-11». */
   clave?: string;
   enlace?: string;
+  /** Solo mensualidad: en qué punto del acuerdo está. */
+  etapa?: "pronto" | "recordar" | "pausar" | "volvemos" | "termina";
 }
 export interface ClienteCuidado { id: string; nombre: string; whatsapp?: string; tareas: TareaCuidado[] }
+/** Cómo van las mensualidades de todos los que tienen su web en vivo (sistema/159). */
+export interface ResumenCobros { clientes: number; mensual: number; porCobrar: number; atrasados: number; deuda: number }
 
 // Solo las pruebas fijan el día (CUIDADO_AHORA en scripts/pruebas/nube.sh): el informe y las fechas dependen de la fecha.
 const hoyReal = () => (process.env.CUIDADO_AHORA ? new Date(process.env.CUIDADO_AHORA) : new Date());
 
 export async function cuidadoDeHoy(prospectos: VistaProspecto[], ahora = hoyReal()): Promise<ClienteCuidado[]> {
+  return (await cuidadoYCobros(prospectos, ahora)).clientes;
+}
+
+export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyReal()): Promise<{ clientes: ClienteCuidado[]; cobros: ResumenCobros }> {
+  const cobros: ResumenCobros = { clientes: 0, mensual: 0, porCobrar: 0, atrasados: 0, deuda: 0 };
   const mes = mesDe(ahora), pasado = mesAnterior(mes);
   const diaDelMes = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", day: "2-digit" }).format(ahora));
   const fecha = proximaFecha(ahora);
@@ -34,6 +43,24 @@ export async function cuidadoDeHoy(prospectos: VistaProspecto[], ahora = hoyReal
     const nombre = c?.nombre ?? e.negocio;
     const hecho = e.cuidado ?? {};
     const tareas: TareaCuidado[] = [];
+    // 0 · La mensualidad (sistema/159): primero, porque es lo que sostiene todo. Sale 3 días antes y queda hasta «Ya pagó».
+    cobros.clientes++;
+    cobros.mensual += conIva(PLANES[e.plan].precio);
+    const cobro = cobroDe(e, ahora);
+    if (cobro) {
+      cobros.porCobrar++;
+      if (cobro.atraso > 0) { cobros.atrasados++; cobros.deuda += cobro.total; }
+      const plan = PLANES[e.plan].nombre;
+      const cuando = cobro.atraso < 0 ? `vence en ${-cobro.atraso} ${cobro.atraso === -1 ? "día" : "días"}` : cobro.atraso === 0 ? "vence hoy" : `${cobro.atraso} ${cobro.atraso === 1 ? "día" : "días"} de atraso`;
+      tareas.push({
+        tipo: "mensualidad",
+        titulo: cobro.meses.length > 1 ? `Debe ${cobro.meses.length} mensualidades · USD ${dolaresMes(cobro.total)}` : `Mensualidad · USD ${dolaresMes(cobro.mensual)}`,
+        texto: `Plan ${plan} · desde el ${diaBonito(cobro.vence)}, ${cuando}. ${ETAPAS_COBRO[cobro.etapa].acuerdo}`,
+        mensaje: mensajeMensualidad(nombre, plan, cobro),
+        clave: `pago:${cobro.meses.join(",")}`,
+        etapa: cobro.etapa,
+      });
+    }
     const [vPasado, vAntes, vAhora] = await Promise.all([leerVisitas(id, pasado), leerVisitas(id, mesAnterior(pasado)), leerVisitas(id, mes)]);
     const sinRespuesta = [...(vPasado.sinRespuesta ?? []), ...(vAhora.sinRespuesta ?? [])].length;
     // 1 · El informe del mes que terminó: los primeros 10 días del mes, hasta que se mande.
@@ -55,5 +82,10 @@ export async function cuidadoDeHoy(prospectos: VistaProspecto[], ahora = hoyReal
     }
     return tareas.length ? { id, nombre, whatsapp: c ? whatsappDe(c) || undefined : undefined, tareas } : undefined;
   }));
-  return out.filter((x): x is ClienteCuidado => !!x);
+  cobros.mensual = Math.round(cobros.mensual * 100) / 100;
+  cobros.deuda = Math.round(cobros.deuda * 100) / 100;
+  // Los que deben, primero; dentro de eso, el más atrasado arriba.
+  const clientes = out.filter((x): x is ClienteCuidado => !!x);
+  const peso = (c: ClienteCuidado) => { const t = c.tareas.find((x) => x.tipo === "mensualidad"); return t ? ["termina", "volvemos", "pausar", "recordar", "pronto"].indexOf(t.etapa!) : 9; };
+  return { clientes: clientes.sort((a, b) => peso(a) - peso(b)), cobros };
 }
