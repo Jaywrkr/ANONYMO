@@ -10,6 +10,7 @@ import { leerTurnos, vigentes } from "@anonymo/pipeline";
 import { baseUrl } from "@/lib/base";
 import { urlWeb } from "@/lib/web-unmake";
 import { AlPublicar } from "@/components/estudio/AlPublicar";
+import { vercelConectado } from "@/lib/vercel-dominios";
 import { idFicha } from "@anonymo/pipeline";
 import { espacio } from "@/lib/espacio";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
@@ -70,17 +71,18 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               <form action={accionDominio} className="mt-3 flex max-w-xl flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={id} />
                 <label className="sr-only" htmlFor="campo-dominio">Dominio</label>
-                <input id="campo-dominio" name="dominio" defaultValue={vivo.dominio ?? ""} placeholder="clinicasol.com" className="min-h-11 min-w-0 flex-1 basis-[200px] rounded-full bg-[#f1ede6] px-4 text-[14px] outline-none" />
+                <input id="campo-dominio" name="dominio" defaultValue={vivo.dominio ?? ""} placeholder={`${(plantilla?.contenido.nombre ?? p.pedido.cliente).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "")}.com`} className="min-h-11 min-w-0 flex-1 basis-[200px] rounded-full bg-[#f1ede6] px-4 text-[14px] outline-none" />
                 <button name="accion" value="poner" data-trabajando="Guardando el dominio…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Usar este dominio</button>
                 {vivo.dominio && <button name="accion" value="quitar" data-trabajando="Quitando el dominio…" className="inline-flex min-h-11 items-center rounded-full px-4 text-[13px] text-[#a33a0b]">Quitar</button>}
               </form>
               {vivo.dominio && !conectado && (
                 <ol data-pasos-dominio className="mt-4 grid gap-2 text-[13.5px]">
                   <li>1. Compra o renueva <b className="font-medium">{vivo.dominio}</b> a nombre del cliente (en Vercel o donde lo tenga): <a href="https://vercel.com/domains" target="_blank" rel="noopener" className="underline underline-offset-2">vercel.com/domains ↗</a></li>
-                  <li>2. Agrégalo al proyecto anonymo, junto con <b className="font-medium">www.{vivo.dominio}</b>: <a href="https://vercel.com/jaywrkr-1498s-projects/anonymo/settings/domains" target="_blank" rel="noopener" className="underline underline-offset-2">Dominios del proyecto ↗</a></li>
-                  <li>3. Si el dominio no está en Vercel, en su proveedor pon un registro A de {vivo.dominio} a 76.76.21.21.</li>
-                  <li>4. En el mismo proveedor, pon un CNAME de www a cname.vercel-dns.com.</li>
-                  <li>5. Vuelve a esta página: cuando diga «conectado», su web ya está en su dominio.</li>
+                  {/* Con la clave de Vercel el sistema lo agrega solo al proyecto (sistema/157): ese paso desaparece. */}
+                  {!vercelConectado() && <li>2. Agrégalo al proyecto anonymo, junto con <b className="font-medium">www.{vivo.dominio}</b>: <a href="https://vercel.com/jaywrkr-1498s-projects/anonymo/settings/domains" target="_blank" rel="noopener" className="underline underline-offset-2">Dominios del proyecto ↗</a></li>}
+                  <li>{vercelConectado() ? 2 : 3}. Si lo compraste en Vercel, ya está: salta al último paso. Si está en otro proveedor, pon un registro A de {vivo.dominio} a 76.76.21.21.</li>
+                  <li>{vercelConectado() ? 3 : 4}. En el mismo proveedor, pon un CNAME de www a cname.vercel-dns.com.</li>
+                  <li>{vercelConectado() ? 4 : 5}. Vuelve a esta página: cuando diga «conectado», su web ya está en su dominio (puede tardar unos minutos).</li>
                 </ol>
               )}
             </section>

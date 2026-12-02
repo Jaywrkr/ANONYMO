@@ -1,9 +1,10 @@
 "use server";
+import { agregarEnVercel, quitarDeVercel } from "@/lib/vercel-dominios";
 // La web en vivo del cliente (sistema/98): solo Jay o Luna la ponen en vivo, cambian su plan o la sacan de línea.
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
-import { fotosDeMuestra } from "@/lib/web-unmake";
+import { estadoWeb, fotosDeMuestra } from "@/lib/web-unmake";
 import { exigirEstudio } from "@/lib/estudio";
 import { conNube } from "@/lib/nube";
 
@@ -60,9 +61,13 @@ export async function accionDominio(f: FormData) {
   try {
     const d = quitar ? undefined : limpiarDominio(String(f.get("dominio") ?? ""));
     if (!quitar && !d) throw new Error("Escribe el dominio así: clinicasol.com (sin https ni www).");
+    // El que tenía antes sale de Vercel; el nuevo entra solo (sistema/157).
+    const antes = (await estadoWeb(id).catch(() => undefined))?.dominio;
+    const enVercel = d ? await agregarEnVercel(d) : false;
+    if (antes && antes !== d) await quitarDeVercel(antes).catch(() => undefined);
     await unirDominio(id, d ?? null);
     await conNube([id], () => { ponerDominio(id, d, yo); });
-    aviso = d ? `Listo: ${d} es de esta web. Sigue los pasos para conectarlo.` : "Su web ya no usa su dominio propio.";
+    aviso = d ? (enVercel ? `Listo: ${d} ya está en Unmake. Falta que apunte aquí (los pasos de abajo).` : `Listo: ${d} es de esta web. Sigue los pasos para conectarlo.`) : "Su web ya no usa su dominio propio.";
   } catch (e) {
     redirect(`/estudio/${id}/web?error=${encodeURIComponent((e as Error).message)}#dominio`, RedirectType.replace);
   }
