@@ -29,11 +29,9 @@ export default async function Plantillas() {
   const pct = (n: number, de: number) => (de ? `${Math.round((n / de) * 100)} %` : "—");
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <EncabezadoClientes donde="Clientes · qué portada responde mejor" titulo="Plantillas de la muestra." />
+      <EncabezadoClientes donde="Clientes · los que encontró Imán" titulo="Negocios." ayuda="Qué plantilla de muestra responde mejor: cuántos la abren, pasan la portada y dicen «la quiero»." />
       <PestanasClientes actual="plantillas" />
-      <p className="mt-5 max-w-3xl text-[15px] text-medio">
-        Cada negocio recibe una de las que le sirven a su rubro (a un pediatra no le toca «Noche»), repartidas parejo para saber cuál hace que respondan más. Los colores son los del negocio si los conocemos; si no, los de su rubro. Para cambiarla: Clientes nuevos → el negocio → «Más» → «Plantilla».
-      </p>
+      <p className="mt-4 max-w-3xl text-[13px] text-suave">Cada negocio recibe una al azar entre las de su rubro, con sus colores si los conocemos. Para cambiarla: Lista → el negocio → «Más» → «Plantilla».</p>
 
       {res && (
         <section aria-label="Cuál funciona mejor" className="mt-8 max-w-3xl rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">

@@ -18,11 +18,8 @@ export default async function Pagina() {
   const [{ fichas, fallas }, nuevos] = await Promise.all([cartera(), leerProspectos().then((l) => Object.keys(l.prospectos).length).catch(() => undefined)]);
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <EncabezadoClientes donde="Clientes · cada cliente en un solo lugar" titulo="Cartera." />
+      <EncabezadoClientes donde="Clientes · los que ya son clientes" titulo="Cartera." ayuda="Cada ficha junta todo de un cliente: de dónde vino, sus proyectos, videos, marca, contacto y tus notas." />
       <PestanasClientes actual="cartera" cartera={fichas.length} nuevos={nuevos} />
-      <p className="mt-5 hidden max-w-2xl text-[15px] text-medio md:block">
-        Cada ficha junta lo que hay de un cliente: de dónde vino, sus pedidos y proyectos, sus videos, su marca, su contacto y tus notas. Se arma sola con el nombre del cliente; los prospectos de Imán entran cuando responden.
-      </p>
       {fallas.length > 0 && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">Una parte no respondió y puede faltar algo: {fallas.join(" · ")}</p>}
 
       <ul className="mt-6 grid gap-2" aria-label="Clientes">

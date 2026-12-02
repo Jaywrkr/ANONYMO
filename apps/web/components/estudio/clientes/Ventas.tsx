@@ -100,7 +100,7 @@ export function VentasHoy({ lista, embudo = false }: { lista: VistaLista; embudo
             : revisar ? <Link href="/estudio/clientes/muestras" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium text-tinta">Revisar muestras →</Link>
             : <Link href="/estudio/clientes/nuevos" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium text-tinta">Que Imán busque más →</Link>}
           {hay && revisar > 0 && <Link href="/estudio/clientes/muestras" className={secundario}>{revisar} por revisar</Link>}
-          <Link href="/estudio/clientes/tablero" className={secundario}>Ver el tablero</Link>
+          <Link href="/estudio/clientes/tablero" className={secundario}>Ver por etapa</Link>
         </div>
       </div>
       <Marcador lista={lista} />

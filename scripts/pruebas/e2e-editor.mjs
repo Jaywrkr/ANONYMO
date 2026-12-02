@@ -176,7 +176,8 @@ try {
   await w2.context().close();
 
   // Cuidar (sistema/152): en Hoy sale su informe del mes y el aviso del Día de la Madre (el servidor de prueba vive el 3 de mayo de 2027).
-  await p.goto(`${B}/estudio/clientes/hoy`);
+  // Desde sistema/154 «Cuidar» es el quinto paso de Hoy.
+  await p.goto(`${B}/estudio/clientes/hoy?paso=cuidar`);
   const tarjeta = p.locator(`[data-cliente-cuidado="${proyecto}"]`);
   exigir(await espera(tarjeta), "en Hoy, «Cuidar» muestra al cliente con su web en vivo");
   exigir(await tarjeta.locator("[data-tarea=informe]").count() === 1 && /informe de abril 2027/i.test(await tarjeta.innerText()), "con su informe del mes que terminó");

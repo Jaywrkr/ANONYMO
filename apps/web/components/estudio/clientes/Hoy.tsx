@@ -12,6 +12,7 @@ import { AhoraMismo } from "./AhoraMismo";
 import { AvisosCelular } from "./AvisosCelular";
 
 
+type PasoHoy = Paso | "cuidar";
 const PASOS: { id: Paso; nombre: string; que: string }[] = [
   { id: "revisar", nombre: "Revisar", que: "Las muestras que salen hoy" },
   { id: "enviar", nombre: "Enviar", que: "Los WhatsApp de hoy" },
@@ -36,7 +37,7 @@ async function pedir(url: string, cuerpo: Record<string, unknown>, metodo = "POS
 const patch = (id: string, cuerpo: Record<string, unknown>) => pedir(`/estudio/clientes/${encodeURIComponent(id)}`, cuerpo, "PATCH");
 const venta = (id: string, accion: "pago" | "publicar") => pedir(`/estudio/clientes/${encodeURIComponent(id)}/venta`, { accion });
 
-export function Hoy({ inicial, tope, webs, paso, clavePublica, nombres }: { inicial: VistaProspecto[]; tope: number; webs: Record<string, WebDe>; paso: Paso; clavePublica?: string; nombres: Record<string, string> }) {
+export function Hoy({ inicial, tope, webs, paso, clavePublica, nombres, cuidados = 0, children }: { inicial: VistaProspecto[]; tope: number; webs: Record<string, WebDe>; paso: PasoHoy; clavePublica?: string; nombres: Record<string, string>; cuidados?: number; children?: React.ReactNode }) {
   const [lista, setLista] = useState(inicial);
   const [publicados, setPublicados] = useState<Set<string>>(new Set());
   const [vivas, setVivas] = useState<Record<string, { direccion: string; mensaje: string }>>({});
@@ -49,20 +50,24 @@ export function Hoy({ inicial, tope, webs, paso, clavePublica, nombres }: { inic
   return (
     <div className="grid gap-5">
       {/* Los cuatro pasos: el abierto en tinta; los vacíos con ✓. Cada uno es un enlace: Atrás vuelve al anterior. */}
-      <nav aria-label="Pasos de hoy" className={`grid grid-cols-4 bg-white ${linea}`}>
-        {PASOS.map((x, i) => {
+      {/* Cinco pasos (sistema/154): los cuatro de vender y, aparte, cuidar a los que ya son clientes. El abierto en tinta; los vacíos con ✓.
+          Cada uno es un enlace: Atrás vuelve al anterior. En el celular se desliza de lado. */}
+      <nav aria-label="Pasos de hoy">
+        <div className="grid grid-cols-5">
+        {[...PASOS.map((x) => ({ ...x, n: x.id === "publicar" ? c.publicar.length : cuenta[x.id] })), { id: "cuidar" as const, nombre: "Cuidar", que: "Los que ya tienen su web", n: cuidados }].map((x, i) => {
           const on = x.id === paso;
-          const n = x.id === "publicar" ? c.publicar.length : cuenta[x.id];
           return (
             <Link key={x.id} href={`?paso=${x.id}`} scroll={false} aria-current={on ? "step" : undefined} data-paso={x.id}
-              className={`grid min-h-[60px] min-w-0 content-center gap-0.5 px-2 py-2 transition md:min-h-[68px] md:px-3 ${i ? "border-l border-borde" : ""} ${on ? "bg-tinta text-white" : "hover:bg-hueso"}`}>
-              <span className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-[13px] font-medium sm:text-[15px] ${!on && !n ? "text-suave" : ""}`}>
-                {x.nombre}<span data-cuenta className={`text-[13px] font-normal ${on ? "text-white/70" : n ? "text-[#c2410c]" : "text-suave"}`}>{n ? n : "✓"}</span>
+              className={`grid min-h-[60px] min-w-0 content-center gap-0.5 px-2 py-2 transition md:min-h-[68px] md:px-3 ${linea} ${i === 4 ? "ml-1.5 md:ml-4" : i ? "-ml-px" : ""} ${on ? "bg-tinta text-white" : "bg-white hover:bg-hueso"}`}>
+              <span className={`flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-[13px] font-medium sm:text-[15px] ${!on && !x.n ? "text-suave" : ""}`}>
+                {i < 4 && <span className={`hidden text-[12px] font-normal md:inline ${on ? "text-white/50" : "text-suave"}`}>{i + 1}</span>}
+                {x.nombre}<span data-cuenta className={`text-[13px] font-normal ${on ? "text-white/70" : x.n ? "text-[#c2410c]" : "text-suave"}`}>{x.n ? x.n : "✓"}</span>
               </span>
               <span className={`hidden text-[12px] md:block ${on ? "text-white/60" : "text-suave"}`}>{x.que}</span>
             </Link>
           );
         })}
+        </div>
       </nav>
 
       <AhoraMismo inicial={inicial} soloViendo />
@@ -82,6 +87,7 @@ export function Hoy({ inicial, tope, webs, paso, clavePublica, nombres }: { inic
         </>
       )}
       {paso === "cobrar" && <Cobrar cola={c.cobrar} alCambiar={reemplazar} alPagar={(p) => setNota({ texto: `${p.nombreMuestra} pagó. Su web ya está creada desde su muestra.`, ir: "publicar", boton: "Revisarla y publicarla" })} />}
+      {paso === "cuidar" && children}
       {paso === "publicar" && (
         <Publicar cola={[...c.publicar, ...lista.filter((p) => publicados.has(p.id))]} webs={webs} vivas={vivas}
           alPublicar={(p, r) => { reemplazar(p); setVivas((v) => ({ ...v, [p.id]: r })); setPublicados((s) => new Set(s).add(p.id)); }} />
@@ -191,7 +197,6 @@ function Cobrar({ cola, alCambiar, alPagar }: { cola: VistaProspecto[]; alCambia
   if (!cola.length) return <Listo texto="Nadie esperando para pagar." sigue={{ paso: "publicar", texto: "Seguir: publicar las pagadas" }} />;
   return (
     <section aria-label="Cobrar" className="grid gap-3">
-      <p className="text-[14px] text-medio">Pago directo por transferencia: la mitad para empezar y la otra al entregar. Cuando confirmes que pagó, su web se crea sola desde su muestra.</p>
       <ul className="grid gap-3">{cola.map((p) => <ACobrar key={p.id} p={p} alCambiar={alCambiar} alPagar={alPagar} />)}</ul>
     </section>
   );
@@ -215,7 +220,18 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
         <p suppressHydrationWarning className="mt-1 text-[14px] text-medio">
           {p.acepto ? `Aceptó la propuesta ${hace(p.acepto)}` : `Tocó «La quiero» ${hace(p.quiere)}`} · USD {p.precio} + IVA · anticipo USD {mitad}
         </p>
-        <p suppressHydrationWarning className="mt-1 text-[13px] text-suave">{p.cobro ? `${quien(p.cobroPor)} le escribió para el pago ${hace(p.cobro)}. Cuando llegue la transferencia, confirma.` : "Escríbele hoy: el mensaje ya lleva el precio, la forma de pago y su propuesta."}</p>
+        {/* Dónde está el cobro (sistema/154): tres pasos a la vista en vez de un párrafo. Pago por transferencia: la mitad para empezar. */}
+        <ol aria-label="Cómo va el cobro" className="mt-3 grid max-w-xl grid-cols-3 gap-1.5 text-[12px]">
+          {[["Escribirle", "con el precio y la cuenta"], ["Llega el 50 %", `USD ${mitad} por transferencia`], ["Su web se crea", "sola, desde su muestra"]].map(([t, d], i) => {
+            const hecho = i === 0 && !!p.cobro, ahora = i === (p.cobro ? 1 : 0);
+            return (
+              <li key={t} aria-current={ahora ? "step" : undefined} className={`border-t-2 pt-1.5 ${hecho ? "border-[#25d366]" : ahora ? "border-tinta" : "border-borde"}`}>
+                <span className={`block font-medium ${ahora ? "text-tinta" : hecho ? "text-[#17714a]" : "text-suave"}`}>{hecho ? "✓ " : ""}{t}</span>
+                <span suppressHydrationWarning className="block text-suave">{i === 0 && p.cobro ? `${quien(p.cobroPor) || "Se"} le escribió ${hace(p.cobro)}` : d}</span>
+              </li>
+            );
+          })}
+        </ol>
         <div className="mt-2"><Estado ocupado={ocupado} aviso={aviso} /></div>
       </div>
       <div className="grid gap-2 md:w-[250px]">
@@ -237,8 +253,10 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
             {p.whatsappPago && <a href={p.whatsappPago} target="_blank" rel="noreferrer" className="text-center text-[13px] text-medio underline underline-offset-4">Volver a escribirle</a>}
           </>
         )}
-        {p.telefono && <a href={`tel:${p.telefono.replace(/[^\d+]/g, "")}`} className="text-center text-[13px] text-medio underline underline-offset-4">Llamar</a>}
-        <Link href={`/estudio/clientes/guia?id=${encodeURIComponent(p.id)}`} className="text-center text-[13px] text-medio underline underline-offset-4">Paso a paso</Link>
+        <div className="flex justify-center gap-5 text-[13px] text-medio">
+          {p.telefono && <a href={`tel:${p.telefono.replace(/[^\d+]/g, "")}`} className="underline underline-offset-4">Llamar</a>}
+          <Link href={`/estudio/clientes/guia?id=${encodeURIComponent(p.id)}`} className="underline underline-offset-4">Paso a paso</Link>
+        </div>
       </div>
     </li>
   );

@@ -25,7 +25,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const nombres = Object.fromEntries(lista.plantillas);
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <EncabezadoClientes donde="Clientes · antes de mandarlas" titulo="Revisar muestras." />
+      <EncabezadoClientes donde="Clientes · los que encontró Imán" titulo="Negocios." ayuda="Todas sus muestras. Solo lo que apruebas aquí entra en la tanda." />
       <PestanasClientes actual="muestras" nuevos={lista.prospectos.length} porRevisar={t.porAprobar.length} />
       {falla && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <RevisarMuestras porRevisar={t.porAprobar} aprobadas={aprobadas} quedanHoy={t.quedan} nombres={nombres} ver={ver === "aprobadas" ? "aprobadas" : "revisar"} />
