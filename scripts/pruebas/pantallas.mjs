@@ -43,6 +43,8 @@ const PANTALLAS = [
   ["05-embudo", "/estudio/clientes"],
   ["06-lista-iman", "/estudio/clientes/nuevos"],
   ["07-muestras", "/estudio/clientes/muestras"],
+  ["07b-por-etapa", "/estudio/clientes/tablero"],
+  ["03b-hoy-cuidar", "/estudio/clientes/hoy?paso=cuidar"],
   ["08-plantillas", "/estudio/clientes/plantillas"],
   ["09-guia", `/estudio/clientes/guia?id=${datos.b}`],
   ["10-proyecto", `/estudio/${datos.proyecto}`],

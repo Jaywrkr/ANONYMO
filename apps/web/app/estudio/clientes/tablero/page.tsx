@@ -80,11 +80,10 @@ export default async function Pagina() {
   const descartados = lista.prospectos.filter((p) => !p.etapa).length;
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <EncabezadoClientes donde="Clientes · cada negocio en su etapa" titulo="Embudo." />
+      <EncabezadoClientes donde="Clientes · los que encontró Imán" titulo="Negocios." ayuda="Cada uno en su etapa. Avanzan solos al abrir su muestra o aceptar; «Respondió», «Reunión» y «Cliente» los marcas tú." />
       <PestanasClientes actual="tablero" nuevos={lista.prospectos.length} porRevisar={armarTanda(lista.prospectos, TANDA_DIARIA).porAprobar.length} />
       {falla && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <div className="mt-6"><Marcador lista={lista} tira /></div>
-      <p className="mt-4 text-[13px] text-suave">Avanzan solos al abrir su muestra o aceptar. «Respondió», «Reunión» y «Cliente» los marcas tú.</p>
 
       <div data-tablero className="-mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-4 md:-mx-10 md:px-10 xl:snap-none">
         {ETAPAS.map(([e, nombre]) => {

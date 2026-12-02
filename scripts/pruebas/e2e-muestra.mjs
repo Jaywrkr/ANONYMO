@@ -268,7 +268,7 @@ try {
   exigir(await espera(hoyVentas) && /Hoy en ventas/.test(await hoyVentas.innerText()) && /de 20 mensajes enviados hoy/.test(await hoyVentas.innerText()), "el inicio abre con lo que toca hoy en ventas");
   exigir(/de 50 mensajes/.test(await v.locator("[data-marcador]").first().innerText()) && /1\s*abrió su muestra/.test(await v.locator("[data-marcador]").first().innerText()), "y con el marcador de la semana: mensajes contra la meta y quién abrió");
   await v.screenshot({ path: join(capturas, "3-inicio-ventas.png"), fullPage: true });
-  await hoyVentas.locator("a:has-text('Ver el tablero')").click();
+  await hoyVentas.locator("a:has-text('Ver por etapa')").click();
   await v.waitForURL(/clientes\/tablero/);
   await v.waitForSelector("[data-etapa=cliente]");
   exigir(await v.locator("[data-etapa]").count() === 6, "el tablero tiene las seis etapas");

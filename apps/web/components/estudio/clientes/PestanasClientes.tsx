@@ -1,32 +1,45 @@
-// Clientes tiene dos partes (sistema/70): la cartera (los que ya son clientes o están por serlo) y los nuevos que busca Imán.
+// Clientes en tres partes (sistema/154), por lo que haces en cada una:
+//   Hoy      → lo que te toca hoy, en orden (vender y cuidar).
+//   Negocios → todos los que encontró Imán: la lista, por etapa, sus muestras y qué plantilla funciona.
+//   Cartera  → los que ya son clientes, cada uno con todo lo suyo.
+// Antes eran seis pestañas al mismo nivel (Hoy, Embudo, Cartera, Lista de Imán, Muestras, Plantillas) y no se sabía cuál usar.
 import Link from "next/link";
 
 type Parte = "hoy" | "cartera" | "tablero" | "nuevos" | "muestras" | "plantillas";
+const DE_NEGOCIOS: Parte[] = ["nuevos", "tablero", "muestras", "plantillas"];
 
 export function PestanasClientes({ actual, cartera, nuevos, porRevisar }: { actual: Parte; cartera?: number; nuevos?: number; porRevisar?: number }) {
-  const t = (id: Parte, href: string, nombre: string, n?: number) => (
-    <Link href={href} aria-current={actual === id ? "page" : undefined}
-      className={`relative inline-flex min-h-12 items-center gap-1.5 whitespace-nowrap px-3 text-[14px] transition ${actual === id ? "font-medium text-tinta after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-tinta" : "text-medio hover:text-tinta"}`}>
+  const enNegocios = DE_NEGOCIOS.includes(actual);
+  const t = (on: boolean, href: string, nombre: string, n?: number) => (
+    <Link href={href} aria-current={on ? "page" : undefined}
+      className={`relative inline-flex min-h-12 items-center gap-1.5 whitespace-nowrap px-3 text-[15px] transition ${on ? "font-medium text-tinta after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-tinta" : "text-medio hover:text-tinta"}`}>
       {nombre}{n !== undefined && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f1ede6] px-1.5 text-[11px] text-medio">{n}</span>}
     </Link>
   );
+  const vista = (id: Parte, href: string, nombre: string, n?: number) => (
+    <Link href={href} aria-current={actual === id ? "page" : undefined} data-vista={id}
+      className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] transition ${actual === id ? "bg-tinta text-white" : "text-medio hover:bg-white hover:text-tinta"}`}>
+      {nombre}{n ? <span className={`text-[11px] ${actual === id ? "text-white/70" : "text-[#c2410c]"}`}>{n}</span> : null}
+    </Link>
+  );
   return (
-    <nav aria-label="Partes de clientes" className="-mx-5 mt-6 border-b border-borde px-5 md:-mx-10 md:px-10">
-      {/* Tres para el día a día (sistema/144): Hoy (lo que te toca, en orden), el embudo y la cartera.
-          A la derecha y en gris, lo de vez en cuando: la lista completa de Imán (buscar, ajustes), todas las muestras y las plantillas. */}
-      <div className="flex items-center gap-1 overflow-x-auto">
-        {t("hoy", "/estudio/clientes/hoy", "Hoy")}
-        {/* El embudo (sistema/89): todos los negocios por etapa, de «por escribir» a «cliente». */}
-        {t("tablero", "/estudio/clientes/tablero", "Embudo")}
-        {t("cartera", "/estudio/clientes", "Cartera", cartera)}
-        <span aria-hidden className="mx-2 h-5 w-px shrink-0 bg-borde md:ml-auto" />
-        <span className="contents text-[13px] [&>a]:text-[13px] [&>a]:text-suave">
-          {t("nuevos", "/estudio/clientes/nuevos", "Lista de Imán", nuevos)}
-          {/* Revisar (sistema/136): todas, no solo las de hoy. */}
-          {t("muestras", "/estudio/clientes/muestras", "Muestras", porRevisar || undefined)}
-          {t("plantillas", "/estudio/clientes/plantillas", "Plantillas")}
-        </span>
-      </div>
-    </nav>
+    <>
+      <nav aria-label="Partes de clientes" className="-mx-5 mt-6 border-b border-borde px-5 md:-mx-10 md:px-10">
+        <div className="flex items-center gap-1 overflow-x-auto">
+          {t(actual === "hoy", "/estudio/clientes/hoy", "Hoy")}
+          {t(enNegocios, "/estudio/clientes/nuevos", "Negocios", nuevos)}
+          {t(actual === "cartera", "/estudio/clientes", "Cartera", cartera)}
+        </div>
+      </nav>
+      {/* Las vistas de Negocios: la misma gente vista de cuatro maneras. */}
+      {enNegocios && (
+        <nav aria-label="Vistas de negocios" className="mt-4 flex items-center gap-1 overflow-x-auto">
+          {vista("nuevos", "/estudio/clientes/nuevos", "Lista")}
+          {vista("tablero", "/estudio/clientes/tablero", "Por etapa")}
+          {vista("muestras", "/estudio/clientes/muestras", "Muestras", porRevisar)}
+          {vista("plantillas", "/estudio/clientes/plantillas", "Qué plantilla funciona")}
+        </nav>
+      )}
+    </>
   );
 }

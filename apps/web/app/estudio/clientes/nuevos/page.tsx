@@ -21,7 +21,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   try { inicial = vistaLista(await leerProspectos(), await baseUrl()); } catch (e) { falla = (e as Error).message; }
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <EncabezadoClientes donde="Clientes · los negocios que encontró Imán" titulo="Lista de Imán." ayuda="Negocios con buena fama y mala web, ordenados por oportunidad." />
+      <EncabezadoClientes donde="Clientes · los que encontró Imán" titulo="Negocios." ayuda="Con buena fama y mala web, ordenados por oportunidad." />
       <PestanasClientes actual="nuevos" nuevos={inicial.prospectos.length} porRevisar={armarTanda(inicial.prospectos, TANDA_DIARIA).porAprobar.length} />
       {falla && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
       <ClientesNuevos

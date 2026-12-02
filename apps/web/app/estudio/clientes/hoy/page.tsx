@@ -32,11 +32,15 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
     const e = await estadoWeb(id).catch(() => undefined);
     webs[id] = { activa: !!e?.activa, url: e ? urlWeb(e, id, base) : `${base}/web/${id}`, editar: `/estudio/${id}/web`, vista: `/web/${id}` };
   }));
-  const pedido = (await searchParams).paso;
-  const paso: Paso = PASOS.includes(pedido as Paso) ? (pedido as Paso) : pasoInicial(colas(lista.prospectos, TANDA_DIARIA, webs));
   const nombres = Object.fromEntries(lista.plantillas);
-  // Cuidar (sistema/152): los que ya tienen su web en vivo y lo que les toca hoy.
+  // Cuidar (sistema/152): los que ya tienen su web en vivo y lo que les toca hoy. Desde sistema/154 es el quinto paso.
   const cuidar = await cuidadoDeHoy(lista.prospectos).catch(() => []);
+  const cuidados = cuidar.reduce((n, c) => n + c.tareas.length, 0);
+  const pedido = (await searchParams).paso;
+  const c = colas(lista.prospectos, TANDA_DIARIA, webs);
+  // Sin nada de vender pendiente, abre en Cuidar si hay algo ahí.
+  const nadaQueVender = !c.cobrar.length && !c.publicar.length && !c.revisar.length && !c.enviar.length;
+  const paso: Paso | "cuidar" = pedido === "cuidar" ? "cuidar" : PASOS.includes(pedido as Paso) ? (pedido as Paso) : nadaQueVender && cuidados ? "cuidar" : pasoInicial(c);
   return (
     <div className="px-4 pb-40 pt-6 md:px-10 md:pt-7">
       <EncabezadoClientes donde="Clientes · lo que te toca, en orden" titulo="Hoy.">
@@ -45,8 +49,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </EncabezadoClientes>
       <PestanasClientes actual="hoy" nuevos={lista.prospectos.length} />
       {falla && <p role="alert" className="mt-4 bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No se pudo leer la lista: {falla}</p>}
-      <div className="mt-6"><Hoy key={paso} inicial={lista.prospectos} tope={TANDA_DIARIA} webs={webs} paso={paso} clavePublica={clavePublicaAvisos()} nombres={nombres} /></div>
-      <Cuidar inicial={cuidar} />
+      <div className="mt-6"><Hoy key={paso} inicial={lista.prospectos} tope={TANDA_DIARIA} webs={webs} paso={paso} clavePublica={clavePublicaAvisos()} nombres={nombres} cuidados={cuidados}><Cuidar inicial={cuidar} /></Hoy></div>
     </div>
   );
 }

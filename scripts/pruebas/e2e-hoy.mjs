@@ -23,7 +23,7 @@ try {
   // Clientes abre en Hoy.
   await p.click("aside nav >> a:has-text('Clientes')");
   await p.waitForURL(/clientes\/hoy/);
-  exigir(await espera(p.locator("nav[aria-label='Pasos de hoy'] [data-paso]").first()) && await p.locator("nav[aria-label='Pasos de hoy'] [data-paso]").count() === 4, "Clientes abre en Hoy, con sus cuatro pasos");
+  exigir(await espera(p.locator("nav[aria-label='Pasos de hoy'] [data-paso]").first()) && await p.locator("nav[aria-label='Pasos de hoy'] [data-paso]").count() === 5, "Clientes abre en Hoy, con sus cinco pasos (los cuatro de vender y Cuidar)");
 
   // Un negocio de prueba.
   // Desde sistema/146 se crea en el paso a paso; aquí se crea y se vuelve a Hoy para recorrerlo desde ahí.

@@ -38,9 +38,9 @@ export function Cuidar({ inicial }: { inicial: ClienteCuidado[] }) {
   }, `Listo: el aviso ya está arriba de la web de ${c.nombre}.`, t.clave);
 
   return (
-    <section aria-label="Cuidar clientes" data-cuidar className="mt-12">
-      <h2 className="text-[20px] font-medium">Cuidar a los clientes</h2>
-      <p className="mt-1 max-w-2xl text-[14px] text-medio">Lo que hace que su mensualidad se sienta: su informe del mes, un aviso antes de cada fecha fuerte y lo que tienen pendiente. Cada cosa es un toque.</p>
+    <section aria-label="Cuidar clientes" data-cuidar>
+      {/* Quinto paso de Hoy (sistema/154): el título ya está en la barra de pasos; aquí, una línea. */}
+      <p className="max-w-2xl text-[14px] text-medio">Lo que hace que su mensualidad se sienta. Cada cosa es un toque.</p>
       {aviso && <p role="status" className={`mt-3 text-[14px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>{aviso.texto}</p>}
       {!clientes.length ? (
         <p data-cuidar-vacio className={`mt-4 bg-white p-5 text-[14px] text-medio ${linea}`}>Todo al día con tus clientes.</p>
