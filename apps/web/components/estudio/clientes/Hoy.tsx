@@ -350,7 +350,7 @@ function APublicar({ p, web, viva, alPublicar }: { p: VistaProspecto; web?: WebD
             <div className="flex flex-wrap items-center gap-3">
               <a href={`${p.chat ?? ""}?text=${encodeURIComponent(viva.mensaje)}`} target="_blank" rel="noreferrer" data-mandar-panel onClick={() => setMandado(true)}
                 className="inline-flex min-h-12 items-center bg-[#25d366] px-5 text-[15px] font-medium text-black">Mandarle su web y su panel</a>
-              {mandado && <span className="text-[14px] text-[#17714a]">Listo. {falta > 0.009 ? `Recuerda cobrar el saldo (USD ${usd(falta)}).` : "Pagada completa."}</span>}
+              {mandado && <span className="text-[14px] text-[#17714a]">Listo. {falta > 0.009 ? `Recuerda cobrar el saldo (USD ${usd(falta)}).` : "Pagada completa."} <Link href="/estudio/clientes/hoy?paso=cuidar" data-ir-google className="underline underline-offset-4">Siguiente: avisar a Google</Link></span>}
             </div>
           </div>
         )}

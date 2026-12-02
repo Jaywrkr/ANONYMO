@@ -80,6 +80,15 @@ Editar: cambia textos, fotos, horario y precios, y lo ve al instante antes de pu
 Asistente: responde preguntas de sus clientes en su web. Reseñas: enlace y código QR para pedir reseñas en Google.`,
   },
   {
+    id: "seo", titulo: "SEO: que la web aparezca en Google", palabras: ["seo", "google", "aparecer", "buscadores", "search console", "posicionamiento", "maps", "perfil de google", "cerca de mi", "indexar", "sitemap"],
+    enlace: { texto: "Ir a Cuidar", href: "/estudio/clientes/hoy?paso=cuidar" },
+    texto: `Cada web sale lista para Google y la IA: título con rubro y ciudad, datos del negocio (horario, dirección, teléfono, reseñas, preguntas), mapa del sitio, una sola dirección oficial y permiso para buscadores y para ChatGPT, Claude, Gemini y Perplexity. Las muestras y propuestas no salen en Google.
+Al publicar, Hoy → Cuidar pide dos pasos, una sola vez por web:
+1. Avisar a Google: en Search Console (propiedad unmake.studio) → Sitemaps, enviar la dirección del sitemap de su web. Con dominio propio, se agrega como propiedad nueva; si pide verificar, la etiqueta HTML se pega en el estudio → Su web → Google.
+2. Su web en su perfil de Google: el cliente la pone en su perfil de Google Maps (el mensaje va listo por WhatsApp). Es lo que más pesa para salir en «… cerca de mí».
+El panel del cliente le muestra «Registrada en Google y en tu perfil de Maps» cuando ambos están hechos. Nadie puede garantizar el primer lugar: se promete hacer todo lo que Google pide, no una posición.`,
+  },
+  {
     id: "dominio", titulo: "Dominio propio", palabras: ["dominio", ".com", "direccion", "subdominio", "dns"],
     texto: `Cada web vive en nombre.unmake.studio. Si el cliente quiere su propio dominio, se pone en el estudio, en su web → «Su dominio», y el sistema lo agrega solo en Vercel; después se apuntan los registros que indica la pantalla. La web incluye un dominio .com el primer año.`,
   },

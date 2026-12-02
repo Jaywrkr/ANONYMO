@@ -3,7 +3,7 @@ import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
 import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
-import { accionDominio, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
+import { accionDominio, accionGoogle, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { traer } from "@/lib/nube";
 import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
@@ -84,6 +84,17 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
                   <li>{vercelConectado() ? 3 : 4}. En el mismo proveedor, pon un CNAME de www a cname.vercel-dns.com.</li>
                   <li>{vercelConectado() ? 4 : 5}. Vuelve a esta página: cuando diga «conectado», su web ya está en su dominio (puede tardar unos minutos).</li>
                 </ol>
+              )}
+              {/* Google (sistema/161): con dominio propio, Search Console puede pedir una etiqueta para verificarlo. */}
+              {vivo.dominio && (
+                <form id="google" action={accionGoogle} data-google-verificacion className="mt-4 grid max-w-xl scroll-mt-6 gap-2 border-t border-borde pt-4">
+                  <input type="hidden" name="id" value={id} />
+                  <label htmlFor="campo-google" className="text-[13.5px]">Etiqueta de Google <span className="text-medio">(si Search Console la pide para verificar {vivo.dominio})</span></label>
+                  <div className="flex flex-wrap gap-2">
+                    <input id="campo-google" name="codigo" defaultValue={vivo.googleVerificacion ?? ""} placeholder='<meta name="google-site-verification" content="…" />' className="min-h-11 min-w-0 flex-1 basis-[240px] rounded-full bg-[#f1ede6] px-4 font-mono text-[12.5px] outline-none" />
+                    <button data-trabajando="Guardando…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Guardar</button>
+                  </div>
+                </form>
               )}
             </section>
   ) : null;

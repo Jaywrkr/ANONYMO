@@ -163,6 +163,30 @@ try {
   const csv = await p.evaluate(async (u) => (await fetch(u)).text(), `/estudio/clientes/cobros/csv?mes=${mesHoy}`);
   exigir(/Fecha;Cliente;Concepto/.test(csv) && /Barberia Hoy Prueba;Anticipo de la web;50 % para empezar;100,00/.test(csv) && /Pichincha ref 1/.test(csv) && /Saldo de la web/.test(csv), "el CSV del mes tiene el abono, el resto del anticipo y el saldo, con su referencia");
 
+  // SEO (sistema/161): una sola dirección oficial y los dos pasos de Google en Cuidar, una vez por web.
+  const htmlWeb = await (await fetch(web)).text();
+  exigir(new RegExp(`rel="canonical" href="${web.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(htmlWeb), "su web dice cuál es su dirección oficial (canonical)");
+  exigir(/"@type":"[A-Za-z]*(LocalBusiness|Store|Barber|Hair|Beauty|Dent|Medical|Restaurant|Professional)/.test(htmlWeb) || /application\/ld\+json/.test(htmlWeb), "y lleva los datos del negocio para Google");
+  await p.goto(`${B}/estudio/clientes/hoy?paso=cuidar`);
+  const suya = () => p.locator("[data-cliente-cuidado]", { hasText: "Barberia Hoy Prueba" });
+  const g = suya().locator("[data-tarea=google]", { hasText: "Avisar a Google" });
+  exigir(await espera(g) && /sitemap\.xml/.test(await g.innerText()) && /search-console/.test(await g.locator("[data-enlace-externo]").getAttribute("href") ?? ""), "Cuidar pide avisar a Google con su sitemap y el enlace a Search Console");
+  const perfil = suya().locator("[data-tarea=google]", { hasText: "Su web en su perfil de Google" });
+  exigir(await espera(perfil) && /Editar perfil/.test(decodeURIComponent(await perfil.locator("[data-mandar]").getAttribute("href") ?? "")), "y mandarle al cliente cómo poner su web en su perfil de Google");
+  await p.screenshot({ path: join(capturas, "7-google.png"), fullPage: true });
+  await g.locator("[data-ya-esta]").click();
+  await espera(p.locator("[data-cuidar] [role=status]:has-text('Anotado')"));
+  await perfil.locator("[data-ya-esta]").click();
+  await p.waitForTimeout(1500);
+  await p.reload();
+  await espera(p.locator("[data-cuidar]"));
+  exigir(!(await suya().locator("[data-tarea=google]").count()), "hechos los dos, no vuelven a salir");
+  const cli2 = await (await nav.newContext()).newPage();
+  await cli2.goto(urlPanel);
+  await espera(cli2.locator("[data-salud]"));
+  exigir(await cli2.locator("[data-punto=en-google][data-ok=true]").count() === 1, "y su panel le muestra que ya está registrada en Google y en su perfil");
+  await cli2.context().close();
+
   // Ya no queda nada por hacer con ella.
   await p.goto(`${B}/estudio/clientes/hoy?paso=publicar`);
   exigir(!(await p.locator("[data-publicar]", { hasText: "Barberia Hoy Prueba" }).count()), "una vez publicada, sale de Hoy");

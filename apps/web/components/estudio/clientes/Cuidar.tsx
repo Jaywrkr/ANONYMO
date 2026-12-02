@@ -13,7 +13,7 @@ const boton = `inline-flex min-h-11 items-center justify-center px-4 text-[14px]
 // El color de la mensualidad dice en qué punto del acuerdo está (sistema/159).
 const ETAPA: Record<NonNullable<TareaCuidado["etapa"]>, string> = { pronto: "#17714a", recordar: "#C7811B", pausar: "#d9600b", volvemos: "#b3261e", termina: "#5c0f0a" };
 const usd = (n: number) => `USD ${n.toFixed(2).replace(".", ",")}`;
-const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a" };
+const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", google: "#1a73e8", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a" };
 
 export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?: ResumenCobros }) {
   const [clientes, setClientes] = useState(inicial);
@@ -89,11 +89,12 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
                     <div className="mt-auto flex flex-wrap gap-2 pt-2">
                       {t.mensaje && c.whatsapp && <a href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.mensaje)}`} target="_blank" rel="noopener" data-mandar className="inline-flex min-h-11 items-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Mandar por WhatsApp</a>}
                       {t.mensaje && !c.whatsapp && <button type="button" className={boton} onClick={() => void navigator.clipboard.writeText(t.mensaje!).then(() => setAviso({ ok: true, texto: "Mensaje copiado: no tenemos su WhatsApp." }))}>Copiar el mensaje</button>}
+                      {t.enlace && t.externo && <a href={t.enlace} target="_blank" rel="noopener" data-enlace-externo className={t.mensaje ? boton : `${boton} font-medium`}>{t.enlace.includes("search-console") ? "Abrir Search Console" : "Ver su perfil"} ↗</a>}
                       {t.aviso && <button type="button" data-poner-aviso disabled={!!ocupado} className={boton} onClick={() => void ponerAviso(c, t)}>{ocupado === `${c.id}:aviso:${t.clave}` ? "Poniendo…" : "Ponerle el aviso en su web"}</button>}
                       {t.clave && t.tipo === "mensualidad" && pagando !== `${c.id}:${t.clave}` && <button type="button" data-ya-pago disabled={!!ocupado} className={t.comprobante ? "inline-flex min-h-11 items-center justify-center bg-tinta px-4 text-[14px] font-medium text-white disabled:opacity-50" : `${boton} font-medium`} onClick={() => setPagando(`${c.id}:${t.clave}`)}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.comprobante ? "Aprobar pago" : "Ya pagó"}</button>}
                       {t.comprobante && <button type="button" data-no-llego disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void hacer(c.id, "sin-comprobante", () => fetch(`/estudio/${encodeURIComponent(c.id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: "sin-comprobante" }) }), "Quitado. Escríbele: su mensualidad sigue pendiente.").then((ok) => ok && setClientes((cs) => cs.map((x) => x.id === c.id ? { ...x, tareas: x.tareas.map((y) => y === t ? { ...y, comprobante: undefined } : y) } : x)))}>{ocupado === `${c.id}:sin-comprobante` ? "Quitando…" : "No llegó"}</button>}
                       {t.clave && t.tipo !== "mensualidad" && <button type="button" data-ya-esta disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void marcar(c.id, t.clave!, t.tipo === "informe" ? `Anotado: el informe de ${c.nombre} ya se mandó.` : "Anotado.")}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.tipo === "informe" ? "Ya lo mandé" : "Ya está"}</button>}
-                      {t.enlace && <Link href={t.enlace} className={boton}>Ver</Link>}
+                      {t.enlace && !t.externo && <Link href={t.enlace} className={boton}>Ver</Link>}
                     </div>
                   </li>
                 ))}

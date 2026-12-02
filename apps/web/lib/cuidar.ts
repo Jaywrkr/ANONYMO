@@ -2,10 +2,11 @@
 // Se arma en el servidor para la pantalla Hoy; nada se manda solo (hasta tener la API de WhatsApp Business).
 import { cobroDe, ETAPAS_COBRO, dolaresMes, conIva, diaBonito, mensajeMensualidad, PLANES, avisoDeTemporada, consejoDelMes, leerTurnos, leerVisitas, mensajeInforme, mesAnterior, mesDe, nombreDelMes, proximaFecha, resumenVisitas, vigentes, fechaBonita } from "@anonymo/pipeline";
 import type { VistaProspecto } from "@/lib/clientes";
-import { estadoWeb, whatsappDe } from "@/lib/web-unmake";
+import { estadoWeb, urlWeb, whatsappDe } from "@/lib/web-unmake";
+import { baseUrl } from "@/lib/base";
 
 export interface TareaCuidado {
-  tipo: "mensualidad" | "informe" | "temporada" | "preguntas" | "turnos";
+  tipo: "mensualidad" | "informe" | "temporada" | "google" | "preguntas" | "turnos";
   titulo: string;
   texto?: string;
   /** Lo que se le manda por WhatsApp, ya escrito. */
@@ -15,6 +16,8 @@ export interface TareaCuidado {
   /** Para «Ya lo mandé»: «informe:2026-11». */
   clave?: string;
   enlace?: string;
+  /** El enlace va a otro sitio (Search Console, Google Maps): se abre aparte (sistema/161). */
+  externo?: boolean;
   /** Solo mensualidad: lo que tiene que pagar, con IVA. */
   monto?: number;
   /** Solo mensualidad: el comprobante que subió el cliente, para verlo antes de aprobar (sistema/159). */
@@ -80,6 +83,12 @@ export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyRe
       const a = avisoDeTemporada(fecha, nombre);
       tareas.push({ tipo: "temporada", titulo: `${fecha.nombre.replace(/^el /, "").replace(/^la /, "").replace(/^./, (x) => x.toUpperCase())} ${fecha.faltan === 0 ? "es hoy" : fecha.faltan === 1 ? "es mañana" : `en ${fecha.faltan} días`}`, texto: fechaBonita(fecha.dia), mensaje: a.mensaje, aviso: e.plantilla ? a.aviso : undefined, clave: `temporada:${fecha.clave}` });
     }
+    // 2b · Google (sistema/161): se hace una vez por web, apenas sale en vivo. Es lo que más ayuda a que la encuentren.
+    const url = urlWeb(e, id, await baseUrl());
+    if (!hecho["google:consola"]) tareas.push(e.dominio
+      ? { tipo: "google", titulo: "Avisar a Google de su web", texto: `En Search Console agrega «${url}» como propiedad. Si pide verificar, elige «Etiqueta HTML» y pega el código en su web (estudio → Su web → Google). Después, en Sitemaps, envía «sitemap.xml».`, enlace: "https://search.google.com/search-console/welcome", externo: true, clave: "google:consola" }
+      : { tipo: "google", titulo: "Avisar a Google de su web", texto: `En Search Console (propiedad unmake.studio) → Sitemaps, envía: ${url}/sitemap.xml`, enlace: "https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Aunmake.studio", externo: true, clave: "google:consola" });
+    if (!hecho["google:perfil"]) tareas.push({ tipo: "google", titulo: "Su web en su perfil de Google", texto: "Lo que más ayuda a salir en «… cerca de mí». Lo hace el cliente desde su cuenta.", mensaje: `Hola ${nombre}, un paso que ayuda mucho a que te encuentren en Google: pon tu web en tu perfil de Google.\n\n1. Abre Google Maps y busca tu negocio.\n2. Toca «Editar perfil» → «Sitio web».\n3. Pega: ${url}\n\nSi quieres, lo hacemos juntos en una llamada de 5 minutos.`, ...(c?.mapa ? { enlace: c.mapa, externo: true } : {}), clave: "google:perfil" });
     // 3 · Lo que tiene pendiente en su web.
     if (sinRespuesta) tareas.push({ tipo: "preguntas", titulo: `${sinRespuesta} ${sinRespuesta === 1 ? "pregunta" : "preguntas"} sin responder en su asistente`, texto: "Ayúdale a responderlas: la próxima vez el asistente lo hace solo.", enlace: `/estudio/${id}/web` });
     if (c?.modulos?.turnos?.bloquear) {

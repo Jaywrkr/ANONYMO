@@ -47,6 +47,8 @@ export interface EstadoMiWeb {
   historia: PasoMiWeb[];
   /** Lo que ya se hizo del cuidado mensual (sistema/152): «informe:2026-11», «temporada:navidad-2026». */
   cuidado?: Record<string, { cuando: string; quien: QuienMiWeb }>;
+  /** La etiqueta de verificación de Google Search Console para su dominio propio (sistema/161): solo el código. */
+  googleVerificacion?: string;
   /** Cuándo salió en vivo por primera vez (sistema/159): desde ahí cuentan los meses incluidos y el día de pago. */
   publicada?: string;
   /** Las mensualidades pagadas, por mes que vence: «2027-01» (sistema/159). */
