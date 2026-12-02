@@ -75,3 +75,4 @@ export * from "./mensualidad.ts";
 export * from "./comprobantes.ts";
 export * from "./cobros.ts";
 export * from "./conocimiento.ts";
+export * from "./vigilancia.ts";

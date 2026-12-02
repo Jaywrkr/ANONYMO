@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.67 (sistema/166-vigilancia):** `decidirVigilancia` en `packages/pipeline/src/vigilancia.ts` (con pruebas) y `GET /api/vigilar` (cron horario en `apps/web/vercel.json`, minuto 17, con `CRON_SECRET`). Estado en `_estado/vigilancia/estado.json`. No revisa negocios de prueba. La CI de GitHub ya corre en cada rama y PR (gratis: repo público).
+
 **Trabajo 1.66 (sistema/165-calidad):** `notaDeCalidad` en `lib/web-unmake.ts`; `WebDe.calidad` (solo borradores) en `estudio/clientes/hoy/page.tsx`; `APublicar` la muestra y bloquea con `graves` hasta «Publicar igual».
 
 **Trabajo 1.65 (sistema/164-enlace-panel):** `accionNuevoEnlace` (usa `tokenPortal(id, true)`) en `estudio/[id]/web/acciones.ts`, en `<details data-nuevo-enlace>` de Su web.
