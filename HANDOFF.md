@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.59 (sistema/158-panel-valor):** `components/portal/InicioPanel.tsx` (vista) + `lib/inicio-panel.ts` (`datosInicio`: 6 meses de visitas desde que existe la web, puntos de salud, ficha de Google, historia en segunda persona con `aTi`, `proximaFecha` a 21 días, `consejoDelMes`). `PonerAviso` publica el aviso sugerido con `/portal/<id>/mi-web/cambiar`.
+
 **Trabajo 1.58 (sistema/157-dominio-solo):** `lib/vercel-dominios.ts` (`agregarEnVercel`, `quitarDeVercel`, `vercelConectado`) usa `VERCEL_TOKEN` (opcionales `VERCEL_PROYECTO`, `VERCEL_EQUIPO`) y la API de dominios del proyecto; `accionDominio` lo llama. Sin la clave no hace nada.
 
 **Trabajo 1.57 (sistema/156-editor-vivo):** `GET /api/version-web?id&t` devuelve `actualizado` (estudio o token del portal); `components/estudio/AlPublicar.tsx` lo mira cada 8 s y al volver a la pestaña y hace `router.refresh()`; `EditorWeb` toma el `inicial` nuevo si no hay cambios sin publicar; los iframes de «Su web» llevan `key` con la versión. `EditorWeb`: estado `abierta` (la sección se abre en el panel, `data-seccion-abierta`, `data-volver-secciones`) y `Limite` (largo por función). La web del cliente esconde `[data-marco-unmake]` con un `<style>` (en su subdominio la ruta es «/») y lleva `data-credito-unmake`. `Marco` del estudio: `BarraMini` (plegada, `localStorage estudio:barra`, tecla «[»).
