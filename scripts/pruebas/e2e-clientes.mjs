@@ -248,9 +248,13 @@ try {
   const c = await cel.newPage();
   c.on("pageerror", (e) => fallas.push(`error en el panel: ${e.message}`));
   await c.goto(`${B}${enlacePanel}`);
+  // El panel es una app con cuatro partes (sistema/155): abre en Inicio, con su informe y atajos.
+  exigir(await c.locator("[data-informe-cliente]").waitFor({ timeout: 15000 }).then(() => true, () => false), "el cliente abre su panel sin clave, con su enlace, en Inicio");
+  exigir(await c.locator("nav[aria-label='Partes de tu panel (celular)'] a").count() === 4, "en el celular tiene abajo sus cuatro partes");
+  await c.locator("[data-atajo=editar]").click();
   // El editor con su web en vivo (sistema/148): edita en borrador, ve su web al lado y publica de una vez.
   const editor = c.locator("[data-editor-cliente]");
-  exigir(await editor.waitFor({ timeout: 15000 }).then(() => true, () => false), "el cliente abre su panel sin clave, con su enlace");
+  exigir(await editor.waitFor({ timeout: 15000 }).then(() => true, () => false), "«Cambiar textos y fotos» abre el editor");
   exigir(await editor.locator("[data-seccion=servicios]").waitFor({ timeout: 20000 }).then(() => true, () => false), "ve las partes de su web que puede cambiar");
   exigir(await editor.locator("button[aria-label^='Subir'], [data-ocultar], select[aria-label='Plantilla'], input[type=color]").count() === 0, "pero no mueve secciones ni cambia plantilla ni color: eso es del estudio");
   const marcoC = c.frameLocator("iframe[title='Tu web en vivo']");
@@ -282,6 +286,7 @@ try {
   await vista.reload();
   exigir(!(await vista.locator("[data-aviso-web]").count()), "y su web vuelve a como estaba");
   // Su asistente (sistema/140): lo enciende, le enseña una respuesta y en su web responde con eso y con sus datos.
+  await c.locator("nav[aria-label='Partes de tu panel (celular)'] a:has-text('Asistente')").click();
   const panelA = c.locator("section[aria-label='Asistente de tu web']");
   await panelA.locator("input[type=checkbox]").check();
   await panelA.locator("button:has-text('Agregar pregunta')").click();
@@ -304,7 +309,8 @@ try {
   await c.reload();
   exigir(await c.locator("[data-sin-respuesta]:has-text('llevan a domicilio')").waitFor({ timeout: 15000 }).then(() => true, () => false), "lo que no supo le aparece en su panel para responderlo");
   exigir(await c.evaluate(() => document.documentElement.scrollWidth) <= 392, "el panel cabe en el celular");
-  exigir(await c.locator("[data-parte='Pide reseñas en Google'] svg").count() === 1, "su panel le da un código QR para pedir reseñas en Google");
+  await c.locator("nav[aria-label='Partes de tu panel (celular)'] a:has-text('Reseñas')").click();
+  exigir(await c.locator("[data-parte='Pide reseñas en Google'] svg").waitFor({ timeout: 15000 }).then(() => true, () => false), "su panel le da un código QR para pedir reseñas en Google");
   await c.evaluate(() => scrollTo(0, 0));
   await c.screenshot({ path: join(capturas, "7-panel-cliente.png"), fullPage: true });
   await vista.context().close();

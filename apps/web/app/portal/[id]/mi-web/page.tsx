@@ -12,13 +12,16 @@ import { ExtrasPlantilla } from "@/components/portal/EditorPlantilla";
 import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { EditorWeb } from "@/components/estudio/EditorWeb";
 import QR from "qrcode";
+import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/MarcoPanel";
+import { urlWeb } from "@/lib/web-unmake";
+import { baseUrl } from "@/lib/base";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mi web — Unmake", robots: { index: false, follow: false } };
 
-export default async function MiWeb({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string }> }) {
+export default async function MiWeb({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; ver?: string }> }) {
   const { id } = await params;
-  const { t } = await searchParams;
+  const { t, ver } = await searchParams;
   if (!/^[a-z0-9-]+$/.test(id) || !portalActivo()) notFound();
   await traer(id);
   if (!existe(id) || !tokenValido(id, t)) notFound();
@@ -36,6 +39,77 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   // Turnos bloqueados (sistema/151): los que pidieron desde su web, para liberarlos.
   const turnos = e.plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
   const qr = resena ? await QR.toString(resena, { type: "svg", margin: 1, color: { dark: "#1a1816", light: "#ffffff" } }) : undefined;
+  const sinRespuesta = [...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])];
+
+  // Su web Unmake con plan que la cambia él mismo (sistema/155): el panel es una app con cuatro partes.
+  if (plan.editaCliente && e.plantilla) {
+    const w = e.plantilla;
+    const direccion = urlWeb(e, id, await baseUrl());
+    const partes: { id: VistaPanel; nombre: string; n?: number }[] = [
+      { id: "inicio", nombre: "Inicio", n: turnos?.length || undefined },
+      { id: "editar", nombre: "Editar" },
+      ...(plan.asistente ? [{ id: "asistente" as const, nombre: "Asistente", n: sinRespuesta.length || undefined }] : []),
+      ...(resena && qr ? [{ id: "resenas" as const, nombre: "Reseñas" }] : []),
+    ];
+    const vista: VistaPanel = partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
+    const ir = (v: VistaPanel) => `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}${v === "inicio" ? "" : `&ver=${v}`}`;
+    const marco = { id, t: t!, vista, negocio: w.contenido.nombre || p.pedido.cliente, direccion, enLinea: !!e.activa, plan: { nombre: plan.nombre, precio: plan.precio }, partes };
+    if (vista === "editar") return (
+      <MarcoPanel {...marco}>
+        {/* El editor ocupa todo el alto: su web al lado, publica de una vez (sistema/148). */}
+        <section aria-label="Editar tu web" data-editor-cliente className="bg-[#fbfaf7] md:h-dvh">
+          <EditorWeb id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} />
+        </section>
+      </MarcoPanel>
+    );
+    const caja = "rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6";
+    return (
+      <MarcoPanel {...marco}>
+        <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
+          {vista === "inicio" && (<>
+            <TituloVista titulo="Así va tu web." ayuda={`Tu web está ${e.activa ? "en línea" : "sin publicar"}. Aquí ves cómo le va y la cambias cuando quieras.`} />
+            {/* Lo que te espera: primero lo que alguien está esperando de ti. */}
+            {(turnos?.length || sinRespuesta.length || w.aviso) ? (
+              <section aria-label="Lo que te espera" className="grid gap-3 md:grid-cols-3">
+                {!!turnos?.length && <a href="#turnos" className={`${caja} flex flex-col gap-1 hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}><span className="text-[13px] text-suave">Turnos pedidos</span><span className="text-[28px] font-medium leading-none tabular-nums">{turnos.length}</span><span className="text-[13px] text-medio">Míralos abajo →</span></a>}
+                {!!sinRespuesta.length && plan.asistente && <Link href={ir("asistente")} className={`${caja} flex flex-col gap-1 hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}><span className="text-[13px] text-suave">Preguntas sin responder</span><span className="text-[28px] font-medium leading-none tabular-nums">{sinRespuesta.length}</span><span className="text-[13px] text-medio">Enséñale a tu asistente →</span></Link>}
+                {w.aviso && <Link href={ir("editar")} className={`${caja} flex flex-col gap-1 hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}><span className="text-[13px] text-suave">Aviso en tu web</span><span className="line-clamp-2 text-[16px] font-medium">«{w.aviso}»</span><span className="text-[13px] text-medio">Cambiarlo o quitarlo →</span></Link>}
+              </section>
+            ) : null}
+            <section aria-label="Tu web este mes" data-informe-cliente className={caja}>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[17px] font-medium">Tu web en {nombreDelMes(mes)}</h2>
+                <p className="text-[13px] text-suave">Quién la vio, quién te escribió y quién te llamó</p>
+              </div>
+              <InformeWeb mes={mes} datos={datos} r={informe} />
+            </section>
+            {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
+            {/* Lo que más se hace, a un toque. */}
+            <section aria-label="Atajos" className="grid gap-3 sm:grid-cols-3">
+              {[
+                { v: "editar" as const, t: "Cambiar textos y fotos", d: "Lo ves en tu web antes de publicarlo." },
+                ...(plan.asistente ? [{ v: "asistente" as const, t: "Enseñarle a tu asistente", d: "Responde a tus clientes a cualquier hora." }] : []),
+                ...(resena && qr ? [{ v: "resenas" as const, t: "Pedir reseñas en Google", d: "Un enlace y un código para el mostrador." }] : []),
+              ].map((a) => (
+                <Link key={a.v} href={ir(a.v)} data-atajo={a.v} className={`${caja} group flex flex-col gap-1 transition hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]`}>
+                  <span className="text-[15px] font-medium">{a.t} <span aria-hidden className="inline-block transition group-hover:translate-x-0.5">→</span></span>
+                  <span className="text-[13px] text-medio">{a.d}</span>
+                </Link>
+              ))}
+            </section>
+          </>)}
+          {vista === "asistente" && (<>
+            <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" />
+          </>)}
+          {vista === "resenas" && resena && qr && (<>
+            <TituloVista titulo="Reseñas en Google" ayuda="Son lo que más pesa para que Google y la IA te recomienden. Pídelas a tus clientes contentos." />
+            <ExtrasPlantilla id={id} t={t!} inicial={w} resena={{ url: resena, qr }} solo="resenas" />
+          </>)}
+        </div>
+      </MarcoPanel>
+    );
+  }
+
   return (
     <main className="min-h-dvh bg-[#f6f3ee] px-5 pb-24 pt-8 text-tinta md:px-10">
       <div className={`mx-auto ${e.plantilla && plan.editaCliente ? "max-w-[1400px]" : "max-w-3xl"}`}>
