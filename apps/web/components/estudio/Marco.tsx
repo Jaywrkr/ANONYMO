@@ -307,8 +307,9 @@ export function Marco({ children, ...props }: Props) {
       if (e.key === "Escape") { setAyuda(false); setAbierto(false); return; }
       if (e.key === "?") { setAyuda((x) => !x); return; }
       if (e.key === "[") { alternarBarra(); return; }
-      // Atlas vive en la barra (sistema/76): la tecla A lo abre desde cualquier página.
-      if (e.key.toLowerCase() === "a") { setAyuda(false); window.dispatchEvent(new CustomEvent("anonymo:atlas", { detail: {} })); return; }
+      // Atlas vive en la barra (sistema/76): la tecla A lo abre desde cualquier página. Si la pantalla ya usa la A
+      // (en Revisar, A aprueba), gana la pantalla: se espera a que termine el evento y se mira si lo tomó (sistema/160).
+      if (e.key.toLowerCase() === "a") { setTimeout(() => { if (e.defaultPrevented) return; setAyuda(false); window.dispatchEvent(new CustomEvent("anonymo:atlas", { detail: {} })); }, 0); return; }
       const destino = ir[e.key.toLowerCase()];
       if (destino) { setAyuda(false); router.push(destino); }
     };

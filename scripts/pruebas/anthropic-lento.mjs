@@ -97,6 +97,12 @@ http.createServer((req, res) => {
       res.end(JSON.stringify({ stop_reason: "tool_use", content: [{ type: "tool_use", id: "tu_vara", name: "revisar_con_vara", input }], usage: { input_tokens: 2500, output_tokens: 80 } }));
       return;
     }
+    // Atlas responde con la guía de Unmake (sistema/160).
+    if (cuerpo.tools?.[0]?.name === "responder_guia") {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ stop_reason: "tool_use", content: [{ type: "tool_use", id: "tu_guia_u", name: "responder_guia", input: { respuesta: "1. Revisa en el banco que llegó.\n2. En Hoy → Cobrar toca «Aprobar pago» y escribe el monto que llegó.", temas: ["transferencia"] } }], usage: { input_tokens: 2500, output_tokens: 60 } }));
+      return;
+    }
     // Atlas entiende pedidos en palabras normales (sistema/106): reglas simples sobre el mensaje y la lista de clientes.
     if (cuerpo.system?.startsWith("Atlas entiende pedidos")) {
       const t = String(cuerpo.messages?.[0]?.content ?? "");
@@ -108,7 +114,7 @@ http.createServer((req, res) => {
       const hits = clientes.filter((c) => norm(c.nombre).split(/\s+/).filter((w) => w.length > 4).some((w) => n.includes(w)));
       const plena = hits.filter((c) => n.includes(norm(c.nombre)));
       const cl = plena.length === 1 ? plena[0] : hits.length === 1 ? hits[0] : undefined;
-      const accion = /que sabes/.test(n) ? "memoria" : /que me toca|pendiente/.test(n) ? "hoy" : /cambia|que diga|que el boton/.test(n) ? "cambio" : /reel|video/.test(n) ? "guion" : /mensaje|whatsapp/.test(n) ? "mensaje" : /muestra/.test(n) ? "muestra" : /mes de contenido|calendario/.test(n) ? "contenido" : /como va|que falta|en que va|avance|fase|como esta/.test(n) ? "proyecto" : "ayuda";
+      const accion = /quien.*debe|como van los cobros|cuanto entro/.test(n) ? "cobros" : /como (apruebo|se cobra|cobramos|funciona)|cuanto cuesta|precio|planes|acuerdo/.test(n) ? "como" : /que sabes/.test(n) ? "memoria" : /que me toca|pendiente/.test(n) ? "hoy" : /cambia|que diga|que el boton/.test(n) ? "cambio" : /reel|video/.test(n) ? "guion" : /mensaje|whatsapp/.test(n) ? "mensaje" : /muestra/.test(n) ? "muestra" : /mes de contenido|calendario/.test(n) ? "contenido" : /como va|que falta|en que va|avance|fase|como esta/.test(n) ? "proyecto" : "ayuda";
       let input = { accion, cliente: cl?.id ?? "", proyecto: cl ? "" : ctxProy, texto: msg.replace(/^.*?(?:de|para) [^,]*?(?:,|:)\s*/i, "") || msg };
       if (!cl && hits.length > 1 && accion !== "hoy") input = { ...input, pregunta: `¿De cuál? Encontré ${hits.length}.`, opciones: hits.slice(0, 4).map((c) => ({ texto: c.nombre, accion, cliente: c.id })) };
       res.writeHead(200, { "content-type": "application/json" });

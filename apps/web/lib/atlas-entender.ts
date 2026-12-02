@@ -9,6 +9,9 @@ export const EXTRAS = {
   hoy: { nombre: "Lo que te toca hoy", agente: "atlas" },
   memoria: { nombre: "Lo que sé de un cliente", agente: "atlas" },
   ayuda: { nombre: "Qué puedo hacer", agente: "atlas" },
+  // sistema/160: los cobros con datos de verdad y cómo funciona Unmake (precios, cobro, mensualidades, acuerdo…).
+  cobros: { nombre: "Cobros", agente: "atlas", ayuda: "Cómo van los cobros: quién debe, cuánto entró, pagos por aprobar" },
+  como: { nombre: "Cómo funciona Unmake", agente: "atlas", ayuda: "Explicar el proceso de venta, precios y planes, cobro por transferencia y comprobantes, mensualidades, el acuerdo con el cliente, facturación, el panel del cliente, dominios" },
 } as const;
 export type AccionAtlas = AccionCaja | keyof typeof EXTRAS;
 const TODAS = [...(Object.keys(ACCIONES_CAJA) as AccionCaja[]), ...(Object.keys(EXTRAS) as (keyof typeof EXTRAS)[])];
@@ -65,6 +68,9 @@ export function entenderPorPalabras(texto: string, clientes: ClienteCaja[], ctx:
   if (/^(hoy|que (me|nos) toca|pendientes|que hay (para )?hoy|que tengo)\b/.test(t)) return { como: "palabras", eleccion: { accion: "hoy", texto } };
   if (/\b(que sabes de|que sabe(s)? del cliente|memoria de|lo que sabes)\b/.test(t)) return { como: "palabras", eleccion: { accion: "memoria", cliente, texto } };
   if (/^(ayuda|que puedes hacer|que sabes hacer|como funcionas)\b/.test(t)) return { como: "palabras", eleccion: { accion: "ayuda", texto } };
+  // Cobros (sistema/160): quién debe, qué entró. Preguntas de «cómo se hace» van a la guía.
+  if (/\b(quien(es)? (me |nos )?debe|quien(es)? debe|por cobrar|cuanto (entro|hemos cobrado|cobramos este)|como van los cobros|cobros de|pagos? (pendientes?|por aprobar)|comprobantes? (pendientes?|por revisar)|atrasad[oa]s?)\b/.test(t)) return { como: "palabras", eleccion: { accion: "cobros", texto } };
+  if (/\b(como (se|hacemos|funciona\w*|cobr\w*|es el|aprueb\w*|confirm\w*|factur\w*)|cuanto cuesta|precios?|planes?|acuerdo|contrato|mensualidad\w*|comprobantes?|transferencias?|factura\w*|abonos?|anticipos?|saldos?|meses incluidos|iva)\b/.test(t) && !(ctx.proyecto && /\b(cambia|cambio)\b/.test(t))) return { como: "palabras", eleccion: { accion: "como", texto } };
   const l = leerCaja(texto, clientes);
   if (/\b(cambia\w*|cambio|diga|digan|que se vea|mas corto|mas grande|mas chico|quita\w*|pon|ponle|agrega\w*|reemplaza\w*|corrige|corregir)\b/.test(t) && (ctx.proyecto || cliente)) return { como: "palabras", eleccion: { accion: "cambio", cliente, proyecto: ctx.proyecto, texto } };
   if (l.accion) return { como: "palabras", eleccion: { accion: l.accion, cliente: ctx.suave && !nombrado && !ACCIONES_CAJA[l.accion].conCliente ? undefined : cliente, proyecto: ctx.proyecto, texto: l.texto } };
@@ -75,8 +81,9 @@ export function entenderPorPalabras(texto: string, clientes: ClienteCaja[], ctx:
 const SISTEMA = `Atlas entiende pedidos del estudio Unmake. Jay o Luna le escriben en español, como en un chat, a veces dictado.
 Tu trabajo es elegir UNA acción y para qué cliente o proyecto es. No respondas el pedido: solo clasifícalo.
 Acciones:
-${TODAS.map((a) => `- ${a}: ${a in EXTRAS ? EXTRAS[a as keyof typeof EXTRAS].nombre : `${ACCIONES_CAJA[a as AccionCaja].nombre}. ${ACCIONES_CAJA[a as AccionCaja].ayuda}`}`).join("\n")}
+${TODAS.map((a) => `- ${a}: ${a in EXTRAS ? [EXTRAS[a as keyof typeof EXTRAS].nombre, (EXTRAS[a as keyof typeof EXTRAS] as { ayuda?: string }).ayuda].filter(Boolean).join(". ") : `${ACCIONES_CAJA[a as AccionCaja].nombre}. ${ACCIONES_CAJA[a as AccionCaja].ayuda}`}`).join("\n")}
 Reglas:
+- «cobros» es preguntar por plata real de los clientes: quién debe, qué entró, qué pagos o comprobantes hay por aprobar. «como» es preguntar cómo funciona algo de Unmake o del sistema (precios, planes, cómo se cobra, qué hacer con un comprobante, el acuerdo, facturas, el panel). Ninguno de los dos necesita cliente.
 - «proyecto» es preguntar cómo va, qué falta, qué se hizo. «cambio» es pedir que se modifique algo de un proyecto.
 - Si el mensaje nombra a un cliente o proyecto (aunque sea por un solo nombre, «la web de Gabriela»), es ese, aunque haya otro en contexto. Si no se nombra ninguno y hay uno en contexto, es el del contexto.\n- Solo pregunta «¿de cuál?» si de verdad pueden ser dos o más.
 - Usa solo ids de las listas. Si no se nombra cliente y la acción lo necesita, deja cliente vacío.
@@ -96,7 +103,7 @@ export async function entender(texto: string, clientes: ClienteCaja[], proyectos
   }
   const palabras = entenderPorPalabras(texto, clientes, ctx, proyectos);
   // Lo de todos los días no necesita IA.
-  if (palabras.eleccion && ["hoy", "ayuda"].includes(palabras.eleccion.accion) && texto.length < 40) return palabras;
+  if (palabras.eleccion && ["hoy", "ayuda", "cobros"].includes(palabras.eleccion.accion) && texto.length < 60) return palabras;
   const nombrado = clienteEnTexto(texto, clientes);
   if (!mismoQueContexto(nombrado, ctx, clientes, proyectos)) ctx = { ...ctx, proyecto: undefined, cliente: undefined };
   const opcion = { type: "object", properties: { texto: { type: "string" }, accion: { type: "string", enum: TODAS }, cliente: { type: "string" }, proyecto: { type: "string" } }, required: ["texto", "accion"] };
