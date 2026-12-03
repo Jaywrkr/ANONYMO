@@ -56,7 +56,19 @@ try {
   exigir(await espera(panel.locator("[data-hoy]")) && /Hoy te toca · \d/.test(await panel.locator("[data-hoy]").innerText()), "arriba dice lo que te toca hoy");
   exigir(/Pregúntame o pídeme algo, como a una persona/.test(await panel.innerText()) && /@ cliente · \/ acción/.test(await panel.innerText()), "explica que se le escribe normal y los atajos");
   const ultima = () => panel.locator("article").last();
-  const respuesta = async (n, ms = 60000) => { await espera(panel.locator("article").nth(n), ms); await espera(panel.locator("[role=status]:has-text('Atlas está en eso')"), 300).then(() => null); return panel.locator("article").nth(n); };
+  // Espera la respuesta n y a que Atlas termine (sin «Atlas está en eso» y sin mensajes nuevos por 0,5 s): antes se leía
+  // a veces una respuesta a medias y la siguiente pregunta contaba mal (sistema/169).
+  const respuesta = async (n, ms = 60000) => {
+    await espera(panel.locator("article").nth(n), ms);
+    let antes = -1;
+    for (let i = 0; i < 20; i++) {
+      const ahora = await panel.locator("article").count();
+      if (ahora === antes && !(await panel.locator("[role=status]:has-text('Atlas está en eso')").count())) break;
+      antes = ahora;
+      await p.waitForTimeout(500);
+    }
+    return panel.locator("article").nth(n);
+  };
   const decir = async (t) => { const n = await panel.locator("article").count(); await caja.fill(t); await caja.press("Enter"); return respuesta(n); };
 
   // 2 · En palabras normales: entiende qué es y para quién.

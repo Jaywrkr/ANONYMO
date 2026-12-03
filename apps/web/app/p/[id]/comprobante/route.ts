@@ -1,7 +1,7 @@
 // El negocio sube el comprobante de su transferencia desde su propuesta (sistema/159).
 // Se guarda aparte, se anota en su ficha y suena el celular de Jay y Luna; también llega un correo a hola@unmake.studio.
 // Lo aprueban en Hoy → Cobrar con «Aprobar pago», que crea su web desde la muestra.
-import { anotarError, buscarPorMuestra, cambiarProspectos, idMuestraValido, nombreDe, rutaComprobante, subirSuelto, validarComprobante } from "@anonymo/pipeline";
+import { anotarError, buscarPorMuestra, huellaComprobante, cambiarProspectos, idMuestraValido, leerProspectos, nombreDe, rutaComprobante, subirSuelto, validarComprobante } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { avisarCelulares } from "@/lib/avisos-celular";
 import { correoEquipo } from "@/lib/correo-equipo";
@@ -19,7 +19,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const datos = new Uint8Array(await req.arrayBuffer());
   let ext: string;
   try { ext = validarComprobante(datos, mime); } catch (e) { return resp({ error: (e as Error).message }, 400); }
+  const huella = huellaComprobante(datos);
   try {
+    // El mismo archivo otra vez (doble toque, reintento): ya está, no se sube ni se avisa de nuevo.
+    const ya = buscarPorMuestra((await leerProspectos()).prospectos, id);
+    if (ya?.comprobante?.huella === huella) return resp({ ok: true });
     const archivo = rutaComprobante(id, ext);
     await subirSuelto(archivo, datos, mime.split(";")[0]!);
     const { valor } = await cambiarProspectos((l) => {
@@ -27,7 +31,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!p || p.estado === "descartado") return undefined;
       if (p.pago) return { yaPago: true, nombre: nombreDe(p) };
       const ahora = new Date().toISOString();
-      p.comprobante = { cuando: ahora, archivo };
+      p.comprobante = { cuando: ahora, archivo, huella };
       (p.historial ??= []).push({ cuando: ahora, que: "Subió el comprobante de la transferencia", por: "cliente" });
       return { yaPago: false, nombre: nombreDe(p) };
     });

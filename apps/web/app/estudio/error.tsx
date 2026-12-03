@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { Cara } from "@/components/estudio/piezas";
+import { reportarError } from "@/lib/reportar-error";
 
 export default function ErrorEstudio({ error }: { error: Error & { digest?: string } }) {
   const ruta = usePathname() ?? "/estudio";
@@ -14,7 +15,7 @@ export default function ErrorEstudio({ error }: { error: Error & { digest?: stri
   const esProyecto = proyecto && !["nuevo", "biblioteca", "oficina", "papelera", "analitica", "pendientes", "video", "clientes", "cliente", "criterio", "banco", "conexiones", "resumen"].includes(proyecto);
   const volver = esProyecto ? `/estudio/${proyecto}` : "/estudio";
   const tiempo = /tim(e|ed) ?out|504|FUNCTION_INVOCATION_TIMEOUT|tard/i.test(error.message);
-  useEffect(() => console.error("[estudio]", error.digest ?? "", error.message), [error]);
+  useEffect(() => { console.error("[estudio]", error.digest ?? "", error.message); reportarError("estudio", error); }, [error]);
   // Si una acción falló, la pantalla de espera se libera para que se lea esto (sistema/69).
   useEffect(() => { dispatchEvent(new Event("anonymo:liberar")); }, [error]);
   return (

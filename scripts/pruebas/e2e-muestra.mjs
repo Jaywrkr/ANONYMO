@@ -143,9 +143,14 @@ try {
   await m.waitForTimeout(1500); // que la muestra ya esté escuchando antes del toque
   await m.locator('[data-sec="portada"] h1').first().click({ position: { x: 4, y: 4 } }).catch(() => {});
   await m.evaluate(() => scrollTo(0, innerHeight * 1.6));
-  await m.waitForTimeout(2500);
-  const listaNube = await fetch("http://127.0.0.1:54321/storage/v1/object/proyectos/_prospectos/lista/lista.json").then((r) => r.json()).catch(() => ({ prospectos: {} }));
-  const suya = Object.values(listaNube.prospectos ?? {}).find((x) => x.nombre === "Barbería Don Bigote");
+  // Las visitas se anotan en segundo plano: se espera hasta 12 s a que aparezcan (antes, 2,5 s fijos fallaban a veces).
+  let suya;
+  for (let i = 0; i < 24; i++) {
+    await m.waitForTimeout(500);
+    const listaNube = await fetch("http://127.0.0.1:54321/storage/v1/object/proyectos/_prospectos/lista/lista.json").then((r) => r.json()).catch(() => ({ prospectos: {} }));
+    suya = Object.values(listaNube.prospectos ?? {}).find((x) => x.nombre === "Barbería Don Bigote");
+    if (suya?.muestra?.bajo && suya?.muestra?.toco && suya?.muestra?.portada === "v2") break;
+  }
   exigir(!!suya?.muestra?.bajo && !!suya?.muestra?.toco && suya?.muestra?.portada === "v2", `se anota que pasó de la portada y que jugó con ella, con la portada v2 (${JSON.stringify(suya?.muestra ?? {})})`);
   await m.evaluate(() => scrollTo(0, 0));
   // La web completa (sistema/151): la barbería trae Turnos en su muestra.

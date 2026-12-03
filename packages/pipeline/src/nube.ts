@@ -36,7 +36,8 @@ const idSeguro = (id: string) => {
  */
 export const fetchNube: typeof fetch = async (entrada, init) => {
   for (let intento = 0; ; intento++) {
-    const r = await fetch(entrada, init);
+    // Tiempo máximo (sistema/169): si la nube no responde en 30 s, falla con un error claro en vez de quedar colgada.
+    const r = await fetch(entrada, { ...init, signal: init?.signal ?? AbortSignal.timeout(30_000) });
     // Una escritura solo se repite si la nube la rechazó sin hacerla (429); una lectura, también si se cayó un momento.
     const leer = !init?.method || init.method === "GET";
     if (!(r.status === 429 || (leer && r.status === 503)) || intento >= 4) return r;

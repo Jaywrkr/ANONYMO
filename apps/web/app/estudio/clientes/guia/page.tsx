@@ -1,7 +1,8 @@
 // El paso a paso de una venta (sistema/146). Sin ?id= empieza creando un negocio de prueba; con ?id= sigue a ese negocio
 // (de prueba o real) desde el paso en que va, hasta su web entregada.
 import Link from "next/link";
-import { leerProspectos, SECTORES } from "@anonymo/pipeline";
+import { LimpiarPruebas } from "@/components/estudio/clientes/LimpiarPruebas";
+import { leerProspectos, nombreDe, SECTORES } from "@anonymo/pipeline";
 import { exigirEstudio, titulo } from "@/lib/estudio";
 import { vistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
@@ -35,6 +36,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
       </div>
       {id && !p && <p role="alert" className="mt-5 bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No encontramos ese negocio. Puede que lo hayan borrado. <Link href="/estudio/clientes/guia" className="underline">Empezar uno de prueba</Link></p>}
       <div className="mt-6">
+        {!p && <LimpiarPruebas nombres={Object.values(l.prospectos).filter((x) => x.prueba).map((x) => nombreDe(x))} />}
         <Guia key={p?.id ?? "nuevo"} inicial={p} webInicial={web} sectores={SECTORES.map((s) => ({ rubro: s.rubro, nombre: s.nombre }))} numero={lista.numero} nombres={Object.fromEntries(lista.plantillas)} />
       </div>
     </div>

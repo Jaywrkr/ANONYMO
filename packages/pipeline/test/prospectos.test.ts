@@ -139,3 +139,13 @@ test("Sonda lee cómo se describe el negocio, sus secciones y sus redes", () => 
   const html = `<meta name="description" content="Odontología estética en Cuenca &amp; ortodoncia invisible"><h1>Clínica <b>Sonrisa</b></h1><h2>Ortodoncia</h2><h2>Ortodoncia</h2><h2>Blanqueamiento</h2><h3>No cuenta</h3><a href="https://www.instagram.com/sonrisa/">ig</a><a href="https://facebook.com/sonrisa?ref=x">fb</a><a href="https://instagram.com/sonrisa">ig2</a>`;
   assert.deepEqual(leerSonda(html), { descripcion: "Odontología estética en Cuenca & ortodoncia invisible", secciones: ["Clínica Sonrisa", "Ortodoncia", "Blanqueamiento"], redes: ["https://www.instagram.com/sonrisa", "https://facebook.com/sonrisa", "https://instagram.com/sonrisa"] });
 });
+
+test("muchos cambios a la vez no se pisan (sistema/169)", async () => {
+  await cambiarProspectos((l) => sumarLugares(l, [{ id: "z", nombre: "Z", direccion: "d", resenas: 1 }], "spa", "Cuenca", "jay"));
+  await Promise.all(Array.from({ length: 12 }, (_, i) => cambiarProspectos(async (l) => {
+    await new Promise((r) => setTimeout(r, Math.random() * 10));
+    l.prospectos.z.notas = `${l.prospectos.z.notas ?? ""}${i},`;
+  })));
+  const notas = (await leerProspectos()).prospectos.z.notas ?? "";
+  assert.equal(notas.split(",").filter(Boolean).length, 12);
+});

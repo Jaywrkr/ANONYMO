@@ -48,18 +48,33 @@ async function guardar(l: ListaProspectos) {
 
 /** Lee lo último guardado, cambia y guarda: así Jay, Luna y las muestras no se pisan entre clics.
  *  Antes de guardar vuelve a leer: si alguien guardó en el medio, repite el cambio sobre lo nuevo (sistema/78). */
-export async function cambiarProspectos<T>(fn: (l: ListaProspectos) => T | Promise<T>, intentos = 4): Promise<{ lista: ListaProspectos; valor: T }> {
-  for (let i = 0; ; i++) {
+// Cola dentro del mismo servidor (sistema/169): dos cambios a la vez en la misma instancia van uno detrás del otro.
+let colaProspectos: Promise<unknown> = Promise.resolve();
+
+/**
+ * Cambia la lista de prospectos sin pisar lo que otro guardó al mismo tiempo.
+ * Lee, aplica `fn`, y antes de guardar comprueba que nadie haya cambiado el archivo; si cambió, reintenta con espera creciente.
+ * Si tras todos los intentos sigue chocando, falla con un mensaje claro en vez de sobrescribir a ciegas.
+ */
+export function cambiarProspectos<T>(fn: (l: ListaProspectos) => T | Promise<T>, intentos = 6): Promise<{ lista: ListaProspectos; valor: T }> {
+  const turno = colaProspectos.then(() => cambiarConReintentos(fn, intentos));
+  colaProspectos = turno.catch(() => undefined);
+  return turno;
+}
+
+async function cambiarConReintentos<T>(fn: (l: ListaProspectos) => T | Promise<T>, intentos: number) {
+  for (let i = 0; i < intentos; i++) {
     const antes = await leerTexto();
     const l = desdeTexto(antes);
     const valor = await fn(l);
-    if (i < intentos - 1 && (await leerTexto()) !== antes) {
-      await new Promise((r) => setTimeout(r, 40 + Math.random() * 120));
+    if ((await leerTexto()) !== antes) {
+      await new Promise((r) => setTimeout(r, 60 * 2 ** i + Math.random() * 120));
       continue;
     }
     await guardar(l);
     return { lista: l, valor };
   }
+  throw new Error("Alguien guardó al mismo tiempo. Intenta de nuevo en unos segundos.");
 }
 
 /** Suma lo que trajo Google. Si ya estaba, actualiza estrellas, reseñas y contacto sin tocar su estado ni notas. */

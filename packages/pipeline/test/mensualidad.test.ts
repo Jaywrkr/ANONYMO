@@ -74,7 +74,10 @@ test("la cuenta de la web: 400 + IVA en dos mitades de 230, abonos y saldo", asy
   const p = { id: "x", nombre: "Barbería Sol", historial: [] } as unknown as import("../src/index.ts").Prospecto;
   let k = cuentaWeb(p);
   assert.deepEqual([k.total, k.anticipo, k.saldo], [460, 230, 230]);
-  assert.equal(registrarCobro(p, { concepto: "anticipo", monto: 100, fecha: "2026-12-02", nota: "ref 1" }, "luna"), 130);
+  assert.equal(registrarCobro(p, { concepto: "anticipo", monto: 100, fecha: "2026-12-02", nota: "ref 1", ref: "pedido-0001" }, "luna"), 130);
+  // El mismo pedido dos veces (doble toque o reintento) no se anota dos veces.
+  assert.equal(registrarCobro(p, { concepto: "anticipo", monto: 100, ref: "pedido-0001" }, "luna"), 130);
+  assert.equal((p as { cobros?: unknown[] }).cobros?.length, 1);
   assert.equal(registrarCobro(p, { concepto: "anticipo", monto: 130 }, "jay"), 0);
   assert.throws(() => registrarCobro(p, { concepto: "saldo", monto: 230 }, "jay"), /anticipo/);
   (p as { pago?: unknown }).pago = { cuando: "x", por: "jay" };

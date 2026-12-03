@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (p.error) return p.error;
   const yo = p.yo as "jay" | "luna";
   const { id } = await params;
-  let accion = "", c: { accion?: unknown; monto?: unknown; fecha?: unknown; nota?: unknown } = {};
+  let accion = "", c: { accion?: unknown; monto?: unknown; fecha?: unknown; nota?: unknown; ref?: unknown } = {};
   try { c = (await req.json()) as typeof c; accion = String(c.accion ?? ""); } catch { return mal("Pedido no válido."); }
   const base = await baseUrl();
   const ok = (l: Awaited<ReturnType<typeof leerProspectos>>, extra: Record<string, unknown> = {}) => {
@@ -25,6 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (c.monto !== undefined && !montoValido(c.monto)) return mal("Escribe el monto que llegó, en dólares (por ejemplo 230 o 230,50).");
   if (c.fecha !== undefined && !fechaValida(c.fecha)) return mal("La fecha no es válida.");
   const nota = typeof c.nota === "string" ? c.nota : undefined;
+  const ref = typeof c.ref === "string" ? c.ref : undefined;
   try {
     if (accion === "pago") {
       const antes = (await leerProspectos()).prospectos[id];
@@ -32,15 +33,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       // Sin monto (pantallas viejas, la guía): se toma el anticipo completo.
       const monto = (c.monto as number | undefined) ?? cuentaWeb(antes).faltaAnticipo;
       const falta = Math.max(0, Math.round((cuentaWeb(antes).faltaAnticipo - monto) * 100) / 100);
+      // El mismo pedido dos veces (doble toque, reintento): ya está anotado, se responde igual sin anotarlo de nuevo.
+      if (ref && antes.cobros?.some((x) => x.ref === ref)) return ok(await leerProspectos(), antes.pago ? {} : { abono: true, falta: cuentaWeb(antes).faltaAnticipo });
       if (!antes.pago && falta > 0.009) {
         // Abono: se anota y sigue en Cobrar hasta completar el anticipo.
-        await cambiarProspectos((l) => { const x = l.prospectos[id]; if (x) registrarCobro(x, { concepto: "anticipo", monto, fecha: c.fecha as string | undefined, nota }, yo); });
+        await cambiarProspectos((l) => { const x = l.prospectos[id]; if (x) registrarCobro(x, { concepto: "anticipo", monto, fecha: c.fecha as string | undefined, nota, ref }, yo); });
         return ok(await leerProspectos(), { abono: true, falta });
       }
       // Anticipo completo: primero se crea su web; recién ahí se anota el pago (si falla, no queda un cobro a medias).
       if (!antes.pago) {
         await cerrarVenta(id, yo, base);
-        if (monto > 0) await cambiarProspectos((l) => { const x = l.prospectos[id]; if (x) registrarCobro(x, { concepto: "anticipo", monto, fecha: c.fecha as string | undefined, nota }, yo); });
+        if (monto > 0) await cambiarProspectos((l) => { const x = l.prospectos[id]; if (x) registrarCobro(x, { concepto: "anticipo", monto, fecha: c.fecha as string | undefined, nota, ref }, yo); });
       } else await cerrarVenta(id, yo, base);
       const l = await leerProspectos();
       const x = l.prospectos[id];
@@ -49,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     if (accion === "saldo") {
       if (!montoValido(c.monto)) return mal("Escribe el monto que llegó, en dólares.");
-      await cambiarProspectos((l) => { const x = l.prospectos[id]; if (!x) throw new Error("No encontramos ese negocio."); registrarCobro(x, { concepto: "saldo", monto: c.monto as number, fecha: c.fecha as string | undefined, nota }, yo); });
+      await cambiarProspectos((l) => { const x = l.prospectos[id]; if (!x) throw new Error("No encontramos ese negocio."); registrarCobro(x, { concepto: "saldo", monto: c.monto as number, fecha: c.fecha as string | undefined, nota, ref }, yo); });
       return ok(await leerProspectos());
     }
     if (accion === "publicar") {
