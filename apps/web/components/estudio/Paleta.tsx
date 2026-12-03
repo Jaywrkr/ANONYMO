@@ -12,20 +12,19 @@ const FIJOS: Destino[] = [
   { grupo: "Acciones", titulo: "Nuevo pedido", detalle: "Cuéntale a Atlas", href: "/estudio/nuevo" },
   { grupo: "Acciones", titulo: "Empezar la tanda de hoy", detalle: "WhatsApp a negocios nuevos", href: "/estudio/clientes/hoy?paso=enviar" },
   { grupo: "Acciones", titulo: "Buscar más negocios", detalle: "Imán en Google Maps", href: "/estudio/clientes/nuevos" },
-  { grupo: "Acciones", titulo: "Pedir un guion", detalle: "Faro, antes de grabar", href: "/estudio/video#guiones" },
   { grupo: "Acciones", titulo: "Armar un mes de contenido", detalle: "Faro, en series", href: "/estudio/contenido" },
-  { grupo: "Acciones", titulo: "Subir un video", detalle: "Corte lo edita", href: "/estudio/video#subir" },
   { grupo: "Acciones", titulo: "Hablar con Atlas", evento: "anonymo:atlas" },
   { grupo: "Pantallas", titulo: "Inicio", href: "/estudio" },
   { grupo: "Pantallas", titulo: "Clientes · Hoy", detalle: "Lo que te toca, en orden", href: "/estudio/clientes/hoy" },
   { grupo: "Pantallas", titulo: "Cartera de clientes", detalle: "Cada cliente con lo suyo", href: "/estudio/clientes" },
   { grupo: "Pantallas", titulo: "Clientes nuevos", detalle: "Imán", href: "/estudio/clientes/nuevos" },
-  { grupo: "Pantallas", titulo: "Video", href: "/estudio/video" },
   { grupo: "Pantallas", titulo: "Contenido", detalle: "El calendario del mes", href: "/estudio/contenido" },
-  { grupo: "Pantallas", titulo: "Marcas de video", detalle: "Logo, colores y música", href: "/estudio/video/marcas" },
   { grupo: "Pantallas", titulo: "Biblioteca", href: "/estudio/biblioteca" },
   { grupo: "Pantallas", titulo: "La oficina", href: "/estudio/oficina" },
   { grupo: "Pantallas", titulo: "Papelera", href: "/estudio/papelera" },
+  { grupo: "Pantallas", titulo: "Configuración", detalle: "Estado, gasto, conexiones…", href: "/estudio/configuracion" },
+  { grupo: "Pantallas", titulo: "Estado del sistema", detalle: "Copia de seguridad y errores", href: "/estudio/estado" },
+  { grupo: "Pantallas", titulo: "Gasto en IA", href: "/estudio/gasto" },
 ];
 
 export function Paleta({ proyectos, cerrar }: { proyectos: { id: string; nombre: string }[]; cerrar: () => void }) {

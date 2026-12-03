@@ -56,7 +56,7 @@ try {
   const c = await cel.newPage();
   await c.goto(`${B}/estudio/clientes/hoy`);
   await c.waitForTimeout(1500);
-  exigir(!(await c.locator("[data-atlas-boton]").isVisible()), "en el celular no hay botón flotante: está en la barra de abajo");
+  exigir(await c.locator("[data-atlas-boton]").isVisible(), "en el celular Atlas también flota abajo a la derecha (sistema/175)");
   await c.screenshot({ path: join(capturas, "4-celular.png") });
   await cel.close();
 } catch (x) {

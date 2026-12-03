@@ -48,7 +48,7 @@ try {
 
   // 1 · Atlas abre en una sola conversación: lo que te toca hoy arriba y cómo escribirle.
   await p.goto(`${B}/estudio`);
-  await p.locator("button[aria-label='Abrir chat de Atlas']").click();
+  await (async () => { if (!(await p.locator("#atlas-ventana").isVisible())) await p.locator("[data-atlas-boton]").click(); })();
   const panel = p.getByRole("dialog", { name: "Chat con Atlas" });
   const caja = panel.locator("#caja-atlas");
   await espera(panel.locator("#caja-atlas:not([disabled])"));
@@ -155,7 +155,7 @@ try {
   await caja.fill("");
 
   // 9 · La conversación se guarda: al volver a entrar sigue ahí. Y la memoria del proyecto tiene la pregunta.
-  await p.reload(); await p.locator("button[aria-label='Abrir chat de Atlas']").click(); await espera(panel.locator("#caja-atlas:not([disabled])"));
+  await p.reload(); await (async () => { if (!(await p.locator("#atlas-ventana").isVisible())) await p.locator("[data-atlas-boton]").click(); })(); await espera(panel.locator("#caja-atlas:not([disabled])"));
   exigir(await espera(panel.locator("[data-tarjeta]").filter({ hasText: "Mensaje para Consultorio Dental Prisma" }).first()), "al volver, la conversación sigue ahí");
   await p.screenshot({ path: join(capturas, "1-escritorio.png") });
   await p.goto(`${B}/estudio/clinica-sonrisa/atlas`);
@@ -174,7 +174,7 @@ try {
   const m = await cel.newPage();
   m.on("pageerror", (e) => fallas.push(`error en celular: ${e.message}`));
   await m.goto(`${B}/entrar`); await m.check('input[name="quien"][value="jay"]', { force: true }); await m.fill('input[name="clave"]', "prueba-clave-jay"); await m.click("text=Entrar al estudio"); await m.waitForURL(/estudio$/);
-  await m.getByRole("navigation", { name: "Accesos móviles" }).getByRole("button", { name: "Atlas", exact: true }).click();
+  await m.locator("[data-atlas-boton]").click();
   const pm = m.getByRole("dialog", { name: "Chat con Atlas" });
   await espera(pm.locator("#caja-atlas:not([disabled])"));
   const nm = await pm.locator("article").count();

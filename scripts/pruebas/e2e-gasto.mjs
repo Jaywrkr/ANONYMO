@@ -31,8 +31,8 @@ try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
 
   // 1 · La pantalla, vacía.
-  await p.locator("summary:has-text('Taller')").click();
-  await p.locator("a:has-text('Gasto en IA')").click();
+  await p.locator("aside [data-ir-configuracion]").click();
+  await p.locator("[data-opcion='Gasto en IA']").click();
   await p.waitForURL(/estudio\/gasto/);
   exigir(await espera(p.locator("[data-titular-gasto]")) && /Todavía no hay gasto medido/.test(await p.locator("[data-titular-gasto]").innerText()), "«Gasto en IA» está en el menú y, sin uso, lo dice");
   exigir(/de USD 8\.00/.test(await p.locator("section[aria-label=Hoy]").innerText()) && /de USD 60\.00/.test(await p.locator("section[aria-label='Este mes']").innerText()), "arranca con los topes iniciales: 8 por día y 60 por mes");
