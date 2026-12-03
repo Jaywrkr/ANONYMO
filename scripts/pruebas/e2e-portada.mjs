@@ -21,14 +21,14 @@ try {
   exigir(/Unmake/.test(await p.title()), "la portada es la web de Unmake");
   const texto = await p.locator("body").innerText();
   exigir(!/anonymo/i.test(texto) && !/anonymo/i.test(await p.content()), "nada dice el nombre anterior");
-  exigir(/Estudio de diseño, tecnología y comunicación/.test(texto) && /trabajo seleccionado/i.test(await p.locator("#trabajo h2").getAttribute("aria-label") ?? ""), "se presenta como estudio y muestra su trabajo");
+  exigir(/Estudio de diseño, tecnología y comunicación/.test(texto) && /^trabajo$/i.test(await p.locator("#trabajo h2").getAttribute("aria-label") ?? ""), "se presenta como estudio y muestra su trabajo");
   exigir(await p.locator("#heroC").count() === 1 && await p.locator("#endC").count() === 1, "el logo se desarma arriba y se arma al final");
   exigir(!/\$\s?\d|USD/.test(texto), "no hay precios en la portada");
   await p.screenshot({ path: join(capturas, "portada-1440.png") });
 
   // El caso de proyecto se abre desde la lista y se cierra con Escape.
   await p.locator("#trabajo").scrollIntoViewIfNeeded();
-  await p.locator(".row").first().click();
+  await p.locator(".obra").first().click();
   await p.waitForSelector("#case.open");
   exigir(/Nuestra propia marca/.test(await p.locator("#ctext").innerText()), "al tocar un proyecto se abre su caso");
   await p.waitForTimeout(900);

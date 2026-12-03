@@ -5,7 +5,7 @@ const { nuevo, aprobar, cambiar, parar, reanudar, cambiarPausas, restaurar, eleg
 const { leerProyecto, leerEntrega, versiones } = await import("../src/almacen.ts");
 const { simulado } = await import("../src/motor.ts");
 const { anotar } = await import("../src/cliente.ts");
-const { tokenPortal, tokenValido, comentarioPortal } = await import("../src/portal.ts");
+const { tokenPortal, tokenValido, comentarioPortal, resolverPendiente } = await import("../src/portal.ts");
 const { guardarArchivo, rutaArchivo } = await import("../src/archivos.ts");
 const { responder } = await import("../src/cuestionario.ts");
 const { buscar } = await import("../src/buscar.ts");
@@ -71,6 +71,14 @@ test("portal: token válido, inválido y comentario pendiente", async () => {
   assert.ok(!tokenValido("portal", undefined));
   await comentarioPortal("portal", "me gusta");
   assert.equal(leerProyecto("portal").pendientesCliente?.length, 1);
+  // Ya resuelto (sistema/176): sale de pendientes y queda en lo que se habló, sin mandar nada a rehacer.
+  const f = leerProyecto("portal").pendientesCliente![0]!.fecha;
+  const antes = JSON.stringify(leerProyecto("portal").tareas);
+  resolverPendiente("portal", f);
+  const p = leerProyecto("portal");
+  assert.equal(p.pendientesCliente?.length, 0);
+  assert.equal(p.notasCliente?.at(-1)?.texto, "me gusta");
+  assert.equal(JSON.stringify(p.tareas), antes);
 });
 
 test("archivos: nombres seguros, sin salirse de la carpeta, tipos permitidos", async () => {

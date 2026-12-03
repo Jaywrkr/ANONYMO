@@ -42,3 +42,13 @@ export function quitarPendiente(id: string, fecha: string) {
   p.pendientesCliente = (p.pendientesCliente ?? []).filter((x) => x.fecha !== fecha);
   guardarProyecto(p);
 }
+
+/** Un mensaje del panel ya resuelto (sistema/176): sale de pendientes y queda en lo que se habló, sin rehacer nada. */
+export function resolverPendiente(id: string, fecha: string) {
+  const p = leerProyecto(id);
+  const m = (p.pendientesCliente ?? []).find((x) => x.fecha === fecha);
+  if (!m) return;
+  p.pendientesCliente = (p.pendientesCliente ?? []).filter((x) => x.fecha !== fecha);
+  p.notasCliente = [...(p.notasCliente ?? []), { fecha: m.fecha, texto: m.texto, quien: "cliente", tareas: [] }];
+  guardarProyecto(p);
+}

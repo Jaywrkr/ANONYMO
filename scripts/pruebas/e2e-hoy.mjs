@@ -235,6 +235,15 @@ try {
   exigir(!(await asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')").count()), "al guardarla, la pregunta ya tiene respuesta");
   await asis.context().close();
 
+  // El proyecto en una pantalla (sistema/176): tocarlo en la barra lleva a todo lo suyo; cobros y cliente sin buscar enlaces.
+  await p.goto(`${B}/estudio/${idWeb}`);
+  await p.waitForURL(/\/web/);
+  exigir(await espera(p.locator("[data-cobro-proyecto]")) && /Web: pagó USD/.test(await p.locator("[data-resumen-cobro]").innerText()), "el proyecto muestra cuánto pagó de su web");
+  exigir(await p.locator("[data-cliente-web]").count() === 1 && await p.locator("[data-whatsapp-cliente]").count() === 1, "y el cliente con su WhatsApp a la vista");
+  exigir(!(await p.locator("text=Notas, archivos y marca del proyecto").count()), "ya no hay que buscar «Notas, archivos y marca»");
+  exigir(await p.locator("[data-ir-informe]").evaluate((a) => getComputedStyle(a).textDecorationLine !== "underline" && a.getBoundingClientRect().height >= 40), "«Ver el informe» es un botón, no un enlace subrayado");
+  await p.screenshot({ path: join(capturas, "9-proyecto-web.png"), fullPage: true });
+
   // Enlace nuevo del panel (sistema/164): el anterior deja de servir.
   await p.goto(`${B}/estudio/${idWeb}/web`);
   await p.locator("[data-nuevo-enlace] summary").click();

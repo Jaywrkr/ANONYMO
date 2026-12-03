@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unmake — estudio</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 /* VOICE: estudio seguro y callado. IDEA: el scroll desarma el logo y al final lo vuelve a armar.
    PICTURE: una luz con grano que sigue al cursor y cambia de color por sección; el logo pequeño al centro.
@@ -141,41 +141,117 @@ footer.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))
 footer.big ul{font-size:15px;line-height:30px}footer.big ul a:hover{color:#F4EFE9}
 .fb{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px}
 @media(prefers-reduced-motion:reduce){#creemos{height:auto}#creemos .stick{position:static;height:auto}.track{flex-direction:column;width:auto;transform:none!important}.panel{width:auto;padding-block:80px}.prog{display:none}.no li::after{transform:scaleX(1)}}
+
+/* ---------- web/177: carga, portada, trabajo y casos ---------- */
+.sf{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+/* carga: las piezas sueltas se arman hasta el 100 % */
+#load{display:block;padding:0;background:radial-gradient(60% 55% at 12% 0%,#FFD9C2 0%,transparent 70%),radial-gradient(55% 60% at 100% 100%,#FFC7D9 0%,transparent 70%),radial-gradient(40% 40% at 90% 10%,#D9DDFF 0%,transparent 70%),#F4EFE9}
+#loadC{position:absolute;inset:0;width:100%;height:100%}
+#chips span{position:absolute;font:14px/1 'IBM Plex Sans',sans-serif;padding:7px 9px;white-space:nowrap;will-change:transform,opacity;transition:none}
+#load b{position:absolute;left:50%;bottom:clamp(24px,5vh,48px);translate:-50% 0;font:400 18px/1 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#0E0C0C}
+#load .lm{position:absolute;font:13px/18px 'IBM Plex Mono',monospace;color:#5A524C;bottom:clamp(24px,5vh,48px)}#load .lm.l{left:clamp(24px,5vw,72px)}#load .lm.r{right:clamp(24px,5vw,72px)}
+/* encabezado como una línea de cuatro columnas */
+header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}
+header .mk{font:400 26px/1 'Instrument Serif',serif;font-style:italic;justify-self:start}
+header nav{gap:0;font:400 18px/1.2 'IBM Plex Sans',sans-serif}header nav a{font:inherit;padding:13px 0}header nav span{padding-right:.28em}
+header .cta{justify-self:end;font:400 18px/1.2 'IBM Plex Sans',sans-serif}header .cta i{display:none}
+/* portada: el logo y la frase abajo a la izquierda */
+#hero{height:190vh}
+.hgrid{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding-block:120px clamp(28px,5vh,56px);pointer-events:none}
+.hgrid a,.hgrid button{pointer-events:auto}
+.htop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.htop .m{grid-column:3;color:#D9D1C9}.htop .m:last-child{grid-column:4;justify-self:end;text-align:right}
+.hl1{display:flex;align-items:center;gap:clamp(16px,2vw,28px);height:clamp(64px,8.4vw,150px)}
+.badge{display:grid;grid-template-columns:auto auto;align-items:stretch;border:2px solid #F4EFE9;font:500 clamp(13px,1.3vw,20px)/1 'IBM Plex Mono',monospace;flex:none}
+.badge b{display:grid;place-items:center;padding:0 .55em;border-right:2px solid #F4EFE9;font-weight:500}.badge span{display:grid}.badge span i{font-style:normal;padding:.28em .55em}.badge span i+i{border-top:2px solid #F4EFE9}
+.hslot{flex:1;height:100%}
+.hl2{margin:clamp(6px,1vw,14px) 0 0;font:400 clamp(44px,7.2vw,124px)/.98 'Instrument Serif',serif;letter-spacing:-.01em;max-width:15ch}
+.hl2 em{font-style:italic}.hl2 .ast{display:inline-block;font-family:'IBM Plex Sans';font-weight:300;font-size:.62em;vertical-align:.18em;margin-left:.06em}
+.hl2 sup{font:400 clamp(14px,1.4vw,22px) 'Unmake Line';vertical-align:2.4em;margin-left:.3em;text-decoration:underline;text-underline-offset:4px}
+.hw{display:inline-block;opacity:0;translate:0 .4em;transition:opacity .9s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
+body.listo .hw{opacity:1;translate:0}
+header>*{opacity:0;translate:0 -8px;transition:opacity .8s .3s,translate .8s .3s}body.listo header>*{opacity:1;translate:0}
+/* qué hacemos: una frase corta, poca altura */
+#idea{padding-block:clamp(72px,12vh,128px)}
+#idea .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}#idea .in>.m{grid-column:1}
+#idea p{grid-column:2/5;font:400 clamp(22px,2.3vw,34px)/1.35 'IBM Plex Sans',sans-serif;max-width:30ch}
+/* trabajo: nombres grandes entre líneas; al pasar, la imagen entra en medio */
+#trabajo{padding-block:clamp(72px,12vh,140px) 0}
+.obras{border-bottom:1px solid rgba(244,239,233,.28)}
+.obra{display:grid;grid-template-columns:72px minmax(0,1fr) 160px;align-items:center;gap:16px;border-top:1px solid rgba(244,239,233,.28);min-height:clamp(104px,13vw,196px);padding-inline:clamp(16px,3vw,40px)}
+.obra .nom{display:flex;justify-content:center;align-items:center;font:400 clamp(50px,9.2vw,164px)/1 'Instrument Serif',serif;letter-spacing:-.015em;white-space:nowrap}
+.obra .nom i{font-style:italic}
+.obra .med{display:block;width:0;height:.68em;overflow:hidden;flex:none;margin:0;transition:width .7s cubic-bezier(.2,.7,.2,1),margin .7s cubic-bezier(.2,.7,.2,1);position:relative;background:#0E0C0C}
+.obra .med img,.obra .med canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.obra:hover .med,.obra:focus-visible .med{width:1.55em;margin:0 .14em}
+.obra .tp{text-align:right;color:#D9D1C9}
+.obras:hover .obra{opacity:.42}.obras .obra:hover,.obras .obra:focus-visible{opacity:1}.obra{transition:opacity .35s}
+/* cómo trabajamos: de suelto a armado, en una línea */
+#metodo{padding-block:clamp(90px,14vh,170px)}
+.flujo{list-style:none;margin:0;padding:28px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative}
+.flujo::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:rgba(244,239,233,.2)}
+.flujo::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:#F4EFE9;transform-origin:left;transform:scaleX(var(--k,0))}
+.flujo li{opacity:.32;transition:opacity .6s}.flujo li.on{opacity:1}
+.flujo canvas{display:block;width:100%;aspect-ratio:5/2;margin:6px 0 18px}
+.flujo h3{margin:6px 0 8px;font:400 clamp(26px,2.4vw,38px)/1.05 'Instrument Serif',serif}
+.flujo p{margin:0;font-size:15px;line-height:23px;color:#D9D1C9;max-width:30ch}.flujo .rec{margin-top:12px;color:#A39A92}
+/* caso: claro, con la luz del proyecto */
+#case{background:#F4EFE9;color:#0E0C0C;padding:0}
+#case .m{color:#5A524C}
+.chead{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding-block:20px}
+.chead .lt{font-size:22px}.chead #cx{justify-self:end;color:#0E0C0C;border-color:rgba(14,12,12,.3)}
+.chero{min-height:100svh;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 1fr auto;gap:0 24px;padding-block:clamp(90px,14vh,150px) 0}
+.chero .cs{grid-column:3;font-size:clamp(18px,1.6vw,24px)}.chero ul{grid-column:4;color:#0E0C0C;font-size:clamp(18px,1.6vw,24px);line-height:1.25}
+.cname{grid-column:1/-1;align-self:end;margin:0 0 clamp(24px,5vh,56px);font:400 clamp(72px,12vw,210px)/.9 'Instrument Serif',serif;letter-spacing:-.02em}
+.cname i{font-style:italic}
+.cfoot{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:24px;font-size:clamp(17px,1.5vw,22px);padding-bottom:28px}
+.cimg{grid-column:3/5;grid-row:3;align-self:end;aspect-ratio:16/10;overflow:hidden;background:#0E0C0C;position:relative}
+.cimg img,.cimg canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cbody{padding-block:clamp(80px,14vh,160px) 120px}
+.cbody .big{color:#0E0C0C}
+.cimgs{display:grid;gap:32px;margin-top:72px}.cimgs img{width:100%;display:block}
+#cnext{color:#0E0C0C;border-color:rgba(14,12,12,.3)}
+@media(max-width:860px){header{grid-template-columns:1fr auto}header .mk,header nav{display:none}.htop{grid-template-columns:1fr}.htop .m{grid-column:1}.htop .m:last-child{display:none}
+ #idea .in{grid-template-columns:1fr}#idea p{grid-column:1}.obra{grid-template-columns:32px minmax(0,1fr);min-height:96px}.obra .tp{display:none}.obra .nom{justify-content:flex-start;font-size:clamp(40px,12vw,64px)}
+ .flujo{grid-template-columns:1fr 1fr;gap:40px 20px}.chero{grid-template-columns:1fr 1fr}.chero .cs{grid-column:1}.chero ul{grid-column:2}.cfoot{grid-column:1/-1}.cimg{grid-column:1/-1;grid-row:auto;margin-bottom:24px}.chead{grid-template-columns:1fr auto}.chead .m{display:none}}
+@media(prefers-reduced-motion:reduce){.hw,header>*{opacity:1;translate:0;transition:none}.flujo li{opacity:1}.flujo::after{transform:scaleX(1)}}
 </style></head><body>
-<div id="load" aria-hidden="true"><b id="ln">000</b><span class="m" style="color:#0E0C0C">unmake. estudio</span></div>
+<div id="load" aria-hidden="true"><canvas id="loadC"></canvas><div id="chips"></div><span class="lm l">unmake. estudio</span><b id="ln">0%</b><span class="lm r">cuenca, ecuador</span></div>
 <canvas id="bg" aria-hidden="true"></canvas><div id="grain" aria-hidden="true"></div><canvas id="prev" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"></div><div id="pct" aria-hidden="true">000</div>
 <div id="cover" aria-hidden="true"></div>
-<div id="case" role="dialog" aria-modal="true" aria-label="Proyecto"><div class="pad"><div class="in">
-<div class="ctop"><span class="m" id="cnum">caso 01</span><button type="button" id="cx">cerrar ×</button></div>
-<h2 class="ln" id="ctitle" data-text="unmake." data-xh="36"></h2>
-<div class="cmeta"><div><span class="m">cliente</span><p id="ccli"></p></div><div><span class="m">año</span><p id="cyr"></p></div><div><span class="m">qué hicimos</span><p id="cwhat"></p></div></div>
-<p class="big" id="ctext"></p>
+<div id="case" role="dialog" aria-modal="true" aria-label="Proyecto">
+<div class="chead pad"><span class="lt">unmake.</span><span class="m" id="cnum">caso 01</span><span class="m">cuenca, ecuador</span><button type="button" id="cx">cerrar ×</button></div>
+<div class="chero pad"><span class="cs">Caso de estudio</span><ul id="cserv"></ul>
+<h2 class="cname" id="ctitle">unmake.</h2>
+<div class="cfoot"><span>©<span id="cyr">2026</span></span><span id="csec"></span></div>
+<div class="cimg" id="cimg"></div></div>
+<div class="cbody pad"><div class="in"><p class="big" id="ctext"></p>
 <div class="cg" id="cfigs"><figure><div class="st"><canvas class="lab" data-piece="Cuadrícula" role="img" aria-label="Animación: Cuadrícula"></canvas></div><figcaption><span>Una sola cuadrícula para todas las letras</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Escribir" role="img" aria-label="Animación: Escribir"></canvas></div><figcaption><span>Unmake Line, la tipografía propia</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Luz" role="img" aria-label="Animación: Luz"></canvas></div><figcaption><span>Cinco luces en lugar de un color fijo</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Gravedad" role="img" aria-label="Animación: Gravedad"></canvas></div><figcaption><span>Movimiento: desarmar y volver a armar</span></figcaption></figure></div>
-<p class="m" id="cempty" style="margin-top:72px">[imágenes del proyecto]</p>
+<div class="cimgs" id="cimgs"></div>
 <button type="button" id="cnext" style="margin-top:72px;padding:0 16px">siguiente proyecto →</button>
 </div></div></div>
 <header class="pad"><a href="#inicio" aria-label="unmake., inicio"><svg class="logo" id="navLogo" role="img" aria-label="unmake."></svg></a>
-<nav aria-label="Principal"><a href="#metodo">método</a><a href="#trabajo">trabajo</a><a href="#estudio">estudio</a><a href="#laboratorio">laboratorio</a><a href="#preguntas">preguntas</a></nav>
+<span class="mk" aria-hidden="true">a</span>
+<nav aria-label="Principal"><span><a href="#trabajo">trabajo</a>,</span><span><a href="#metodo">método</a>,</span><span><a href="#estudio">estudio</a>,</span><span><a href="#preguntas">preguntas</a></span></nav>
 <a class="cta" href="#contacto"><i></i>hablemos</a></header>
 <main>
 <div id="inicio"></div>
 <section id="hero" data-pal="0" data-amt="1" style="padding:0"><div class="stick">
 <canvas id="heroC" role="img" aria-label="unmake.: al bajar, las letras de línea se desarman y la a se queda"></canvas>
-<div class="foot pad"><span class="m">est. 2026 — cuenca, ecuador</span><p>Estudio de diseño, tecnología y comunicación. Somos dos personas.</p><span class="m">baja para desarmar</span></div>
+<div class="hgrid pad"><div class="htop"><span class="m">est. 2026 — cuenca, ecuador</span><span class="m">somos dos personas.<br>baja para desarmar</span></div>
+<div><div class="hl1"><span class="badge" aria-label="diseño, tecnología, comunicación"><b>dis</b><span><i>tec</i><i>com</i></span></span><span class="hslot" id="hslot"></span></div>
+<h1 class="hl2"><span class="hw">Estudio</span> <span class="hw">de</span> <span class="hw">diseño,</span> <span class="hw">tecnología</span> <span class="hw">y</span> <span class="hw"><em>comunicación</em><span class="ast" aria-hidden="true">✳</span></span></h1></div></div>
 </div></section>
-<section id="idea" class="pad" data-pal="1" data-amt=".4"><div class="in"><p aria-label="no empezamos por el logo. empezamos por desarmar: qué vendes, a quién y por qué te eligen. después construimos marca, web y contenido con las mismas manos, de principio a fin."><span class="w">no </span><span class="w">empezamos </span><span class="w">por </span><span class="w">el </span><span class="w">logo. </span><span class="w">empezamos </span><span class="w">por </span><span class="w">desarmar: </span><span class="w">qué </span><span class="w">vendes, </span><span class="w">a </span><span class="w">quién </span><span class="w">y </span><span class="w">por </span><span class="w">qué </span><span class="w">te </span><span class="w">eligen. </span><span class="w">después </span><span class="w">construimos </span><span class="w">marca, </span><span class="w">web </span><span class="w">y </span><span class="w">contenido </span><span class="w">con </span><span class="w">las </span><span class="w">mismas </span><span class="w">manos, </span><span class="w">de </span><span class="w">principio </span><span class="w">a </span><span class="w">fin. </span></p></div></section>
-<section id="creemos" data-pal="2" data-amt=".55"><div class="stick"><div class="track" id="track"><div class="panel"><div class="in"><span class="m">01 / 04</span><h2 class="ln" data-text="primero desarmamos." data-xh="44" data-dis></h2><p class="sub">Antes de dibujar algo preguntamos qué vendes, a quién y por qué te eligen. Lo que no sirve se va, aunque sea bonito.</p></div></div><div class="panel"><div class="in"><span class="m">02 / 04</span><h2 class="ln" data-text="la mano no cambia." data-xh="44" data-dis></h2><p class="sub">La «a» de nuestro logo es la única forma dibujada a mano. Las herramientas cambian cada año; el criterio es de una persona.</p></div></div><div class="panel"><div class="in"><span class="m">03 / 04</span><h2 class="ln" data-text="sin color fijo." data-xh="44" data-dis></h2><p class="sub">Cada proyecto pide su propia luz. Nos atamos a una idea, no a un tono. Por eso esta página cambia de color mientras bajas.</p></div></div><div class="panel"><div class="in"><span class="m">04 / 04</span><h2 class="ln" data-text="nadie en el medio." data-xh="44" data-dis></h2><p class="sub">Hablas con quien diseña y con quien fotografía. El mensaje no pasa de mano en mano hasta perderse.</p></div></div></div><div class="prog" aria-hidden="true"><span class="m">lo que creemos</span><b><i id="progI"></i></b><span class="m" id="progN">01</span></div></div></section><section id="metodo" class="pad" data-pal="3" data-amt=".35"><div class="in"><div class="hd"><h2 class="ln" data-text="cómo desarmamos" data-xh="17"></h2><span class="m">cuatro pasos, siempre los mismos</span></div><div class="met"><div class="mframe" aria-hidden="true"><span class="mnum" id="mnum">01</span><div class="st mst on"><canvas class="lab" data-piece="Gravedad"></canvas></div><div class="st mst"><canvas class="lab" data-piece="Tragamonedas"></canvas></div><div class="st mst"><canvas class="lab" data-piece="Píxeles"></canvas></div><div class="st mst"><canvas class="lab" data-piece="Zoom al píxel"></canvas></div></div><div><div class="step" data-i="0"><div class="st"><canvas class="lab" data-piece="Gravedad" role="img" aria-label="Animación: Gravedad"></canvas></div><span class="m">paso 01</span><h3 class="ln" data-text="desarmar" data-xh="22"></h3><p>Conversamos, visitamos el negocio y escuchamos a sus clientes. Separamos lo que de verdad te hace distinto de lo que solo es costumbre.</p><span class="m">lo que recibes</span><ul class="sq rec" style="margin-top:8px"><li>Una frase que dice por qué te eligen</li><li>La lista de lo que se queda y lo que se va</li></ul></div><div class="step" data-i="1"><div class="st"><canvas class="lab" data-piece="Tragamonedas" role="img" aria-label="Animación: Tragamonedas"></canvas></div><span class="m">paso 02</span><h3 class="ln" data-text="elegir" data-xh="22"></h3><p>Proponemos tres direcciones distintas, no tres versiones de la misma. Las vemos juntos y elegimos una con razones, no con gustos.</p><span class="m">lo que recibes</span><ul class="sq rec" style="margin-top:8px"><li>Tres direcciones visuales</li><li>Una decisión clara para seguir</li></ul></div><div class="step" data-i="2"><div class="st"><canvas class="lab" data-piece="Píxeles" role="img" aria-label="Animación: Píxeles"></canvas></div><span class="m">paso 03</span><h3 class="ln" data-text="armar" data-xh="22"></h3><p>Marca, web, fotos y contenido salen de las mismas manos, así todo habla igual. La máquina prueba cientos de variantes; nosotros decidimos cuál queda.</p><span class="m">lo que recibes</span><ul class="sq rec" style="margin-top:8px"><li>Identidad y sistema de diseño</li><li>Web funcionando, fotos y piezas para redes</li></ul></div><div class="step" data-i="3"><div class="st"><canvas class="lab" data-piece="Zoom al píxel" role="img" aria-label="Animación: Zoom al píxel"></canvas></div><span class="m">paso 04</span><h3 class="ln" data-text="soltar" data-xh="22"></h3><p>Publicamos y nos quedamos. Cada mes medimos visitas y mensajes, y ajustamos lo que no está funcionando.</p><span class="m">lo que recibes</span><ul class="sq rec" style="margin-top:8px"><li>Tu web publicada y cuidada</li><li>Un informe mensual con números reales</li></ul></div></div></div></div></section><section id="trabajo" class="pad" data-pal="2" data-amt=".3"><div class="in">
-<div class="hd"><h2 class="ln" data-text="trabajo seleccionado" data-xh="17"></h2><span class="m">04 proyectos</span></div>
-<div class="list"><a class="row" href="#trabajo" data-pal="0"><span class="m">01</span><span class="lt nm">unmake.</span><span class="tg">identidad, tipografía propia, movimiento</span><span class="m yr">2026</span></a><a class="row" href="#trabajo" data-pal="1"><span class="m">02</span><span class="lt nm">[proyecto 02]</span><span class="tg">marca y web</span><span class="m yr">2026</span></a><a class="row" href="#trabajo" data-pal="2"><span class="m">03</span><span class="lt nm">[proyecto 03]</span><span class="tg">fotografía y campaña</span><span class="m yr">2026</span></a><a class="row" href="#trabajo" data-pal="3"><span class="m">04</span><span class="lt nm">[proyecto 04]</span><span class="tg">web y herramienta a medida</span><span class="m yr">2026</span></a></div>
-<p class="m" style="margin:20px 0 0">Los proyectos 02 a 04 son lugares para los primeros trabajos.</p></div></section>
-<section id="caso" class="pad" data-pal="0" data-amt=".45"><div class="in">
-<div class="two" style="margin-bottom:0"><span class="m">caso 01 · abierto</span><div><h2 class="ln" data-text="el primer cliente fuimos nosotros." data-xh="26"></h2><p class="big" style="margin-top:32px">Antes de pedirle confianza a alguien, nos desarmamos a nosotros mismos. Todo lo que ves en esta página salió de ese encargo: una letra, una regla de color y una forma de moverse.</p></div></div>
-<div class="cap"><div class="st"><canvas class="lab" data-piece="Cuadrícula" role="img" aria-label="Animación: la cuadrícula del logo"></canvas></div><div class="tx"><span class="m">la cuadrícula</span><h3 class="ln" data-text="nada es al azar." data-xh="15"></h3><p>Todas las letras salen de la misma retícula y del mismo grosor de línea. Por eso el logo se puede desarmar y volver a armar sin perder la forma.</p></div></div>
-<div class="cap r"><div class="st"><canvas class="lab" data-piece="Escribir" role="img" aria-label="Animación: la tipografía escribe"></canvas></div><div class="tx"><span class="m">la letra</span><h3 class="ln" data-text="unmake line." data-xh="15"></h3><p>Una tipografía de línea dibujada para el estudio: minúsculas, acentos, la ñ y los números. Los títulos de esta página están escritos con ella, trazo por trazo.</p></div></div>
-<div class="cap s"><div class="st"><canvas class="lab" data-piece="Luz" role="img" aria-label="Animación: cinco luces"></canvas></div><div class="tx"><span class="m">el color</span><h3 class="ln" data-text="cinco luces." data-xh="15"></h3><p>Naranja, azul, magenta, verde y amarillo. No hay un color de marca: hay una luz que cambia según lo que se cuenta.</p></div></div>
-<div class="cap r"><div class="st"><canvas class="lab" data-piece="Gravedad" role="img" aria-label="Animación: el logo cae y se levanta"></canvas></div><div class="tx"><span class="m">el movimiento</span><h3 class="ln" data-text="se cae y se levanta." data-xh="15"></h3><p>Las líneas pueden caerse, girar o separarse. La «a» y el punto se quedan en su sitio: lo técnico cambia, la persona no.</p></div></div>
-<div class="nums"><div><b>64</b><span>signos en Unmake Line</span></div><div><b>5</b><span>formas posibles por cada letra del logo</span></div><div><b>5</b><span>luces en lugar de un color</span></div><div><b>1</b><span>«a» dibujada a mano</span></div></div>
-</div></section><section id="letra" class="pad" data-pal="1" data-amt=".3"><div class="in">
+<section id="idea" class="pad" data-pal="1" data-amt=".4"><div class="in"><span class="m">qué hacemos</span><p aria-label="marca, web y contenido para negocios que quieren verse como lo que son. primero desarmamos qué vendes y por qué te eligen; después lo armamos todo con las mismas manos."><span class="w">marca, </span><span class="w">web </span><span class="w">y </span><span class="w">contenido </span><span class="w">para </span><span class="w">negocios </span><span class="w">que </span><span class="w">quieren </span><span class="w">verse </span><span class="w">como </span><span class="w">lo </span><span class="w">que </span><span class="w">son. </span><span class="w">primero </span><span class="w">desarmamos </span><span class="w">qué </span><span class="w">vendes </span><span class="w">y </span><span class="w">por </span><span class="w">qué </span><span class="w">te </span><span class="w">eligen; </span><span class="w">después </span><span class="w">lo </span><span class="w">armamos </span><span class="w">todo </span><span class="w">con </span><span class="w">las </span><span class="w">mismas </span><span class="w">manos. </span></p></div></section>
+<section id="trabajo" data-pal="2" data-amt=".3"><div class="pad"><div class="in hd"><h2 class="ln" data-text="trabajo" data-xh="17"></h2><span class="m">04 proyectos · toca uno para abrirlo</span></div></div>
+<div class="obras"><a class="obra" href="#trabajo" data-i="0" aria-label="Unmake: identidad · web"><span class="m">01</span><span class="nom" aria-hidden="true"><span class="gl">Un</span><span class="med"><canvas class="lab" data-piece="Glitch" aria-hidden="true"></canvas></span><i class="gl">make</i></span><span class="m tp">identidad · web</span></a><a class="obra" href="#trabajo" data-i="1" aria-label="Jaywrkr: marca personal · contenido"><span class="m">02</span><span class="nom" aria-hidden="true"><span class="gl">Jay</span><span class="med"><img src="/trabajo/jay.webp" alt="" loading="lazy"></span><i class="gl">wrkr</i></span><span class="m tp">marca personal · contenido</span></a><a class="obra" href="#trabajo" data-i="2" aria-label="Coresolutions: web · herramientas"><span class="m">03</span><span class="nom" aria-hidden="true"><span class="gl">Core</span><span class="med"><img src="/trabajo/coresolutions.webp" alt="" loading="lazy"></span><i class="gl">solutions</i></span><span class="m tp">web · herramientas</span></a><a class="obra" href="#trabajo" data-i="3" aria-label="Whitedot: videojuego · mundo"><span class="m">04</span><span class="nom" aria-hidden="true"><span class="gl">White</span><span class="med"><canvas class="lab" data-piece="Punto blanco" aria-hidden="true"></canvas></span><i class="gl">dot</i></span><span class="m tp">videojuego · mundo</span></a></div></section>
+<section id="metodo" class="pad" data-pal="3" data-amt=".35"><div class="in"><div class="hd"><h2 class="ln" data-text="cómo trabajamos" data-xh="17"></h2><span class="m">cuatro pasos · de suelto a armado</span></div>
+<ol class="flujo" id="flujo">
+<li><canvas class="flc" data-p="1" aria-hidden="true"></canvas><span class="m">01</span><h3>Desarmar</h3><p>Conversamos y separamos lo que te hace distinto de lo que solo es costumbre.</p><p class="m rec">recibes: la frase de por qué te eligen</p></li>
+<li><canvas class="flc" data-p=".62" aria-hidden="true"></canvas><span class="m">02</span><h3>Elegir</h3><p>Tres direcciones distintas; elegimos una con razones, no con gustos.</p><p class="m rec">recibes: una dirección clara</p></li>
+<li><canvas class="flc" data-p=".28" aria-hidden="true"></canvas><span class="m">03</span><h3><em>Armar</em></h3><p>Marca, web, fotos y contenido salen de las mismas manos.</p><p class="m rec">recibes: todo funcionando</p></li>
+<li><canvas class="flc" data-p="0" aria-hidden="true"></canvas><span class="m">04</span><h3>Cuidar</h3><p>Publicamos y nos quedamos: cada mes medimos y ajustamos.</p><p class="m rec">recibes: un informe con números reales</p></li>
+</ol></div></section>
+<section id="letra" class="pad" data-pal="1" data-amt=".3"><div class="in">
 <div class="hd"><h2 class="ln" data-text="pruébala" data-xh="17"></h2><span class="m">unmake line · minúsculas, acentos y números</span></div>
 <div class="tlab"><label class="m" for="tIn">escribe algo</label><input id="tIn" maxlength="28" value="tu negocio aquí." autocomplete="off" spellcheck="false"></div>
 <canvas id="tC" role="img" aria-label="Lo que escribes, dibujado con Unmake Line"></canvas>
@@ -211,8 +287,8 @@ footer.big ul{font-size:15px;line-height:30px}footer.big ul a:hover{color:#F4EFE
 <div class="info"><div><span class="m">proyectos nuevos</span><p>[correo de unmake]</p></div><div><span class="m">instagram</span><p>[@usuario]</p></div><div><span class="m">estudio</span><p>Cuenca, Ecuador</p></div><div><span class="m">hora local</span><p id="clock">—</p></div></div>
 </div></section>
 </main>
-<footer class="pad big"><div><span class="m">estudio</span><ul><li><a href="#creemos">lo que creemos</a></li><li><a href="#metodo">método</a></li><li><a href="#estudio">quiénes somos</a></li><li><a href="#nohacemos">lo que no hacemos</a></li></ul></div>
-<div><span class="m">trabajo</span><ul><li><a href="#trabajo">proyectos</a></li><li><a href="#caso">caso unmake</a></li><li><a href="#letra">unmake line</a></li><li><a href="/lab">laboratorio completo</a></li></ul></div>
+<footer class="pad big"><div><span class="m">estudio</span><ul><li><a href="#metodo">cómo trabajamos</a></li><li><a href="#estudio">quiénes somos</a></li><li><a href="#nohacemos">lo que no hacemos</a></li></ul></div>
+<div><span class="m">trabajo</span><ul><li><a href="#trabajo">proyectos</a></li><li><a href="#letra">unmake line</a></li><li><a href="/lab">laboratorio completo</a></li></ul></div>
 <div><span class="m">empezar</span><ul><li><a href="#preguntas">preguntas</a></li><li><a href="/contacto">escríbenos</a></li></ul></div>
 <div><span class="m">dónde</span><ul><li>Cuenca, Ecuador</li><li>[@usuario]</li></ul></div>
 <div class="fb"><span class="m">unmake. © 2026</span><span class="m">títulos escritos con unmake line</span><a class="m" href="#inicio">volver arriba</a></div></footer>
@@ -279,6 +355,11 @@ const A=[];
 A.push({name:'Glitch',sen:'La máquina prueba formas; la mano (la «a») no cambia. Es la idea completa de la marca en un solo loop.',uso:'Inicio de la web, foto de perfil, cierre de videos.',tag:'Logo',desc:'Las letras de máquina cambian de forma; la «a» y el punto no se mueven. El color cambia en los cortes.',
  init(){this.g=new Glitcher();this.p=0;},
  frame(c,w,h,t){if(this.g.tick(t)&&this.g.cuts%9===0)this.p++;glow(c,w,h,pal(this.p),t);drawLogo(c,w/2,h/2,w*.5,this.g.st);grain(c,w,h);}});
+// Whitedot (web/177): un píxel blanco en un mundo negro que va creciendo, se mueve a saltos y deja rastro.
+A.push({name:'Punto blanco',sen:'Un píxel blanco en un mundo negro que crece.',uso:'Whitedot.',tag:'Juego',desc:'El punto avanza a saltos de píxel, deja rastro y crece en cada ciclo.',
+ frame(c,w,h,t){c.fillStyle='#050505';c.fillRect(0,0,w,h);const u=Math.max(2,Math.round(Math.min(w,h)/48)),T=t%8,k=T/8,sz=u*(1+Math.floor(k*6));c.fillStyle='rgba(244,239,233,.08)';for(let i=0;i<w;i+=u*8)c.fillRect(i,0,1,h);for(let j=0;j<h;j+=u*8)c.fillRect(0,j,w,1);
+  const steps=28,n=Math.floor(T*6);for(let i=Math.max(0,n-steps);i<=n;i++){const a=i*.7+Math.floor(t/8)*2.1,x=Math.round((w/2+Math.cos(a)*w*.28*Math.sin(i*.13))/u)*u,y=Math.round((h/2+Math.sin(a*1.3)*h*.24)/u)*u,f=(i-(n-steps))/steps;c.fillStyle=`rgba(244,239,233,${(f*.5).toFixed(3)})`;c.fillRect(x,y,u,u);if(i===n){c.fillStyle='#FFFFFF';c.fillRect(x-sz/2+u/2,y-sz/2+u/2,sz,sz);}}
+  grain(c,w,h,.1);}});
 A.push({name:'Armar y desarmar',sen:'Unmake literal: primero está la persona, después se construye alrededor, y se puede desarmar para volver a empezar.',uso:'Intro de videos y presentaciones, carga de la web.',tag:'Logo',desc:'La «a» aparece primero; las letras se dibujan trazo por trazo a su alrededor y luego se borran.',
  frame(c,w,h,t){const T=t%5.2,cyc=Math.floor(t/5.2);glow(c,w,h,pal(cyc),t,.4+.6*ease(Math.min(T,1.5)/1.5));
   drawLogo(c,w/2,h/2,w*.5,BASE,PAPER,{draw:(i)=>T<2.6?ease((T-.3-i*.16)/.7):1+easeIn((T-3.6-i*.1)/.7)});grain(c,w,h);}});
@@ -359,9 +440,19 @@ const DPR=Math.min(2,devicePixelRatio||1);
 // nav logo
 {const s=$('#navLogo');s.setAttribute('viewBox',`0 0 ${LOGO.W} ${LOGO.H}`);s.innerHTML=`<g fill="none" stroke="#F4EFE9" stroke-width="${LOGO.T}" stroke-linecap="square" stroke-miterlimit="4">`+logoLines(BASE).map((l)=>`<polyline points="${l.pl.map((p)=>p.join(',')).join(' ')}"/>`).join('')+`</g><path d="${LOGO.a}" fill="#F4EFE9"/><rect x="${LOGO.dot[0]}" y="${LOGO.dot[1]}" width="${LOGO.T}" height="${LOGO.T}" fill="#F4EFE9"/>`;}
 $('#grain').style.backgroundImage=`url(${GRAIN.toDataURL()})`;
-// loader
+// loader (web/177): unmake desarmado que se arma hasta el 100 %. Las etiquetas sueltas son lo que se junta.
 const load=$('#load');let ready=RM;
-if(!RM){const t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/1400);$('#ln').textContent=String(Math.round(k*100)).padStart(3,'0');if(k<1)requestAnimationFrame(step);else{load.classList.add('out');ready=true;setTimeout(()=>load.remove(),1000);}};step();}
+const loadC=$('#loadC'),lc=loadC.getContext('2d'),chipsEl=$('#chips');
+const CH=[['desarmar','#F0602A'],['marca','#FFB21A'],['web','#3D5BFF'],['contenido','#FF3D8B'],['tipografía propia','#1FCF8F'],['la «a»','#F4EFE9'],['fotografía','#C8F25A'],['cuenca','#FF7A45'],['2026','#C9C2FF'],['diseño','#FF3D8B'],['tecnología','#3D5BFF'],['comunicación','#FFB21A']];
+const lr=rng(Date.now()%9973),chips=CH.map(([t,c],i)=>{const el=document.createElement('span');el.textContent=t;el.style.background=c;el.style.color=['#3D5BFF'].includes(c)?'#F4EFE9':'#0E0C0C';
+ let x,y;const ax=innerWidth<700?.58:.8;do{x=.05+lr()*ax;y=.08+lr()*.76;}while(Math.abs(x-.5)<.2&&Math.abs(y-.5)<.16);el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';el.style.opacity=0;chipsEl.appendChild(el);return{el,x,y,d:.04+i*.055};});
+let cargado=false;addEventListener('load',()=>{cargado=true;});(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{if(document.readyState==='complete')cargado=true;});
+function drawLoad(k){if(!fit(loadC))return;const w=loadC.width,h=loadC.height,e=k*k*(3-2*k);lc.clearRect(0,0,w,h);
+ drawLogoX(lc,w/2,h/2,Math.min(w*(innerWidth<700?.7:.36),560*DPR),BASE,1-e,{color:INK,la:.35+.65*e});
+ chips.forEach((c)=>{const a=clamp((k-c.d)/.12,0,1),g=clamp((k-.78)/.2,0,1),gg=g*g;c.el.style.opacity=(a*(1-gg)).toFixed(3);c.el.style.transform=`translate(${(.5-c.x)*innerWidth*gg*.8}px,${(.5-c.y)*innerHeight*gg*.8}px) scale(${1-gg*.5}) rotate(${(c.x-.5)*20*(1-a)}deg)`;});}
+if(!RM){const t0=performance.now();let k=0;const step=(now)=>{const dt=now-t0,obj=cargado||dt>4200?1:.9;k=Math.min(obj,Math.max(k,Math.min(1,dt/2300)*obj));$('#ln').textContent=Math.round(k*100)+'%';drawLoad(k);
+  if(k<1)requestAnimationFrame(step);else setTimeout(()=>{load.classList.add('out');ready=true;document.body.classList.add('listo');setTimeout(()=>load.remove(),1000);},320);};requestAnimationFrame(step);}
+else document.body.classList.add('listo');
 // state
 const mouse={x:.5,y:.48,px:-99,py:-99,on:false};let cx=-99,cy=-99;
 addEventListener('pointermove',(e)=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight;mouse.px=e.clientX;mouse.py=e.clientY;if(e.pointerType==='mouse')mouse.on=true;});
@@ -376,7 +467,7 @@ function drawBg(t){fit(bg,.25);const w=bg.width,h=bg.height,mid=innerHeight/2;le
  [[lx,ly,.55,P[0],1],[.9+.04*Math.sin(t*.7),.06,.42,P[2],.8],[.06,.96+.04*Math.cos(t*.6),.42,P[1],.7]].forEach(([x,y,r,c,k])=>{const R=r*Math.max(w,h),g=bc.createRadialGradient(x*w,y*h,0,x*w,y*h,R);g.addColorStop(0,hexA(c,k*amt));g.addColorStop(.45,hexA(c,k*amt*.42));g.addColorStop(1,hexA(c,0));bc.fillStyle=g;bc.fillRect(0,0,w,h);});}
 // scattered logo
 const sr=rng(11),SC=Array.from({length:24},()=>({dx:(sr()-.5)*1.5,dy:(sr()-.5)*1.7,rot:(sr()-.5)*4}));
-function drawLogoX(c,cx,cy,width,st,p,o={}){const s=width/LOGO.W,ox=cx-width/2,oy=cy-LOGO.H*s/2;c.save();c.translate(ox,oy);c.scale(s,s);c.strokeStyle=c.fillStyle=PAPER;c.lineWidth=LOGO.T;c.lineJoin='miter';c.miterLimit=4;c.lineCap='square';
+function drawLogoX(c,cx,cy,width,st,p,o={}){const s=width/LOGO.W,ox=cx-width/2,oy=cy-LOGO.H*s/2;c.save();c.translate(ox,oy);c.scale(s,s);c.strokeStyle=c.fillStyle=o.color||PAPER;c.lineWidth=LOGO.T;c.lineJoin='miter';c.miterLimit=4;c.lineCap='square';
  const mg=o.mg,lx=mg?(mg[0]-ox)/s:0,ly=mg?(mg[1]-oy)/s:0,R=240;
  logoLines(st).forEach((ln,i)=>{const r=SC[i%24],pl=ln.pl;let mx=0,my=0;pl.forEach((q)=>{mx+=q[0];my+=q[1];});mx/=pl.length;my/=pl.length;let dx=r.dx*p*LOGO.W,dy=r.dy*p*LOGO.W,rot=r.rot*p;
   if(mg){const d=Math.hypot(mx-lx,my-ly)||1,f=Math.max(0,1-d/R);dx+=(mx-lx)/d*f*R*.6;dy+=(my-ly)/d*f*R*.6;rot+=f*r.rot;}
@@ -384,7 +475,9 @@ function drawLogoX(c,cx,cy,width,st,p,o={}){const s=width/LOGO.W,ox=cx-width/2,o
  c.globalAlpha=o.aa==null?1:o.aa;c.fill(APATH);c.globalAlpha=o.da==null?1:o.da;c.fillRect(LOGO.dot[0],LOGO.dot[1],LOGO.T,LOGO.T);c.restore();}
 const heroC=$('#heroC'),hc=heroC.getContext('2d'),hero=$('#hero'),hg=new Glitcher();
 function drawHero(t){const r=hero.getBoundingClientRect();if(r.bottom<0||!fit(heroC))return;const w=heroC.width,h=heroC.height,p=clamp(-r.top/(innerHeight*1.05),0,1),e=p*p*(3-2*p);
- if(ready&&p<.01&&!RM)hg.tick(t);hc.clearRect(0,0,w,h);hc.globalAlpha=1-clamp((p-.8)/.2,0,1);drawLogoX(hc,w/2,h*.46,Math.min(w*(innerWidth<700?.62:.34),620*DPR),hg.st,e,{mg:mouse.on&&!RM?[mouse.px*DPR,mouse.py*DPR]:null});hc.globalAlpha=1;}
+ // web/177: el logo vive abajo a la izquierda, al lado del recuadro, como en una portada de estudio.
+ const sl=$('#hslot').getBoundingClientRect(),cr=heroC.getBoundingClientRect(),lw=Math.min(sl.width,sl.height*LOGO.W/LOGO.H)*DPR,cxh=(sl.left-cr.left)*DPR+lw/2,cyh=(sl.top-cr.top+sl.height/2)*DPR;
+ if(ready&&p<.01&&!RM)hg.tick(t);hc.clearRect(0,0,w,h);hc.globalAlpha=1-clamp((p-.8)/.2,0,1);drawLogoX(hc,cxh,cyh,lw,hg.st,e,{mg:mouse.on&&!RM?[mouse.px*DPR,mouse.py*DPR]:null});hc.globalAlpha=1;}
 const endC=$('#endC'),ec=endC.getContext('2d');
 function drawEnd(){const r=endC.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0||!fit(endC))return;const w=endC.width,h=endC.height,k=clamp((innerHeight-r.top)/(innerHeight*.75),0,1),p=1-(RM?1:k*k*(3-2*k));ec.clearRect(0,0,w,h);drawLogoX(ec,w/2,h/2,Math.min(w*(innerWidth<700?.7:.42),700*DPR),BASE,p);}
 // labs
@@ -400,7 +493,7 @@ function drawPrev(t){if(hov<0)return;const w=70,h=88,Pp=PALS[hov];glow(pc,w,h,Pp
  prev.style.transform=`translate(${Math.round(innerWidth*.6)}px,${clamp(cy-175,10,innerHeight-360)}px)`;}
 // words, cursor, progress, clock
 const words=$$('.w'),idea=$('#idea p'),cur=$('#cur'),pct=$('#pct');
-document.addEventListener('pointerover',(e)=>{cur.style.scale=e.target.closest('a,button,.lab')?(e.target.closest('.row')?0:3.4):1;});
+document.addEventListener('pointerover',(e)=>{cur.style.scale=e.target.closest('a,button,.lab')?(e.target.closest('.row,.obra')?0:3.4):1;});
 function ui(){const r=idea.getBoundingClientRect(),k=clamp((innerHeight*.8-r.top)/(r.height+innerHeight*.35),0,1),n=Math.round(k*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<n));
  cx+=(mouse.px-cx)*.22;cy+=(mouse.py-cy)*.22;cur.style.transform=`translate(${cx}px,${cy}px)`;
  pct.textContent=String(Math.round(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)).padStart(3,'0');}
@@ -416,21 +509,33 @@ $$('.ln').forEach((el)=>{lineSVG(el);lio.observe(el);});
 $$('[data-dis]').forEach((el)=>{const on=()=>{if(RM)return;el.querySelectorAll('polyline').forEach((p)=>{p.style.transform=`translate(${(Math.random()-.5)*380}px,${(Math.random()-.5)*380}px) rotate(${(Math.random()-.5)*150}deg)`;});},off=()=>el.querySelectorAll('polyline').forEach((p)=>p.style.transform='');el.addEventListener('pointerenter',on);el.addEventListener('pointerleave',off);});
 // entradas con ritmo
 const rio=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){const el=e.target;el.classList.add('in');rio.unobserve(el);setTimeout(()=>{el.classList.remove('rv','in');el.style.transitionDelay='';},1500);}}),{threshold:.12});
-if(!RM)$$('.hd,.row,.two,.part,.strip figure,.info>div,#anaC').forEach((el)=>{const i=[...el.parentNode.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%6)*80+'ms';rio.observe(el);});
+if(!RM)$$('.hd,.obra,.two,.part,.strip figure,.info>div,#anaC').forEach((el)=>{const i=[...el.parentNode.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%6)*80+'ms';rio.observe(el);});
 // anatomía
 let sel=-1;const an={la:1,aa:1,da:1,sc:0},anaC=$('#anaC'),ac=anaC.getContext('2d'),partsEl=$('#parts');
 const pick=(i)=>{sel=i;partsEl.classList.toggle('has',i>=0);$$('.part').forEach((p)=>p.classList.toggle('sel',+p.dataset.part===i));};
 $$('.part').forEach((p)=>{const i=+p.dataset.part;p.addEventListener('pointerenter',(e)=>{if(e.pointerType==='mouse')pick(i);});p.addEventListener('pointerleave',(e)=>{if(e.pointerType==='mouse')pick(-1);});p.addEventListener('focus',()=>pick(i));p.addEventListener('blur',()=>pick(-1));p.addEventListener('click',(e)=>{if(e.pointerType!=='mouse')pick(sel===i?-1:i);});});
 function drawAna(){const r=anaC.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0||!fit(anaC))return;const T={la:sel<=0?1:.14,aa:sel<0||sel===1?1:.14,da:sel<0||sel===2?1:.14,sc:sel>0?.16:0};for(const k in T)an[k]+=(T[k]-an[k])*.1;const w=anaC.width,h=anaC.height;ac.clearRect(0,0,w,h);drawLogoX(ac,w/2,h/2,w*.62,BASE,an.sc,an);}
 // caso con transición por el píxel
-const WORKP=[0,1,2,3],CASES=[{n:'unmake.',cli:'Unmake (proyecto propio)',yr:'2026',what:'Identidad, tipografía propia, movimiento y web',t:'Nuestra propia marca fue el primer encargo. Dibujamos una tipografía de línea, Unmake Line, sobre una sola cuadrícula. Dejamos una «a» cursiva como la parte humana y un sistema de luz en cinco colores en lugar de un color fijo.'},
- {n:'[proyecto 02]',cli:'[cliente]',yr:'2026',what:'Marca y web',t:'[Qué problema tenía el cliente, qué desarmamos y qué construimos.]'},{n:'[proyecto 03]',cli:'[cliente]',yr:'2026',what:'Fotografía y campaña',t:'[Qué problema tenía el cliente, qué desarmamos y qué construimos.]'},{n:'[proyecto 04]',cli:'[cliente]',yr:'2026',what:'Web y herramienta a medida',t:'[Qué problema tenía el cliente, qué desarmamos y qué construimos.]'}];
+const WORKP=[0,4,1,3],CASES=[
+ {a:'Un',b:'make',yr:'2026',serv:['Identidad','Tipografía propia','Movimiento','Web'],sec:'Estudio creativo<br>Cuenca, Ecuador',hero:'<canvas class="lab" data-piece="Glitch"></canvas>',t:'Nuestra propia marca fue el primer encargo. Dibujamos una tipografía de línea, Unmake Line, sobre una sola cuadrícula. Dejamos una «a» cursiva como la parte humana y un sistema de luz en cinco colores en lugar de un color fijo.',imgs:[],figs:true},
+ {a:'Jay',b:'wrkr',yr:'2026',serv:['Marca personal','Web','Contenido','Apps'],sec:'Creador<br>Cuenca, Ecuador',hero:'<img src="/trabajo/jay.webp" alt="La web de Jaywrkr">',t:'La marca personal de Jay: una web que se escribe sola, un sistema de contenido para redes y pequeñas apps con la misma voz. Mínima, con mucho aire y una sola tipografía.',imgs:['/jay/web-jay.webp','/jay/instagram.webp']},
+ {a:'Core',b:'solutions',yr:'2026',serv:['Web','Herramientas internas','Contenido'],sec:'Tecnología e infraestructura<br>Cuenca, Ecuador',hero:'<img src="/trabajo/coresolutions.webp" alt="La web de Coresolutions">',t:'Una empresa de infraestructura y ciberseguridad que necesitaba explicar algo complejo en una pantalla. Hicimos su web y las herramientas con las que el equipo trabaja cada día.',imgs:['/jay/web-coresolutions.webp']},
+ {a:'White',b:'dot',yr:'2026',serv:['Videojuego','Identidad','Mundo'],sec:'Juego propio<br>En desarrollo',hero:'<canvas class="lab" data-piece="Punto blanco"></canvas>',t:'Un píxel blanco en un mundo negro que va creciendo. Un juego sobre empezar de cero, con reglas simples y un solo color. Está en desarrollo.',imgs:[]}];
 let caseI=-1,busy=false;const cover=$('#cover'),caseEl=$('#case'),px=(x,y)=>`inset(${y-6}px ${innerWidth-x-6}px ${innerHeight-y-6}px ${x-6}px)`;
-function fill(i){const c=CASES[i],cp=PALS[WORKP[i]];caseEl.style.background=`radial-gradient(60% 50% at 85% 0%, ${cp[1]}55, transparent 70%), radial-gradient(50% 40% at 0% 100%, ${cp[2]}66, transparent 70%), #0E0C0C`;$('#cnum').textContent='caso '+String(i+1).padStart(2,'0');$('#ccli').textContent=c.cli;$('#cyr').textContent=c.yr;$('#cwhat').textContent=c.what;$('#ctext').textContent=c.t;$('#cfigs').style.display=i?'none':'';$('#cempty').style.display=i?'':'none';const h=$('#ctitle');h.dataset.text=c.n;lineSVG(h);caseEl.scrollTop=0;setTimeout(()=>h.classList.add('in'),RM?0:350);}
+function fill(i){const c=CASES[i],cp=PALS[WORKP[i]];caseEl.style.background=`radial-gradient(55% 45% at 100% 0%, ${cp[0]}38, transparent 70%), radial-gradient(50% 45% at 0% 100%, ${cp[2]}30, transparent 70%), #F4EFE9`;
+ $('#cnum').textContent='caso '+String(i+1).padStart(2,'0');$('#cyr').textContent=c.yr;$('#cserv').innerHTML=c.serv.map((x)=>`<li>${x}</li>`).join('');$('#csec').innerHTML=c.sec;$('#ctext').textContent=c.t;
+ $('#ctitle').innerHTML=`${c.a}<i>${c.b}</i>`;$('#ctitle').setAttribute('aria-label',c.a+c.b);$('#cfigs').style.display=c.figs?'':'none';
+ const hi=$('#cimg');hi.innerHTML=c.hero;hi.querySelectorAll('canvas.lab').forEach((cv)=>{const s={cv,a:A.find((x)=>x.name===cv.dataset.piece),vis:true,m:{x:0,y:0,in:false}};s.a.init&&s.a.init();labs.push(s);});
+ $('#cimgs').innerHTML=c.imgs.map((u)=>`<img src="${u}" alt="" loading="lazy">`).join('');caseEl.scrollTop=0;}
 function wipe(x,y,mid,x2,y2){if(RM){mid();return;}busy=true;cover.style.transition='none';cover.style.clipPath=px(x,y);cover.getBoundingClientRect();cover.style.transition='';cover.style.clipPath='inset(0px)';setTimeout(()=>{mid();cover.style.clipPath=px(x2,y2);setTimeout(()=>{busy=false;cover.style.transition='none';cover.style.clipPath='inset(50%)';},700);},720);}
 function openCase(i,x,y){if(busy)return;wheeling=false;wipe(x,y,()=>{caseI=i;fill(i);caseEl.classList.add('open');document.documentElement.style.overflow='hidden';$('#cx').focus();},innerWidth-60,50);}
 function closeCase(){if(busy||caseI<0)return;const i=caseI;wipe(innerWidth-60,50,()=>{caseEl.classList.remove('open');document.documentElement.style.overflow='';caseI=-1;},innerWidth/2,innerHeight/2);}
-$$('.row').forEach((r,i)=>r.addEventListener('click',(e)=>{e.preventDefault();const b=r.getBoundingClientRect();openCase(i,e.clientX||b.left+60,e.clientY||b.top+b.height/2);}));
+$$('.obra').forEach((r,i)=>r.addEventListener('click',(e)=>{e.preventDefault();const b=r.getBoundingClientRect();openCase(i,e.clientX||b.left+60,e.clientY||b.top+b.height/2);}));
+// al pasar, las letras se desordenan como código un instante y vuelven a su sitio (web/177)
+const GLS='01<>/{}[]=+*#_;:';
+$$('.obra').forEach((r)=>{const parts=[...r.querySelectorAll('.gl')];parts.forEach((g)=>g.dataset.t=g.textContent);let run=0;
+ r.addEventListener('pointerenter',()=>{if(RM)return;const id=++run,t0=performance.now();const f=(now)=>{if(id!==run)return;const k=(now-t0)/360;parts.forEach((g)=>{const t=g.dataset.t;g.textContent=[...t].map((ch,i)=>k>i/t.length+.2?ch:(Math.random()<.7?ch:GLS[Math.floor(Math.random()*GLS.length)])).join('');});if(k<1.3)requestAnimationFrame(f);else parts.forEach((g)=>g.textContent=g.dataset.t);};requestAnimationFrame(f);});
+ r.addEventListener('pointerleave',()=>{run++;parts.forEach((g)=>g.textContent=g.dataset.t);});});
 $('#cx').onclick=closeCase;addEventListener('keydown',(e)=>{if(e.key==='Escape')closeCase();});
 $('#cnext').onclick=(e)=>{if(busy)return;const n=(caseI+1)%CASES.length;wipe(e.clientX||innerWidth/2,e.clientY||innerHeight/2,()=>{caseI=n;fill(n);},innerWidth-60,50);};
 // desplazamiento suave con la rueda
@@ -439,15 +544,10 @@ addEventListener('wheel',(e)=>{if(RM||e.ctrlKey||caseI>=0||Math.abs(e.deltaX)>Ma
 document.addEventListener('click',(e)=>{if(e.target.closest('a[href^="#"]'))wheeling=false;});
 function smooth(){if(!wheeling)return;sC+=(sT-sC)*.1;scrollTo({top:sC,behavior:'instant'});if(Math.abs(sT-sC)<.6)wheeling=false;}
 // ---------- web/105 ----------
-// creemos: el scroll vertical mueve la pista horizontal
-const crS=$('#creemos'),track=$('#track'),progI=$('#progI'),progN=$('#progN');
-function drawCreemos(){if(RM)return;const r=crS.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const p=clamp(-r.top/(r.height-innerHeight),0,1),u=p*3,k=Math.min(2,Math.floor(u)),f=clamp((u-k-.3)/.4,0,1),e=(k+f*f*(3-2*f))/3;
- track.style.transform=`translate3d(${-e*(track.scrollWidth-innerWidth)}px,0,0)`;progI.style.transform=`scaleX(${e})`;progN.textContent='0'+(1+Math.round(e*3));}
-// método: el paso activo cambia la animación de la izquierda
-const msts=$$('.mst'),mnum=$('#mnum');let mAct=0;
-labs.forEach((s)=>{const box=s.cv.parentNode;if(box.classList.contains('mst'))s.hold=()=>!box.classList.contains('on');});
-const mio=new IntersectionObserver((es)=>es.forEach((e)=>{if(!e.isIntersecting)return;const i=+e.target.dataset.i;if(i===mAct)return;mAct=i;msts.forEach((m,k)=>m.classList.toggle('on',k===i));mnum.textContent='0'+(i+1);}),{rootMargin:'-45% 0px -45% 0px'});
-$$('.step').forEach((s)=>mio.observe(s));
+// cómo trabajamos (web/177): el logo pasa de suelto a armado en cuatro pasos; la línea se llena al bajar.
+const flujo=$('#flujo'),flcs=$$('.flc'),flis=$$('#flujo li');
+function drawFlujo(){const r=flujo.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;const k=RM?1:clamp((innerHeight*.85-r.top)/(innerHeight*.55),0,1);flujo.style.setProperty('--k',k.toFixed(3));
+ flis.forEach((li,i)=>li.classList.toggle('on',k>=i/4+.05||RM));flcs.forEach((cv)=>{if(!fit(cv))return;const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);drawLogoX(c,w/2,h/2,w*.62,BASE,+cv.dataset.p*.42,{la:.95});});}
 // pruébala: lo que escribes se dibuja con Unmake Line; la letra nueva entra desarmada
 const tIn=$('#tIn'),tC=$('#tC'),tc=tC.getContext('2d');let tStr=tIn.value,tAt=-9,tGl=new Set();
 const limpiar=(v)=>[...v.toLowerCase()].map((c)=>FONT.G[c]||c===' '?c:'').join('');
@@ -461,9 +561,9 @@ function drawTester(t){const r=tC.getBoundingClientRect();if(r.top>innerHeight||
 const nio=new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting)e.target.classList.add('x');}),{rootMargin:'0px 0px -42% 0px'});$$('#no li').forEach((l)=>nio.observe(l));
 // contacto: lo que eliges llega ya marcado al formulario
 {const b=$('#cBtn'),cs=$$('.chips button');cs.forEach((c)=>c.onclick=()=>{const on=c.getAttribute('aria-pressed')!=='true';cs.forEach((x)=>x.setAttribute('aria-pressed',x===c&&on));b.href='/contacto'+(on?'?tipo='+c.dataset.tipo:'');});}
-if(!RM)$$('.step>*,.cap,.nums>div,.glyphs,.water>div,.faq details,.chips,footer.big>div').forEach((el)=>{const i=[...el.parentNode.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%6)*70+'ms';rio.observe(el);});
+if(!RM)$$('.glyphs,.water>div,.faq details,.chips,footer.big>div').forEach((el)=>{const i=[...el.parentNode.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%6)*70+'ms';rio.observe(el);});
 const t0=performance.now();
-function loop(now){const t=RM?1.2:Math.max(0,(now-t0)/1000);try{smooth();drawBg(t);drawHero(t);drawEnd();drawAna();drawPrev(t);ui();drawCreemos();drawTester(t);labs.forEach((s)=>{if(!s.vis&&s.done)return;if(s.hold&&s.hold())return;if(!fit(s.cv))return;s.a.frame(s.cv.getContext('2d'),s.cv.width,s.cv.height,t,s.m);s.done=true;});}catch(e){console.error(e);}requestAnimationFrame(loop);}
+function loop(now){const t=RM?1.2:Math.max(0,(now-t0)/1000);try{smooth();drawBg(t);drawHero(t);drawEnd();drawAna();drawPrev(t);ui();drawFlujo();drawTester(t);labs.forEach((s)=>{if(!s.vis&&s.done)return;if(s.hold&&s.hold())return;if(!fit(s.cv))return;s.a.frame(s.cv.getContext('2d'),s.cv.width,s.cv.height,t,s.m);s.done=true;});}catch(e){console.error(e);}requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 }
 </script></body></html>
