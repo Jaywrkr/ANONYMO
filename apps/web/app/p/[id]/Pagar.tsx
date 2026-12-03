@@ -4,9 +4,10 @@
 // Al subirlo suena el celular de Jay y Luna, llega un correo a hola@unmake.studio y lo aprueban en el estudio.
 import { useRef, useState } from "react";
 
-export function Pagar({ id, anticipo, conIva, datos, enviado, pagado }: { id: string; anticipo: number; conIva: number; datos?: string; enviado?: string; pagado: boolean }) {
+export function Pagar({ id, anticipo, conIva, datos, enviado, pagado, solo = false }: { id: string; anticipo: number; conIva: number; datos?: string; enviado?: string; pagado: boolean; solo?: boolean }) {
   const [estado, setEstado] = useState<"" | "subiendo" | "listo">(enviado ? "listo" : "");
   const [error, setError] = useState("");
+  const [copiado, setCopiado] = useState(false);
   const archivo = useRef<HTMLInputElement>(null);
   const mono = "font-mono text-[12px] tracking-[.02em] text-[#A39A92]";
 
@@ -22,17 +23,20 @@ export function Pagar({ id, anticipo, conIva, datos, enviado, pagado }: { id: st
   }
 
   return (
-    <section id="pagar" aria-labelledby="pagar-t" data-pagar className="mt-24 scroll-mt-10 border-t border-[#F4EFE9]/15 pt-8">
-      <h2 id="pagar-t" className={mono}>Primer pago, por transferencia</h2>
+    <section id="pagar" aria-labelledby="pagar-t" data-pagar className={solo ? "" : "mt-24 scroll-mt-10 border-t border-[#F4EFE9]/15 pt-8"}>
+      {!solo && <h2 id="pagar-t" className={mono}>Primer pago, por transferencia</h2>}
       {pagado ? (
         <p role="status" className="mt-5 text-[24px] font-medium leading-snug">Pago recibido. Ya estamos con tu web.</p>
       ) : (
         <div className="mt-5 grid gap-10 md:grid-cols-2">
           <div>
             <p className="text-[40px] font-medium leading-none tabular-nums">USD {conIva.toFixed(2).replace(".", ",")}</p>
-            <p className="mt-3 text-[15px] text-[#F4EFE9]/70">El 50 % para empezar (USD {anticipo} + IVA). El otro 50 %, al publicar tu web.</p>
+            <p className="mt-3 text-[15px] text-[#F4EFE9]/70">El 50 % para empezar (USD {anticipo} + IVA). El otro 50 %, al publicar tu web.</p>
             {datos ? (
-              <pre data-datos-cuenta className="mt-6 whitespace-pre-wrap bg-[#F4EFE9]/[.06] p-4 font-mono text-[14px] leading-relaxed text-[#F4EFE9]">{datos}</pre>
+              <>
+                <pre data-datos-cuenta className="mt-6 whitespace-pre-wrap bg-[#F4EFE9]/[.06] p-4 font-mono text-[14px] leading-relaxed text-[#F4EFE9]">{datos}</pre>
+                <button type="button" data-copiar-cuenta onClick={() => void navigator.clipboard.writeText(datos).then(() => setCopiado(true), () => {})} className="mt-2 inline-flex min-h-11 items-center px-1 text-[14px] text-[#F4EFE9]/80 underline underline-offset-4">{copiado ? "Copiado" : "Copiar los datos"}</button>
+              </>
             ) : (
               <p className="mt-6 text-[15px] text-[#F4EFE9]/70">Te mandamos los datos de la cuenta por WhatsApp.</p>
             )}

@@ -37,7 +37,7 @@ Pago anual: 10 mensualidades pagan 12 meses.`,
     id: "transferencia", titulo: "Cobrar por transferencia y aprobar el pago", palabras: ["transferencia", "comprobante", "aprobar", "aprobar pago", "confirmar pago", "llego", "no llego", "abono", "anticipo", "saldo", "cuenta", "deposito", "pagar", "pago"],
     enlace: { texto: "Ir a Cobrar", href: "/estudio/clientes/hoy?paso=cobrar" },
     texto: `Todo se cobra por transferencia, a la cuenta que está en Vercel (PAGO_TRANSFERENCIA); el cliente la ve en su propuesta y en su panel.
-El cliente puede subir la foto o el PDF del comprobante: suena el celular y llega un correo a hola@unmake.studio con el comprobante.
+El mensaje de cobro lleva el enlace a su página de pago (/pagar/…), con el monto, la cuenta y el botón para subir la foto o el PDF del comprobante: suena el celular y llega un correo a hola@unmake.studio con el comprobante.
 En Hoy → Cobrar sale «Subió su comprobante · Verlo». Antes de aprobar, revisa en el banco que el dinero llegó.
 «Aprobar pago» pide el monto que llegó (ya escrito con lo esperado), el día y una referencia. Si llegó menos, se anota como abono y sigue en Cobrar hasta completar el anticipo; recién ahí se crea la web.
 «No llegó» quita el comprobante y el negocio sigue esperando el pago.

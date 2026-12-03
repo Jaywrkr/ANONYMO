@@ -101,8 +101,8 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     whatsappCobro: p.propuesta?.acepto ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firma, precioDe(p, OFERTA.web.precio), OFERTA.iva)) : undefined,
     /** Cobro directo (sistema/144): el WhatsApp para pedir la transferencia, firmado por quien cobra; si le escribió y si pagó. */
     whatsappPago: p.propuesta?.acepto
-      ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, { datos: datosTransferencia(), subir: `${propuesta}#pagar` }))
-      : enlaceWhatsapp(p.telefono, mensajePago(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, `${propuesta}#pagar`, datosTransferencia())),
+      ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, { datos: datosTransferencia(), subir: `${base}/pagar/${idMuestra(p)}` }))
+      : enlaceWhatsapp(p.telefono, mensajePago(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, propuesta, datosTransferencia(), `${base}/pagar/${idMuestra(p)}`)),
     /** El chat con el negocio, sin mensaje armado (para mandarle su web y su panel). */
     chat: enlaceWhatsapp(p.telefono, "")?.replace(/\?text=$/, ""),
     cobro: p.cobro?.cuando,

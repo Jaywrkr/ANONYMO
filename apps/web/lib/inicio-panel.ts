@@ -1,6 +1,6 @@
 // Los datos del Inicio del panel del cliente (sistema/158): sus meses, qué tan completa está su web, cómo lo ve Google,
 // lo que se hizo en su web y lo que se viene. Todo sale de lo que ya guardamos; nada inventado.
-import { cobroDe, diaBonito, dolaresMes, avisoDeTemporada, consejoDelMes, fechaBonita, leerVisitas, mesAnterior, nombreDelMes, proximaFecha, resumenVisitas, type EstadoMiWeb, type MesVisitas, type PLANES, type ResumenVisitas, type WebPlantilla } from "@anonymo/pipeline";
+import { leerProspectos, numeroInternacional, cobroDe, diaBonito, dolaresMes, avisoDeTemporada, consejoDelMes, fechaBonita, leerVisitas, mesAnterior, nombreDelMes, proximaFecha, resumenVisitas, type EstadoMiWeb, type MesVisitas, type PLANES, type ResumenVisitas, type WebPlantilla } from "@anonymo/pipeline";
 import type { MesCorto, PasoHecho, PuntoSalud } from "@/components/portal/InicioPanel";
 
 const CORTO = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -18,6 +18,8 @@ export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinR
   sinRespuesta: number; turnos: number; direccion: string; ir: { editar: string; asistente?: string; resenas?: string };
 }) {
   const c = w.contenido;
+  // El WhatsApp de Unmake (sistema/167), para que pida su dominio con un toque.
+  const numeroUnmake = await leerProspectos().then((l) => numeroInternacional(l.numero), () => undefined);
   // Los últimos 6 meses (desde que existe su web), para ver la tendencia.
   const lista: string[] = [mes];
   while (lista.length < 6) lista.unshift(mesAnterior(lista[0]!));
@@ -33,7 +35,7 @@ export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinR
   const salud: PuntoSalud[] = [
     { id: "linea", ok: !!e.activa, titulo: "En línea, las 24 horas", detalle: "Con candado de seguridad (https), rápida en el celular y con copia de respaldo." },
     // En Google (sistema/161): registrada en Search Console y puesta en su perfil de Google Maps.
-    ...(e.activa ? [{ id: "en-google", ok: !!(e.cuidado?.["google:consola"] && e.cuidado?.["google:perfil"]), titulo: e.cuidado?.["google:consola"] && e.cuidado?.["google:perfil"] ? "Registrada en Google y en tu perfil de Maps" : "Tu web en tu perfil de Google", detalle: e.cuidado?.["google:perfil"] ? (e.cuidado?.["google:consola"] ? "Google ya conoce tu web y la muestra en tu perfil: así te encuentran en «… cerca de mí»." : "Ya está en tu perfil. Nosotros la estamos registrando en Google.") : `Abre Google Maps, busca tu negocio, toca «Editar perfil» → «Sitio web» y pega tu dirección. Es lo que más ayuda a que te encuentren.` }] : []),
+    ...(e.activa ? [{ id: "en-google", ok: !!(e.cuidado?.["google:consola"] && e.cuidado?.["google:perfil"]), titulo: e.cuidado?.["google:consola"] && e.cuidado?.["google:perfil"] ? "Registrada en Google y en tu perfil de Maps" : "Tu web en tu perfil de Google", detalle: e.cuidado?.["google:perfil"] ? (e.cuidado?.["google:consola"] ? "Google ya conoce tu web y la muestra en tu perfil: así te encuentran en «… cerca de mí»." : "Ya está en tu perfil. Nosotros la estamos registrando en Google.") : `Abre tu perfil en Google Maps, toca «Editar perfil» → «Sitio web» y pega: ${direccion.replace(/^https?:\/\//, "")}. Es lo que más ayuda a que te encuentren.`, ...(e.cuidado?.["google:perfil"] ? {} : { accion: { texto: "Abrir mi perfil en Google Maps", href: c.mapa || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.nombre} ${c.ciudad}`)}`, externo: true } }) }] : []),
     { id: "google", ok: true, titulo: "Lista para Google y la IA", detalle: "Tu nombre, rubro, horario, dirección y preguntas, escritos como los leen Google y ChatGPT." },
     { id: "fotos", ok: fotosPropias, titulo: fotosPropias ? "Con fotos de tu negocio" : "Fotos de tu negocio", detalle: fotosPropias ? "Las fotos propias generan más confianza que las de ejemplo." : "Ahora tiene fotos de ejemplo. Las webs con fotos propias reciben más mensajes.", accion: { texto: "Subir mis fotos", href: ir.editar } },
     { id: "horario", ok: !!c.horarioReal, titulo: c.horarioReal ? "Tu horario, confirmado" : "Tu horario", detalle: c.horarioReal ? "Tu web dice si estás abierto en este momento." : "Confírmalo para que tu web diga si estás abierto ahora.", accion: { texto: "Revisar mi horario", href: ir.editar } },
@@ -47,7 +49,7 @@ export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinR
       const debe = vencido && vencido.atraso > 0;
       return [{ id: "plan", ok: !debe, titulo: debe ? `Tu plan ${plan.nombre}, pendiente` : `Tu plan ${plan.nombre}, al día`, detalle: !c40 ? "Todo pagado." : debe ? `Pendiente desde el ${diaBonito(vencido.vence)}: USD ${dolaresMes(vencido.total)} con IVA. Arriba tienes los datos para transferir y subir tu comprobante.` : `Próximo pago: ${c40.atraso === 0 ? "hoy" : `el ${diaBonito(c40.vence)}`}, USD ${dolaresMes(c40.mensual)} con IVA.` }];
     })() : []),
-    { id: "dominio", ok: !!e.dominio, titulo: e.dominio ? `Con tu dominio: ${e.dominio}` : "Tu propio dominio", detalle: e.dominio ? "Tu dirección propia, más fácil de recordar." : "Con tunegocio.com te ves más serio y es más fácil de recordar. Pídenoslo y lo conectamos." },
+    { id: "dominio", ok: !!e.dominio, titulo: e.dominio ? `Con tu dominio: ${e.dominio}` : "Tu propio dominio", detalle: e.dominio ? "Tu dirección propia, más fácil de recordar." : "Con tunegocio.com te ves más serio y es más fácil de recordar. Pídenoslo y lo conectamos." , ...(e.dominio || !numeroUnmake ? {} : { accion: { texto: "Pedirlo por WhatsApp", href: `https://wa.me/${numeroUnmake}?text=${encodeURIComponent(`Hola, quiero un dominio propio para mi web de ${c.nombre}.`)}`, externo: true } }) },
   ];
 
   const titulo = `${c.nombre} · ${c.rubro.charAt(0).toUpperCase() + c.rubro.slice(1)} en ${c.ciudad}`;
