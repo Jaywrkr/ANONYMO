@@ -30,6 +30,8 @@ export function CopiaAhora() {
   async function copiar() {
     setTrabajando(true);
     setNota(null);
+    // La prueba anterior era de la copia vieja (sistema/174): al hacer una nueva, se borra para no confundir.
+    setPrueba(null);
     try {
       const r = await fetch("/estudio/estado/respaldar", { method: "POST" });
       const j = (await r.json().catch(() => ({}))) as { archivos?: number; faltaron?: string[]; error?: string };
