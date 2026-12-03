@@ -52,7 +52,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-300">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-5 md:h-20 md:px-8">
-          <span style={{ ...ancha(118, 900), fontStyle: "italic" }} className="flex min-w-0 items-center gap-3 text-[18px] md:text-[22px]"><span className="pu-late h-3 w-3 shrink-0 rounded-full" style={{ background: k.acento }} /><span className="truncate">{c.nombre}</span></span>
+          <span style={{ ...ancha(118, 900), fontStyle: "italic" }} className="flex min-w-0 items-center gap-3 text-[15px] md:text-[22px]"><span className="pu-late h-3 w-3 shrink-0 rounded-full" style={{ background: k.acento }} /><span className="truncate">{c.nombre}</span></span>
           <nav className="hidden items-center gap-8 text-[13px] font-bold uppercase tracking-[.08em] lg:flex" style={{ color: k.texto }}><a href="#programas">Programas</a><a href="#plan">El plan</a><a href="#visitanos">Ubicación</a></nav>
           <button type="button" data-demo className={`${boton} min-h-11 shrink-0 px-5 text-[13px]`} style={{ background: k.acento, color: k.sobreAcento }}>Clase gratis</button>
         </div>

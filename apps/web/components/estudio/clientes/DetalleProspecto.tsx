@@ -61,7 +61,7 @@ export function DetalleProspecto({ p, ocupado, nombres, cambiar, ponerFotos, cop
   // La vista previa se recarga cuando cambia algo que se ve en la muestra.
   const version = [p.plantilla, p.color, p.fotos, p.nombreMuestra, p.precio].join("|");
   const otras = Object.keys(nombres).filter((v) => !(p.opciones as string[]).includes(v));
-  const origenColor = p.colorOrigen === "cliente" ? "Lo eligió el negocio en su muestra." : p.colorOrigen === "mano" ? "Puesto a mano." : p.colorOrigen === "web" ? "Lo sacamos de su web." : "No sabemos su color. Si lo ves en su Instagram o su letrero, ponlo.";
+  const origenColor = p.colorOrigen === "cliente" ? "Lo eligió el negocio en su muestra." : p.colorOrigen === "mano" ? "Puesto a mano." : p.colorOrigen === "logo" ? "Lo sacamos de su logo." : p.colorOrigen === "web" ? "Lo sacamos de su web." : "No sabemos su color: va el típico de su oficio. Si lo ves en su Instagram o su letrero, ponlo.";
   const sabemos = [p.direccion, p.telefono, p.detalleWeb].filter(Boolean) as string[];
 
   return (

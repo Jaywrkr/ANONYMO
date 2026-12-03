@@ -56,7 +56,7 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: el bloque de color con la inicial gigante y el nombre al lado. */}
       <section id="inicio" data-toque className="mx-auto grid max-w-[1440px] gap-0 px-5 pt-4 md:grid-cols-2 md:px-8">
-        <div className="relative aspect-square overflow-hidden md:aspect-auto md:min-h-[78vh]">
+        <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[78vh]">
           <div className="sz-barre absolute inset-0" style={{ background: k.bloque, animationDelay: tras(0) }} />
           <span aria-hidden className="sz-inicial absolute -bottom-[0.18em] left-[-0.04em] select-none text-[min(78vw,62vh)] font-black leading-[.8] tracking-[-0.06em]" style={{ color: k.sobreBloque }}><span className="sz-sube" style={{ animationDelay: tras(0.5) }}>{inicial}</span></span>
           <p className="absolute right-4 top-4 text-[12px] font-semibold uppercase tracking-[.2em] [writing-mode:vertical-rl]" style={{ color: k.sobreBloque }}>{c.ciudad} — {c.rubro}</p>

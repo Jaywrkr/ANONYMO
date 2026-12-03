@@ -20,6 +20,7 @@ import { Mosaico } from "./pro/Mosaico";
 import { Revista } from "./pro/Revista";
 import { Noche } from "./pro/Noche";
 import { Saludo } from "./Saludo";
+import { Opiniones } from "./Opiniones";
 
 /** Quién hizo las fotos de ejemplo y dónde están. */
 export interface Credito { fuente: string; autores: string[]; enlace: string }
@@ -38,6 +39,8 @@ export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], 
     <div className="font-sans" data-plantilla={c.plantilla} data-muestra style={varsDe(c.paleta)}>
       <EstilosMuestra />
       {saludo && <Saludo c={c} />}
+      {/* Lo que dicen de ellos en Google, lo primero que se lee (sistema/171). */}
+      <Opiniones c={c} />
       {/* Con fotos (sistema/130): lo primero que ve es su local, grande, con su nombre encima. */}
       {conPortada && <Portada c={c} foto={fotos[0]!} />}
       <Variante c={c} k={k} fotos={conPortada ? fotos.slice(1) : fotos} />

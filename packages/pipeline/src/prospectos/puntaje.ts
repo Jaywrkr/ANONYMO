@@ -132,7 +132,7 @@ export function pedidoDesdeProspecto(p: Prospecto, hoy = new Date(), base = "") 
   const web = p.web ? `Su web actual es ${p.web} (${motivos.join(", ").toLowerCase() || "se puede mejorar"}).` : "No tiene web.";
   const id = idMuestra(p);
   const k = c.paleta;
-  const deDonde = c.colorOrigen === "cliente" ? "lo eligió el propio negocio en su muestra" : c.colorOrigen === "mano" ? "el color de su marca" : c.colorOrigen === "web" ? "sacado de su web actual" : "todavía no sabemos su color: su muestra va en blanco y negro; pregúntale cuál es el suyo";
+  const deDonde = c.colorOrigen === "cliente" ? "lo eligió el propio negocio en su muestra" : c.colorOrigen === "mano" ? "el color de su marca" : c.colorOrigen === "logo" ? "sacado de su logo" : c.colorOrigen === "web" ? "sacado de su web actual" : "todavía no sabemos su color: su muestra va con el color típico de su oficio; pregúntale cuál es el suyo";
   const lineas = [
     `Una web para ${c.nombre}, ${p.rubro} en ${p.ciudad} (${fama}). ${web} Lo encontró Imán en clientes nuevos.`,
     c.nombre !== p.nombre ? `En Google se llama «${p.nombre}».` : "",
