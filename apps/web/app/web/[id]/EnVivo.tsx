@@ -17,6 +17,8 @@ const medir = (id: string, e: "visita" | "whatsapp" | "llamada" | "pregunta" | "
 export function EnVivo({ id, nombre, whatsapp, telefono, activa, c, asistente }: { id: string; nombre: string; whatsapp?: string; telefono?: string; activa: boolean; c?: ContenidoMuestra; asistente?: { preguntas: PreguntaAsistente[]; whatsapp?: string } }) {
   useEffect(() => {
     if (!activa) return;
+    // Dentro de otra página (la vista previa de su panel, sistema/172) no es una visita de verdad: no se cuenta.
+    try { if (window.top !== window.self) return; } catch { return; }
     const clave = `web-visita-${id}`;
     try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, "1"); } catch { /* se cuenta igual */ }
     medir(id, "visita");

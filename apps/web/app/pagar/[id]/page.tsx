@@ -19,7 +19,8 @@ async function cargar(id: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await cargar((await params).id).catch(() => undefined);
-  return { title: d ? `Pago de la web de ${d.nombre}` : "Pago", robots: { index: false, follow: false } };
+  const title = d ? `Pago de la web de ${d.nombre}` : "Pago";
+  return { title, description: "Por transferencia. Subes el comprobante y listo.", robots: { index: false, follow: false }, openGraph: { title, description: "Por transferencia. Subes el comprobante y listo.", siteName: "Unmake" } };
 }
 
 export default async function PaginaPagar({ params }: Props) {

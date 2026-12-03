@@ -82,7 +82,7 @@ export function EditorMiWeb({ id, t, paginas: inicial, puedeDeshacer: deshacible
     }
   }
 
-  if (!pag) return <p className="mt-8 text-[15px] text-medio">Tu web todavía no tiene páginas para cambiar.</p>;
+  if (!pag) return <p className="mt-8 text-[15px] text-medio">Tu web se está terminando. Cuando esté lista, aquí cambias textos, fotos, horario y precios.</p>;
   return (
     <div className="mt-8 grid gap-8" data-editor-miweb>
       {paginas.length > 1 && (

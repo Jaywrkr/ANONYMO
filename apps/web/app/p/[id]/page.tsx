@@ -11,6 +11,14 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
+/** Las cuatro dudas de siempre, con lo que dice el acuerdo (sistema/172). */
+const DUDAS = (rondas: number, dias: number): [string, string][] => [
+  ["¿Y si no me gusta?", `Partimos de la muestra que ya viste y tienes ${rondas} rondas de cambios para dejarla a tu gusto. Mientras no aceptes y transfieras, no pagas nada.`],
+  ["¿Qué pasa si dejo de pagar?", "El plan es mes a mes, sin permanencia. Si te atrasas, primero te lo recordamos; a los 16 días se pausan los cambios; desde el día 31 la web muestra «Volvemos pronto». A los 90 días termina el acuerdo y te entregamos tus textos, fotos, datos y tu dominio."],
+  ["¿La web es mía?", "Tu dominio va a tu nombre, y tus textos, fotos y datos son tuyos: si un día te vas, te los entregamos. El diseño y el sistema que la mantiene funcionando son de Unmake."],
+  ["¿Cuánto demora?", `${dias} días hábiles desde que recibimos el primer pago. Los textos los escribimos nosotros; tú solo revisas.`],
+];
+
 async function cargar(id: string) {
   if (!portalActivo() || !idMuestraValido(id)) return undefined;
   const l = await leerProspectos();
@@ -36,7 +44,7 @@ export default async function Propuesta({ params }: Props) {
   const pasos = [
     ["Aceptas y transfieres", "El primer pago (50 %) por transferencia. Subes el comprobante aquí abajo y empezamos."],
     ["Te preguntamos lo justo", "Tus servicios, horarios y fotos si tienes. Los textos los escribimos nosotros."],
-    [`En ${web.dias} días, tu web`, `Partimos de la muestra que viste. Tienes ${web.rondas} rondas de cambios.`],
+    [`En ${web.dias} días hábiles, tu web`, `Partimos de la muestra que viste. Tienes ${web.rondas} rondas de cambios.`],
     ["Publicamos", "Con tu dominio .com. Pagas el otro 50 % al publicar."],
   ];
   // Con la marca de la web de Unmake (sistema/129): tinta, papel, Unmake Line, Plex, ángulos rectos y mucho aire.
@@ -50,16 +58,29 @@ export default async function Propuesta({ params }: Props) {
       </header>
 
       <main className="mx-auto max-w-4xl px-6 md:px-10">
-        <p className={`${mono} mt-20`}>Propuesta de web</p>
-        <h1 className="mt-4 text-[38px] font-medium leading-[1.08] md:text-[56px]">{d.nombre}</h1>
-        <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-[#F4EFE9]/70">Una web hecha para tu negocio, a partir de la idea que ya viste. Precio cerrado, sin sorpresas.</p>
+        {/* Arriba, su web en un celular (sistema/172): ve cómo le quedaría antes de leer nada. */}
+        <div className="mt-16 grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div>
+            <p className={mono}>Propuesta de web</p>
+            <h1 className="mt-4 text-[38px] font-medium leading-[1.08] md:text-[56px]">{d.nombre}</h1>
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-[#F4EFE9]/70">Una web hecha para tu negocio, a partir de la idea que ya viste. Precio cerrado, sin sorpresas.</p>
+          </div>
+          <a href={`/m/${id}`} data-celular aria-label="Ver tu web completa" className="group mx-auto block w-[234px]">
+            <span className="block overflow-hidden rounded-[34px] bg-[#1c1a19] p-[9px] shadow-[0_30px_80px_-30px_rgba(240,96,42,.45)]">
+              <span className="relative block h-[452px] overflow-hidden rounded-[26px] bg-[#F4EFE9]">
+                <iframe src={`/m/${id}?celular=1`} title={`Así se vería la web de ${d.nombre}`} tabIndex={-1} loading="eager" className="pointer-events-none absolute left-0 top-0 h-[844px] w-[390px] origin-top-left scale-[.554] border-0" />
+              </span>
+            </span>
+            <span className={`${mono} mt-4 block text-center text-[#F4EFE9] group-hover:underline`}>Ver tu web completa</span>
+          </a>
+        </div>
 
         <section aria-label="Precio" className={`mt-16 ${linea} pt-8`}>
           <div className="grid gap-8 md:grid-cols-[1fr_1fr]">
             <div>
               <p className={mono}>{web.nombre}</p>
               <p className="mt-3 text-[48px] font-medium leading-none tabular-nums md:text-[64px]">{precio(d.monto)}</p>
-              <p className="mt-4 text-[15px] leading-relaxed text-[#F4EFE9]/70">Lista en {web.dias} días · {web.rondas} rondas de cambios · {web.pago}</p>
+              <p className="mt-4 text-[15px] leading-relaxed text-[#F4EFE9]/70">Lista en {web.dias} días hábiles · {web.rondas} rondas de cambios · {web.pago.replace(/ %/g, "\u00a0%")}</p>
             </div>
             <ul className="grid content-start gap-3 text-[15px] leading-snug">
               {web.incluye.map((x) => <li key={x} className="flex gap-3"><i aria-hidden className="mt-[7px] block h-1.5 w-1.5 shrink-0 bg-[#F0602A]" /><span>{deTu(x)}</span></li>)}
@@ -98,6 +119,21 @@ export default async function Propuesta({ params }: Props) {
             <dl className="mt-5 grid text-[15px]">
               {extras.map((x) => <div key={x.nombre} className={`flex justify-between gap-6 py-4 ${linea}`}><dt>{x.nombre}</dt><dd className="shrink-0 tabular-nums">{precio(x.precio)}</dd></div>)}
             </dl>
+          </div>
+        </section>
+
+        {/* Lo que siempre preguntan (sistema/172), respondido antes de que escriban. Sale del acuerdo: si cambia, cambia aquí. */}
+        <section aria-labelledby="dudas" data-dudas className="mt-24">
+          <h2 id="dudas" className={mono}>Lo que siempre nos preguntan</h2>
+          <div className="mt-6">
+            {DUDAS(web.rondas, web.dias).map(([q, r]) => (
+              <details key={q} className={`group ${linea} py-5 last:border-b last:border-[#F4EFE9]/15`}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-medium leading-snug md:text-[22px] [&::-webkit-details-marker]:hidden">
+                  {q}<i aria-hidden className="block h-3 w-3 shrink-0 rotate-45 border-b-2 border-r-2 border-[#F0602A] transition-transform group-open:-rotate-[135deg]" />
+                </summary>
+                <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#F4EFE9]/70">{r}</p>
+              </details>
+            ))}
           </div>
         </section>
 

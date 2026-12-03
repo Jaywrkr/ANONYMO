@@ -39,11 +39,12 @@ function Cifra({ titulo, valor, antes, serie, ayuda }: { titulo: string; valor: 
   );
 }
 
-export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, sinRespuesta, salud, google, pasos, proxima, consejo, aviso, ir, id, t }: {
+export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, sinRespuesta, salud, google, pasos, proxima, consejo, aviso, ir, id, t, primeros, hitos = [] }: {
   negocio: string; mesNombre: string; r: ResumenVisitas; datos: MesVisitas; meses: MesCorto[]; turnosMes: number; sinRespuesta: number;
   salud: PuntoSalud[]; google: { titulo: string; url: string; descripcion: string; datos: string[] };
   pasos: PasoHecho[]; proxima?: { nombre: string; cuando: string; faltan: number; aviso: string }; consejo: string; aviso?: string;
   ir: { editar: string; asistente?: string; resenas?: string }; id: string; t: string;
+  primeros?: { busqueda: string; web: string }; hitos?: string[];
 }) {
   // Pedir un turno también abre su WhatsApp: no se suma dos veces.
   const contactos = r.whatsapp + r.llamada;
@@ -64,6 +65,16 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
 
   return (
     <div className="grid gap-5" data-inicio-panel>
+      {/* 0 · Lo que vale celebrar (sistema/172): solo lo que pasó por primera vez este mes. */}
+      {hitos.length > 0 && (
+        <section aria-label="Para celebrar" data-hitos className="grid gap-2">
+          {hitos.map((h) => (
+            <p key={h} className="flex items-center gap-3 rounded-2xl bg-[#eef6f1] px-5 py-4 text-[16px] font-medium text-[#14543a]">
+              <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#17714a] text-[15px] text-white">✓</span>{h}
+            </p>
+          ))}
+        </section>
+      )}
       {/* 1 · Lo que le trajo, en una frase. */}
       <section aria-label="Tu mes" data-informe-cliente className={`${caja} grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center`}>
         <div>
@@ -75,10 +86,11 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
                 : <>Tu web la vieron {r.visita} {r.visita === 1 ? "persona" : "personas"}. Todavía nadie te escribió desde ella este mes.</>}
             </h2>
           ) : (
-            <h2 className="mt-2 text-[clamp(24px,2.6vw,32px)] font-medium leading-[1.15]" data-frase-mes>Tu web ya está en línea. Las visitas de este mes aparecerán aquí.</h2>
+            <h2 className="mt-2 text-[clamp(24px,2.6vw,32px)] font-medium leading-[1.15]" data-frase-mes>{primeros ? "Tu web ya está en línea. Ahora, que te encuentren." : "Tu web ya está en línea. Las visitas de este mes aparecerán aquí."}</h2>
           )}
           <p className="mt-3 max-w-xl text-[14.5px] text-medio">{consejo}</p>
         </div>
+        {primeros && r.visita === 0 ? <PrimerosDias negocio={negocio} {...primeros} /> : (
         <div className="grid grid-cols-2 gap-2.5">
           <Cifra titulo="Visitas" valor={r.visita} antes={r.antes?.visita} serie={serieV} />
           <Cifra titulo="Te contactaron" valor={r.whatsapp + r.llamada} antes={antesContactos} serie={serieC} ayuda={`${r.whatsapp} por WhatsApp · ${r.llamada} por llamada`} />
@@ -87,6 +99,7 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
           {r.visita > 0 && <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl bg-[#eef6f1] px-4 py-3 text-[13.5px]"><span>De cada 100 personas que la vieron, te contactaron</span><span className={`${num} text-[22px] font-medium`}>{r.conversion >= 10 ? Math.round(r.conversion) : r.conversion}</span></div>}
           {!r.antes && r.visita > 0 && <p className="col-span-2 text-[12px] text-suave">Es tu primer mes con datos: desde el próximo verás si sube o baja.</p>}
         </div>
+        )}
       </section>
 
       {/* 2 · Lo que lo espera: primero lo que alguien está esperando de él. */}
@@ -248,6 +261,28 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
         ))}
       </section>
       <p className="text-center text-[12px] text-suave">Datos de {negocio}, sin cookies ni datos personales de quien visita tu web.</p>
+    </div>
+  );
+}
+
+/** Los primeros días (sistema/172): en vez de ceros, cómo buscarse en Google y su web tal como la ve un cliente. */
+function PrimerosDias({ negocio, busqueda, web }: { negocio: string; busqueda: string; web: string }) {
+  return (
+    <div data-primeros-dias className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <div className="grid gap-2 rounded-xl bg-[#f7f4ef] p-4">
+        <span className="text-[13px] text-medio">Búscate en Google así</span>
+        <span className="rounded-lg bg-white px-3 py-2.5 text-[15px] shadow-[0_0_0_1px_rgba(26,24,22,.08)]">{busqueda}</span>
+        <a href={`https://www.google.com/search?q=${encodeURIComponent(busqueda)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 w-fit items-center rounded-full bg-tinta px-5 text-[14px] font-medium text-white">Buscar en Google</a>
+        <span className="text-[12px] text-suave">Google tarda unos días en mostrar una web nueva. Si todavía no sales, es normal.</span>
+      </div>
+      <a href={web} target="_blank" rel="noreferrer" aria-label={`Abrir la web de ${negocio}`} className="group mx-auto block w-[150px]">
+        <span className="block overflow-hidden rounded-[24px] bg-tinta p-[6px]">
+          <span className="relative block h-[290px] overflow-hidden rounded-[19px] bg-white">
+            <iframe src={web} title={`La web de ${negocio}, como la ven tus clientes`} tabIndex={-1} loading="lazy" className="pointer-events-none absolute left-0 top-0 h-[844px] w-[390px] origin-top-left scale-[.354] border-0" />
+          </span>
+        </span>
+        <span className="mt-2 block text-center text-[12.5px] text-medio group-hover:underline">Tu web, como la ven tus clientes</span>
+      </a>
     </div>
   );
 }

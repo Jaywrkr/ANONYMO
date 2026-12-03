@@ -134,6 +134,18 @@ try {
   exigir(await n.evaluate(() => document.documentElement.scrollWidth) <= 392, "la propuesta cabe en celular");
   exigir(!(await n.locator("header nav").count()) && !(await n.locator("text=Puntaje").count()) && !(await n.getByText(/Despertando agentes/).count()) && await n.locator("text=Parte de la muestra que ya viste").count() === 1, "sin el menú ni el arranque de la web, sin nada interno y hablándole de tú");
   exigir(await esperarAvisos(2), "abrir la propuesta hace sonar el celular");
+  // Sistema/172: arriba, su web en un celular; abajo, las 4 dudas de siempre; y su tarjeta para WhatsApp.
+  exigir((await n.locator("[data-celular] iframe").getAttribute("src"))?.endsWith("?celular=1"), "arriba se ve su web dentro de un celular");
+  const dudas = n.locator("[data-dudas] details");
+  exigir(await dudas.count() === 4 && /no me gusta/.test(await dudas.nth(0).innerText()) && /dejo de pagar/.test(await dudas.nth(1).innerText()) && /mía/.test(await dudas.nth(2).innerText()) && /demora/.test(await dudas.nth(3).innerText()), "responde las 4 dudas de siempre");
+  await dudas.nth(1).locator("summary").click();
+  exigir(/90 días/.test(await dudas.nth(1).innerText()), "y al tocar una, se lee la respuesta del acuerdo");
+  const idP = new URL(propuesta).pathname.split("/")[2];
+  for (const ruta of [`/p/${idP}/opengraph-image`, `/pagar/${idP}/opengraph-image`]) {
+    const r = await fetch(`${B}${ruta}`);
+    exigir(r.status === 200 && r.headers.get("content-type") === "image/png" && (await r.arrayBuffer()).byteLength > 5000, `${ruta.split("/")[1]}: su tarjeta para WhatsApp es una imagen`);
+  }
+  exigir(/opengraph-image/.test((await n.locator("meta[property='og:image']").first().getAttribute("content")) ?? ""), "la propuesta lleva su tarjeta al compartirla");
   await n.screenshot({ path: join(capturas, "2-propuesta.png"), fullPage: true });
   await n.click("button:has-text('Aceptar propuesta')");
   // Desde sistema/159 se paga por transferencia en la misma propuesta: «Aceptar» lleva al pago, con la cuenta y el comprobante.

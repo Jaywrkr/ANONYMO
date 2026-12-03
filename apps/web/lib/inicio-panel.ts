@@ -1,5 +1,6 @@
 // Los datos del Inicio del panel del cliente (sistema/158): sus meses, qué tan completa está su web, cómo lo ve Google,
 // lo que se hizo en su web y lo que se viene. Todo sale de lo que ya guardamos; nada inventado.
+import { hitosDelMes } from "@anonymo/pipeline";
 import { leerProspectos, numeroInternacional, cobroDe, diaBonito, dolaresMes, avisoDeTemporada, consejoDelMes, fechaBonita, leerVisitas, mesAnterior, nombreDelMes, proximaFecha, resumenVisitas, type EstadoMiWeb, type MesVisitas, type PLANES, type ResumenVisitas, type WebPlantilla } from "@anonymo/pipeline";
 import type { MesCorto, PasoHecho, PuntoSalud } from "@/components/portal/InicioPanel";
 
@@ -69,5 +70,13 @@ export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinR
   const proxima = f ? { nombre: f.nombre, cuando: fechaBonita(f.dia), faltan: f.faltan, aviso: avisoDeTemporada(f, c.nombre).aviso } : undefined;
   const consejo = consejoDelMes(informe, { fotosDeEjemplo: !fotosPropias, sinRespuesta, horarioDeEjemplo: !c.horarioReal });
 
-  return { negocio: c.nombre, mesNombre: nombreDelMes(mes), r: informe, datos, meses, turnosMes: turnos, sinRespuesta, salud, google, pasos, proxima, consejo, aviso: w.aviso, ir, id, t };
+  // Los primeros días (sistema/172): mientras no hay visitas, en vez de ceros, cómo buscarse y su web como la ven.
+  const totalVisitas = meses.reduce((n, m) => n + m.visita, 0);
+  const diasEnLinea = e.publicada ? Math.floor((Date.now() - Date.parse(e.publicada)) / 86_400_000) : 0;
+  const primeros = e.activa && (totalVisitas === 0 || diasEnLinea < 14) ? { busqueda: `${c.nombre} ${c.ciudad}`, web: direccion } : undefined;
+  const consola = e.cuidado?.["google:consola"]?.cuando;
+  const hitos = hitosDelMes(meses, !!consola && consola.slice(0, 7) === mes);
+
+  return { negocio: c.nombre, mesNombre: nombreDelMes(mes), r: informe, datos, meses, turnosMes: turnos, sinRespuesta, salud, google, pasos, proxima, consejo, aviso: w.aviso, ir, id, t, primeros, hitos };
 }
+

@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: urlWeb(e, id, await baseUrl()) },
     // La etiqueta de Search Console para su dominio propio, si Google la pide (sistema/161).
     ...(e.googleVerificacion ? { verification: { google: e.googleVerificacion } } : {}),
-    openGraph: { title: titulo, description: c.bajada, siteName: c.nombre, type: "website", images: e.plantilla.fotos[0]?.startsWith("http") ? [e.plantilla.fotos[0]] : [] },
+    openGraph: { title: titulo, description: c.bajada, siteName: c.nombre, type: "website" }, // su imagen sale de opengraph-image.tsx (sistema/172)
   };
 }
 
