@@ -4,7 +4,7 @@ import { varaDePedido } from "./clientes/material.ts";
 // Corre un proyecto hasta la siguiente pausa y maneja las decisiones de Jay y Luna.
 import {guardarPiezas} from "./piezas.ts";
 import {registrarDecisiones,detectarMejora,capturarContextoDecision,contextoTrabajo,memoriaPara} from "./operaciones.ts";
-import { agentePorId, FASES, NOMBRE_SOCIO, RESPONSABLE_FASE } from "@anonymo/agentes";
+import { agentePorId, nombreFase, NOMBRE_SOCIO, RESPONSABLE_FASE } from "@anonymo/agentes";
 import { bitacora, crear, guardarEntrega, guardarPedido, guardarProyecto, leerEntrega, leerProyecto } from "./almacen.ts";
 import { entenderPedido, leerPausas, planificar, resolverPausas } from "./atlas.ts";
 import { contratoPorId, dependientes, lecturas } from "./contratos.ts";
@@ -22,7 +22,6 @@ import { type Direccion, type Entrega, type ModoTrabajo, type Pedido, type Proye
 
 /** Lo que va pasando. Puede ser asíncrono: en línea se usa para subir a la nube cada tarea apenas termina. */
 export type Aviso = (texto: string) => void | Promise<void>;
-const nombreFase = (n: number) => FASES.find((f) => f.n === n)?.nombre ?? `Fase ${n}`;
 const faseDe = (t: TareaId) => Number(t.split(".")[0]);
 const quienNombre = (q: Puerta["quien"]) => ({ jay: "Jay", luna: "Luna", auto: "Atlas", cliente: "El cliente" })[q];
 const ultimaPuerta = (p: Proyecto, fase: number) => [...p.puertas].reverse().find((x) => x.fase === fase);

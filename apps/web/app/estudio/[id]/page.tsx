@@ -5,7 +5,7 @@ import {urlBoceto} from "@/lib/sitio";
 import Link from "next/link";
 import { SeguimientoMovil } from "@/components/estudio/SeguimientoMovil";
 import { notFound, redirect } from "next/navigation";
-import { FASES, PEDIDOS, agentePorId } from "@anonymo/agentes";
+import { PEDIDOS, agentePorId } from "@anonymo/agentes";
 import { ESTILOS, esInterno, estadoEntrega, TEXTO_CALIDAD, contratoPorId, dependientes, repartir, esImagen, existe, listarArchivos, leerBitacora, leerEntrega, leerNota, leerProyecto, nombreTarea, type TareaId, calendario, sumar, PRECIOS, plantillaPorId, presupuestoVivo, responsable, nubeActiva, modoDe, versionesSitio } from "@anonymo/pipeline";
 import { Calendario } from "@/components/estudio/Calendario";
 import { PlanAtlas } from "@/components/estudio/PlanAtlas";
@@ -17,7 +17,7 @@ import { Enviar } from "../nuevo/Enviar";
 import { Cara, Caras, hace } from "@/components/estudio/piezas";
 import { Confirmar } from "@/components/estudio/Confirmar";
 import { ZonaArchivos } from "@/components/estudio/ZonaArchivos";
-import { sesionConfigurada } from "@/lib/sesion";
+
 import { traer } from "@/lib/nube";
 import { espacio } from "@/lib/espacio";
 import { momento, nombreFase, nombreSocio } from "@/lib/camino";
@@ -48,7 +48,6 @@ const tarjeta = "rounded-[18px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.05
 
 export default async function ProyectoEstudio({ params, searchParams }: Props) {
   const yo = await exigirEstudio();
-  const conClaves = sesionConfigurada();
   const { id } = await params;
   if (!/^[a-z0-9_-]+$/.test(id)) notFound();
   await traer(id);

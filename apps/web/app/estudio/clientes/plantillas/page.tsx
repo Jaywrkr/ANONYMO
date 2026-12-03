@@ -1,7 +1,7 @@
 // Las plantillas de la muestra (sistema/79): 2 variantes por rubro, con un negocio de ejemplo.
 import Link from "next/link";
 import { leerProspectos, PLANTILLAS_MUESTRA, resultadosMensaje, resultadosPlantillas, resultadosPortada } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio } from "@/lib/estudio";
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { TONOS, VARIANTES } from "@/lib/ejemplos-muestra";

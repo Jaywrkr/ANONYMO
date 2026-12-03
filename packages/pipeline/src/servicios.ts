@@ -13,4 +13,3 @@ export const SERVICIOS:ServicioAgencia[]=[
  {id:'packaging',nombre:'Packaging e impresión',capacidad:'fisico',entregas:['Artes editables','Archivos de producción'],condiciones:['Troquel del proveedor','Sangrados y medidas','Materiales y prueba de impresión']},
  {id:'mantenimiento',nombre:'Mantenimiento y crecimiento',capacidad:'web',entregas:['Comprobaciones','Mejoras','Informe de resultados'],condiciones:['Versión identificada','Métricas comprobables','Presupuesto y alcance vigentes']},
 ];
-export function capacidadesAgencia(){return SERVICIOS.map(s=>({...s,estado:s.capacidad==='texto'||s.capacidad==='web'||s.id==='identidad'?'Producción y revisión disponibles; requiere validar el caso real':'Requiere conectar y validar la producción del archivo final'}));}

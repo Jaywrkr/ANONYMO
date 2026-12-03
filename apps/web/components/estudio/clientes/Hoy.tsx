@@ -11,6 +11,7 @@ import { Tanda } from "./Tanda";
 import { AhoraMismo } from "./AhoraMismo";
 import { AvisosCelular } from "./AvisosCelular";
 import { RegistrarPago } from "./RegistrarPago";
+import { montoComa as usd } from "@anonymo/pipeline/src/formato.ts";
 
 
 type PasoHoy = Paso | "cuidar";
@@ -37,7 +38,6 @@ async function pedir(url: string, cuerpo: Record<string, unknown>, metodo = "POS
 }
 const patch = (id: string, cuerpo: Record<string, unknown>) => pedir(`/estudio/clientes/${encodeURIComponent(id)}`, cuerpo, "PATCH");
 const venta = (id: string, accion: "pago" | "publicar" | "saldo", extra: Record<string, unknown> = {}) => pedir(`/estudio/clientes/${encodeURIComponent(id)}/venta`, { accion, ...extra });
-const usd = (n: number) => n.toFixed(2).replace(".", ",");
 
 export function Hoy({ inicial, tope, webs, paso, clavePublica, nombres, cuidados = 0, children }: { inicial: VistaProspecto[]; tope: number; webs: Record<string, WebDe>; paso: PasoHoy; clavePublica?: string; nombres: Record<string, string>; cuidados?: number; children?: React.ReactNode }) {
   const [lista, setLista] = useState(inicial);
@@ -208,7 +208,6 @@ function ACobrar({ p, alCambiar, alPagar }: { p: VistaProspecto; alCambiar: (p: 
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string; deshacer?: () => void } | null>(null);
   const [confirmar, setConfirmar] = useState(false);
-  const mitad = Math.round(p.precio / 2);
   const k = p.cuenta;
   async function correr(texto: string, f: () => Promise<{ prospecto: VistaProspecto }>, hecho: string, deshacer?: () => void) {
     setOcupado(texto); setAviso(null);

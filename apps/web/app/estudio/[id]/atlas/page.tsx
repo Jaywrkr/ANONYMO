@@ -5,7 +5,7 @@ import {Enviar} from '../../nuevo/Enviar';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {conversacionesDe,encargosDe,contratoPorId,decisionesConEstado,TEXTO_DECISION,mejorasDe,existe,leerProyecto} from '@anonymo/pipeline';
-import {exigirEstudio,serif} from '@/lib/estudio';
+import { exigirEstudio } from '@/lib/estudio';
 import {traer} from '@/lib/nube';
 import {AbrirAtlas} from '@/components/estudio/AbrirAtlas';
 export const dynamic='force-dynamic';

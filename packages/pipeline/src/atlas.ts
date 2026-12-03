@@ -3,7 +3,7 @@
 // sin clave usa reglas por palabras clave. Regla de oro: solo trabaja quien hace falta, cada tarea cuesta.
 import { esInterno } from "./clientes/anonymo.ts";
 import { agentePorId, FASES, PEDIDOS, type TipoPedido } from "@anonymo/agentes";
-import { CONTRATOS, contratosDeFase, ordenar } from "./contratos.ts";
+import { CONTRATOS, ordenar } from "./contratos.ts";
 import type { Pausas, Pedido, Plan, TareaId } from "./tipos.ts";
 import { PLANTILLAS, plantillaPorId } from "./plantillas.ts";
 import { ocultarClaves, pedirEstructura } from "./ia.ts";
@@ -281,7 +281,3 @@ export async function entenderPedido(texto: string, op: { cliente?: string; arch
     },
   };
 }
-
-/** Cuántas tareas tiene cada fase del plan (para la sala y los resúmenes). */
-export const tareasPorFase = (plan: Plan) =>
-  Object.fromEntries(plan.fases.map((f) => [f, contratosDeFase(f).filter((c) => plan.tareas.includes(c.id)).length]));

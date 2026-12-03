@@ -1,6 +1,6 @@
 // Estado del sistema (sistema/78): en una pantalla, qué está bien, qué falta y qué falló. Para no enterarse tarde.
 import { clavePlaces, diaCuenca, leerCelulares, leerEstado, leerProspectos, nubeActiva } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import { CopiaAhora } from "@/components/estudio/CopiaAhora";
 
 export const dynamic = "force-dynamic";

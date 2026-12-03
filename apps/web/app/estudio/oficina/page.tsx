@@ -1,7 +1,7 @@
 import { listar } from "@anonymo/pipeline";
 import { Oficina } from "@/components/estudio/Oficina";
 import { traerTodo } from "@/lib/nube";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import type { ProyectoOficina } from "@/lib/oficina";
 
 export const dynamic = "force-dynamic";

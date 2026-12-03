@@ -1,5 +1,5 @@
 import { titulo } from "@/lib/estudio";
-import {exigirEstudio,serif} from '@/lib/estudio';
+import { exigirEstudio } from '@/lib/estudio';
 import {VERSION,horaBuild} from '@/lib/version';
 import {Conexiones} from '@/components/estudio/Conexiones';
 export const dynamic='force-dynamic';

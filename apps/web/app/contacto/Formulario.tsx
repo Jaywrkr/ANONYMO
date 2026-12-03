@@ -37,7 +37,7 @@ export function Formulario() {
         <fieldset>
           <legend className={etiqueta}>{en ? "What do you need" : "Qué necesitas"}</legend>
           <div className="mt-3 flex flex-wrap gap-2">
-            {Object.entries(PEDIDOS).map(([k, p]) => (
+            {Object.entries(PEDIDOS).map(([k]) => (
               <button
                 type="button"
                 key={k}

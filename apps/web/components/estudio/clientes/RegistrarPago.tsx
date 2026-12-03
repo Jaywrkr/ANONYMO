@@ -3,8 +3,8 @@
 // Confirmar un pago recibido (sistema/159): el monto que llegó a la cuenta (ya escrito con lo esperado), el día y una
 // referencia. Si llegó menos, lo dice antes de confirmar: se anota como abono. Lo usan Cobrar, Cuidar y Cobros.
 import { useState } from "react";
+import { montoComa as usd } from "@anonymo/pipeline/src/formato.ts";
 
-const usd = (n: number) => n.toFixed(2).replace(".", ",");
 const hoy = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const leer = (x: string) => { const n = Number(x.replace(/\s/g, "").replace(",", ".")); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
 

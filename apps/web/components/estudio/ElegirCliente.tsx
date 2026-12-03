@@ -5,6 +5,7 @@
 // Si Atlas ve el nombre de un cliente en el texto, solo lo propone: se confirma con un toque.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clientesDe } from "@anonymo/pipeline/src/clientes/caja.ts";
+import { sinTildes as normal } from "@anonymo/pipeline/src/formato.ts";
 
 export interface OpcionCliente { id: string; nombre: string; alias?: string[]; prospecto?: string; detalle: string; /** Lo que su ficha ya sabe (claves de saber). */ sabe?: string[] }
 
@@ -12,7 +13,6 @@ type Elegido = { tipo: "ficha"; c: OpcionCliente } | { tipo: "nuevo"; nombre: st
 
 // El mismo id que usa el servidor para la ficha («Clínica Sonrisa» → «clinica-sonrisa»).
 const slug = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "cliente";
-const normal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** ¿El texto nombra a un solo cliente? Por su nombre entero o un alias (como lo hace Atlas). */
 function nombrado(texto: string, clientes: OpcionCliente[]): OpcionCliente | undefined {

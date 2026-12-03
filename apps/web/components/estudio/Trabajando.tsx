@@ -8,10 +8,10 @@ import { agentePorId } from "@anonymo/agentes";
 import { caraSvg } from "@/lib/caras";
 import { queHace } from "@/lib/haciendo";
 import { leerTrabajo, type Trabajo } from "@/app/estudio/nuevo/Enviar";
+import { mmss } from "@anonymo/pipeline/src/formato.ts";
 
 interface Vivo { tareas: Record<string, string>; inicios?: Record<string, string>; estimados?: Record<string, number> }
 
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 
 export function Trabajando() {
   const [t, setT] = useState<Trabajo>({ activo: false });

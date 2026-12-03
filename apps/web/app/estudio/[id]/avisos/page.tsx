@@ -2,7 +2,7 @@ import { titulo } from "@/lib/estudio";
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {avisosPendientes,versionadoActivo} from '@anonymo/pipeline';
-import {exigirEstudio,serif,boton} from '@/lib/estudio';
+import { exigirEstudio, boton } from '@/lib/estudio';
 import {Confirmar} from '@/components/estudio/Confirmar';
 import {enviar} from './acciones';
 export const dynamic='force-dynamic';

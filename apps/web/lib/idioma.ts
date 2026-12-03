@@ -11,12 +11,6 @@ export function enlace(href: string, idioma: Idioma) {
   return `/en${href}`;
 }
 
-/** La misma página en el otro idioma. */
-export function otroIdioma(ruta: string): { href: string; idioma: Idioma } {
-  if (ruta === "/en" || ruta.startsWith("/en/")) return { href: ruta.replace(/^\/en/, "") || "/", idioma: "es" };
-  return { href: ruta === "/" ? "/en" : `/en${ruta}`, idioma: "en" };
-}
-
 export const idiomaDeRuta = (ruta: string): Idioma => (ruta === "/en" || ruta.startsWith("/en/") ? "en" : "es");
 
 export const fase = (n: number, idioma: Idioma) => {

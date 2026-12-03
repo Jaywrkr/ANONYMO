@@ -3,7 +3,7 @@ import { anotarGasto, exigirPresupuesto } from './gasto.ts';
 import {corregir} from './juez.ts';
 import {adjuntosReferencias,textoReferencias} from './estandar.ts';
 import {archivosPiezas,leerPieza,validarSvg} from './piezas.ts';
-import {usd} from './costo.ts';
+
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

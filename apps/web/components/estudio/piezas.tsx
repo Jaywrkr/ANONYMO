@@ -60,18 +60,6 @@ export function Fases({ fases, estado, compacta = false }: { fases: { n: number;
   );
 }
 
-/** Estado de cada fase a partir del proyecto. */
-export function estadosDeFases(p: { estado: string; faseActual: number; plan: { fases: number[] }; tareas: Record<string, string> }): { n: number; estado: EstadoFase }[] {
-  return p.plan.fases.map((n) => {
-    const tareas = Object.entries(p.tareas).filter(([t]) => t.startsWith(`${n}.`));
-    const todas = tareas.length > 0 && tareas.every(([, e]) => e === "lista");
-    if (p.estado === "listo" || (todas && n < p.faseActual)) return { n, estado: "hecha" as const };
-    if (n === p.faseActual && p.estado === "esperando") return { n, estado: "revisar" as const };
-    if (n === p.faseActual && p.estado !== "plan") return { n, estado: "actual" as const };
-    return { n, estado: "pendiente" as const };
-  });
-}
-
 /** Barra fina de avance. */
 export function Avance({ valor, color = "var(--color-tinta)", vivo = false }: { valor: number; color?: string; vivo?: boolean }) {
   const v = Math.max(0, Math.min(1, valor));

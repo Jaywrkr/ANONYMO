@@ -1,9 +1,9 @@
 // La cartera de clientes (sistema/70): cada cliente con todo lo suyo, lo más movido arriba.
 import Link from "next/link";
 import { leerProspectos, resumenFicha } from "@anonymo/pipeline";
-import { exigirEstudio, serif, campo, botonLleno, titulo } from "@/lib/estudio";
+import { exigirEstudio, campo, botonLleno } from "@/lib/estudio";
 import { cartera } from "@/lib/cartera";
-import { Cara } from "@/components/estudio/piezas";
+
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { accionNuevaFicha } from "@/app/estudio/cliente/acciones";

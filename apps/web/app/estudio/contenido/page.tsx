@@ -1,7 +1,7 @@
 // Contenido (sistema/96): los meses que armó Faro y el formulario para pedir uno nuevo.
 import Link from "next/link";
 import { listarMeses, mesPorDefecto, nombreMes, resumenMes, type MesContenido } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import { cartera } from "@/lib/cartera";
 import { faltaParaMes } from "@/lib/contenido";
 import { ArmarMes } from "@/components/estudio/contenido/ArmarMes";

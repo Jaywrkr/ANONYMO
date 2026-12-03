@@ -7,12 +7,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { RegistrarPago } from "./RegistrarPago";
 import type { ClienteCuidado, ResumenCobros, TareaCuidado } from "@/lib/cuidar";
+import { usdComa as usd } from "@anonymo/pipeline/src/formato.ts";
 
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const boton = `inline-flex min-h-11 items-center justify-center px-4 text-[14px] ${linea} bg-white disabled:opacity-50`;
 // El color de la mensualidad dice en qué punto del acuerdo está (sistema/159).
 const ETAPA: Record<NonNullable<TareaCuidado["etapa"]>, string> = { pronto: "#17714a", recordar: "#C7811B", pausar: "#d9600b", volvemos: "#b3261e", termina: "#5c0f0a" };
-const usd = (n: number) => `USD ${n.toFixed(2).replace(".", ",")}`;
 const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", google: "#1a73e8", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a" };
 
 export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?: ResumenCobros }) {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { botonLleno, botonSuave, campo, exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { botonLleno, botonSuave, exigirEstudio, titulo } from "@/lib/estudio";
 import { accionNuevoProyecto } from "../acciones";
 import { Enviar } from "./Enviar";
 import { Contar } from "@/components/estudio/Contar";

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { idFicha, idVideoValido, leerGuion, leerVideo, listarKits } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import { kitParaVista } from "@/lib/video";
 import { EditorVideo } from "@/components/estudio/video/EditorVideo";
 

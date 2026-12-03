@@ -98,7 +98,6 @@ export function leerBanco(opciones: { quitadas?: boolean } = {}): Referencia[] {
   });
   return opciones.quitadas ? todas.filter((r) => c.quitadas.includes(r.id)) : todas.filter((r) => !c.quitadas.includes(r.id));
 }
-export const referenciaPorId = (id: string) => leerBanco().find((r) => r.id === id);
 
 /** Huella de lo que importa para calibrar: qué referencias hay, su nota y sus criterios. */
 export function huellaBanco(d?: DisciplinaBanco): string {

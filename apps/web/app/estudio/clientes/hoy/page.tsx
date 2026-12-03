@@ -2,7 +2,7 @@
 // Debajo, «Cuidar» (sistema/152): los clientes con su web en vivo y lo que les toca hoy.
 import Link from "next/link";
 import { leerProspectos, TANDA_DIARIA } from "@anonymo/pipeline";
-import { exigirEstudio, titulo } from "@/lib/estudio";
+import { exigirEstudio } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { clavePublicaAvisos } from "@/lib/avisos-celular";

@@ -3,10 +3,10 @@
 // Ctrl K / ⌘ K (sistema/77): escribir para ir a cualquier pantalla, proyecto o acción. Si nada coincide, busca en la biblioteca.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { sinTildes as normal } from "@anonymo/pipeline/src/formato.ts";
 
 export interface Destino { grupo: "Acciones" | "Pantallas" | "Proyectos"; titulo: string; detalle?: string; href?: string; evento?: string }
 
-const normal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 const FIJOS: Destino[] = [
   { grupo: "Acciones", titulo: "Nuevo pedido", detalle: "Cuéntale a Atlas", href: "/estudio/nuevo" },

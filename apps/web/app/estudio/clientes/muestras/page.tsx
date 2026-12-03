@@ -1,12 +1,12 @@
 // Revisar las muestras antes de mandarlas (sistema/136): Jay y Luna ven juntos la web de cada negocio de la próxima tanda.
 // Es el paso entre «Nuevos» (Imán los encuentra) y «La tanda» (se mandan): solo lo aprobado aquí se escribe.
-import Link from "next/link";
+
 import { leerProspectos, TANDA_DIARIA } from "@anonymo/pipeline";
-import { exigirEstudio, titulo } from "@/lib/estudio";
+import { exigirEstudio } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { armarTanda } from "@/lib/tanda";
-import { Cara } from "@/components/estudio/piezas";
+
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { RevisarMuestras } from "@/components/estudio/clientes/RevisarMuestras";

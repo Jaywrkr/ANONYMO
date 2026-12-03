@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { existe, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, resumenVisitas, textoInforme } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { CopiarTexto } from "@/components/estudio/CopiarTexto";

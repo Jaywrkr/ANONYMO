@@ -11,6 +11,7 @@ import { agentePorId } from "@anonymo/agentes";
 import { caraSvg } from "@/lib/caras";
 import { estadoTarea, TEXTO_ESTADO, type ProyectoOficina } from "@/lib/oficina";
 import { accionSeguir } from "@/app/estudio/acciones";
+import { mmss } from "@anonymo/pipeline/src/formato.ts";
 
 const PUNTO: Record<string, string> = { trabajando: "bg-vivo", revisar: "bg-urgente", cola: "bg-[#cfc8bc]", listo: "bg-tinta", libre: "bg-[#e5e0d7]", detenido: "bg-[#a3260f]" };
 const TEXTO: Record<string, string> = { ...TEXTO_ESTADO, listo: "Entregó", cola: "Por empezar", detenido: "Se detuvo" };
@@ -22,7 +23,6 @@ type ConTiempos = ProyectoOficina & {
   controlPendiente?: {tarea:string;version:number};
   revision?: { tarea: string }; error?: { mensaje: string; tarea?: string }; actualizado?: string; vivo?: Vivo; corriendo?: string;
 };
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 /** Sin señal por más de esto, la vuelta se da por muerta (igual que el servidor). */
 const SIN_SENAL = 75_000;
 const VUELTA_MUERTA = 330_000;

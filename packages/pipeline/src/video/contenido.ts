@@ -273,25 +273,6 @@ Usa solo lo que se sabe del cliente. No inventes precios, cifras, premios ni nom
 Así se ve una pieza bien hecha (es la forma, no copies el tema):
 1) Serie «tachado», post, estilo @jaywrkr. lamina: { tachado: "Excusa", titulo: "Decisión." }. texto: "Una palabra cambia el plan entero.\n¿Cuál tachas hoy?". historias: ["Comparte el post y escribe solo: «¿cuál tachas tú?»", sticker pregunta: "¿Qué palabra pondrías tú?"].
 2) Serie «checklist» (plantilla lista), carrusel, estilo Coresolutions. lamina: { antetitulo: "VMWARE · RENOVACIÓN", titulo: "5 preguntas antes de renovar su licencia VMware", bajada: "Revíselas con su equipo antes de firmar.", items: [{ t: "¿Cuántos núcleos licencia, y cuántos usa?", d: "VMware se licencia por núcleo físico. Cuente los núcleos de cada host antes de cotizar." }, …], cierre: "Guárdelo para su próxima renovación." }. texto: "5 preguntas antes de renovar su licencia VMware.\n\n1. …\n\nGuárdelo y compártalo con su equipo de TI.". historias: ["5 preguntas antes de firmar.", sticker encuesta: "¿Cuándo vence su licencia VMware?" (Este año / En 2027)].`;
-const HERRAMIENTA_MES = {
-  nombre: "armar_mes",
-  descripcion: "El mes de contenido: las series y una pieza por fecha.",
-  esquema: {
-    type: "object",
-    properties: {
-      series: { type: "array", items: { type: "object", properties: { nombre: { type: "string" }, para: { type: "string", description: "Para qué sirve esta serie" } }, required: ["nombre", "para"] } },
-      piezas: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: { n: { type: "integer" }, serie: { type: "string" }, formato: { type: "string", enum: ["reel", "carrusel", "post", "historia"] }, idea: { type: "string" }, texto: { type: "string" }, visual: { type: "string" } },
-          required: ["n", "serie", "formato", "idea", "texto", "visual"],
-        },
-      },
-    },
-    required: ["series", "piezas"],
-  },
-};
 
 const HERRAMIENTA_CALENDARIO = {
   nombre: "armar_calendario",

@@ -77,3 +77,4 @@ export * from "./cobros.ts";
 export * from "./conocimiento.ts";
 export * from "./vigilancia.ts";
 export * from "./hitos.ts";
+export * from "./formato.ts";

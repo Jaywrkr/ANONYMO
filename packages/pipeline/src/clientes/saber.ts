@@ -65,7 +65,6 @@ export const TAREAS_SABER: Record<TareaSaber, ReglaTarea> = {
   asistente: { nombre: "Asistente de su web", quien: "Atlas", minimo: ["nombre", "celular", "servicios", "horario", "direccion", "preguntas"], mejor: ["precios", "tono"] },
 };
 export const ORDEN_TAREAS_SABER = Object.keys(TAREAS_SABER) as TareaSaber[];
-export const esTareaSaber = (x: unknown): x is TareaSaber => typeof x === "string" && x in TAREAS_SABER;
 
 /** Un dato que a este cliente no le toca (sistema/109): Unmake no tiene horario ni dirección de atención. Cuenta como sabido. */
 export const NO_APLICA = "No aplica";

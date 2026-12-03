@@ -8,11 +8,11 @@ import { baseUrl } from "@/lib/base";
 import { leerCobros, NOMBRE_CONCEPTO } from "@/lib/cobros";
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
+import { usdComa as usd } from "@anonymo/pipeline/src/formato.ts";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cobros — Clientes", robots: { index: false } };
 
-const usd = (n: number) => `USD ${n.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const nombreMes = (k: string) => { const [a, m] = k.split("-").map(Number); return `${MESES[m! - 1]} ${a}`; };
 const mover = (k: string, n: number) => { const [a, m] = k.split("-").map(Number); const t = a! * 12 + m! - 1 + n; return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`; };

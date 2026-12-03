@@ -6,7 +6,7 @@ import { Cara } from "@/components/estudio/piezas";
 import { AbrirAtlas } from "@/components/estudio/AbrirAtlas";
 import { BuscarSolo } from "@/components/estudio/clientes/BuscarSolo";
 import { DireccionDelCliente } from "@/components/estudio/clientes/DireccionCliente";
-import { exigirEstudio, serif, campo, boton, botonLleno, titulo } from "@/lib/estudio";
+import { exigirEstudio, campo, boton, botonLleno, titulo } from "@/lib/estudio";
 import { cartera } from "@/lib/cartera";
 import { accionBuscarDatos, accionGuardarFicha, accionGuardarSaber } from "../acciones";
 
