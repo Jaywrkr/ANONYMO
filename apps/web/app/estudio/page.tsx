@@ -19,6 +19,8 @@ import { conNube, traerTodo } from "@/lib/nube";
 import { puestos } from "@/lib/oficina";
 import { momento, nombreSocio, type Momento } from "@/lib/camino";
 import { espacio } from "@/lib/espacio";
+import { AvisosCelular } from "@/components/estudio/clientes/AvisosCelular";
+import { clavePublicaAvisos } from "@/lib/avisos-celular";
 import { botonLleno, exigirEstudio, serif, titulo } from "@/lib/estudio";
 
 export const dynamic = "force-dynamic";
@@ -109,6 +111,8 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
       </div>
       <AbrirPaleta className="hidden min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--color-borde)] lg:inline-flex">Ir a… <kbd className="font-mono text-[10px] text-suave">Ctrl K</kbd></AbrirPaleta>
     </header>
+    {/* Avisos al celular en Inicio (sistema/168): lo primero que abre la app; desaparece cuando ya están activados. */}
+    <div className="px-4 pt-4 empty:hidden md:px-10"><AvisosCelular clavePublica={clavePublicaAvisos()} compacto /></div>
     <div className="px-4 pt-5 empty:hidden md:px-10"><AhoraMismo inicial={prospectos} /></div>
     <div className="px-4 pt-3 empty:hidden md:px-10"><VentasHoy lista={ventas} /></div>
     {!completa&&<InicioMovil proyectos={moviles} nombre={nombreYo} error={errorNube} avisos={avisosMoviles.avisos} pendientes={avisosMoviles.avisos.length+Math.max(0,avisosMoviles.solicitudes-1)}/>}

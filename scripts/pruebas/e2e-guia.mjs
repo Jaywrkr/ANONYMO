@@ -95,6 +95,17 @@ try {
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "el paso a paso cabe en el celular");
   await m.screenshot({ path: join(capturas, "7-celular.png") });
   await m.context().close();
+
+  // Borrar todos los de prueba (sistema/168): con confirmación, y no quedan en las listas.
+  await p.goto(`${B}/estudio/clientes/guia`);
+  exigir(await espera(p.locator("[data-limpiar-pruebas]:has-text('negocio')")), "el paso a paso muestra los negocios de prueba que hay");
+  await p.click("[data-borrar-pruebas]");
+  await p.click("[data-confirmar-borrar]");
+  exigir(await espera(p.locator("[data-limpiar-pruebas] [role=status]:has-text('Listo')")), "«Borrar todos los de prueba» los borra y dice qué pasó");
+  const quedan = await p.evaluate(async () => (await (await fetch("/estudio/clientes/limpiar-pruebas", { method: "POST" })).json()).borrados);
+  exigir(quedan === 0, "y ya no queda ninguno");
+  await p.goto(`${B}/estudio/clientes/hoy?paso=publicar`);
+  exigir(!(await p.locator("text=Barberia Guia Prueba").count()), "ni aparece en Hoy");
 } catch (x) {
   fallas.push(`la prueba se cayó: ${x.message}`);
   console.log(`✗ la prueba se cayó: ${x.message}`);

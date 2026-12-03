@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.69 (sistema/168-limpiar-pruebas):** `POST /estudio/clientes/limpiar-pruebas` (solo `prueba: true`: apaga la web, manda el proyecto a la papelera y borra el prospecto) y `LimpiarPruebas` en la guía. `AvisosCelular compacto` también en `app/estudio/page.tsx`.
+
 **Trabajo 1.68 (sistema/167-arreglos-recorrido):** `app/pagar/[id]/page.tsx` (usa `Pagar solo`), fuera del marco de Unmake (`Encabezado`, `Despertar`); mensajes de cobro apuntan ahí. `publicarVenta` enciende el asistente en la primera publicación. `InicioPanel`: puntos sin porcentaje, orden por impacto, `accion.externo`.
 
 **Trabajo 1.67 (sistema/166-vigilancia):** `decidirVigilancia` en `packages/pipeline/src/vigilancia.ts` (con pruebas) y `GET /api/vigilar` (cron horario en `apps/web/vercel.json`, minuto 17, con `CRON_SECRET`). Estado en `_estado/vigilancia/estado.json`. No revisa negocios de prueba. La CI de GitHub ya corre en cada rama y PR (gratis: repo público).
