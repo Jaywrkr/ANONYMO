@@ -1,6 +1,6 @@
 // El cliente sube el comprobante de la transferencia de su mensualidad desde su panel (sistema/159).
 // POST ?t=<enlace del portal> con el archivo en el cuerpo. Suena el celular del equipo y llega un correo a hola@unmake.studio.
-import { anotarComprobanteMiWeb, anotarError, cobroDe, existe, leerMiWeb, rutaComprobante, subirSuelto, tokenValido, validarComprobante } from "@anonymo/pipeline";
+import { anotarComprobanteMiWeb, anotarError, cobroDe, huellaComprobante, existe, leerMiWeb, rutaComprobante, subirSuelto, tokenValido, validarComprobante } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
 import { avisarCelulares } from "@/lib/avisos-celular";
@@ -26,12 +26,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const e = leerMiWeb(id);
   const cobro = e ? cobroDe(e, hoy(), 40) : undefined;
   if (!e || !cobro) return resp({ error: "No tienes mensualidades pendientes." }, 400);
+  const huella = huellaComprobante(datos);
+  if (e.comprobante?.huella === huella) return resp({ ok: true });
   try {
     const archivo = rutaComprobante(id, ext);
     await subirSuelto(archivo, datos, mime.split(";")[0]!);
     // Cubre lo que ya venció; si está al día, el próximo pago.
     const vencidos = cobroDe(e, hoy(), 0)?.meses;
-    await conNube([id], () => anotarComprobanteMiWeb(id, archivo, vencidos?.length ? vencidos : cobro.meses.slice(0, 1)));
+    await conNube([id], () => anotarComprobanteMiWeb(id, archivo, vencidos?.length ? vencidos : cobro.meses.slice(0, 1), huella));
     const nombre = e.plantilla?.contenido.nombre ?? e.negocio;
     const enlace = "/estudio/clientes/hoy?paso=cuidar";
     await Promise.all([

@@ -91,7 +91,7 @@ export interface Prospecto {
   versionMensaje?: string;
   pago?: { cuando: string; por: string };
   /** El comprobante de la transferencia que subió desde su propuesta (sistema/159). Lo aprueba el equipo con «Aprobar pago». */
-  comprobante?: { cuando: string; archivo: string };
+  comprobante?: { cuando: string; archivo: string; huella?: string };
   /** Los pagos confirmados por el equipo, con el monto que llegó (sistema/159). Ver cobros.ts. */
   cobros?: import("../cobros.ts").CobroRecibido[];
 }

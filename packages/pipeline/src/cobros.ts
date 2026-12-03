@@ -8,6 +8,8 @@ import type { Prospecto } from "./prospectos/tipos.ts";
 
 export type ConceptoCobro = "anticipo" | "saldo";
 export interface CobroRecibido {
+  /** Marca única de quien lo anotó (sistema/169): si el mismo pedido llega dos veces, no se anota dos veces. */
+  ref?: string;
   id: string;
   concepto: ConceptoCobro;
   /** Con IVA: lo que llegó a la cuenta. */
@@ -45,13 +47,15 @@ export const fechaValida = (x: unknown): x is string => typeof x === "string" &&
 export const hoyEcuador = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
 /** Anota un pago confirmado. Devuelve cuánto falta de ese concepto después de anotarlo. */
-export function registrarCobro(p: Prospecto, c: { concepto: ConceptoCobro; monto: number; fecha?: string; nota?: string }, por: string): number {
+export function registrarCobro(p: Prospecto, c: { concepto: ConceptoCobro; monto: number; fecha?: string; nota?: string; ref?: string }, por: string): number {
   if (!montoValido(c.monto)) throw new Error("Escribe el monto que llegó, en dólares (por ejemplo 230 o 230,50).");
   if (c.fecha !== undefined && !fechaValida(c.fecha)) throw new Error("La fecha no es válida.");
   if (c.concepto === "saldo" && !p.pago) throw new Error("Primero confirma el anticipo.");
+  const ref = typeof c.ref === "string" && /^[\w-]{8,64}$/.test(c.ref) ? c.ref : undefined;
+  if (ref && p.cobros?.some((x) => x.ref === ref)) { const k = cuentaWeb(p); return c.concepto === "anticipo" ? k.faltaAnticipo : k.faltaSaldo; }
   const ahora = new Date().toISOString();
   const nota = c.nota?.trim().slice(0, 140) || undefined;
-  const cobro: CobroRecibido = { id: `c${Date.now().toString(36)}`, concepto: c.concepto, monto: r2(c.monto), fecha: c.fecha ?? hoyEcuador(), anotado: ahora, por, ...(nota ? { nota } : {}), ...(p.comprobante && c.concepto === "anticipo" && !p.pago ? { comprobante: p.comprobante.archivo } : {}) };
+  const cobro: CobroRecibido = { id: `c${Date.now().toString(36)}`, concepto: c.concepto, monto: r2(c.monto), fecha: c.fecha ?? hoyEcuador(), anotado: ahora, por, ...(ref ? { ref } : {}), ...(nota ? { nota } : {}), ...(p.comprobante && c.concepto === "anticipo" && !p.pago ? { comprobante: p.comprobante.archivo } : {}) };
   (p.cobros ??= []).push(cobro);
   (p.historial ??= []).push({ cuando: ahora, que: `Pago recibido: USD ${cobro.monto.toFixed(2)} (${c.concepto})`, por });
   const k = cuentaWeb(p);

@@ -1,6 +1,10 @@
 // Pago por transferencia (sistema/159): el cliente sube la foto o el PDF de su comprobante y el equipo lo aprueba.
 // El comprobante se guarda aparte («_comprobantes/<dueño>/<cuándo>.<ext>»): nunca dentro de la lista de prospectos.
+import { createHash } from "node:crypto";
 import { leerMiWeb, guardarEstadoMiWeb, type EstadoMiWeb } from "./miweb.ts";
+
+/** Huella del archivo (sistema/169): si suben el mismo comprobante dos veces, no se avisa dos veces. */
+export const huellaComprobante = (datos: Uint8Array) => createHash("sha256").update(datos).digest("hex").slice(0, 16);
 
 export const COMPROBANTE_BYTES_MAX = 8_000_000;
 const TIPOS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heic", "application/pdf": "pdf" };
@@ -33,10 +37,10 @@ export function datosTransferencia(): string | undefined {
 }
 
 /** El cliente subió el comprobante de su mensualidad: queda esperando que el equipo lo apruebe. */
-export function anotarComprobanteMiWeb(id: string, archivo: string, meses: string[]): EstadoMiWeb {
+export function anotarComprobanteMiWeb(id: string, archivo: string, meses: string[], huella?: string): EstadoMiWeb {
   const e = leerMiWeb(id);
   if (!e) throw new Error("Esta web no existe.");
-  e.comprobante = { cuando: new Date().toISOString(), archivo, meses };
+  e.comprobante = { cuando: new Date().toISOString(), archivo, meses, ...(huella ? { huella } : {}) };
   e.historia.push({ cuando: e.comprobante.cuando, quien: "cliente", que: "Subió el comprobante de su mensualidad" });
   guardarEstadoMiWeb(id, e);
   return e;

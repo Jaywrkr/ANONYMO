@@ -7,6 +7,7 @@ export async function correoEquipo(c: { asunto: string; texto: string; enlace: s
   const enlace = c.enlace.startsWith("http") ? c.enlace : `${base}${c.enlace}`;
   try {
     const r = await fetch("https://api.resend.com/emails", {
+      signal: AbortSignal.timeout(15_000),
       method: "POST",
       headers: { authorization: `Bearer ${clave}`, "content-type": "application/json" },
       body: JSON.stringify({

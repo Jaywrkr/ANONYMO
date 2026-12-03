@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.70 (sistema/169-robustez):** `cambiarProspectos` con cola dentro de la instancia y reintentos con espera creciente; si sigue chocando lanza «Alguien guardó al mismo tiempo» (ya no sobrescribe a ciegas). Pagos con `ref` (RegistrarPago → venta → `registrarCobro`, que ignora un `ref` repetido). Comprobantes con `huella` (sha256) en prospecto y mi-web: el mismo archivo no se sube ni avisa dos veces. Tiempo máximo en `fetchNube` (30 s) y en el correo del equipo. `app/error.tsx`, `app/global-error.tsx` y el error del estudio mandan el error a `/api/error` (`lib/reportar-error.ts`, con freno) → `anotarError` → vigilancia. e2e-muestra y e2e-caja-atlas esperan a que termine en vez de tiempos fijos.
+
 **Trabajo 1.69 (sistema/168-limpiar-pruebas):** `POST /estudio/clientes/limpiar-pruebas` (solo `prueba: true`: apaga la web, manda el proyecto a la papelera y borra el prospecto) y `LimpiarPruebas` en la guía. `AvisosCelular compacto` también en `app/estudio/page.tsx`.
 
 **Trabajo 1.68 (sistema/167-arreglos-recorrido):** `app/pagar/[id]/page.tsx` (usa `Pagar solo`), fuera del marco de Unmake (`Encabezado`, `Despertar`); mensajes de cobro apuntan ahí. `publicarVenta` enciende el asistente en la primera publicación. `InicioPanel`: puntos sin porcentaje, orden por impacto, `accion.externo`.
