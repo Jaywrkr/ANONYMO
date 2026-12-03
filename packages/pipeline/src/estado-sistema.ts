@@ -10,7 +10,7 @@ export interface EstadoSistema {
   errores: ErrorSistema[];
   /** Consultas a Google Maps del día (hora de Cuenca). */
   google: { dia: string; consultas: number };
-  respaldo?: { cuando: string; ranura: string; archivos: number; faltaron: string[] };
+  respaldo?: { cuando: string; ranura: string; archivos: number; faltaron: string[]; comprobada?: boolean; malos?: string[] };
 }
 
 const REL = "_estado/lista/estado.json";
@@ -66,7 +66,27 @@ export const ARCHIVOS_RESPALDO: [string, string][] = [
   ["_clientes/lista/fichas.json", "fichas.json"],
   ["_guiones/lista/guiones.json", "guiones.json"],
   ["_avisos/lista/celulares.json", "celulares.json"],
+  // Desde sistema/170 también los dominios propios de los clientes y el plan de contenido (tampoco se pueden rehacer).
+  ["_dominios/indice/dominios.json", "dominios.json"],
+  ["_contenido/lista/meses.json", "contenido-meses.json"],
+  ["_contenido/lista/piezas-faro.json", "piezas-faro.json"],
 ];
+
+/** Cuántos registros tiene una lista (para comparar la copia con el original sin mirar su contenido). */
+function contar(t: string): number {
+  const j = JSON.parse(t) as unknown;
+  if (Array.isArray(j)) return j.length;
+  if (j && typeof j === "object") {
+    const o = j as Record<string, unknown>;
+    for (const k of ["prospectos", "fichas", "guiones", "celulares", "meses", "piezas"]) {
+      const v = o[k];
+      if (Array.isArray(v)) return v.length;
+      if (v && typeof v === "object") return Object.keys(v).length;
+    }
+    return Object.keys(o).length;
+  }
+  return 0;
+}
 
 /** 14 ranuras que rotan por día: siempre hay copia de las últimas dos semanas y nunca hace falta borrar nada. */
 export const ranuraRespaldo = (d = new Date()) => `dia-${String(Math.floor(Date.parse(`${diaCuenca(d)}T12:00:00Z`) / 86_400_000) % 14).padStart(2, "0")}`;
@@ -76,13 +96,67 @@ export async function respaldar(d = new Date()) {
   const ranura = ranuraRespaldo(d);
   let archivos = 0;
   const faltaron: string[] = [];
+  const malos: string[] = [];
   for (const [rel, nombre] of ARCHIVOS_RESPALDO) {
     const t = await leerTexto(rel);
     if (t === undefined) { faltaron.push(nombre); continue; }
     await escribirTexto(`_respaldos/${ranura}/${nombre}`, t);
     archivos++;
+    // Comprobada (sistema/170): se vuelve a leer la copia y tiene que ser igual al original y leerse bien.
+    const vuelta = await leerTexto(`_respaldos/${ranura}/${nombre}`);
+    let bien = vuelta === t;
+    try { if (bien) contar(t); } catch { bien = false; }
+    if (!bien) malos.push(nombre);
   }
-  const respaldo = { cuando: d.toISOString(), ranura, archivos, faltaron };
+  const respaldo = { cuando: d.toISOString(), ranura, archivos, faltaron, comprobada: malos.length === 0, malos };
   await cambiarEstado((e) => { e.respaldo = respaldo; });
   return respaldo;
+}
+
+export interface PruebaRestauracion { ranura: string; archivos: { nombre: string; ok: boolean; registros: number; original: number; motivo?: string }[] }
+
+/**
+ * Prueba de restaurar (sistema/170) sin tocar nada real: lee cada archivo de la copia, lo escribe en una carpeta aparte
+ * (_restaurado/<ranura>/), lo vuelve a leer y cuenta sus registros. Los compara con la lista de hoy para ver que la copia
+ * tiene lo que debería (puede tener menos si hoy se agregaron cosas).
+ */
+export async function probarRestauracion(ranura = ranuraRespaldo()): Promise<PruebaRestauracion> {
+  if (!/^dia-\d{2}$/.test(ranura)) throw new Error("Ranura no válida.");
+  const archivos: PruebaRestauracion["archivos"] = [];
+  for (const [rel, nombre] of ARCHIVOS_RESPALDO) {
+    const copia = await leerTexto(`_respaldos/${ranura}/${nombre}`);
+    const hoy = await leerTexto(rel);
+    const original = hoy ? (() => { try { return contar(hoy); } catch { return 0; } })() : 0;
+    if (copia === undefined) { archivos.push({ nombre, ok: hoy === undefined, registros: 0, original, motivo: hoy === undefined ? "No existe todavía." : "No está en la copia." }); continue; }
+    try {
+      const registros = contar(copia);
+      await escribirTexto(`_restaurado/${ranura}/${nombre}`, copia);
+      const vuelta = await leerTexto(`_restaurado/${ranura}/${nombre}`);
+      archivos.push({ nombre, ok: vuelta === copia, registros, original, ...(vuelta === copia ? {} : { motivo: "La copia restaurada no quedó igual." }) });
+    } catch {
+      archivos.push({ nombre, ok: false, registros: 0, original, motivo: "La copia no se puede leer." });
+    }
+  }
+  return { ranura, archivos };
+}
+
+/**
+ * Restaurar de verdad (solo a mano, en una emergencia: scripts/restaurar-respaldo.ts --de-verdad). Antes de pisar nada,
+ * guarda lo que hay hoy en _respaldos/antes-de-restaurar-<fecha>/ para poder volver atrás.
+ */
+export async function restaurarRespaldo(ranura: string, nombres?: string[]) {
+  if (!/^dia-\d{2}$/.test(ranura)) throw new Error("Ranura no válida.");
+  const sello = new Date().toISOString().replace(/[:.]/g, "-");
+  const hecho: string[] = [];
+  for (const [rel, nombre] of ARCHIVOS_RESPALDO) {
+    if (nombres && !nombres.includes(nombre)) continue;
+    const copia = await leerTexto(`_respaldos/${ranura}/${nombre}`);
+    if (copia === undefined) continue;
+    contar(copia); // si la copia está dañada, falla antes de tocar nada
+    const hoy = await leerTexto(rel);
+    if (hoy !== undefined) await escribirTexto(`_respaldos/antes-de-restaurar-${sello}/${nombre}`, hoy);
+    await escribirTexto(rel, copia);
+    hecho.push(nombre);
+  }
+  return { ranura, hecho, antes: `_respaldos/antes-de-restaurar-${sello}/` };
 }

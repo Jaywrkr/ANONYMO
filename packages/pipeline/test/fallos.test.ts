@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const { cambiarProspectos, leerProspectos } = await import("../src/prospectos/almacen-prospectos.ts");
 const { errorPlaces } = await import("../src/prospectos/buscar-lugares.ts");
-const { respaldar, ranuraRespaldo, leerEstado, anotarError, contarGoogle, diaCuenca } = await import("../src/estado-sistema.ts");
+const { respaldar, ranuraRespaldo, leerEstado, anotarError, contarGoogle, diaCuenca, probarRestauracion, restaurarRespaldo } = await import("../src/estado-sistema.ts");
 const { carpeta } = await import("../src/almacen.ts");
 
 test("si alguien guarda en el medio, el cambio se repite sobre lo nuevo y no se pierde nada", async () => {
@@ -55,4 +55,27 @@ test("el estado guarda los errores recientes y cuenta Google por día", async ()
   assert.equal(e.errores[0].donde, "Prueba");
   assert.equal(e.google.dia, diaCuenca());
   assert.equal(e.google.consultas, 7);
+});
+
+test("la copia se comprueba, se puede restaurar en una carpeta aparte y, en una emergencia, de verdad (sistema/170)", async () => {
+  await cambiarProspectos((l) => { l.prospectos.r1 = { id: "r1", nombre: "Uno", direccion: "", ciudad: "Cuenca", rubro: "spa", estado: "nuevo", agregado: "", actualizado: "" } as never; });
+  const dia = new Date("2026-11-20T08:00:00Z");
+  const r = await respaldar(dia);
+  assert.equal(r.comprobada, true);
+  assert.deepEqual(r.malos, []);
+  // Hoy se agrega otro y se borra el primero: la copia sigue teniendo el de ayer.
+  await cambiarProspectos((l) => { delete l.prospectos.r1; l.prospectos.r2 = { id: "r2", nombre: "Dos" } as never; });
+  const prueba = await probarRestauracion(r.ranura);
+  const p = prueba.archivos.find((a) => a.nombre === "prospectos.json")!;
+  assert.ok(p.ok && p.registros >= 1, JSON.stringify(p));
+  assert.ok(existsSync(join(carpeta(), `_restaurado/${r.ranura}/prospectos.json`)), "la prueba escribe en una carpeta aparte");
+  const real = JSON.parse(readFileSync(join(carpeta(), "_prospectos/lista/lista.json"), "utf8"));
+  assert.ok(real.prospectos.r2 && !real.prospectos.r1, "la prueba no toca la lista real");
+  const hecho = await restaurarRespaldo(r.ranura, ["prospectos.json"]);
+  assert.deepEqual(hecho.hecho, ["prospectos.json"]);
+  const vuelta = JSON.parse(readFileSync(join(carpeta(), "_prospectos/lista/lista.json"), "utf8"));
+  assert.ok(vuelta.prospectos.r1 && !vuelta.prospectos.r2, "restaurada como estaba en la copia");
+  const antes = JSON.parse(readFileSync(join(carpeta(), hecho.antes, "prospectos.json"), "utf8"));
+  assert.ok(antes.prospectos.r2, "y lo de hoy quedó guardado aparte por si hay que volver");
+  await assert.rejects(() => probarRestauracion("../malo"), /Ranura/);
 });

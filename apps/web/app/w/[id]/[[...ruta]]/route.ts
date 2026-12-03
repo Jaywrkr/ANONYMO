@@ -67,6 +67,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const listo = new Response(null, { status: 204 });
   const destino = ruta?.join("/");
   if (!/^[a-z0-9][a-z0-9_-]{2,80}$/.test(id) || esRobot(req.headers.get("user-agent"))) return destino === "_asistente" ? Response.json({}) : destino === "_turno" ? Response.json({ error: "No se pudo separar el turno." }, { status: 403 }) : listo;
+  // Freno (sistema/170): una misma conexión no puede gastar las preguntas con IA del mes ni llenar el registro.
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
+  if (destino === "_asistente" && (frenar(`ia:${ip}`, 6) || frenar(`ia-web:${id}`, 40))) return Response.json({}, { headers: { "cache-control": "no-store" } });
+  if (destino === "_registro" && frenar(`registro:${ip}`, 40)) return listo;
   let c: { e?: unknown; p?: unknown; r?: unknown; q?: unknown };
   try { const t = await req.text(); if (t.length > 1000) return listo; c = JSON.parse(t); } catch { return listo; }
   if (destino === "_asistente") return asistente(id, typeof c.q === "string" ? c.q : "");

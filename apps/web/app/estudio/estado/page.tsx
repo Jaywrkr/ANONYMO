@@ -39,7 +39,7 @@ export default async function Estado() {
 
   const r = estado.respaldo;
   const reciente = !!r && Date.now() - Date.parse(r.cuando) < 36 * 3600_000;
-  filas.push({ titulo: "Copia diaria", ok: reciente, texto: r ? `Última ${hace(r.cuando)}: ${r.archivos} archivos (ranura ${r.ranura}).` : "Todavía no hay ninguna copia.", arreglo: !process.env.CRON_SECRET ? "Para que se haga sola cada noche, pon CRON_SECRET en Vercel (cualquier texto largo)." : !reciente ? "Haz una copia ahora y revisa los errores de abajo." : undefined });
+  filas.push({ titulo: "Copia diaria", ok: reciente && !r?.malos?.length, texto: r ? `Última ${hace(r.cuando)}: ${r.archivos} ${r.archivos === 1 ? "archivo" : "archivos"}${r.comprobada ? ", comprobada" : r.malos?.length ? `; no se pudo comprobar: ${r.malos.join(", ")}` : ""}.` : "Todavía no hay ninguna copia.", arreglo: !process.env.CRON_SECRET ? "Para que se haga sola cada noche, pon CRON_SECRET en Vercel (cualquier texto largo)." : !reciente ? "Haz una copia ahora y revisa los errores de abajo." : undefined });
 
   const malas = filas.filter((f) => !f.ok).length;
   return (
@@ -62,7 +62,7 @@ export default async function Estado() {
 
       <section className="mt-8 max-w-3xl" aria-labelledby="t-copia">
         <h2 id="t-copia" className="text-[13px] text-suave">Copia de seguridad</h2>
-        <p className="mt-1 text-[14px] text-medio">Cada noche se copian prospectos, fichas, guiones y celulares. Se guardan las últimas dos semanas. Los proyectos ya tienen su propia copia en la nube.</p>
+        <p className="mt-1 text-[14px] text-medio">Cada noche se copian prospectos, fichas, guiones, celulares, dominios y el plan de contenido, y se comprueba que la copia quedó bien. Se guardan las últimas dos semanas. «Probar que la copia sirve» la restaura en una carpeta aparte, sin tocar nada real. Los proyectos ya tienen su propia copia en la nube.</p>
         <div className="mt-3"><CopiaAhora /></div>
       </section>
 
