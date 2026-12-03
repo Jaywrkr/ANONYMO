@@ -228,6 +228,21 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 #idea .hq p.det{display:flex;align-items:center;gap:12px;margin-top:22px;min-height:28px;font:14px/20px 'IBM Plex Mono',monospace;color:#3A3330}
 #idea .det i{width:10px;height:10px;flex:none;background:var(--g,#0E0C0C);transition:background .3s}
 @media(max-width:700px){#idea .hq{grid-column:1}}
+/* cómo trabajamos (web/178): un escenario fijo; al bajar pasa por los cuatro pasos */
+#metodo{padding:0;height:440vh}
+.mt-stick{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}.mt-stick>.in{width:100%}
+.mt-stick .hd{margin-bottom:clamp(16px,3vh,40px)}
+.mt-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);align-items:center}
+#mtC{display:block;width:100%;aspect-ratio:16/11}
+.mt-steps{display:grid}
+.mt-step{grid-area:1/1;opacity:0;translate:0 18px;transition:opacity .45s,translate .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}.mt-step.on{opacity:1;translate:0;pointer-events:auto}
+.mt-step h3{margin:10px 0 14px;font:400 clamp(52px,6.4vw,104px)/.95 'Instrument Serif',serif}
+.mt-step p{margin:0;max-width:32ch;font-size:clamp(16px,1.3vw,19px);line-height:1.5;color:#3A3330}.mt-step .rec{margin-top:16px;color:#6E6660}
+.mt-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:clamp(24px,5vh,56px)}
+.mt-bar button{all:unset;cursor:pointer;display:grid;gap:8px;padding-block:10px;min-height:44px;font:12px/1 'IBM Plex Mono',monospace;color:#6E6660}
+.mt-bar button i{display:block;height:3px;background:linear-gradient(90deg,#0E0C0C var(--f,0%),rgba(14,12,12,.15) var(--f,0%))}
+.mt-bar button.on{color:#0E0C0C}.mt-bar button:focus-visible{outline:2px solid #0E0C0C;outline-offset:2px}
+@media(max-width:700px){.mt-grid{grid-template-columns:1fr;gap:8px}#mtC{order:-1;aspect-ratio:4/3;max-height:40svh}.mt-step h3{font-size:44px;margin:6px 0 8px}.mt-step p{font-size:15px}.mt-bar{margin-top:16px}.mt-stick .hd{margin-bottom:8px}}
 </style></head><body>
 <div id="load" aria-hidden="true"><canvas id="loadC"></canvas><div id="chips"></div><span class="lm l">unmake. estudio</span><b id="ln">0%</b><span class="lm r">cuenca, ecuador</span></div>
 <canvas id="bg" aria-hidden="true"></canvas><div id="grain" aria-hidden="true"></div><canvas id="prev" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"></div><div id="pct" aria-hidden="true">000</div>
@@ -245,7 +260,7 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 </div></div></div>
 <header class="pad"><a href="#inicio" aria-label="unmake., inicio"><svg class="logo" id="navLogo" role="img" aria-label="unmake."></svg></a>
 <span class="mk" aria-hidden="true">a</span>
-<nav aria-label="Principal"><span><a href="#trabajo">trabajo</a>,</span><span><a href="#metodo">método</a>,</span><span><a href="#estudio">estudio</a>,</span><span><a href="#preguntas">preguntas</a></span></nav>
+<nav aria-label="Principal"><span><a href="#trabajo">trabajo</a>,</span><span><a href="#metodo">método</a>,</span><span><a href="#estudio">estudio</a></span></nav>
 <a class="cta" href="#contacto"><i></i>hablemos</a></header>
 <main>
 <div id="inicio"></div>
@@ -260,32 +275,17 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <p class="det" aria-live="polite"><i></i><span id="detT">primero entendemos qué vendes. después lo armamos todo con las mismas manos.</span></p></div></div></section>
 <section id="trabajo" data-pal="2" data-amt=".3"><div class="pad"><div class="in hd"><h2 class="ln" data-text="trabajo" data-xh="17"></h2><span class="m">04 proyectos · toca uno para abrirlo</span></div></div>
 <div class="obras"><a class="obra" href="#trabajo" data-i="0" aria-label="Unmake: identidad · web"><span class="m">01</span><span class="nom" aria-hidden="true"><span class="gl">Un</span><span class="med"><canvas class="lab" data-piece="Glitch" aria-hidden="true"></canvas></span><i class="gl">make</i></span><span class="m tp">identidad · web</span></a><a class="obra" href="#trabajo" data-i="1" aria-label="Jaywrkr: marca personal · contenido"><span class="m">02</span><span class="nom" aria-hidden="true"><span class="gl">Jay</span><span class="med"><img src="/trabajo/jay.webp" alt="" loading="lazy"></span><i class="gl">wrkr</i></span><span class="m tp">marca personal · contenido</span></a><a class="obra" href="#trabajo" data-i="2" aria-label="Coresolutions: web · herramientas"><span class="m">03</span><span class="nom" aria-hidden="true"><span class="gl">Core</span><span class="med"><img src="/trabajo/coresolutions.webp" alt="" loading="lazy"></span><i class="gl">solutions</i></span><span class="m tp">web · herramientas</span></a><a class="obra" href="#trabajo" data-i="3" aria-label="Whitedot: videojuego · mundo"><span class="m">04</span><span class="nom" aria-hidden="true"><span class="gl">White</span><span class="med"><canvas class="lab" data-piece="Punto blanco" aria-hidden="true"></canvas></span><i class="gl">dot</i></span><span class="m tp">videojuego · mundo</span></a></div></section>
-<section id="metodo" class="pad" data-pal="3" data-amt=".35"><div class="in"><div class="hd"><h2 class="ln" data-text="cómo trabajamos" data-xh="17"></h2><span class="m">cuatro pasos · de suelto a armado</span></div>
-<ol class="flujo" id="flujo">
-<li><canvas class="flc" data-p="1" aria-hidden="true"></canvas><span class="m">01</span><h3>Desarmar</h3><p>Conversamos y separamos lo que te hace distinto de lo que solo es costumbre.</p><p class="m rec">recibes: la frase de por qué te eligen</p></li>
-<li><canvas class="flc" data-p=".62" aria-hidden="true"></canvas><span class="m">02</span><h3>Elegir</h3><p>Tres direcciones distintas; elegimos una con razones, no con gustos.</p><p class="m rec">recibes: una dirección clara</p></li>
-<li><canvas class="flc" data-p=".28" aria-hidden="true"></canvas><span class="m">03</span><h3><em>Armar</em></h3><p>Marca, web, fotos y contenido salen de las mismas manos.</p><p class="m rec">recibes: todo funcionando</p></li>
-<li><canvas class="flc" data-p="0" aria-hidden="true"></canvas><span class="m">04</span><h3>Cuidar</h3><p>Publicamos y nos quedamos: cada mes medimos y ajustamos.</p><p class="m rec">recibes: un informe con números reales</p></li>
-</ol></div></section>
+<section id="metodo" data-pal="3" data-amt=".35"><div class="mt-stick pad"><div class="in">
+<div class="hd"><h2 class="ln" data-text="cómo trabajamos" data-xh="17"></h2><span class="m">de suelto a armado</span></div>
+<div class="mt-grid"><div class="mt-side"><div class="mt-steps" aria-live="polite"><article class="mt-step on" data-i="0"><span class="m">paso 1 de 4</span><h3>Desarmar</h3><p>Conversamos y separamos lo que te hace distinto de lo que solo es costumbre.</p><p class="m rec">recibes: la frase de por qué te eligen</p></article><article class="mt-step" data-i="1"><span class="m">paso 2 de 4</span><h3>Elegir</h3><p>Tres direcciones distintas. Elegimos una con razones, no con gustos.</p><p class="m rec">recibes: una dirección clara</p></article><article class="mt-step" data-i="2"><span class="m">paso 3 de 4</span><h3><em>Armar</em></h3><p>Marca, web, fotos y contenido salen de las mismas manos.</p><p class="m rec">recibes: todo funcionando</p></article><article class="mt-step" data-i="3"><span class="m">paso 4 de 4</span><h3>Cuidar</h3><p>Publicamos y nos quedamos: cada mes medimos y ajustamos.</p><p class="m rec">recibes: un informe cada mes</p></article></div><div class="mt-bar" role="group" aria-label="Pasos"><button type="button" data-i="0"><i></i><span>desarmar</span></button><button type="button" data-i="1"><i></i><span>elegir</span></button><button type="button" data-i="2"><i></i><span>armar</span></button><button type="button" data-i="3"><i></i><span>cuidar</span></button></div></div>
+<canvas id="mtC" role="img" aria-label="Cómo trabajamos: desarmar, elegir, armar y cuidar"></canvas></div></div></div></section>
 <section id="estudio" class="pad" data-pal="3" data-amt=".3"><div class="in">
 <div class="two" style="margin-bottom:0"><span class="m">somos dos</span><div class="ppl">
 <div><div class="ph"><span class="m">foto de jay</span></div><p class="lt" style="font-size:22px">jay</p><p class="r">Dirección creativa, diseño y tecnología</p></div>
 <div><div class="ph"><span class="m">foto de luna</span></div><p class="lt" style="font-size:22px">luna</p><p class="r">Comunicación, fotografía y eventos</p></div></div></div>
 
 </div></section>
-<section id="laboratorio" data-pal="4" data-amt=".35"><div class="pad"><div class="in">
-<div class="hd"><h2 class="ln" data-text="laboratorio" data-xh="17"></h2><span class="m">11 experimentos con nuestra propia marca</span></div></div></div>
-<div class="strip pad" id="strip" tabindex="0" aria-label="Piezas del laboratorio"><figure><div class="st"><canvas class="lab" data-piece="Armar y desarmar" role="img" aria-label="Animación: Armar y desarmar"></canvas></div><figcaption><span>armar y desarmar</span><span class="d">primero la persona, después lo demás</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Píxeles" role="img" aria-label="Animación: Píxeles"></canvas></div><figcaption><span>píxeles</span><span class="d">piezas sueltas que encuentran su lugar</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Campo de letras" role="img" aria-label="Animación: Campo de letras"></canvas></div><figcaption><span>campo de letras</span><span class="d">la marca responde a quien la mira</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Elástico" role="img" aria-label="Animación: Elástico"></canvas></div><figcaption><span>elástico</span><span class="d">lo técnico se estira; lo humano no</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Tragamonedas" role="img" aria-label="Animación: Tragamonedas"></canvas></div><figcaption><span>tragamonedas</span><span class="d">la máquina busca hasta dar con la forma</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Glitch" role="img" aria-label="Animación: Glitch"></canvas></div><figcaption><span>glitch</span><span class="d">la máquina prueba; la mano no cambia</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Imán" role="img" aria-label="Animación: Imán"></canvas></div><figcaption><span>imán</span><span class="d">acércate: se aparta y vuelve</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Órbita" role="img" aria-label="Animación: Órbita"></canvas></div><figcaption><span>órbita</span><span class="d">todo gira hasta encontrar su sitio</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Tramado" role="img" aria-label="Animación: Tramado"></canvas></div><figcaption><span>tramado</span><span class="d">la luz convertida en puntos de imprenta</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Escáner" role="img" aria-label="Animación: Escáner"></canvas></div><figcaption><span>escáner</span><span class="d">la máquina propone, nosotros elegimos</span></figcaption></figure><figure><div class="st"><canvas class="lab" data-piece="Ola" role="img" aria-label="Animación: Ola"></canvas></div><figcaption><span>ola</span><span class="d">el cambio pasa por las tres disciplinas</span></figcaption></figure></div>
-<div class="pad"><div class="in btns"><button type="button" id="pv" aria-label="Anterior">←</button><button type="button" id="nx" aria-label="Siguiente">→</button></div></div></section>
-<section id="preguntas" class="pad" data-pal="1" data-amt=".3"><div class="in"><div class="two" style="margin-bottom:0"><span class="m">preguntas</span><div><h2 class="ln" data-text="lo que siempre nos preguntan" data-xh="17"></h2>
-<div class="faq">
-<details><summary>¿Cuánto tarda una web?</summary><p>Siete días desde que nos mandas tus datos, con dos rondas de cambios incluidas. Una marca completa toma más: te decimos cuánto al terminar el primer paso.</p></details>
-<details><summary>¿Qué necesito tener listo?</summary><p>Tu logo si ya tienes, unas fotos, tus servicios, el horario y el celular de contacto. Los textos los escribimos nosotros.</p></details>
-<details><summary>¿Cómo se paga?</summary><p>La mitad al aceptar la propuesta y la otra mitad cuando la web se publica.</p></details>
-<details><summary>¿Qué pasa después de publicar?</summary><p>Nos quedamos. Cuidamos la web y cada mes te mandamos un informe con las visitas y los mensajes que llegaron por WhatsApp.</p></details>
-<details><summary>¿Usan inteligencia artificial?</summary><p>Sí, para investigar, probar variantes y revisar más rápido. Las decisiones, el criterio y la firma son de Jay y Luna.</p></details>
-<details><summary>¿Puedo cambiar mi web yo mismo?</summary><p>Sí, si lo prefieres: textos, fotos, horario y precios, desde el celular y cuando quieras. Si no, lo hacemos nosotros.</p></details>
-</div></div></div></div></section><section id="contacto" class="pad" data-pal="0" data-amt="1"><div class="in" style="width:100%">
+<section id="contacto" class="pad" data-pal="0" data-amt="1"><div class="in" style="width:100%">
 <span class="m">después construimos</span>
 <canvas id="endC" role="img" aria-label="hablemos: el logo unmake. se vuelve a armar"></canvas>
 <a href="#contacto" class="ln" data-dis data-text="hablemos." data-xh="30" style="width:fit-content"></a>
@@ -294,8 +294,8 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 </div></section>
 </main>
 <footer class="pad big"><div><span class="m">estudio</span><ul><li><a href="#metodo">cómo trabajamos</a></li><li><a href="#estudio">quiénes somos</a></li></ul></div>
-<div><span class="m">trabajo</span><ul><li><a href="#trabajo">proyectos</a></li><li><a href="/lab">laboratorio completo</a></li></ul></div>
-<div><span class="m">empezar</span><ul><li><a href="#preguntas">preguntas</a></li><li><a href="/contacto">escríbenos</a></li></ul></div>
+<div><span class="m">trabajo</span><ul><li><a href="#trabajo">proyectos</a></li></ul></div>
+<div><span class="m">empezar</span><ul><li><a href="/contacto">escríbenos</a></li></ul></div>
 <div><span class="m">dónde</span><ul><li>Cuenca, Ecuador</li><li>[@usuario]</li></ul></div>
 <div class="fb"><span class="m">unmake. © 2026</span><span class="m">títulos escritos con unmake line</span><a class="m" href="#inicio">volver arriba</a></div></footer>
 <script>
@@ -469,7 +469,7 @@ const tch=(e)=>{const t=e.touches[0];if(!t)return;mouse.x=t.clientX/innerWidth;m
 const secs=$$('[data-amt]');let P=[...PALS[0]],amt=1,lx=.5,ly=.48;
 const bg=$('#bg'),bc=bg.getContext('2d');
 // la luz que sigue al cursor: empieza tomate y pasa por las cinco luces de la marca
-const BLOB=['#F0602A','#FFB21A','#3D5BFF','#FF3D8B','#1FCF8F'];let bcol='#F0602A',blobForce=null;
+const BLOB=['#F0602A','#FFB21A','#1FCF8F','#3D5BFF','#FF3D8B'];let bcol='#F0602A',blobForce=null;
 function fit(cv,d=DPR){const r=cv.getBoundingClientRect(),W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}return W&&H;}
 function drawBg(t){fit(bg,.25);const w=bg.width,h=bg.height,mid=innerHeight/2;let s=secs[0];secs.forEach((e)=>{const r=e.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)s=e;});
  const T=PALS[caseI>=0?WORKP[caseI]:+s.dataset.pal];P=P.map((c,i)=>mix(c,T[i],.06));amt+=(+s.dataset.amt-amt)*.05;
@@ -496,8 +496,6 @@ function drawEnd(){const r=endC.getBoundingClientRect();if(r.top>innerHeight||r.
 const labs=$$('.lab').map((cv)=>({cv,a:A.find((x)=>x.name===cv.dataset.piece),vis:false,m:{x:0,y:0,in:false}}));
 labs.forEach((s)=>{s.a.init&&s.a.init();s.cv.addEventListener('pointermove',(e)=>{const r=s.cv.getBoundingClientRect();s.m.x=(e.clientX-r.left)*DPR;s.m.y=(e.clientY-r.top)*DPR;s.m.in=true;});s.cv.addEventListener('pointerleave',()=>s.m.in=false);});
 const io=new IntersectionObserver((es)=>es.forEach((e)=>{const s=labs.find((l)=>l.cv===e.target);if(s)s.vis=e.isIntersecting;}),{rootMargin:'60px'});labs.forEach((s)=>io.observe(s.cv));
-const strip=$('#strip');const go=(d)=>strip.scrollBy({left:d*Math.min(432,innerWidth*.8),behavior:RM?'auto':'smooth'});$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);
-strip.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
 // work preview (tramado)
 const prev=$('#prev'),pc=prev.getContext('2d');prev.width=70;prev.height=88;let hov=-1;const M4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 $$('.row').forEach((r)=>{r.addEventListener('pointerenter',(e)=>{if(e.pointerType==='mouse'){hov=+r.dataset.pal;prev.style.opacity=1;}});r.addEventListener('pointerleave',()=>{hov=-1;prev.style.opacity=0;});});
@@ -551,10 +549,52 @@ addEventListener('wheel',(e)=>{if(RM||e.ctrlKey||caseI>=0||Math.abs(e.deltaX)>Ma
 document.addEventListener('click',(e)=>{if(e.target.closest('a[href^="#"]'))wheeling=false;});
 function smooth(){if(!wheeling)return;sC+=(sT-sC)*.1;scrollTo({top:sC,behavior:'instant'});if(Math.abs(sT-sC)<.6)wheeling=false;}
 // ---------- web/105 ----------
-// cómo trabajamos (web/177): el logo pasa de suelto a armado en cuatro pasos; la línea se llena al bajar.
-const flujo=$('#flujo'),flcs=$$('.flc'),flis=$$('#flujo li');
-function drawFlujo(){const r=flujo.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;const k=RM?1:clamp((innerHeight*.85-r.top)/(innerHeight*.55),0,1);flujo.style.setProperty('--k',k.toFixed(3));
- flis.forEach((li,i)=>li.classList.toggle('on',k>=i/4+.05||RM));flcs.forEach((cv)=>{if(!fit(cv))return;const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);drawLogoX(c,w/2,h/2,w*.62,BASE,+cv.dataset.p*.42,{la:.95});});}
+// cómo trabajamos (web/178): un escenario fijo. Al bajar pasa por desarmar, elegir, armar y cuidar.
+const mt=$('#metodo'),mtC=$('#mtC'),mc=mtC.getContext('2d'),mtSteps=$$('.mt-step'),mtBtns=$$('.mt-bar button');
+const GP={'#F0602A':'#FFB21A','#FFB21A':'#1FCF8F','#3D5BFF':'#FF3D8B','#FF3D8B':'#F0602A','#1FCF8F':'#FFB21A'};
+const sm=(x)=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+const lin=(c,x0,y0,x1,y1,a)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(.1,a);g.addColorStop(.95,GP[a]||a);return g;};
+const glowAt=(c,x,y,r,col,al)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,hexA(col,al));g.addColorStop(.45,hexA(col,al*.45));g.addColorStop(1,hexA(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);};
+function mchip(c,s,x,y,col,rot,xh,a=1,cut=0){if(a<=0)return;const w=textWidth(s,xh)+xh*1.4,h=xh*2.3;c.save();c.globalAlpha*=a;c.translate(x,y);c.rotate(rot);c.fillStyle=lin(c,-w/2,-h/2,w/2,h/2,col);c.fillRect(-w/2,-h/2,w,h);drawText(c,s,-w/2+xh*.7,xh/2,xh,col==='#3D5BFF'?PAPER:INK,null);if(cut>0){c.fillStyle=INK;c.fillRect(-w/2-xh*.3,-xh*.12,(w+xh*.6)*cut,xh*.28);}c.restore();}
+const scenes=[
+ // desarmar: el logo se abre y aparece lo que importa
+ (c,w,h,u,t)=>{const p=sm(u/.5);glowAt(c,w*.5,h*.5,w*.45,'#F0602A',.35*p);drawLogoX(c,w/2,h*.5,w*.6,BASE,p,{color:INK});
+  const xh=Math.max(9,w*.016),L=[['qué vendes','#F0602A',.2,.2,-.08],['a quién','#3D5BFF',.78,.18,.06],['por qué te eligen','#FF3D8B',.7,.82,-.04],['lo que sobra','#1FCF8F',.24,.8,.07]];
+  L.forEach(([s,col,x,y,r],i)=>{const a=sm((u-.3-i*.08)/.12);mchip(c,s,w*x,h*y-(1-a)*20,col,r,xh,a,i===3?sm((u-.78)/.12):0);});},
+ // elegir: tres direcciones, una se queda
+ (c,w,h,u,t)=>{const cw=w*.25,ch=cw*1.3,gap=w*.05,x0=(w-cw*3-gap*2)/2,y0=(h-ch)/2,pick=sm((u-.55)/.25),D=[['#FFB21A',.35,'a'],['#3D5BFF',0,'b'],['#1FCF8F',.7,'c']];
+  D.forEach(([col,sc,l],i)=>{const a=sm((u-i*.1)/.25),on=i===1,k=on?1+pick*.08:1,al=a*(on?1:1-pick*.7);if(al<=0)return;const cx=x0+i*(cw+gap)+cw/2,cy=y0+ch/2+(1-a)*40;
+   c.save();c.globalAlpha=al;c.translate(cx,cy);c.scale(k,k);c.fillStyle=on?INK:'#FBF8F4';c.fillRect(-cw/2,-ch/2,cw,ch);c.save();c.beginPath();c.rect(-cw/2,-ch/2,cw,ch);c.clip();glowAt(c,cw*.15,-ch*.15,cw*.95,col,on?.9:.75);glowAt(c,-cw*.3,ch*.45,cw*.7,GP[col],.6);c.restore();
+   drawLogoX(c,0,-ch*.05,cw*.78,BASE,sc,{color:on?PAPER:INK});drawText(c,'dirección '+l,-cw/2+cw*.08,ch/2-cw*.08,Math.max(7,cw*.035),on?PAPER:INK,null);
+   if(on&&pick>0){c.strokeStyle=INK;c.lineWidth=Math.max(2,w*.004);c.globalAlpha=al*pick;c.strokeRect(-cw/2-10,-ch/2-10,cw+20,ch+20);}c.restore();});
+  if(pick>.2)mchip(c,'elegida',w/2,y0-w*.06+(1-pick)*10,'#FF3D8B',-.05,Math.max(9,w*.016),pick);},
+ // armar: la dirección elegida se vuelve web, post y perfil
+ (c,w,h,u,t)=>{const lw=Math.max(2,w*.003),dr=(x,y,ww,hh,k)=>{c.save();c.strokeStyle=INK;c.lineWidth=lw;c.setLineDash([2*(ww+hh)*k,1e5]);c.strokeRect(x,y,ww,hh);c.restore();},col='#3D5BFF';
+  const bx=w*.06,by=h*.14,bw=w*.56,bh=h*.66,f=sm((u-.25)/.35);dr(bx,by,bw,bh,sm(u/.3));
+  if(f>0){c.save();c.globalAlpha=f;c.beginPath();c.rect(bx,by,bw,bh);c.clip();c.fillStyle='#FBF8F4';c.fillRect(bx,by,bw,bh);glowAt(c,bx+bw*.7,by+bh*.45,bw*.6,col,.9);glowAt(c,bx+bw*.2,by+bh*.95,bw*.45,GP[col],.6);
+   c.fillStyle=INK;c.fillRect(bx,by,bw,bh*.075);[0,1,2].forEach((i)=>{c.fillStyle=PAPER;c.fillRect(bx+bh*.03+i*bh*.04,by+bh*.028,bh*.022,bh*.022);});
+   drawLogoX(c,bx+bw*.36,by+bh*.5,bw*.52,BASE,1-sm((u-.35)/.35),{color:INK});[.78,.84].forEach((y,i)=>{c.fillStyle=hexA(INK,.8);c.fillRect(bx+bw*.1,by+bh*y,bw*(i?.22:.36)*sm((u-.55)/.2),bh*.022);});c.restore();}
+  const sx=w*.68,sy=h*.14,ss=w*.26,g2=sm((u-.4)/.3);dr(sx,sy,ss,ss,sm((u-.15)/.3));
+  if(g2>0){c.save();c.globalAlpha=g2;c.fillStyle=lin(c,sx,sy,sx+ss,sy+ss,col);c.fillRect(sx,sy,ss,ss);drawText(c,'hola.',sx+ss*.1,sy+ss*.85,ss*.12,PAPER,null);c.restore();}
+  const r=w*.075,cx=sx+ss/2,cy=h*.8-r*.2,g3=sm((u-.55)/.3);c.save();c.strokeStyle=INK;c.lineWidth=lw;c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*sm((u-.3)/.3));c.stroke();
+  if(g3>0){c.globalAlpha=g3;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.clip();c.fillStyle=INK;c.fillRect(cx-r,cy-r,r*2,r*2);glowAt(c,cx+r*.3,cy-r*.3,r*1.6,col,.9);const ab=LOGO.abox,s2=r*1.1/(ab[3]-ab[1]);c.translate(cx,cy);c.scale(s2,s2);c.translate(-(ab[0]+ab[2])/2,-(ab[1]+ab[3])/2);c.fillStyle=PAPER;c.fill(APATH);}c.restore();
+  const xh=Math.max(8,w*.012);[['web',bx,by+bh+xh*3],['post',sx,sy+ss+xh*3],['perfil',sx,cy+r+xh*3]].forEach(([s,x,y],i)=>{const a=sm((u-.6-i*.06)/.15);if(a>0){c.save();c.globalAlpha=a;drawText(c,s,x,y,xh,INK,null);c.restore();}});},
+ // cuidar: cada mes se mide y se ajusta
+ (c,w,h,u,t)=>{const x0=w*.08,x1=w*.92,y0=h*.16,y1=h*.8,n=12,M='efmamjjasond',k=sm(u/.75);
+  c.fillStyle=hexA(INK,.15);for(let i=0;i<=4;i++)c.fillRect(x0,y0+(y1-y0)*i/4,x1-x0,1);c.fillStyle=INK;c.fillRect(x0,y1,x1-x0,Math.max(2,w*.003));
+  const xh=Math.max(7,w*.011),pts=[];for(let i=0;i<n;i++){const x=x0+(x1-x0)*i/(n-1),v=.12+.72*Math.pow(i/(n-1),1.25)+.06*Math.sin(i*1.7);pts.push([x,y1-(y1-y0)*v]);drawText(c,M[i],x-textWidth(M[i],xh)/2,y1+xh*3,xh,hexA(INK,.6),null);}
+  const m=k*(n-1),g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#F0602A');g.addColorStop(.35,'#FFB21A');g.addColorStop(.7,'#1FCF8F');g.addColorStop(1,'#3D5BFF');
+  c.save();c.beginPath();c.moveTo(pts[0][0],y1);for(let i=0;i<=Math.floor(m);i++)c.lineTo(pts[i][0],pts[i][1]);const fi=Math.floor(m),fr=m-fi;let ex=pts[fi][0],ey=pts[fi][1];if(fi<n-1){ex+=(pts[fi+1][0]-ex)*fr;ey+=(pts[fi+1][1]-ey)*fr;c.lineTo(ex,ey);}c.lineTo(ex,y1);c.closePath();c.globalAlpha=.22;c.fillStyle=g;c.fill();c.restore();
+  c.save();c.strokeStyle=g;c.lineWidth=Math.max(3,w*.006);c.lineJoin='round';c.beginPath();for(let i=0;i<=fi;i++)i?c.lineTo(pts[i][0],pts[i][1]):c.moveTo(pts[i][0],pts[i][1]);c.lineTo(ex,ey);c.stroke();c.restore();
+  [2,5,8,11].forEach((i,j)=>{if(m<i)return;const a=sm((m-i)/.6),[x,y]=pts[i];glowAt(c,x,y,w*.04*a,['#F0602A','#FFB21A','#1FCF8F','#3D5BFF'][j],.9);c.fillStyle=INK;c.fillRect(x-4,y-4,8,8);mchip(c,'ajuste',x,y-w*.045,['#F0602A','#FFB21A','#1FCF8F','#3D5BFF'][j],-.05,Math.max(7,w*.011),a);});
+  drawLogoX(c,x0+w*.09,h*.06,w*.18,BASE,0,{color:INK});const pul=.5+.5*Math.sin(t*3);glowAt(c,x1-w*.01,h*.06,w*.025,'#1FCF8F',.5+.4*pul);c.fillStyle='#1FCF8F';c.fillRect(x1-w*.01-4,h*.06-4,8,8);drawText(c,'en línea',x1-w*.03-textWidth('en línea',xh),h*.06+xh/2,xh,INK,null);}];
+let mtLast=-1;
+function drawMetodo(t){const r=mt.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!fit(mtC))return;const tot=Math.max(1,r.height-innerHeight),k=clamp(-r.top/tot,0,.9999),st=Math.floor(k*4),u=k*4-st;
+ if(st!==mtLast){mtSteps.forEach((e,i)=>e.classList.toggle('on',i===st));mtLast=st;}
+ mtBtns.forEach((b,i)=>{b.classList.toggle('on',i===st);b.querySelector('i').style.setProperty('--f',(i<st?100:i>st?0:u*100).toFixed(1)+'%');});
+ const w=mtC.width,h=mtC.height;mc.clearRect(0,0,w,h);const a=st===0?1:sm(u/.06),b=st===3?1:sm((1-u)/.06);mc.save();mc.globalAlpha=a*b;scenes[st](mc,w,h,RM?1:u,t);mc.restore();}
+mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingClientRect().top+scrollY,tot=mt.offsetHeight-innerHeight;wheeling=false;scrollTo({top:top+tot*(i+.62)/4,behavior:RM?'auto':'smooth'});}));
+
 // qué hacemos: las palabras son etiquetas; al pasar, la luz toma su color y abajo aparece lo que incluye
 {const DET=['identidad, logo, tipografía propia y dirección de arte.','webs, tiendas, herramientas a medida e inteligencia artificial.','fotos, video, redes y campañas que se publican cada mes.'],base=$('#detT').textContent,dt=$('#detT'),dot=$('#idea .det i'),tags=$$('.tag');let run=0,lastPT='mouse';
  const show=(tg)=>{const id=++run;tags.forEach((x)=>x.setAttribute('aria-pressed',x===tg));if(!tg){blobForce=null;dt.textContent=base;dot.style.removeProperty('--g');return;}const c=tg.style.getPropertyValue('--c').trim();blobForce=c;dot.style.setProperty('--g',tg.style.getPropertyValue('--g'));
@@ -564,7 +604,7 @@ function drawFlujo(){const r=flujo.getBoundingClientRect();if(r.top>innerHeight|
 {const b=$('#cBtn'),cs=$$('.chips button');cs.forEach((c)=>c.onclick=()=>{const on=c.getAttribute('aria-pressed')!=='true';cs.forEach((x)=>x.setAttribute('aria-pressed',x===c&&on));b.href='/contacto'+(on?'?tipo='+c.dataset.tipo:'');});}
 if(!RM)$$('.faq details,.chips,footer.big>div').forEach((el)=>{const i=[...el.parentNode.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%6)*70+'ms';rio.observe(el);});
 const t0=performance.now();
-function loop(now){const t=RM?1.2:Math.max(0,(now-t0)/1000);try{smooth();drawBg(t);drawHero(t);drawEnd();drawPrev(t);ui();drawFlujo();labs.forEach((s)=>{if(!s.vis&&s.done)return;if(s.hold&&s.hold())return;if(!fit(s.cv))return;s.a.frame(s.cv.getContext('2d'),s.cv.width,s.cv.height,t,s.m);s.done=true;});}catch(e){console.error(e);}requestAnimationFrame(loop);}
+function loop(now){const t=RM?1.2:Math.max(0,(now-t0)/1000);try{smooth();drawBg(t);drawHero(t);drawEnd();drawPrev(t);ui();drawMetodo(t);labs.forEach((s)=>{if(!s.vis&&s.done)return;if(s.hold&&s.hold())return;if(!fit(s.cv))return;s.a.frame(s.cv.getContext('2d'),s.cv.width,s.cv.height,t,s.m);s.done=true;});}catch(e){console.error(e);}requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 }
 </script></body></html>
