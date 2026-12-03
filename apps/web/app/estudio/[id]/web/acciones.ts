@@ -3,7 +3,7 @@ import { agregarEnVercel, quitarDeVercel } from "@/lib/vercel-dominios";
 // La web en vivo del cliente (sistema/98): solo Jay o Luna la ponen en vivo, cambian su plan o la sacan de línea.
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { guardarEstadoMiWeb, leerMiWeb, activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
+import { guardarEstadoMiWeb, leerMiWeb, activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, resolverPendiente, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
 import { estadoWeb, fotosDeMuestra } from "@/lib/web-unmake";
 import { exigirEstudio } from "@/lib/estudio";
 import { conNube } from "@/lib/nube";
@@ -102,4 +102,15 @@ export async function accionNuevoEnlace(f: FormData) {
   await conNube([id], () => { tokenPortal(id, true); });
   revalidatePath(`/estudio/${id}/web`);
   redirect(`/estudio/${id}/web?ok=${encodeURIComponent("Listo: su panel tiene un enlace nuevo y el anterior ya no sirve. Mándale el nuevo por WhatsApp.")}#panel`, RedirectType.replace);
+}
+
+/** Un mensaje que el cliente dejó en su panel (sistema/176): «Ya lo resolví» lo saca de la lista. Queda en el historial. */
+export async function accionMensajeResuelto(f: FormData) {
+  await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  const fecha = String(f.get("fecha") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id) || !fecha) return;
+  await conNube([id], () => resolverPendiente(id, fecha));
+  revalidatePath(`/estudio/${id}/web`);
+  redirect(`/estudio/${id}/web?ok=${encodeURIComponent("Listo: quedó como resuelto.")}#cliente`, RedirectType.replace);
 }

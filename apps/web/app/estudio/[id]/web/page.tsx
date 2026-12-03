@@ -2,8 +2,9 @@ import Link from "next/link";
 import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
-import { archivosSitio, faltaParaIA, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
-import { accionDominio, accionGoogle, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
+import { archivosSitio, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { accionDominio, accionGoogle, accionMensajeResuelto, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
+import { CobroProyecto, type DatosCobro } from "@/components/estudio/CobroProyecto";
 import { traer } from "@/lib/nube";
 import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
@@ -34,7 +35,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   const vivo = leerMiWeb(id);
   // La web Unmake (sistema/138): si el proyecto viene de una muestra, su web es esa plantilla con sus datos.
   const plantilla = vivo?.plantilla;
-  const prospecto = !plantilla && !vivo?.activa ? await leerProspectos().then((l) => Object.values(l.prospectos).find((x) => x.proyecto === id), () => undefined) : undefined;
+  // El negocio del que salió (sistema/176): para sus cobros y, si todavía no hay web, para crearla desde su muestra.
+  const prospecto = await leerProspectos().then((l) => Object.values(l.prospectos).find((x) => x.proyecto === id), () => undefined);
   // ¿Su dominio ya muestra su web? (sistema/141). Se pregunta a su dominio, con poco tiempo de espera.
   const conectado = plantilla && vivo?.dominio ? await fetch(`https://${vivo.dominio}/llms.txt`, { signal: AbortSignal.timeout(4000), cache: "no-store" }).then(async (r) => r.ok && (await r.text()).startsWith(`# ${plantilla.contenido.nombre}`), () => false) : false;
   const porConfirmar = plantilla ? [
@@ -77,9 +79,9 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               </form>
               {vivo.dominio && !conectado && (
                 <ol data-pasos-dominio className="mt-4 grid gap-2 text-[13.5px]">
-                  <li>1. Compra o renueva <b className="font-medium">{vivo.dominio}</b> a nombre del cliente (en Vercel o donde lo tenga): <a href="https://vercel.com/domains" target="_blank" rel="noopener" className="underline underline-offset-2">vercel.com/domains ↗</a></li>
+                  <li>1. Compra o renueva <b className="font-medium">{vivo.dominio}</b> a nombre del cliente (en Vercel o donde lo tenga): <a href="https://vercel.com/domains" target="_blank" rel="noopener" className="ml-1 inline-flex min-h-9 items-center bg-white px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Abrir Vercel Dominios ↗</a></li>
                   {/* Con la clave de Vercel el sistema lo agrega solo al proyecto (sistema/157): ese paso desaparece. */}
-                  {!vercelConectado() && <li>2. Agrégalo al proyecto anonymo, junto con <b className="font-medium">www.{vivo.dominio}</b>: <a href="https://vercel.com/jaywrkr-1498s-projects/anonymo/settings/domains" target="_blank" rel="noopener" className="underline underline-offset-2">Dominios del proyecto ↗</a></li>}
+                  {!vercelConectado() && <li>2. Agrégalo al proyecto anonymo, junto con <b className="font-medium">www.{vivo.dominio}</b>: <a href="https://vercel.com/jaywrkr-1498s-projects/anonymo/settings/domains" target="_blank" rel="noopener" className="ml-1 inline-flex min-h-9 items-center bg-white px-3 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Abrir dominios del proyecto ↗</a></li>}
                   <li>{vercelConectado() ? 2 : 3}. Si lo compraste en Vercel, ya está: salta al último paso. Si está en otro proveedor, pon un registro A de {vivo.dominio} a 76.76.21.21.</li>
                   <li>{vercelConectado() ? 3 : 4}. En el mismo proveedor, pon un CNAME de www a cname.vercel-dns.com.</li>
                   <li>{vercelConectado() ? 4 : 5}. Vuelve a esta página: cuando diga «conectado», su web ya está en su dominio (puede tardar unos minutos).</li>
@@ -108,13 +110,31 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
     const msgPanel = `Hola, ya está lista tu web: ${direccion}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
     const tarjeta = "rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6";
     const etiqueta = "text-[12px] text-suave";
+    // Botones que se entienden (sistema/176): nada de enlaces sueltos; cada acción es un botón con su nombre.
+    const btnBorde = "inline-flex min-h-11 items-center justify-center gap-2 bg-white px-5 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)] transition hover:shadow-[inset_0_0_0_1px_var(--color-tinta)]";
+    // Cobros: lo de la web (anticipo y saldo) y la mensualidad, en una línea.
+    const cuenta = prospecto ? cuentaWeb(prospecto) : undefined;
+    const mes = vivo ? cobroDe(vivo) : undefined;
+    const cobro: DatosCobro | undefined = cuenta ? {
+      prospecto: prospecto!.id,
+      pagado: cuenta.pagado,
+      total: cuenta.total,
+      ...(cuenta.faltaAnticipo > 0.009 ? { falta: { concepto: "anticipo" as const, monto: cuenta.faltaAnticipo } } : cuenta.faltaSaldo > 0.009 ? { falta: { concepto: "saldo" as const, monto: cuenta.faltaSaldo } } : {}),
+      ...(mes && mes.atraso >= 0 ? { mensualidad: { meses: mes.meses, total: mes.total, atrasada: mes.atraso > 0, texto: mes.atraso > 0 ? `${mes.meses.length} ${mes.meses.length === 1 ? "mes" : "meses"} atrasada${mes.meses.length === 1 ? "" : "s"} (USD ${mes.total.toFixed(2).replace(".", ",")})` : `vence hoy (USD ${mes.total.toFixed(2).replace(".", ",")})` } } : {}),
+      ...(mes && mes.atraso < 0 ? { proxima: diaBonito(mes.vence) } : {}),
+    } : undefined;
+    // Lo que el cliente escribió desde su panel y lo que ya se resolvió.
+    const mensajes = p.pendientesCliente ?? [];
+    const resueltos = [...(p.notasCliente ?? [])].reverse().slice(0, 3);
+    const archivosProyecto = listarArchivos(id);
+    const fechaCorta = (iso: string) => new Date(iso).toLocaleString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
     return (
       <div data-su-web className="px-5 pb-20 pt-7 md:px-10 md:pt-9">
         {vivo && <AlPublicar id={id} v={vivo.actualizado} />}
-        <Link href={`/estudio/cliente/${p.pedido.ficha ?? idFicha(p.pedido.cliente)}`} className="inline-flex min-h-11 md:min-h-9 items-center gap-2 text-[13px] text-medio hover:text-tinta">
+        <Link href={`/estudio/cliente/${p.pedido.ficha ?? idFicha(p.pedido.cliente)}`} data-ir-ficha className={`${btnBorde} min-h-10 px-4 text-[13px]`}>
           <i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: espacio(id, p.marca).punto }} /> ← Ficha de {p.pedido.cliente}
         </Link>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className={etiqueta}>Su web · plantilla «{PLANTILLAS_MUESTRA[plantilla.contenido.plantilla].nombre}»</p>
             <h1 className={`${titulo} mt-1`}>{plantilla.contenido.nombre}</h1>
@@ -131,7 +151,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               {vivo?.activa ? (
                 <>
                   <p className={etiqueta}>Su dirección</p>
-                  <a href={direccion} target="_blank" rel="noopener" data-ver-en-vivo className="mt-0.5 block truncate text-[18px] font-medium underline-offset-4 hover:underline">{direccion.replace(/^https?:\/\//, "")} ↗</a>
+                  <p className="mt-0.5 truncate text-[18px] font-medium">{direccion.replace(/^https?:\/\//, "")}</p>
                   <p className="mt-1 text-[13.5px] text-medio">Plan {plan!.nombre} · USD {plan!.precio} al mes · {plan!.editaCliente ? "él la cambia desde su panel" : "los cambios los hacen ustedes"}</p>
                 </>
               ) : (
@@ -143,6 +163,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             </div>
             <form action={accionWebEnVivo} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={id} />
+              {vivo?.activa && <a href={direccion} target="_blank" rel="noopener" data-ver-en-vivo className="inline-flex min-h-11 items-center justify-center bg-white px-5 text-[14px] font-medium shadow-[inset_0_0_0_1px_var(--color-tinta)]">Ver su web ↗</a>}
               <label className="sr-only" htmlFor="plan-web">Plan mensual</label>
               <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "autonomo"} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
                 {ORDEN_PLANES.map((k) => <option key={k} value={k}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes</option>)}
@@ -150,7 +171,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               {vivo?.activa ? (
                 <>
                   <button name="accion" value="plan" data-trabajando="Cambiando el plan…" className="inline-flex min-h-11 items-center rounded-full bg-[#f1ede6] px-4 text-[13px]">Cambiar plan</button>
-                  <button name="accion" value="apagar" data-trabajando="Sacando de línea…" className="inline-flex min-h-11 items-center rounded-full px-3 text-[13px] text-[#a33a0b]">Sacar de línea</button>
+                  <button name="accion" value="apagar" data-trabajando="Sacando de línea…" className="inline-flex min-h-11 items-center bg-white px-4 text-[13px] text-[#a33a0b] shadow-[inset_0_0_0_1px_#e8c4b4]">Sacar de línea</button>
                 </>
               ) : (
                 <button name="accion" value="activar" data-trabajando="Poniendo en vivo…" className="inline-flex min-h-11 items-center rounded-full bg-tinta px-5 text-[13px] font-medium text-white">Poner en vivo</button>
@@ -159,6 +180,9 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
           </div>
           {(ok || error) && <p role={error ? "alert" : "status"} className={`mt-3 text-[13.5px] ${error ? "text-[#a33a0b]" : "text-[#17714a]"}`}>{error ?? ok}</p>}
         </section>
+
+        {/* 1b · Cobros (sistema/176): si pagó la web y si está al día con la mensualidad, con el botón para anotar el pago. */}
+        {cobro && <div className="mt-4"><CobroProyecto id={id} d={cobro} /></div>}
 
         {/* 2 · Lo de todos los días: editarla, su panel y sus números. */}
         <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -177,13 +201,13 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             {panel && (
               <p data-panel-cliente className="grid gap-2">
                 {wa.length >= 11 && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(msgPanel)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center bg-[#25d366] px-5 text-[14px] font-medium text-black">Mandarle su panel por WhatsApp</a>}
-                <a href={`/portal/${id}/mi-web?t=${p.portal!.token}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center px-5 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Su panel (como lo ve él) ↗</a>
+                <a href={`/portal/${id}/mi-web?t=${p.portal!.token}`} target="_blank" rel="noopener" className={btnBorde}>Abrir su panel (como lo ve él) ↗</a>
               </p>
             )}
             {/* Enlace nuevo (sistema/164): el enlace es su llave; si lo pierde o lo reenvía, se cambia y el viejo no sirve. */}
             {panel && (
               <details id="panel" data-nuevo-enlace className="scroll-mt-6 text-[13px]">
-                <summary className="min-h-10 cursor-pointer content-center text-medio">¿Perdió el enlace o lo reenvió?</summary>
+                <summary className={`${btnBorde} w-full cursor-pointer list-none text-medio [&::-webkit-details-marker]:hidden`}>¿Perdió el enlace o lo reenvió?</summary>
                 <form action={accionNuevoEnlace} className="mt-1 grid gap-2">
                   <input type="hidden" name="id" value={id} />
                   <p className="text-medio">Le das un enlace nuevo y el anterior deja de servir. Después, mándale el nuevo.</p>
@@ -198,7 +222,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               <p className="mt-2 flex items-baseline gap-2"><span className={`${serif} text-[44px] leading-none tabular-nums`}>{esteMes?.visita ?? 0}</span><span className="text-[13.5px] text-medio">{esteMes?.visita === 1 ? "visita" : "visitas"}</span></p>
               <p className="mt-1 text-[13.5px] text-medio">{esteMes?.whatsapp ?? 0} por WhatsApp · {esteMes?.llamada ?? 0} llamadas</p>
             </div>
-            {vivo && esteMes && <Link href={`/estudio/${id}/web/informe`} data-ir-informe className="text-[13px] underline underline-offset-4"><span className="sr-only">Este mes: {esteMes.visita} {esteMes.visita === 1 ? "visita" : "visitas"} · {esteMes.whatsapp} por WhatsApp · {esteMes.llamada} llamadas → </span>Ver el informe →</Link>}
+            {vivo && esteMes && <Link href={`/estudio/${id}/web/informe`} data-ir-informe className={btnBorde}><span className="sr-only">Este mes: {esteMes.visita} {esteMes.visita === 1 ? "visita" : "visitas"} · {esteMes.whatsapp} por WhatsApp · {esteMes.llamada} llamadas. </span>Ver el informe del mes</Link>}
           </section>
         </div>
 
@@ -212,6 +236,42 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
           </section>
         )}
 
+        {/* 3b · El cliente (sistema/176): lo que escribió desde su panel, para responderle o darlo por resuelto, y su WhatsApp. */}
+        <section id="cliente" aria-label="El cliente" data-cliente-web className={`mt-4 scroll-mt-6 ${tarjeta}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="flex items-center gap-2 text-[15px] font-medium">El cliente{mensajes.length > 0 && <span className="inline-flex h-6 min-w-6 items-center justify-center bg-urgente px-2 text-[12px] font-medium text-white">{mensajes.length} por responder</span>}</p>
+            {wa.length >= 11 && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" data-whatsapp-cliente className="inline-flex min-h-11 items-center justify-center bg-[#25d366] px-5 text-[14px] font-medium text-black">Escribirle por WhatsApp</a>}
+          </div>
+          {mensajes.length === 0 ? (
+            <p className="mt-2 text-[13.5px] text-medio">Cuando te escriba desde su panel, aparece aquí para que le respondas.</p>
+          ) : (
+            <ul className="mt-4 grid gap-3">
+              {mensajes.map((m) => (
+                <li key={m.fecha} data-mensaje-cliente className="grid gap-3 bg-[#faf7f2] p-4">
+                  <div>
+                    <p className="text-[12px] text-suave">{fechaCorta(m.fecha)} · desde su panel</p>
+                    <p className="mt-1 text-[15px] leading-relaxed">{m.texto}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {wa.length >= 11 && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hola, vi tu mensaje: «${m.texto.slice(0, 140)}». `)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center justify-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Responder por WhatsApp</a>}
+                    <Link href={`/estudio/${id}/web/editar`} className={btnBorde}>Cambiarlo en el editor</Link>
+                    <form action={accionMensajeResuelto}>
+                      <input type="hidden" name="id" value={id} /><input type="hidden" name="fecha" value={m.fecha} />
+                      <button data-trabajando="Guardando…" data-resuelto className="inline-flex min-h-11 items-center justify-center bg-tinta px-4 text-[14px] font-medium text-white">Ya lo resolví</button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {resueltos.length > 0 && (
+            <details className="mt-4">
+              <summary className={`${btnBorde} w-fit cursor-pointer list-none text-medio [&::-webkit-details-marker]:hidden`}>Lo que ya se habló ({p.notasCliente!.length})</summary>
+              <ul className="mt-3 grid gap-2 text-[13.5px]">{resueltos.map((n) => <li key={n.fecha} className="text-medio"><span className="text-suave">{fechaCorta(n.fecha)}</span> · {n.texto}</li>)}</ul>
+            </details>
+          )}
+        </section>
+
         {/* 4 · Turnos pedidos y su dominio, lado a lado. */}
         {(turnos || vivo?.activa) && (
           <div className={`mt-4 grid items-start gap-4 ${turnos && vivo?.activa ? "lg:grid-cols-2" : ""}`}>
@@ -224,7 +284,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
         <section aria-label="Su web Unmake" data-web-plantilla className="mt-8">
           <div className="mb-3 flex items-end justify-between gap-3">
             <p className="text-[15px] font-medium">Así se ve</p>
-            <a href={`/web/${id}`} target="_blank" rel="noopener" className="text-[13px] underline underline-offset-4">Abrirla en otra pestaña ↗</a>
+            <a href={`/web/${id}`} target="_blank" rel="noopener" data-abrir-web className={btnBorde}>Abrirla en otra pestaña ↗</a>
           </div>
           <div className="grid items-start gap-4 lg:grid-cols-[390px_minmax(0,1fr)]">
             <iframe key={`c-${vivo?.actualizado}`} src={`/web/${id}`} title="Su web en celular" loading="lazy" className="h-[760px] w-full max-w-[390px] rounded-[24px] border-0 bg-white shadow-[0_0_0_6px_#1a1816]" />
@@ -234,11 +294,17 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
 
         <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
           {vivo && vivo.historia.length > 0 ? (
-            <details><summary className="min-h-11 cursor-pointer content-center text-[13px] text-medio">Lo último que cambió</summary>
+            <details><summary className={`${btnBorde} cursor-pointer list-none text-medio [&::-webkit-details-marker]:hidden`}>Lo último que cambió en su web</summary>
               <ul className="mt-1 grid gap-1 text-[13px] text-medio">{[...vivo.historia].reverse().slice(0, 8).map((h, i) => <li key={i}>{new Date(h.cuando).toLocaleString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })} · {h.quien === "cliente" ? "El cliente" : h.quien === "luna" ? "Luna" : "Jay"}: {h.que}</li>)}</ul>
             </details>
           ) : <span />}
-          <Link href={`/estudio/${id}?ver=cliente`} className="min-h-11 content-center text-[13px] text-medio underline underline-offset-4">Notas, archivos y marca del proyecto →</Link>
+          {/* Archivos que subieron (sistema/176): solo si hay; el logo y las fotos se cambian en el editor. */}
+          {archivosProyecto.length > 0 && (
+            <details data-archivos-proyecto>
+              <summary className={`${btnBorde} cursor-pointer list-none text-medio [&::-webkit-details-marker]:hidden`}>Archivos del proyecto ({archivosProyecto.length})</summary>
+              <ul className="mt-2 grid gap-1 text-[13.5px]">{archivosProyecto.map((a) => <li key={a.nombre}><a href={`/estudio/${id}/archivos/${encodeURIComponent(a.nombre)}`} target="_blank" rel="noreferrer" className={`${btnBorde} min-h-10 w-full justify-start px-4 text-[13px]`}>{a.nombre} ↗</a></li>)}</ul>
+            </details>
+          )}
         </div>
       </div>
     );
