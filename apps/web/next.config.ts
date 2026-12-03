@@ -17,6 +17,18 @@ const config: NextConfig = {
     "/estudio/video/*/paso": ["../../node_modules/ffmpeg-static/ffmpeg", "../../node_modules/ffmpeg-static/package.json", "../../packages/pipeline/src/video/fuentes/*"],
   },
   reactStrictMode: true,
+  // Cabeceras de seguridad (sistema/170). El estudio, el panel y entrar no se pueden meter dentro de otra web (evita que
+  // alguien los disfrace para hacer tocar botones), y el enlace del panel (lleva su clave en ?t=) nunca se pasa a otro sitio.
+  async headers() {
+    const base = [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }];
+    const propio = [{ key: "X-Frame-Options", value: "SAMEORIGIN" }];
+    return [
+      { source: "/:ruta*", headers: base },
+      { source: "/estudio/:ruta*", headers: propio },
+      { source: "/entrar", headers: propio },
+      { source: "/portal/:ruta*", headers: [...propio, { key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
+  },
   // La web de Unmake es la portada y su banco de animaciones vive en /lab (sistema/102): páginas estáticas en public/.
   async rewrites() { return { beforeFiles: [{ source: "/", destination: "/unmake.html" }, { source: "/lab", destination: "/lab.html" }], afterFiles: [], fallback: [] }; },
   // Las páginas de la web anterior ya no existen: llevan a la portada.

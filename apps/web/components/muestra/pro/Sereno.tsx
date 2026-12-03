@@ -49,15 +49,15 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-700">
         <div className="mx-auto grid h-20 max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 md:h-24 md:px-12">
           <nav className={`hidden gap-10 md:flex ${etiqueta}`} style={{ color: k.texto }}><a href="#rituales">Rituales</a><a href="#visitanos">Visita</a></nav>
-          <span style={fina} className="col-start-2 truncate text-center text-[24px] tracking-[.12em] md:text-[30px]">{c.nombre}</span>
+          <span style={fina} className="col-start-2 truncate text-center text-[19px] tracking-[.08em] md:text-[30px]">{c.nombre}</span>
           <button type="button" data-demo className={`${etiqueta} justify-self-end`}>Reservar</button>
         </div>
       </header>
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: una foto alta a la izquierda, una columna vertical de texto y mucho aire. */}
-      <section id="inicio" className="mx-auto grid max-w-[1280px] items-end gap-10 px-6 pb-24 pt-10 md:grid-cols-[1.1fr_auto_1fr] md:gap-16 md:px-12 md:pb-40 md:pt-16">
-        <div data-toque className="se-baja relative aspect-[3/4] overflow-hidden" style={{ animationDelay: tras(0.2) }}><div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div><div aria-hidden className="se-luz pointer-events-none absolute inset-0" /></div>
+      <section id="inicio" className="mx-auto grid max-w-[1280px] items-end gap-10 px-6 pb-24 pt-6 md:grid-cols-[1.1fr_auto_1fr] md:gap-16 md:px-12 md:pb-40 md:pt-16">
+        <div data-toque className="se-baja relative aspect-[4/3] overflow-hidden md:aspect-[3/4]" style={{ animationDelay: tras(0.2) }}><div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div><div aria-hidden className="se-luz pointer-events-none absolute inset-0" /></div>
         <p aria-hidden style={fina} className="se-aparece hidden text-[22px] tracking-[.3em] [writing-mode:vertical-rl] md:block" >{c.rubro} · {c.ciudad}</p>
         <div className="se-aparece" style={{ animationDelay: tras(0.8) }}>
           <h1 style={fina} className="se-enfoca text-[clamp(48px,6.4vw,104px)] leading-[1.02]">{t.promesa}</h1>

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { armarTanda } from "@/lib/tanda";
 import { ETAPAS, leerProspectos, TANDA_DIARIA, type Etapa } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, serif } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista, type VistaProspecto } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
-import { Cara } from "@/components/estudio/piezas";
+
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { Marcador } from "@/components/estudio/clientes/Ventas";

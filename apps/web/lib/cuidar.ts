@@ -32,10 +32,6 @@ export interface ResumenCobros { clientes: number; mensual: number; porCobrar: n
 // Solo las pruebas fijan el día (CUIDADO_AHORA en scripts/pruebas/nube.sh): el informe y las fechas dependen de la fecha.
 const hoyReal = () => (process.env.CUIDADO_AHORA ? new Date(process.env.CUIDADO_AHORA) : new Date());
 
-export async function cuidadoDeHoy(prospectos: VistaProspecto[], ahora = hoyReal()): Promise<ClienteCuidado[]> {
-  return (await cuidadoYCobros(prospectos, ahora)).clientes;
-}
-
 export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyReal()): Promise<{ clientes: ClienteCuidado[]; cobros: ResumenCobros }> {
   const cobros: ResumenCobros = { clientes: 0, mensual: 0, porCobrar: 0, atrasados: 0, deuda: 0 };
   const mes = mesDe(ahora), pasado = mesAnterior(mes);

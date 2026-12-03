@@ -1,6 +1,8 @@
 // El camino de un proyecto en palabras simples (sistema/33): en qué paso va, qué te toca ahora y qué viene después.
 // Sin dependencias de servidor: lo usan el inicio, el proyecto y la revisión.
-import { FASES, agentePorId } from "@anonymo/agentes";
+import { nombreFase, agentePorId } from "@anonymo/agentes";
+export { nombreFase };
+
 import { contratoPorId, type TareaId } from "@anonymo/pipeline";
 
 /** Una vuelta de trabajo dura menos de 5 minutos: una tarea «en curso» por más que esto quedó trabada (sistema/36). */
@@ -45,7 +47,6 @@ export const siguienteTarea = (p: ProyectoCamino) => p.plan.tareas.find((t) => p
 
 export type Socio = "jay" | "luna";
 export const nombreSocio = (s: string) => (s === "luna" ? "Luna" : "Jay");
-export const nombreFase = (n: number) => FASES.find((f) => f.n === n)?.nombre ?? `Fase ${n}`;
 
 export interface Momento {
   paso: Paso;

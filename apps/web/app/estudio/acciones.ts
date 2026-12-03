@@ -6,14 +6,14 @@ import { redirect as irA, RedirectType } from "next/navigation";
 import { headers } from "next/headers";
 import { agentePorId } from "@anonymo/agentes";
 import { revalidatePath } from "next/cache";
-import { mandarAPapelera, sacarDePapelera, borrarProyecto, borrarRemoto, subirRuta, ocultarClaves, bitacora, crear, empezar, entenderPedido, nubeActiva, planificar, proyectosEnNube, replanear, slug, type Pedido } from "@anonymo/pipeline";
+import { mandarAPapelera, sacarDePapelera, borrarProyecto, borrarRemoto, ocultarClaves, bitacora, crear, empezar, entenderPedido, nubeActiva, planificar, proyectosEnNube, replanear, slug, type Pedido } from "@anonymo/pipeline";
 import { cambiarModo, elegirDireccion, pedirDirecciones, guardarProyecto, leerEntrega, type Marca, type ModoTrabajo, type Propuesta } from "@anonymo/pipeline";
 import { agregarReferencia, retirarReferencia, prepararEncargo, aplicarEncargo, cambiarMejora, type AccionEncargo, pedirControl, anotar, aprobar, archivarSolicitud, listarSolicitudes, pedidoDeSolicitud, cambiarResponsable, avanzar, cambiar, existe, cambiarPausas, elegirMotor, parar, guardarArchivo, leerProyecto, quitarPendiente, responder, reanudar, restaurar, tokenPortal, type TareaId } from "@anonymo/pipeline";
 import { aplicarCambio as cambioProspecto, cambiarProspectos, idFicha, CLAVES_SABER, contextoConDireccion, esInterno, type Ficha } from "@anonymo/pipeline";
 import { cartera } from "@/lib/cartera";
 import { exigirEstudio } from "@/lib/estudio";
 import { sesionConfigurada } from "@/lib/sesion";
-import { conNube, llevar, traer } from "@/lib/nube";
+import { conNube, traer } from "@/lib/nube";
 import { archivosDe } from "@/lib/subidas";
 import { lanzar, trabajandoAhora } from "@/lib/trabajo";
 
@@ -43,7 +43,6 @@ async function origen(id: string): Promise<string> {
     return "";
   }
 }
-
 
 /** Con claves configuradas, la acción queda a nombre de quien entró (no de lo que diga el formulario). */
 async function leer(f: FormData) {
@@ -82,7 +81,6 @@ async function correr(id: string, fn: () => Promise<unknown> | unknown, ok: stri
   revalidatePath(`/estudio/${id}`);
   redirect(destino);
 }
-
 
 export async function accionAprobar(f: FormData) {
   const { id, quien, motor, nota } = await leer(f);
@@ -461,7 +459,6 @@ export async function accionPedirDirecciones(f: FormData) {
   const { id, quien, motor, nota } = await leer(f);
   await correr(id, () => pedirDirecciones(id, quien, nota, motor, undefined, { max: 0 }), "Pedidas. Te avisamos cuando lleguen las 3 direcciones.", false, ".", true);
 }
-
 
 export async function accionVerificar(f: FormData) {
   const {id} = await leer(f);

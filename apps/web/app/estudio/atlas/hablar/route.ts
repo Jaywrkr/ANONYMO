@@ -16,8 +16,8 @@ import { consultarProyecto, encargarProyecto } from "@/lib/proyecto-atlas";
 import { vistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { leerCobros, NOMBRE_CONCEPTO } from "@/lib/cobros";
+import { usdComa as usd } from "@anonymo/pipeline/src/formato.ts";
 
-const usd = (n: number) => `USD ${n.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Cómo van los cobros, con datos de verdad (sistema/160). Sin IA. */
 async function tarjetaCobros(yo: "jay" | "luna") {

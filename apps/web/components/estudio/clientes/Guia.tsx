@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { VistaProspecto } from "@/lib/clientes";
-import { pasoGuia, PASOS_GUIA, type PasoGuia, type WebGuia } from "@/lib/guia";
+import { pasoGuia, PASOS_GUIA, type WebGuia } from "@/lib/guia";
 
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const lleno = "inline-flex min-h-12 items-center justify-center bg-tinta px-5 text-[15px] font-medium text-white disabled:opacity-60";

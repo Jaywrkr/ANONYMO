@@ -3,7 +3,8 @@
 // La pantalla de espera del departamento de video (sistema/62): bloquea, dice qué pasa, cuánto lleva y cuánto suele tardar.
 import { useEffect, useState } from "react";
 
-export const mmss = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+import { mmss } from "@anonymo/pipeline/src/formato.ts";
+export { mmss };
 
 export function Espera({ titulo, texto, avance, desde, estimado, aviso }: { titulo: string; texto?: string; avance?: number; desde: number; estimado?: number; aviso?: string }) {
   const [ahora, setAhora] = useState(desde);

@@ -1,11 +1,11 @@
 // El escritorio de Imán (sistema/66): negocios con buena fama y mala web, listos para escribirles.
 import { clavePlaces, GRUPOS_RUBRO, CIUDADES, leerProspectos, TANDA_DIARIA } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio } from "@/lib/estudio";
 import { listaVacia, vistaLista, type VistaLista } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
 import { armarTanda } from "@/lib/tanda";
 import { clavePublicaAvisos } from "@/lib/avisos-celular";
-import { Cara } from "@/components/estudio/piezas";
+
 import { ClientesNuevos } from "@/components/estudio/clientes/ClientesNuevos";
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";

@@ -1,7 +1,7 @@
 // Kits de marca del departamento de video (sistema/65): color, logo y música de cada cliente.
 import Link from "next/link";
 import { listarKits, type KitMarca } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import { kitParaVista } from "@/lib/video";
 import { KitsMarca } from "@/components/estudio/video/KitsMarca";
 

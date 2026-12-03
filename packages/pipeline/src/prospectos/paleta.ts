@@ -25,6 +25,28 @@ export interface Paleta {
 /** El color de cada rubro cuando no se conoce el del negocio. */
 export const COLOR_RUBRO: Record<Tono, string> = { salud: "#0B5D5A", legal: "#172B5E", belleza: "#7A1E46", otro: "#1E3FCF" };
 
+/**
+ * El color típico de cada oficio (sistema/171), cuando no se sabe el del negocio: el que un cliente de ese rubro reconoce
+ * como «de lo suyo». Regla de Jay: nada de una barbería rosa. Se usa en todas las plantillas salvo la propia del rubro,
+ * que ya trae sus colores pensados para él.
+ */
+export const COLOR_OFICIO: Record<string, string> = {
+  odontologia: "#1B62A8", // azul clínico
+  medicina: "#0B6E8A", // azul petróleo
+  dermatologia: "#9C6B5A", // piel, terracota suave
+  psicologia: "#4C7D58", // verde salvia
+  pediatria: "#2A8FC1", // celeste
+  guarderia: "#E3972A", // amarillo naranja
+  fisioterapia: "#0B7A6E", // verde azulado
+  gimnasio: "#D84F1E", // naranja energía
+  comida: "#C62F2F", // rojo
+  restaurante: "#2F5D46", // verde botella
+  barberia: "#A87B3A", // latón, dorado viejo
+  belleza: "#9A4D6A", // malva
+  legal: "#1B2F6B", // azul marino
+  taller: "#D8641E", // naranja de obra
+};
+
 export const colorValido = (c: unknown): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
 
 function aHsl(hex: string): [number, number, number] {
@@ -74,10 +96,13 @@ export function colorEnHtml(html: string): string | undefined {
 }
 
 /** El color de este negocio, y de dónde salió. */
-export type OrigenColor = "cliente" | "mano" | "web" | "rubro";
+export type OrigenColor = "cliente" | "mano" | "logo" | "web" | "rubro";
 export function colorDe(p: Pick<Prospecto, "color" | "colorCliente" | "revision">, tono: Tono): { color: string; origen: OrigenColor } {
   if (p.colorCliente && esColorDeMarca(p.colorCliente)) return { color: p.colorCliente.toUpperCase(), origen: "cliente" };
   if (p.color && esColorDeMarca(p.color)) return { color: p.color.toUpperCase(), origen: "mano" };
+  // El color de su logo (sistema/171) pesa más que el que más se repite en su CSS: el CSS puede ser de una plantilla ajena.
+  const deLogo = p.revision?.estado === "ok" ? p.revision.colorLogo : undefined;
+  if (deLogo && esColorDeMarca(deLogo)) return { color: deLogo, origen: "logo" };
   const deWeb = p.revision?.estado === "ok" ? p.revision.color : undefined;
   if (deWeb && esColorDeMarca(deWeb)) return { color: deWeb, origen: "web" };
   return { color: COLOR_RUBRO[tono], origen: "rubro" };

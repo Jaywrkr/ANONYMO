@@ -1,6 +1,7 @@
 // Revisa la web de un negocio sin abrir un navegador (sistema/66): si existe, si abre, si sirve en celular y si está vieja.
 import type { RevisionWeb } from "./tipos.ts";
 import { colorEnHtml } from "./paleta.ts";
+import { colorDelLogo } from "./logo.ts";
 
 const REDES: [RegExp, string][] = [
   [/instagram\.com/i, "Instagram"],
@@ -72,5 +73,11 @@ export async function revisarWeb(url: string, f: typeof fetch = fetch, esperaMs 
   if (r1) return { estado: "social", red: r1 };
   let html = "";
   try { html = (await res.text()).slice(0, 600_000); } catch { return { estado: "rota", motivo: "La web no termina de cargar" }; }
-  return leerHtml(html, final, ms);
+  const r = leerHtml(html, final, ms);
+  // El color de su logo (sistema/171): una o dos imágenes chicas más, con su propio tiempo máximo.
+  if (r.estado === "ok") {
+    const colorLogo = await colorDelLogo(html, final, f, Math.min(esperaMs, 5000)).catch(() => undefined);
+    if (colorLogo) r.colorLogo = colorLogo;
+  }
+  return r;
 }

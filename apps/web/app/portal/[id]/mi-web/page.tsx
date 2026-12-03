@@ -68,7 +68,6 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         </section>
       </MarcoPanel>
     );
-    const caja = "rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6";
     return (
       <MarcoPanel {...marco}>
         <AlPublicar id={id} t={t!} v={e.actualizado} />

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
 import { grupoFotos } from "./fotos-rubro.ts";
 import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
-import { colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
+import { COLOR_OFICIO, colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
 export type { Tono } from "./paleta.ts";
 import { nombreDe } from "./nombre.ts";
 import { modulosDeMuestra, type Modulos } from "./modulos.ts";
@@ -167,6 +167,8 @@ export interface ContenidoMuestra {
   detalles: string[];
   estrellas?: number;
   resenas: number;
+  /** Dos o tres frases reales de sus reseñas en Google, con quién las escribió (sistema/171). */
+  opiniones?: { texto: string; autor: string }[];
   telefono?: string;
   mapa?: string;
   /** El horario, ya agrupado («Lunes a viernes», «9:00 – 18:00»). Si no es el de Google, es de ejemplo y la muestra lo dice. */
@@ -221,12 +223,16 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
   const servicios = pares.map(([s]) => s);
   const descripcion = sonda?.descripcion?.trim();
   const plantilla = plantillaDe(p);
-  const { color, origen } = colorDe(p, tono);
+  const { color: suyo, origen } = colorDe(p, tono);
+  // Sin color propio (sistema/171): la plantilla propia de su oficio ya trae sus colores; cualquier otra va con el color
+  // típico del oficio (una barbería en latón, nunca en rosa). Si no conocemos el oficio, en blanco y negro.
+  const g = grupoFotos(p.rubro);
+  const color = origen !== "rubro" ? suyo : g && PLANTILLA_PRO[g] !== plantilla ? COLOR_OFICIO[g] : undefined;
   return {
     plantilla,
-    paleta: paletaMuestra(plantilla, tono, origen === "rubro" ? undefined : color),
+    paleta: paletaMuestra(plantilla, tono, color),
     colorOrigen: origen,
-    ...(origen === "rubro" ? {} : { color }),
+    ...(color ? { color } : {}),
     nombre: nombreDe(p),
     rubro: mayuscula(rubroPara(nombreDe(p), p.rubro)),
     ciudad: p.ciudad,
@@ -238,6 +244,7 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
     detalles: pares.map(([, d]) => d),
     estrellas: p.estrellas,
     resenas: p.resenas ?? 0,
+    ...(p.opiniones?.frases.length ? { opiniones: p.opiniones.frases.map(({ texto, autor }) => ({ texto, autor })) } : {}),
     telefono: p.telefono,
     mapa: p.mapa,
     horario: real ?? HORARIO_EJEMPLO,

@@ -10,7 +10,6 @@ import type { VistaProspecto } from "@/lib/clientes";
 type Cambiar = (cuerpo: Record<string, unknown>, texto: string, hecho: string) => Promise<boolean>;
 
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
-const boton = `inline-flex min-h-11 md:min-h-9 items-center gap-1.5 bg-white px-3 text-[13px] ${linea} transition hover:shadow-[inset_0_0_0_1px_rgba(26,24,22,.45)] disabled:opacity-50`;
 const enlace = "text-[13px] text-medio underline decoration-borde underline-offset-4 transition hover:text-tinta hover:decoration-tinta disabled:opacity-50";
 const titulo = "text-[12px] text-suave";
 const campo = "min-h-11 md:min-h-10 w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-suave";
@@ -61,7 +60,7 @@ export function DetalleProspecto({ p, ocupado, nombres, cambiar, ponerFotos, cop
   // La vista previa se recarga cuando cambia algo que se ve en la muestra.
   const version = [p.plantilla, p.color, p.fotos, p.nombreMuestra, p.precio].join("|");
   const otras = Object.keys(nombres).filter((v) => !(p.opciones as string[]).includes(v));
-  const origenColor = p.colorOrigen === "cliente" ? "Lo eligió el negocio en su muestra." : p.colorOrigen === "mano" ? "Puesto a mano." : p.colorOrigen === "web" ? "Lo sacamos de su web." : "No sabemos su color. Si lo ves en su Instagram o su letrero, ponlo.";
+  const origenColor = p.colorOrigen === "cliente" ? "Lo eligió el negocio en su muestra." : p.colorOrigen === "mano" ? "Puesto a mano." : p.colorOrigen === "logo" ? "Lo sacamos de su logo." : p.colorOrigen === "web" ? "Lo sacamos de su web." : "No sabemos su color: va el típico de su oficio. Si lo ves en su Instagram o su letrero, ponlo.";
   const sabemos = [p.direccion, p.telefono, p.detalleWeb].filter(Boolean) as string[];
 
   return (

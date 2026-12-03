@@ -67,4 +67,3 @@ export function marcadorSemana(prospectos: Prospecto[], precioOferta: number, ah
   }
   return m;
 }
-export type MarcadorSemana = ReturnType<typeof marcadorSemana>;

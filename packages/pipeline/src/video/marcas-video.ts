@@ -97,10 +97,3 @@ export async function traerArchivoKit(id: string, archivo: string, destino: stri
   await bajarSuelto(rel(id, archivo), destino);
   return destino;
 }
-
-/** Los bytes de un archivo del kit (para que Atlas vea el logo, por ejemplo). */
-export async function leerArchivoKit(id: string, archivo: string) {
-  if (nubeActiva()) return leerSuelto(rel(id, archivo));
-  const r = rutaLocalKit(id, archivo);
-  return existsSync(r) ? new Uint8Array(readFileSync(r)) : undefined;
-}

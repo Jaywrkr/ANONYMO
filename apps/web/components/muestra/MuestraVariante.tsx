@@ -20,6 +20,7 @@ import { Mosaico } from "./pro/Mosaico";
 import { Revista } from "./pro/Revista";
 import { Noche } from "./pro/Noche";
 import { Saludo } from "./Saludo";
+import { Opiniones } from "./Opiniones";
 
 /** Quién hizo las fotos de ejemplo y dónde están. */
 export interface Credito { fuente: string; autores: string[]; enlace: string }
@@ -28,7 +29,7 @@ const VARIANTE = { sonrisa: Sonrisa, refugio: Refugio, brotes: Brotes, brasa: Br
 
 /** `fotos`: las direcciones de las fotos que subió el negocio (sistema/82). Sin fotos, un cielo de color hace de imagen. */
 /** `saludo`: la cortina de entrada con su nombre (sistema/87). Solo en la muestra de verdad, no en los ejemplos del estudio. */
-export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], portada = false, enVivo = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; creditos?: Credito[]; portada?: boolean; enVivo?: boolean }) {
+export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], enVivo = false }: { c: ContenidoMuestra; fotos?: string[]; saludo?: boolean; creditos?: Credito[]; portada?: boolean; enVivo?: boolean }) {
   // Los colores van como variables (sistema/94): así el negocio puede cambiar su color y toda la página cambia al instante.
   const k = kVars;
   const Variante = VARIANTE[c.plantilla];
@@ -38,6 +39,8 @@ export function MuestraVariante({ c, fotos = [], saludo = false, creditos = [], 
     <div className="font-sans" data-plantilla={c.plantilla} data-muestra style={varsDe(c.paleta)}>
       <EstilosMuestra />
       {saludo && <Saludo c={c} />}
+      {/* Lo que dicen de ellos en Google, lo primero que se lee (sistema/171). */}
+      <Opiniones c={c} />
       {/* Con fotos (sistema/130): lo primero que ve es su local, grande, con su nombre encima. */}
       {conPortada && <Portada c={c} foto={fotos[0]!} />}
       <Variante c={c} k={k} fotos={conPortada ? fotos.slice(1) : fotos} />

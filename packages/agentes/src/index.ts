@@ -91,6 +91,10 @@ export const FASES: Fase[] = [
   { n: 7, nombre: "Crecimiento", objetivo: "Propuesta, paquetes y próximo cliente.", agentes: ["iman", "ledger", "atlas"] },
 ];
 
+/** El nombre de una fase por su número (sistema/173: antes había cuatro copias). */
+export const nombreFase = (n: number) => FASES.find((f) => f.n === n)?.nombre ?? `Fase ${n}`;
+
+
 /** Lo que recibe un cliente en cada fase. Duraciones típicas: propuesta para que Jay y Luna ajusten. */
 export const SERVICIO: Record<number, { entrega: string[]; dura: string }> = {
   1: { entrega: ["Brief de marca", "Plan por fases", "Presupuesto"], dura: "3 a 5 días" },

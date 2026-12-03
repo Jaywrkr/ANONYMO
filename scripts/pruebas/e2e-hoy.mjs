@@ -152,6 +152,16 @@ try {
   exigir(!(await cli.locator("[data-punto=asistente][data-ok=false]").count()), "su asistente salió encendido al publicar");
   exigir(/google\.com\/maps/.test(await cli.locator("[data-punto=en-google] [data-accion-externa]").getAttribute("href") ?? ""), "«Tu web en tu perfil de Google» tiene el botón para abrir su perfil");
   exigir(!/\d+ %/.test(await cli.locator("[data-salud]").innerText()), "y «Tu web, al día» dice cuántas cosas faltan, sin porcentaje");
+  // Los primeros días (sistema/172): sin visitas todavía, en vez de ceros, cómo buscarse en Google y su web como la ven.
+  const primeros = cli.locator("[data-primeros-dias]");
+  exigir(await espera(primeros) && /google\.com\/search\?q=Barberia/i.test(await primeros.locator("a:has-text('Buscar en Google')").getAttribute("href") ?? ""), "recién publicada, su panel le dice cómo buscarse en Google");
+  exigir(/\/web\//.test(await primeros.locator("iframe").getAttribute("src") ?? "") && !(await cli.locator("[data-cifra=Visitas]").count()), "y le muestra su web como la ven sus clientes, sin ceros sueltos");
+  exigir(/en línea\. Ahora, que te encuentren/.test(await cli.locator("[data-frase-mes]").innerText()), "con una frase que le dice qué sigue");
+  await primeros.scrollIntoViewIfNeeded(); await cli.waitForTimeout(1500);
+  await cli.screenshot({ path: join(capturas, "5a-panel-primeros-dias.png") });
+  const urlWebCli = panel.match(/https?:\/\/\S+\/web\/[a-z0-9_-]+/)?.[0];
+  const og = urlWebCli ? await fetch(`${urlWebCli}/opengraph-image`) : undefined;
+  exigir(og?.status === 200 && og.headers.get("content-type") === "image/png", "su web tiene su propia tarjeta para WhatsApp");
   await cli.locator("[data-pagar-mensualidad] [data-subir-comprobante]").setInputFiles({ name: "mes.png", mimeType: "image/png", buffer: png });
   exigir(await espera(cli.locator("[data-pagar-mensualidad] [data-comprobante-enviado]")), "sube el comprobante de su mensualidad desde su panel");
   await cli.screenshot({ path: join(capturas, "5b-panel-mensualidad.png") });

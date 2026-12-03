@@ -2,14 +2,13 @@
 
 // La oficina con su panel: tocas a un agente y ves en qué está. En vivo, se actualiza mientras el equipo trabaja.
 import { leerTrabajo } from "@/app/estudio/nuevo/Enviar";
-import dynamic from "next/dynamic";
+
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AGENTES, AREAS } from "@anonymo/agentes";
 import { Cara } from "@/components/estudio/piezas";
 import { puestos as calcular, TEXTO_ESTADO, type EstadoAgente, type ProyectoOficina } from "@/lib/oficina";
 import { sin3D } from "@/lib/calidad";
-
 
 const COLOR_ESTADO: Record<EstadoAgente, string> = {
   trabajando: "#2bb673",
@@ -58,9 +57,8 @@ function Lista({ p, onElegir }: { p: ReturnType<typeof calcular>; onElegir: (id:
   );
 }
 
-export function Oficina({ proyectos, vivo, alto = "h-[300px] sm:h-[440px] lg:h-[min(62vh,620px)]", listaEnCelular = false }: { proyectos: ProyectoOficina[]; vivo?: string; alto?: string; listaEnCelular?: boolean }) {
+export function Oficina({ proyectos, vivo, listaEnCelular = false }: { proyectos: ProyectoOficina[]; vivo?: string; alto?: string; listaEnCelular?: boolean }) {
   const [datos, setDatos] = useState(proyectos);
-  const capa = useRef<HTMLDivElement>(null);
   const [elegido, setElegido] = useState("");
   const [con3D, setCon3D] = useState(true);
   const [trabajando, setTrabajando] = useState(false);

@@ -1,7 +1,7 @@
 // pipeline: la terminal del equipo. Uso: npm run pipeline -- <comando> [opciones]
 import "./env.ts"; // primero: el mismo .env.local de la raíz que usa la web
 import { relative } from "node:path";
-import { agentePorId, FASES, PEDIDOS, type TipoPedido } from "@anonymo/agentes";
+import { agentePorId, nombreFase, PEDIDOS, type TipoPedido } from "@anonymo/agentes";
 import { carpeta, guardarProyecto, leerEntrega, leerProyecto, listar } from "./almacen.ts";
 import { leerPausas } from "./atlas.ts";
 import { contratoPorId } from "./contratos.ts";
@@ -96,7 +96,6 @@ function leerArgs(argv: string[]) {
 const slug = (t: string) =>
   t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const texto = (v: string | true | undefined) => (typeof v === "string" ? v : undefined);
-const nombreFase = (n: number) => FASES.find((f) => f.n === n)?.nombre ?? `Fase ${n}`;
 
 function resumen(p: Proyecto) {
   const id = p.pedido.id;

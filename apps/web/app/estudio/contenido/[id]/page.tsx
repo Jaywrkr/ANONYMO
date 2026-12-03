@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ESTILOS, estiloPara, leerMesContenido, listarPiezasFaro, nombreMes } from "@anonymo/pipeline";
 import { proyectosDe, leerFichas } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import { PlannerMes } from "@/components/estudio/contenido/PlannerMes";
 
 export const dynamic = "force-dynamic";

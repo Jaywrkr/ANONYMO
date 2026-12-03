@@ -23,7 +23,7 @@ const usados = new Set(CONTRATOS.map((c) => c.agente));
 for (const a of AGENTES) if (!usados.has(a.id)) errores.push(`${a.id} no tiene ninguna tarea`);
 
 console.log(`${CONTRATOS.length} contratos · ${usados.size} agentes · ${FASES.length} fases\n`);
-for (const [tipo, p] of Object.entries(PEDIDOS) as [TipoPedido, (typeof PEDIDOS)[TipoPedido]][]) {
+for (const [, p] of Object.entries(PEDIDOS) as [TipoPedido, (typeof PEDIDOS)[TipoPedido]][]) {
   const plan = ordenar(p.fases);
   console.log(`${p.nombre} (fases ${p.fases.join(", ")}): ${plan.length} tareas`);
   for (const id of plan) {

@@ -1,5 +1,6 @@
 // La vigilancia (sistema/166): Vercel la llama una vez por hora (vercel.json → crons) con CRON_SECRET.
 // Revisa que cada web en vivo abra y avisa al celular si no; también avisa los errores nuevos del sistema.
+import { cronValido } from "@/lib/cron";
 import { anotarError, decidirVigilancia, leerEstado, leerProspectos, leerSuelto, nombreDe, subirSuelto, vigilanciaVacia, type EstadoVigilancia, type Revision } from "@anonymo/pipeline";
 import { avisarCelulares } from "@/lib/avisos-celular";
 import { baseUrl } from "@/lib/base";
@@ -10,8 +11,7 @@ export const maxDuration = 60;
 const RUTA = "_estado/vigilancia/estado.json";
 
 export async function GET(req: Request) {
-  const secreto = process.env.CRON_SECRET;
-  if (!secreto || req.headers.get("authorization") !== `Bearer ${secreto}`) return new Response("No.", { status: 401 });
+  if (!cronValido(req)) return new Response("No.", { status: 401 });
   try {
     const base = await baseUrl();
     const l = await leerProspectos();

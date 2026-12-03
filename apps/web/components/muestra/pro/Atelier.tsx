@@ -71,10 +71,12 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="relative mt-10 grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-12">
           <h1 style={bodoni} className="text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em] lg:text-right">
             {palabras.slice(0, corte).map((p, i) => <span key={i} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.2 + i * 0.1) }}>{p}</span>)}
+            {/* En el celular el titular va entero arriba (sistema/171): partido por el óvalo, la segunda mitad quedaba fuera de la pantalla. */}
+            {palabras.slice(corte).map((p, i) => <span key={`m${i}`} className="at-sube mr-[.2em] lg:hidden" style={{ animationDelay: tras(0.5 + i * 0.1), color: k.acento, fontStyle: "italic" }}>{p}</span>)}
           </h1>
-          <div className="at-espejo mx-auto"><div className="at-ovalo relative mx-auto aspect-[3/4.4] w-[min(70vw,380px)] overflow-hidden rounded-[50%]" style={{ animationDelay: tras(0.3) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /><span aria-hidden className="at-brillo pointer-events-none absolute inset-0" /></div></div>
+          <div className="at-espejo mx-auto"><div className="at-ovalo relative mx-auto aspect-[3/4.4] w-[min(52vw,380px)] lg:w-[min(70vw,380px)] overflow-hidden rounded-[50%]" style={{ animationDelay: tras(0.3) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /><span aria-hidden className="at-brillo pointer-events-none absolute inset-0" /></div></div>
           <div>
-            <p style={italica} className="text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em]">
+            <p style={italica} className="hidden text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em] lg:block">
               {palabras.slice(corte).map((p, i) => <span key={i} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.5 + i * 0.1), color: k.acento }}>{p}</span>)}
             </p>
             <p className="at-sube mt-8 max-w-[32ch] text-[17px] leading-relaxed" style={{ color: k.texto, animationDelay: tras(1) }}>{c.bajada}</p>

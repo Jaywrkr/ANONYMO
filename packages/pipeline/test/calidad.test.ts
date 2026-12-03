@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {crear,guardarEntrega,guardarProyecto,leerEntrega,leerProyecto} from '../src/almacen.ts';
 import {planificar} from '../src/atlas.ts';
-import {avanzar,aprobar,elegirDireccion,fusionar,pedirControl} from '../src/correr.ts';
+import { avanzar, aprobar, fusionar } from '../src/correr.ts';
 import {controlInicial,controlar,estadoEntrega,leerRevision,puedeAprobar} from '../src/calidad.ts';
 import {condicionesDe,requisitosDe} from '../src/requisitos.ts';
 import {guardarSitio,leerArchivoSitio} from '../src/sitio.ts';

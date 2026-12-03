@@ -21,6 +21,7 @@ const LUGARES = [
     regularOpeningHours: { weekdayDescriptions: ["lunes: 10:00–20:00", "martes: 10:00–20:00", "miércoles: 10:00–20:00", "jueves: 10:00–20:00", "viernes: 10:00–20:00", "sábado: 10:00–20:00", "domingo: 10:00–20:00"] } },
   { id: "muestra-dos", displayName: { text: "Barbería La Navaja" }, rating: 4.3, userRatingCount: 12, nationalPhoneNumber: "099 111 0002" },
 ];
+let pedidosResenas = 0;
 const avisos = [];
 const descargas = [];
 // Una foto de prueba (JPEG de 1×1) para las fotos falsas de Google, Unsplash y Pexels.
@@ -35,6 +36,16 @@ const servidor = createServer((req, res) => {
       return res.end(JSON.stringify({ places: q.startsWith("barbería") ? LUGARES : [] }));
     }
     // Las fotos del negocio en Google y las libres de Unsplash y Pexels (sistema/130).
+    // Las reseñas (sistema/171): se piden una vez, al abrir su muestra.
+    if (req.url?.startsWith("/v1/places/") && req.headers["x-goog-fieldmask"] === "reviews") {
+      pedidosResenas++;
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ reviews: req.url.includes("muestra-uno") ? [
+        { rating: 5, text: { text: "El mejor corte de Cuenca, súper puntuales y amables.", languageCode: "es" }, authorAttribution: { displayName: "Andrés Vega" } },
+        { rating: 1, text: { text: "No me gustó nada, muy caro para lo que es.", languageCode: "es" }, authorAttribution: { displayName: "Pepe Malo" } },
+        { rating: 5, text: { text: "Ambiente buenísimo y la barba quedó perfecta.", languageCode: "es" }, authorAttribution: { displayName: "Carla Ortiz" } },
+      ] : [] }));
+    }
     if (req.url === "/v1/places/muestra-uno") {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ photos: [1, 2, 3].map((i) => ({ name: `places/muestra-uno/photos/foto${i}`, widthPx: 1600, heightPx: 1067, authorAttributions: [{ displayName: i === 1 ? "Barbería Don Bigote" : `Cliente ${i}` }] })) }));
@@ -119,6 +130,12 @@ try {
   await m.goto(enlace);
   // Las plantillas pro (sistema/132) abren con su promesa; el nombre va en la cabecera.
   exigir((await m.locator("header").first().innerText()).toLowerCase().includes("barbería don bigote") || (await m.locator("h1").innerText()) === "Barbería Don Bigote", "la muestra lleva el nombre del negocio");
+  // Sus reseñas de Google arriba (sistema/171): nota, cuántas y frases reales de las buenas, con su autor. Se pidieron una sola vez.
+  const op = m.locator("[data-opiniones]");
+  exigir(await op.count() === 1 && /4,9/.test(await op.innerText()) && /150 reseñas en Google/.test(await op.innerText()), "arriba dice su nota y cuántas reseñas tiene en Google");
+  const frasesOp = await m.locator("[data-opiniones] [data-frase]").allTextContents();
+  exigir(frasesOp.length === 2 && frasesOp.some((t) => /Andrés V\./.test(t)) && !frasesOp.some((t) => /caro/.test(t)), `y dos frases reales de reseñas buenas, con su autor (${frasesOp.join(" | ")})`);
+  exigir(pedidosResenas === 1, `las reseñas se pidieron a Google una sola vez (${pedidosResenas})`);
   // La página de Jay (sistema/90): quién escribe, con foto, reconocimientos comprobables y trabajos.
   const j = await negocio.newPage();
   j.on("pageerror", (e) => fallas.push(`error en /jay: ${e.message}`));

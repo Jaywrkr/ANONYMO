@@ -7,7 +7,7 @@ export interface FichaMovil {
  entregas:{titulo:string;resumen:string;href:string;calidad:string}[];
 }
 const normal=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-export function InicioMovil({proyectos,nombre,error,avisos=[],pendientes=0}:{proyectos:FichaMovil[];nombre:string;error:string;avisos?:{href:string;titulo:string;detalle:string}[];pendientes?:number}){
+export function InicioMovil({proyectos,error,avisos=[],pendientes=0}:{proyectos:FichaMovil[];nombre:string;error:string;avisos?:{href:string;titulo:string;detalle:string}[];pendientes?:number}){
  const [q,setQ]=useState('');
  const [filtro,setFiltro]=useState('todos');
  useEffect(()=>{const cambiar=()=>{if(location.hash==='#te-toca')setFiltro('revisar');};cambiar();addEventListener('hashchange',cambiar);return()=>removeEventListener('hashchange',cambiar);},[]);

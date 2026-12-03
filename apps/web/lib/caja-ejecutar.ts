@@ -2,7 +2,7 @@
 // Nada sale hacia afuera: el mensaje se prepara y Jay o Luna lo mandan. Lo que usa IA pide confirmación primero.
 // Si a un cliente le falta lo mínimo para la tarea, no se hace y se dice qué falta (saber.ts).
 import {
-  ACCIONES_CAJA, PROPIAS_ANONYMO, TAREAS_SABER, clienteConFicha, esAnonymo, contextoConDireccion, escribirGuion, estadoTareas, guardarFicha, leerFuentes,
+  ACCIONES_CAJA, PROPIAS_ANONYMO, TAREAS_SABER, clienteConFicha, esAnonymo, contextoConDireccion, escribirGuion, guardarFicha, leerFuentes,
   idFicha, leerProspectos, idMes, leerMesContenido, mesDeTexto, mesPorDefecto, nombreDato, nombreDe, nombreMes, ocultarClaves, puedeHacer, saberDe, textoFaltan, type AccionCaja, type Ficha,
 } from "@anonymo/pipeline";
 import { randomUUID } from "node:crypto";

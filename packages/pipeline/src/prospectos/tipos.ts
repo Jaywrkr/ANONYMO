@@ -27,6 +27,8 @@ export type RevisionWeb =
       sonda?: { descripcion?: string; secciones: string[]; redes: string[] };
       /** El color de marca que se ve en su web (sistema/85). */
       color?: string;
+      /** El color de su logo, sacado de su web (sistema/171). */
+      colorLogo?: string;
     };
 
 /** Cuántos negocios nuevos se escriben por día, como máximo: WhatsApp castiga los envíos masivos (sistema/71). */
@@ -48,6 +50,8 @@ export interface Prospecto {
   /** Su horario en Google, una línea por día empezando en lunes (sistema/81). */
   horario?: string[];
   revision?: RevisionWeb;
+  /** Lo que dicen de ellos en Google (sistema/171): se pide una vez, al abrir su muestra. */
+  opiniones?: import("./opiniones.ts").Opiniones;
   estado: EstadoProspecto;
   notas?: string;
   /** El mensaje escrito a mano (si no hay, se arma solo). */

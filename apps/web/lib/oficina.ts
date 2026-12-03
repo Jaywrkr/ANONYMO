@@ -1,6 +1,7 @@
 // Qué está haciendo cada agente, a partir de los proyectos (sistema/30). Sin dependencias de servidor:
 // lo usan el estudio (servidor) y la oficina en vivo (navegador).
-import { AGENTES, FASES } from "@anonymo/agentes";
+import { AGENTES, nombreFase } from "@anonymo/agentes";
+export { nombreFase };
 
 export type EstadoAgente = "trabajando" | "revisar" | "cola" | "listo" | "libre";
 
@@ -68,4 +69,3 @@ export function puestos(proyectos: ProyectoOficina[]): Record<string, Puesto> {
   return r;
 }
 
-export const nombreFase = (n: number) => FASES.find((f) => f.n === n)?.nombre ?? `Fase ${n}`;

@@ -40,7 +40,7 @@ export function TurnosPedidos({ id, t, inicial, tu = true }: { id: string; t?: s
             </li>
           ))}
         </ul>
-      ) : <p className="mt-4 text-[14px] text-medio">Todavía no hay turnos pedidos.</p>}
+      ) : <p className="mt-4 text-[14px] text-medio">Cuando alguien pida un turno desde tu web, aparece aquí y te escribe por WhatsApp.</p>}
     </section>
   );
 }

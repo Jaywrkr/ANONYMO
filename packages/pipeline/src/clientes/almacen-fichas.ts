@@ -83,9 +83,3 @@ export async function guardarGuia(id: string, datos: Uint8Array) {
   mkdirSync(join(carpeta(), CARPETA_CLIENTES, "guias"), { recursive: true });
   writeFileSync(join(carpeta(), relGuia(id)), datos);
 }
-export async function leerGuia(id: string): Promise<Uint8Array | undefined> {
-  if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(id)) return undefined;
-  if (nubeActiva()) return leerSuelto(relGuia(id));
-  const r = join(carpeta(), relGuia(id));
-  return existsSync(r) ? readFileSync(r) : undefined;
-}

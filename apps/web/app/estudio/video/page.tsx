@@ -1,7 +1,7 @@
 // Departamento de video (sistema/62): Luna sube un video y recibe el resultado. Aquí está la lista y la subida.
 import Link from "next/link";
 import { listarGuiones, listarVideos, MAX_VIDEO, type Guion, type TrabajoVideo } from "@anonymo/pipeline";
-import { exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { exigirEstudio, titulo } from "@/lib/estudio";
 import { SubirVideo } from "@/components/estudio/video/SubirVideo";
 import { Guiones } from "@/components/estudio/video/Guiones";
 import { Cara } from "@/components/estudio/piezas";

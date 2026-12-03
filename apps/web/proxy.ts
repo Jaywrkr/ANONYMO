@@ -24,7 +24,7 @@ async function webDe(host: string, origen: string) {
 }
 
 /** Lo de su web que vive en la raíz de su dominio. */
-const RAIZ: Record<string, string> = { "/": "", "/llms.txt": "/llms.txt", "/robots.txt": "/robots.txt", "/sitemap.xml": "/sitemap.xml", "/icon": "/icon", "/apple-icon": "/apple-icon" };
+const RAIZ: Record<string, string> = { "/": "", "/llms.txt": "/llms.txt", "/robots.txt": "/robots.txt", "/sitemap.xml": "/sitemap.xml", "/icon": "/icon", "/apple-icon": "/apple-icon", "/opengraph-image": "/opengraph-image" };
 
 /** Lo que no puede ser una web en unmake.studio: son del estudio (igual que en lib/web-unmake.ts). */
 const RESERVADOS = new Set(["www", "estudio", "app", "api", "admin", "portal", "mail", "correo", "jay", "luna", "unmake", "web", "m", "p", "w"]);

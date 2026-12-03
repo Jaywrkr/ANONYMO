@@ -51,7 +51,7 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background,box-shadow] duration-300">
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-5 md:h-20 md:px-8">
-          <span style={ancha} className="truncate text-[18px] tracking-[.04em] md:text-[22px]">{c.nombre}</span>
+          <span style={ancha} className="truncate text-[14px] tracking-[.02em] md:text-[22px]">{c.nombre}</span>
           <nav className="hidden items-center gap-8 text-[13px] uppercase tracking-[.16em] lg:flex" style={{ color: k.texto }}><a href="#carta">La carta</a><a href="#noches">Noches</a><a href="#visitanos">Dónde</a></nav>
           <button type="button" data-demo className={`nc-boton ${boton} min-h-11 shrink-0 px-5 text-[12px]`} style={{ background: k.acento, color: k.sobreAcento }}>Reservar</button>
         </div>
@@ -59,11 +59,11 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <Orden c={c}>
       <Sec id="portada" c={c}>{/* Portada: el nombre en neón que se enciende titilando, sobre una foto con líneas de pantalla. */}
-      <section id="inicio" data-toque className="relative z-10 min-h-[92svh] overflow-hidden">
+      <section id="inicio" data-toque className="relative z-10 min-h-[78svh] md:min-h-[92svh] overflow-hidden">
         <div className="nc-pantalla absolute inset-0"><div data-paralaje="0.15" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div>
         <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--m-fondo) 80%, transparent), transparent 35%, color-mix(in srgb, var(--m-fondo) 93%, transparent))" }} />
         <div aria-hidden className="nc-reflejo pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto flex min-h-[92svh] max-w-[1360px] flex-col justify-end px-5 pb-16 md:px-8 md:pb-24">
+        <div className="relative mx-auto flex min-h-[78svh] max-w-[1360px] flex-col justify-center md:min-h-[92svh] md:justify-end px-5 pb-16 md:px-8 md:pb-24">
           <p className="text-[13px] uppercase tracking-[.3em]" style={{ color: k.texto }}>{c.rubro} · {c.ciudad}{c.estrellas ? ` · ${nota(c.estrellas)} ★` : ""}</p>
           <div className="nc-falla"><h1 style={{ ...ancha, ...halo, animationDelay: tras(0.3) }} className="nc-enciende mt-4 max-w-[16ch] text-[clamp(30px,7.2vw,120px)] leading-[.92] tracking-[-0.02em]">{t.promesa}</h1></div>
           <Vivo c={c} abierto={k.acento} className="mt-8 text-[13px] uppercase tracking-[.22em]" style={{ color: k.tinta }} />
