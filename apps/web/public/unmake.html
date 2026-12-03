@@ -145,11 +145,12 @@ footer.big ul{font-size:15px;line-height:30px}footer.big ul a:hover{color:#F4EFE
 /* ---------- web/177: carga, portada, trabajo y casos ---------- */
 .sf{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
 /* carga: las piezas sueltas se arman hasta el 100 % */
-#load{display:block;padding:0;background:radial-gradient(60% 55% at 12% 0%,#FFD9C2 0%,transparent 70%),radial-gradient(55% 60% at 100% 100%,#FFC7D9 0%,transparent 70%),radial-gradient(40% 40% at 90% 10%,#D9DDFF 0%,transparent 70%),#F4EFE9}
+#load{display:block;padding:0;background:#0E0C0C;color:#F4EFE9}
+#load::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(244,239,233,.12)}
 #loadC{position:absolute;inset:0;width:100%;height:100%}
 #chips span{position:absolute;font:14px/1 'IBM Plex Sans',sans-serif;padding:7px 9px;white-space:nowrap;will-change:transform,opacity;transition:none}
-#load b{position:absolute;left:50%;bottom:clamp(24px,5vh,48px);translate:-50% 0;font:400 18px/1 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#0E0C0C}
-#load .lm{position:absolute;font:13px/18px 'IBM Plex Mono',monospace;color:#5A524C;bottom:clamp(24px,5vh,48px)}#load .lm.l{left:clamp(24px,5vw,72px)}#load .lm.r{right:clamp(24px,5vw,72px)}
+#load b{position:absolute;left:50%;bottom:clamp(24px,5vh,48px);translate:-50% 0;font:400 18px/1 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#F4EFE9}
+#load .lm{position:absolute;font:13px/18px 'IBM Plex Mono',monospace;color:#A39A92;bottom:clamp(24px,5vh,48px)}#load .lm.l{left:clamp(24px,5vw,72px)}#load .lm.r{right:clamp(24px,5vw,72px)}
 /* encabezado como una línea de cuatro columnas */
 header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}
 header .mk{font:400 26px/1 'Instrument Serif',serif;font-style:italic;justify-self:start}
@@ -443,12 +444,13 @@ $('#grain').style.backgroundImage=`url(${GRAIN.toDataURL()})`;
 // loader (web/177): unmake desarmado que se arma hasta el 100 %. Las etiquetas sueltas son lo que se junta.
 const load=$('#load');let ready=RM;
 const loadC=$('#loadC'),lc=loadC.getContext('2d'),chipsEl=$('#chips');
-const CH=[['desarmar','#F0602A'],['marca','#FFB21A'],['web','#3D5BFF'],['contenido','#FF3D8B'],['tipografía propia','#1FCF8F'],['la «a»','#F4EFE9'],['fotografía','#C8F25A'],['cuenca','#FF7A45'],['2026','#C9C2FF'],['diseño','#FF3D8B'],['tecnología','#3D5BFF'],['comunicación','#FFB21A']];
-const lr=rng(Date.now()%9973),chips=CH.map(([t,c],i)=>{const el=document.createElement('span');el.textContent=t;el.style.background=c;el.style.color=['#3D5BFF'].includes(c)?'#F4EFE9':'#0E0C0C';
- let x,y;const ax=innerWidth<700?.58:.8;do{x=.05+lr()*ax;y=.08+lr()*.76;}while(Math.abs(x-.5)<.2&&Math.abs(y-.5)<.16);el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';el.style.opacity=0;chipsEl.appendChild(el);return{el,x,y,d:.04+i*.055};});
+// solo colores de la marca: las cinco luces (naranja, amarillo, azul, magenta, verde) y el papel
+const CH=[['desarmar','#F0602A'],['marca','#FFB21A'],['web','#3D5BFF'],['contenido','#FF3D8B'],['tipografía propia','#1FCF8F'],['la «a»','#F4EFE9'],['fotografía','#F0602A'],['cuenca','#1FCF8F'],['2026','#F4EFE9'],['diseño','#FF3D8B'],['tecnología','#3D5BFF'],['comunicación','#FFB21A']];
+const lr=rng(Date.now()%9973),puestos=[],chips=CH.map(([t,c],i)=>{const el=document.createElement('span');el.textContent=t;el.style.background=c;el.style.color=['#3D5BFF'].includes(c)?'#F4EFE9':'#0E0C0C';
+ let x,y,n=0;const ax=innerWidth<700?.58:.8,dx=innerWidth<700?.42:.13,dy=innerWidth<700?.05:.05;do{x=.05+lr()*ax;y=.08+lr()*.76;n++;}while(n<200&&((innerWidth<700?(y>.41&&y<.58):(Math.abs(x-.5)<.2&&Math.abs(y-.5)<.16))||puestos.some((q)=>Math.abs(q[0]-x)<dx&&Math.abs(q[1]-y)<dy)));puestos.push([x,y]);el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';el.style.opacity=0;chipsEl.appendChild(el);return{el,x,y,d:.04+i*.055};});
 let cargado=false;addEventListener('load',()=>{cargado=true;});(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{if(document.readyState==='complete')cargado=true;});
 function drawLoad(k){if(!fit(loadC))return;const w=loadC.width,h=loadC.height,e=k*k*(3-2*k);lc.clearRect(0,0,w,h);
- drawLogoX(lc,w/2,h/2,Math.min(w*(innerWidth<700?.7:.36),560*DPR),BASE,1-e,{color:INK,la:.35+.65*e});
+ drawLogoX(lc,w/2,h/2,Math.min(w*(innerWidth<700?.7:.36),560*DPR),BASE,1-e,{color:PAPER,la:.35+.65*e});
  chips.forEach((c)=>{const a=clamp((k-c.d)/.12,0,1),g=clamp((k-.78)/.2,0,1),gg=g*g;c.el.style.opacity=(a*(1-gg)).toFixed(3);c.el.style.transform=`translate(${(.5-c.x)*innerWidth*gg*.8}px,${(.5-c.y)*innerHeight*gg*.8}px) scale(${1-gg*.5}) rotate(${(c.x-.5)*20*(1-a)}deg)`;});}
 if(!RM){const t0=performance.now();let k=0;const step=(now)=>{const dt=now-t0,obj=cargado||dt>4200?1:.9;k=Math.min(obj,Math.max(k,Math.min(1,dt/2300)*obj));$('#ln').textContent=Math.round(k*100)+'%';drawLoad(k);
   if(k<1)requestAnimationFrame(step);else setTimeout(()=>{load.classList.add('out');ready=true;document.body.classList.add('listo');setTimeout(()=>load.remove(),1000);},320);};requestAnimationFrame(step);}
