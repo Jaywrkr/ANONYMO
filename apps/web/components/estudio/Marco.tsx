@@ -64,17 +64,6 @@ interface Props {
 /** Botón de la barra de abajo: icono y nombre, marcado si estás ahí. */
 const abajo = (activo: boolean) => `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] ${activo ? "font-medium text-tinta" : "text-tinta/60"}`;
 
-/** Abre el chat de Atlas desde la barra de abajo, con el proyecto donde estás. */
-function BotonAtlas() {
-  const [listo, setListo] = useState(false);
-  useEffect(() => setListo(true), []);
-  return (
-    <button type="button" disabled={!listo} aria-busy={!listo} onClick={() => window.dispatchEvent(new CustomEvent("anonymo:atlas", { detail: {} }))} className={abajo(false)}>
-      <Icono d={I.atlas} />Atlas
-    </button>
-  );
-}
-
 const fila = (activo: boolean) =>
   `flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] lg:min-h-10 transition ${activo ? "bg-white/80 font-medium shadow-[0_1px_2px_rgba(26,24,22,.06),inset_0_0_0_1px_rgba(255,255,255,.9)]" : "hover:bg-white/40"}`;
 
@@ -96,16 +85,17 @@ const I = {
   contenido: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
   clientes: "M6 4v8a6 6 0 0 0 12 0V4M6 8h4M14 8h4",
   taller: "M14 7a4 4 0 0 0-5.3 5.3L4 17l3 3 4.7-4.7A4 4 0 0 0 17 10l-2.5 2.5-3-3z",
-  atlas: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8M12 8v8",
+  ajustes: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   plegar: "M4 4h16v16H4zM9 4v16M15 9l-3 3 3 3",
   desplegar: "M4 4h16v16H4zM9 4v16M13 9l3 3-3 3",
 };
 
 /** Clientes: la cartera, los nuevos de Imán y cada ficha (sistema/70). */
+const enAjustes = (ruta: string) => TALLER.some((t) => ruta.startsWith(t));
 const enClientes = (ruta: string) => ruta.startsWith("/estudio/clientes") || ruta.startsWith("/estudio/cliente/");
 
-/** Páginas del Taller: herramientas para mejorar la casa, no para el trabajo de cada día. */
-const TALLER = ["/estudio/estado", "/estudio/gasto", "/estudio/criterio", "/estudio/banco", "/estudio/conexiones", "/estudio/analitica", "/estudio/biblioteca", "/estudio/oficina", "/estudio/papelera"];
+/** Páginas de Configuración (sistema/175, antes «Taller»): herramientas para mejorar la casa, no para el trabajo de cada día. */
+const TALLER = ["/estudio/configuracion", "/estudio/estado", "/estudio/gasto", "/estudio/criterio", "/estudio/banco", "/estudio/conexiones", "/estudio/analitica", "/estudio/biblioteca", "/estudio/oficina", "/estudio/papelera"];
 
 /** Pide permiso para avisar con notificaciones del navegador (una vez). */
 function PermisoAvisos() {
@@ -178,13 +168,7 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
           {tetoca > 0 && <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-urgente px-1.5 text-[11px] font-medium text-white" title="Cosas que esperan tu decisión">{tetoca}</span>}
         </Link>
         <Link href="/estudio/clientes/hoy" onClick={alIr} className={fila(enClientes(ruta))} aria-current={enClientes(ruta) ? "page" : undefined}><Icono d={I.clientes} /> Clientes</Link>
-        <p className="px-2.5 pb-0.5 pt-3 text-[11px] text-tinta/50">Producción</p>
         <Link href="/estudio/contenido" onClick={alIr} className={fila(ruta.startsWith("/estudio/contenido"))} aria-current={ruta.startsWith("/estudio/contenido") ? "page" : undefined}><Icono d={I.contenido} /> Contenido</Link>
-        <Link href="/estudio/video" onClick={alIr} className={fila(ruta.startsWith("/estudio/video"))} aria-current={ruta.startsWith("/estudio/video") ? "page" : undefined}><Icono d={I.video} /> Video</Link>
-        {/* Atlas en un solo lugar (sistema/76): antes flotaba y tapaba el contenido. */}
-        <button type="button" aria-label="Abrir chat de Atlas" onClick={() => { alIr?.(); window.dispatchEvent(new CustomEvent("anonymo:atlas", { detail: {} })); }} className={`${fila(false)} w-full text-left`}>
-          <span aria-hidden className="grid h-4 w-4 place-items-center rounded-full bg-tinta font-serif text-[10px] text-white">A</span> Atlas <kbd className="ml-auto font-mono text-[10px] text-tinta/40">A</kbd>
-        </button>
       </div>
 
       <div className="grid min-h-0 gap-0.5">
@@ -215,24 +199,8 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
         {/* La versión y los atajos van en la barra (sistema/75): flotando tapaban el contenido. */}
         <span className="flex items-center gap-2 px-2.5 text-[11px] text-medio"><Version/>{alAyuda && <button type="button" onClick={alAyuda} className="hidden h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] text-tinta/60 shadow-[0_0_0_1px_rgba(26,24,22,.12)] hover:text-tinta lg:inline-flex" aria-label="Atajos de teclado">?</button>}</span>
         <Link href="/estudio?vista=completa" onClick={alIr} className={`${fila(false)} lg:hidden`}>Vista completa del estudio</Link>
-        {/* El Taller (sistema/68): lo que mejora la casa, separado del trabajo diario. Abierto si estás en una de sus páginas. */}
-        <details open={TALLER.some((t) => ruta.startsWith(t))} className="group">
-          <summary className={`${fila(false)} cursor-pointer list-none text-tinta/70 [&::-webkit-details-marker]:hidden`}>
-            <Icono d={I.taller} /> Taller
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="ml-auto transition group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg>
-          </summary>
-          <div className="grid gap-0.5 pl-3">
-            <Link href="/estudio/estado" onClick={alIr} className={fila(ruta === "/estudio/estado")} aria-current={ruta === "/estudio/estado" ? "page" : undefined}>Estado del sistema</Link>
-            <Link href="/estudio/gasto" onClick={alIr} className={fila(ruta === "/estudio/gasto")} aria-current={ruta === "/estudio/gasto" ? "page" : undefined}>Gasto en IA</Link>
-            <Link href="/estudio/criterio" onClick={alIr} className={fila(ruta === "/estudio/criterio")} aria-current={ruta === "/estudio/criterio" ? "page" : undefined}>Criterio de la casa</Link>
-            <Link href="/estudio/banco" onClick={alIr} className={fila(ruta === "/estudio/banco")} aria-current={ruta === "/estudio/banco" ? "page" : undefined}>Banco de calibración</Link>
-            <Link href="/estudio/conexiones" onClick={alIr} className={fila(ruta === "/estudio/conexiones")} aria-current={ruta === "/estudio/conexiones" ? "page" : undefined}>Conexiones del estudio</Link>
-            <Link href="/estudio/biblioteca" onClick={alIr} className={fila(ruta === "/estudio/biblioteca")} aria-current={ruta === "/estudio/biblioteca" ? "page" : undefined}>Biblioteca <kbd className="ml-auto font-mono text-[10px] text-tinta/45">B</kbd></Link>
-            <Link href="/estudio/oficina" onClick={alIr} className={fila(ruta === "/estudio/oficina")} aria-current={ruta === "/estudio/oficina" ? "page" : undefined}>La oficina</Link>
-            <Link href="/estudio/analitica" onClick={alIr} className={fila(ruta === "/estudio/analitica")} aria-current={ruta === "/estudio/analitica" ? "page" : undefined}>Métricas de la web</Link>
-            <Link href="/estudio/papelera" onClick={alIr} className={fila(ruta === "/estudio/papelera")} aria-current={ruta === "/estudio/papelera" ? "page" : undefined}>Papelera {papelera > 0 && <span className="ml-auto font-mono text-[11px] text-tinta/45">{papelera}</span>}</Link>
-          </div>
-        </details>
+        {/* Configuración (sistema/175): todo lo que no es del día a día, en una sola pantalla. Atlas flota abajo a la derecha. */}
+        <Link href="/estudio/configuracion" onClick={alIr} data-ir-configuracion className={fila(enAjustes(ruta))} aria-current={enAjustes(ruta) ? "page" : undefined}><Icono d={I.ajustes} /> Configuración {papelera > 0 && <span className="ml-auto font-mono text-[11px] text-tinta/45" title="En la papelera">{papelera}</span>}</Link>
         <a href="/" target="_blank" rel="noreferrer" className={fila(false)}><Icono d={I.web} /> Ver la web</a>
         <div className="mt-2 flex items-center gap-2 px-2.5">
           <span className="flex">
@@ -263,8 +231,7 @@ function BarraMini({ espacios, tetoca, activo, ruta, avisos, alDesplegar }: Omit
         <Link href="/estudio" aria-label="Inicio" title="Inicio" className={ic(ruta === "/estudio")}><Icono d={I.todo} />{tetoca > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-urgente px-1 text-[10px] text-white">{tetoca}</span>}</Link>
         <Link href="/estudio/clientes/hoy" aria-label="Clientes" title="Clientes" className={ic(enClientes(ruta))}><Icono d={I.clientes} /></Link>
         <Link href="/estudio/contenido" aria-label="Contenido" title="Contenido" className={ic(ruta.startsWith("/estudio/contenido"))}><Icono d={I.contenido} /></Link>
-        <Link href="/estudio/video" aria-label="Video" title="Video" className={ic(ruta.startsWith("/estudio/video"))}><Icono d={I.video} /></Link>
-        <button type="button" aria-label="Abrir chat de Atlas" title="Atlas  A" onClick={() => window.dispatchEvent(new CustomEvent("anonymo:atlas", { detail: {} }))} className={ic(false)}><span aria-hidden className="grid h-4 w-4 place-items-center rounded-full bg-tinta font-serif text-[10px] text-white">A</span></button>
+        <Link href="/estudio/configuracion" aria-label="Configuración" title="Configuración" className={ic(enAjustes(ruta))}><Icono d={I.ajustes} /></Link>
       </div>
       <span aria-hidden className="h-px w-6 bg-tinta/15" />
       <div className="grid min-h-0 gap-1 overflow-y-auto">
@@ -351,15 +318,15 @@ export function Marco({ children, ...props }: Props) {
 
         {ayuda && <Ayuda cerrar={() => setAyuda(false)} />}
         {paleta && <Paleta proyectos={props.espacios.map((e) => ({ id: e.id, nombre: e.nombre }))} cerrar={() => setPaleta(false)} />}
-        {/* Barra de abajo en celular (sistema/68): los departamentos, un pedido nuevo al centro y Atlas. */}
+        {/* Barra de abajo en celular (sistema/68, 175): lo de cada día y un pedido nuevo al centro. Atlas flota encima, a la derecha. */}
         <nav aria-label="Accesos móviles" className="fixed inset-x-2 bottom-2 z-40 grid grid-cols-5 rounded-2xl border border-borde bg-carta/95 p-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-lg backdrop-blur lg:hidden">
           <Link href="/estudio" aria-current={ruta === "/estudio" ? "page" : undefined} className={abajo(ruta === "/estudio")}>
             <span className="relative"><Icono d={I.todo} />{props.tetoca > 0 && <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-urgente px-1 text-[10px] text-white">{props.tetoca}</span>}</span>Inicio
           </Link>
           <Link href="/estudio/clientes/hoy" aria-current={enClientes(ruta) ? "page" : undefined} className={abajo(enClientes(ruta))}><Icono d={I.clientes} />Clientes</Link>
           <Link href="/estudio/nuevo" aria-label="Nuevo pedido" className="flex min-h-12 items-center justify-center"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-tinta text-white"><Icono d={I.nuevo} /></span></Link>
-          <Link href="/estudio/video" aria-current={ruta.startsWith("/estudio/video") ? "page" : undefined} className={abajo(ruta.startsWith("/estudio/video"))}><Icono d={I.video} />Video</Link>
-          <BotonAtlas />
+          <Link href="/estudio/contenido" aria-current={ruta.startsWith("/estudio/contenido") ? "page" : undefined} className={abajo(ruta.startsWith("/estudio/contenido"))}><Icono d={I.contenido} />Contenido</Link>
+          <Link href="/estudio/configuracion" aria-current={enAjustes(ruta) ? "page" : undefined} className={abajo(enAjustes(ruta))}><Icono d={I.ajustes} />Ajustes</Link>
         </nav>
         <main id="principal" className="mb-20 min-h-[calc(100dvh-16px)] min-w-0 flex-1 lg:mb-0 rounded-[18px] bg-carta shadow-[0_0_0_1px_rgba(26,24,22,.05),0_24px_60px_-24px_rgba(60,40,20,.25)]">
           {children}

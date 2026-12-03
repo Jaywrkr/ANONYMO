@@ -23,7 +23,7 @@ try {
 
   // 1 · Pausar y reanudar desde Ajustes: se queda en Ajustes.
   await p.goto(`${B}/estudio/cafe-lento?ver=archivos`);
-  await p.click("a:has-text('Ajustes')");
+  await p.click("main a:has-text('Ajustes')");
   await p.waitForURL(/ver=ajustes/);
   await p.click("button:has-text('Pausar el proyecto')");
   await p.locator("dialog[open] button:has-text('Pausar')").click();
@@ -70,16 +70,15 @@ try {
   exigir(await p.getByRole("dialog", { name: "Chat con Atlas", exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false), "la tecla A abre a Atlas");
   await p.keyboard.press("Escape");
 
-  // 4 · El Taller: cerrado en el día a día, abierto cuando estás en una de sus páginas.
+  // 4 · Configuración (sistema/175): el menú solo tiene lo de cada día; lo demás, en una pantalla.
   await p.goto(`${B}/estudio`);
-  exigir(!(await p.locator("aside details").evaluate((d) => d.open)), "el Taller está cerrado en el inicio");
-  exigir(!(await p.locator("aside >> text=Banco de calibración").isVisible()), "el banco no está a la vista en el trabajo diario");
-  await p.click("aside summary:has-text('Taller')");
-  await p.click("aside >> text=Banco de calibración");
+  exigir(!(await p.locator("aside >> text=Banco de calibración").count()) && !(await p.locator("aside a:has-text('Video')").count()), "el menú no tiene el banco ni Video");
+  await p.click("aside [data-ir-configuracion]");
+  await p.click("[data-opcion='Banco de calibración']");
   await p.waitForURL(/estudio\/banco/);
-  exigir(await p.locator("aside details").evaluate((d) => d.open), "en el banco, el Taller queda abierto");
+  exigir((await p.locator("aside [data-ir-configuracion]").getAttribute("aria-current")) === "page", "en el banco, Configuración queda marcada");
   const orden = await p.locator("aside nav > div.grid").first().locator("a").allInnerTexts();
-  exigir(/Clientes/.test(orden.join("|")) && /Video/.test(orden.join("|")), "los departamentos están arriba en el menú");
+  exigir(/Clientes/.test(orden.join("|")) && /Contenido/.test(orden.join("|")), "lo de cada día está arriba en el menú");
   await p.screenshot({ path: join(capturas, "1-menu.png") });
 
   // 5 · Celular: barra de abajo, Atlas desde la barra, nada se sale de 390 px.
@@ -89,10 +88,12 @@ try {
   await m.goto(`${B}/estudio/cafe-lento`);
   const barra = m.getByRole("navigation", { name: "Accesos móviles" });
   const textos = (await barra.innerText()).replace(/\s+/g, " ");
-  exigir(/Inicio/.test(textos) && /Clientes/.test(textos) && /Video/.test(textos) && /Atlas/.test(textos) && (await barra.getByRole("link", { name: "Nuevo pedido" }).count()) === 1, `la barra tiene Inicio, Clientes, nuevo pedido, Video y Atlas («${textos.trim()}»)`);
-  exigir(!(await m.getByRole("button", { name: "Abrir chat de Atlas", exact: true }).isVisible()), "en celular no hay botón flotante de Atlas tapando el contenido");
-  await barra.getByRole("button", { name: "Atlas", exact: true }).click();
-  exigir(await m.getByRole("dialog", { name: "Chat con Atlas" }).isVisible({ timeout: 5000 }).catch(() => false), "Atlas se abre desde la barra");
+  exigir(/Inicio/.test(textos) && /Clientes/.test(textos) && /Contenido/.test(textos) && /Ajustes/.test(textos) && (await barra.getByRole("link", { name: "Nuevo pedido" }).count()) === 1, `la barra tiene Inicio, Clientes, nuevo pedido, Contenido y Ajustes («${textos.trim()}»)`);
+  const flotante = m.locator("[data-atlas-boton]");
+  const cajaA = await flotante.boundingBox(), cajaB = await barra.boundingBox();
+  exigir(!!cajaA && !!cajaB && cajaA.y + cajaA.height <= cajaB.y && cajaA.x + cajaA.width <= 390, "Atlas flota abajo a la derecha, encima de la barra");
+  await flotante.click();
+  exigir(await m.getByRole("dialog", { name: "Chat con Atlas" }).isVisible({ timeout: 5000 }).catch(() => false), "Atlas se abre desde su botón flotante");
   await m.screenshot({ path: join(capturas, "2-celular-atlas.png") });
   await m.keyboard.press("Escape");
   await barra.getByRole("link", { name: /Clientes/ }).click();

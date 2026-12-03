@@ -44,7 +44,7 @@ export default async function Estado() {
   const malas = filas.filter((f) => !f.ok).length;
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <p className="text-[13px] text-suave">Mejorar el estudio</p>
+      <a href="/estudio/configuracion" className="text-[13px] text-suave hover:text-tinta">Configuración</a>
       <h1 className={`${titulo}`}>{malas ? `${malas} ${malas === 1 ? "cosa necesita" : "cosas necesitan"} atención.` : "Todo en orden."}</h1>
 
       <ul className="mt-6 grid max-w-3xl gap-2" aria-label="Estado">

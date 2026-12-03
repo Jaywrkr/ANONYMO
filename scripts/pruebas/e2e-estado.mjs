@@ -37,11 +37,11 @@ try {
   exigir(await espera(p.locator("[role=status]:has-text('Se acabó el cupo de búsquedas de Google por hoy')"), 30000), "sin cupo, Imán lo dice en palabras simples");
 
   // 2 · La página de estado.
-  await p.click("aside summary:has-text('Taller')");
-  await p.click("aside >> text=Estado del sistema");
+  await p.click("aside [data-ir-configuracion]");
+  await p.click("[data-opcion='Estado del sistema']");
   await p.waitForURL(/estudio\/estado$/);
   const estado = p.locator("ul[aria-label=Estado]");
-  exigir(await espera(estado), "Estado del sistema abre desde «Taller»");
+  exigir(await espera(estado), "Estado del sistema abre desde «Configuración»");
   const texto = await estado.innerText();
   exigir(/Nube privada/.test(texto) && /Responde en \d+ ms/.test(texto), "dice que la nube responde");
   exigir(/Google Maps/.test(texto) && /1 de 200 consultas hoy/.test(texto), "cuenta lo que se gastó de Google hoy");
@@ -60,7 +60,7 @@ try {
   // 4 · La copia diaria solo con la clave de Vercel.
   const sin = await fetch(`${B}/api/respaldo`);
   exigir(sin.status === 401, "la copia diaria no se abre sin la clave");
-  const con = await fetch(`${B}/api/respaldo`, { headers: { authorization: "Bearer cron-de-prueba-solo-local" } });
+  const con = await fetch(`${B}/api/respaldo`, { headers: { authorization: "Bearer cron-de-prueba" } });
   const j = await con.json().catch(() => ({}));
   exigir(con.status === 200 && /^dia-\d{2}$/.test(j.ranura ?? ""), `con la clave, copia (${con.status} ${j.ranura})`);
 

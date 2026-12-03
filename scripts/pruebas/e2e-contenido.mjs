@@ -172,7 +172,7 @@ try {
   exigir(/1 de \d+ aprobadas/.test(await p.locator("[data-mes]").first().innerText()), "la lista dice cuántas van aprobadas");
 
   // 9 · Desde la conversación de Atlas: si el mes ya existe, lleva a él sin gastar.
-  await p.locator("button[aria-label='Abrir chat de Atlas']").click();
+  await p.locator("[data-atlas-boton]").click();
   const panel = p.getByRole("dialog", { name: "Chat con Atlas" });
   const caja = panel.locator("#caja-atlas");
   await espera(panel.locator("#caja-atlas:not([disabled])"));

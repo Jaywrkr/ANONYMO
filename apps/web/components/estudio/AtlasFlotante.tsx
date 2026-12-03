@@ -169,11 +169,11 @@ export function AtlasFlotante({proyectos}:{proyectos:{id:string;nombre:string}[]
  const usarIdea=(t:string)=>{setTexto(t);setCursor(t.length);requestAnimationFrame(()=>{caja.current?.focus();caja.current?.setSelectionRange(t.length,t.length);});};
 
  return <>
-  {/* El botón flotante (sistema/160): siempre a mano en computadora; en celular, Atlas está en la barra de abajo. */}
+  {/* El botón flotante (sistema/160, 175): siempre a mano, abajo a la derecha. En el celular va encima de la barra de abajo, solo con su cara. */}
   <button ref={boton} disabled={!listo} aria-busy={!listo} type="button" data-atlas-boton aria-label={`Abrir Atlas${hoy.length?` · ${hoy.length} pendientes`:''}`} aria-expanded={abierto} aria-controls="atlas-ventana" title="Atlas (A)" onClick={abrir}
-   className={`fixed bottom-5 right-5 z-[44] items-center gap-2.5 border border-[#d3cac0] bg-white py-2 pl-2 pr-4 text-[14px] font-medium text-[#1a1816] shadow-[0_12px_32px_-12px_rgba(20,15,10,.35)] transition hover:border-[#1a1816] ${abierto?'hidden':'hidden lg:inline-flex'}`}>
+   className={`fixed bottom-[calc(84px+env(safe-area-inset-bottom))] right-3 z-[44] items-center gap-2.5 border border-[#d3cac0] bg-white p-1.5 text-[14px] font-medium text-[#1a1816] shadow-[0_12px_32px_-12px_rgba(20,15,10,.35)] transition hover:border-[#1a1816] lg:bottom-5 lg:right-5 lg:py-2 lg:pl-2 lg:pr-4 ${abierto?'hidden':'inline-flex'}`}>
    <span className="relative"><Cara id="atlas" tam={28} titulo={false}/><span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 border-2 border-white bg-[#1FCF8F]"/></span>
-   Atlas{hoy.length>0&&<span className="grid h-5 min-w-5 place-items-center bg-[#F0602A] px-1 text-[11px] text-white">{hoy.length}</span>}
+   <span className="hidden lg:inline">Atlas</span>{hoy.length>0&&<span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center bg-[#F0602A] px-1 text-[11px] text-white lg:static">{hoy.length}</span>}
   </button>
   <div ref={panel} id="atlas-ventana" hidden={!abierto} role="dialog" aria-modal="false" aria-label="Chat con Atlas" style={{...vista,...(vista?{maxHeight:`min(calc(100dvh - 112px), ${vista.maxHeight})`}:{}),display:abierto?'flex':'none'}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();cerrar();}}}
    className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-2 right-2 z-[45] flex h-[680px] max-h-[calc(100dvh-112px)] flex-col overflow-hidden border border-[#d3cac0] bg-[#fbf9f6] text-[#1a1816] shadow-[0_24px_70px_-24px_rgba(20,15,10,.4)] lg:bottom-5 lg:left-auto lg:right-5 lg:h-[min(640px,calc(100dvh-40px))] lg:max-h-none lg:w-[400px] lg:shadow-[0_24px_70px_-20px_rgba(20,15,10,.45)]">

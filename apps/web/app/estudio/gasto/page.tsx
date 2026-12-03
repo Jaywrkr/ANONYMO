@@ -64,7 +64,7 @@ export default async function Gasto() {
   const iniciales = r.topes.diario === TOPES_INICIALES.diario && r.topes.mensual === TOPES_INICIALES.mensual;
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
-      <p className="text-[13px] text-suave">Mejorar el estudio</p>
+      <a href="/estudio/configuracion" className="text-[13px] text-suave hover:text-tinta">Configuración</a>
       <h1 className={`${titulo} mt-1`} data-titular-gasto>{titular}</h1>
       <p className="mt-3 hidden max-w-2xl text-[14px] text-medio md:block">Cada vez que un agente usa la IA queda anotado aquí con lo que costó. Las muestras, la tanda y los recordatorios no usan IA: cuestan cero.</p>
 

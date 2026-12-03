@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.76 (sistema/175-menu-simple):** `Marco`: sin Video, sin fila de Atlas ni «Producción»; el Taller pasa a un enlace «Configuración» (`/estudio/configuracion`, tarjetas a cada herramienta; `TALLER` marca Configuración activa en sus páginas). Barra de celular: Inicio, Clientes, +, Contenido, Ajustes. `AtlasFlotante`: botón visible también en celular (`bottom: 84px + safe-area`, solo la cara). Paleta sin entradas de video, con Configuración, Estado y Gasto. Pruebas actualizadas: navegacion, estado, gasto, caja-atlas, atlas-flotante, contenido.
+
 **Trabajo 1.75 (sistema/174-copia-pantalla):** `CopiaAhora` limpia la prueba anterior al hacer una copia nueva.
 
 **Trabajo 1.74 (sistema/173-depuracion):** sin cambios visibles. Fuera: `lib/proyecto.ts`, `fotosDelLugar`/`urlFotoGoogle` (fotos de Google: Jay no las quiere), `estadosDeFases`, `TITULAR`, `largoDe`, `InterruptorMovimiento`, `decidirCalidad`, `cuidadoDeHoy`, `otroIdioma`, `tareasPorFase`, `referenciaPorId`, `leerGuia`, `esTareaSaber`, `espejarCambios`, `MarcadorSemana`, `capacidadesAgencia`, `leerArchivoKit` e importaciones y variables sin uso (`tsc --noUnusedLocals` queda limpio salvo `con3D` en Oficina). Juntos: `formato.ts` del pipeline (`montoComa`, `usdComa`, `mmss`, `sinTildes`) y `nombreFase` en `@anonymo/agentes`.
