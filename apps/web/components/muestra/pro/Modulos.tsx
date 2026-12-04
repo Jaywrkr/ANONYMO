@@ -13,8 +13,8 @@ const marco: CSSProperties = { boxShadow: `inset 0 0 0 1px ${V.linea}` };
 function Caja({ id, eyebrow, titulo, children, bloquea }: { id: string; eyebrow: string; titulo: string; children: ReactNode; bloquea?: boolean }) {
   return (
     <section id={id} data-modulo={id} data-bloquea={bloquea ? "" : undefined} className="mx-auto max-w-[1180px] px-5 py-16 md:px-8 md:py-24" style={{ color: V.tinta }}>
-      <p className="text-[13px] uppercase tracking-[.16em]" style={{ color: V.acento }}>{eyebrow}</p>
-      <h2 className="mt-3 text-[clamp(32px,5vw,56px)] leading-[1] tracking-[-0.02em]">{titulo}</h2>
+      <p className="text-[13px] font-medium" style={{ color: V.acento }}>{eyebrow}</p>
+      <h2 className="mt-3 text-[clamp(32px,5vw,56px)] leading-[1] tracking-[-0.02em]" style={{ fontFamily: "var(--m-fuente-titulo, inherit)", fontStyle: "var(--m-estilo-titulo, normal)", fontWeight: "var(--m-peso-titulo, inherit)" as unknown as number }}>{titulo}</h2>
       <div className="mt-10">{children}</div>
     </section>
   );
@@ -31,7 +31,7 @@ function Chip({ activo, children, onClick, ...r }: { activo: boolean; children: 
 // Con turnos bloqueados, el botón lleva el turno (data-turno): en la web en vivo, EnVivo lo separa antes de abrir WhatsApp.
 const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string } }) => (
   <button type="button" data-demo data-mensaje={mensaje} data-turno={turno ? JSON.stringify(turno) : undefined} disabled={!listo}
-    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[16px] font-medium transition-opacity disabled:opacity-35 sm:w-auto"
+    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[16px] font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
     style={{ background: V.acento, color: V.sobreAcento }}>{children}</button>
 );
 
@@ -71,6 +71,7 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   }, [t.bloquear]);
   const [dia, setDia] = useState(0);
   const [hora, setHora] = useState("");
+  const [todas, setTodas] = useState(false);
   const [nombre, setNombre] = useState("");
   const s = t.servicios[servicio] ?? t.servicios[0]!;
   // Con la hora de Cuenca del navegador: hoy no ofrece horas que ya pasaron.
@@ -88,7 +89,9 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
       {d && (
         <>
           <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>3 · A qué hora</p>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">{d.horas.map((h) => <Chip key={h} activo={h === hora} data-hora={h} onClick={() => { setHora(h); setFallo(""); }}>{h}</Chip>)}</div>
+          {/* Ocho horas a la vista y el resto con «Más horas» (sistema/188): así no es una pared de botones. */}
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">{(todas ? d.horas : d.horas.slice(0, 8)).map((h) => <Chip key={h} activo={h === hora} data-hora={h} onClick={() => { setHora(h); setFallo(""); }}>{h}</Chip>)}</div>
+          {d.horas.length > 8 && <button type="button" data-mas-horas onClick={() => setTodas((x) => !x)} className="mt-3 min-h-11 text-[14px] font-medium underline underline-offset-4" style={{ color: V.tinta }}>{todas ? "Menos horas" : `Más horas (${d.horas.length - 8})`}</button>}
         </>
       )}
       <div className="mt-8 grid gap-4 sm:flex sm:items-end">

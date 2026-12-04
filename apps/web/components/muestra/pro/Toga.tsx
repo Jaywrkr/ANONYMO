@@ -30,7 +30,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
   const boton = "inline-flex min-h-[52px] items-center justify-center px-7 text-[14px] font-semibold tracking-[.02em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
   const [capital, ...resto] = t.promesa;
   return (
-    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="tg min-h-screen overflow-x-clip pb-40 antialiased">
+    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Libre Caslon Text', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="tg min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
       <Magia />
       <style>{`${estiloBase("tg", "opacity: 0; transform: translateY(20px);")}

@@ -16,7 +16,6 @@ const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie"];
 export const EXTRAS: Record<Grupo, Extra[]> = {
   odontologia: [
     { tipo: "tarjetas", titulo: "Tecnología que se nota", intro: "Equipos actuales para que cada cita sea más corta, más precisa y sin dolor.", items: [["Escáner intraoral", "Tu boca en 3D en dos minutos, sin moldes incómodos."], ["Radiografía digital", "Hasta 90 % menos radiación y la imagen al instante."], ["Anestesia sin dolor", "Aplicación computarizada, sin el pinchazo de siempre."], ["Esterilización", "Cada instrumento sellado y registrado, como en un hospital."]] },
-    { tipo: "lista", titulo: "Tu primera visita incluye", items: ["Revisión completa de dientes y encías", "Fotos de tu caso para que veas lo mismo que nosotros", "Radiografía si hace falta", "Plan de tratamiento por escrito", "Presupuesto por etapas", "Tiempo para todas tus preguntas"] },
   ],
   psicologia: [
     { tipo: "tarjetas", titulo: "Enfoques", intro: "Usamos el que mejor se ajusta a ti, no al revés.", items: [["Cognitivo-conductual", "Para entender lo que piensas y cambiar lo que te hace daño."], ["Sistémica", "Para mirar tu historia junto a tu familia o tu pareja."], ["Humanista", "Un espacio para conocerte y decidir hacia dónde ir."], ["Mindfulness", "Herramientas para la ansiedad y el estrés del día a día."]] },

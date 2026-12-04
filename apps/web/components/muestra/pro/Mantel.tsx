@@ -36,7 +36,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const etiqueta = "text-[12px] uppercase tracking-[.32em]";
   const boton = "inline-flex min-h-[54px] items-center justify-center px-9 text-[13px] uppercase tracking-[.24em] transition-colors duration-500 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
   return (
-    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="mt min-h-screen overflow-x-clip antialiased">
+    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Cormorant Garamond Variable', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "italic" } as CSSProperties} className="mt min-h-screen overflow-x-clip antialiased">
       <Movimiento />
       <Magia />
       <style>{`${estiloBase("mt", "opacity: 0; transform: translateY(24px);")}

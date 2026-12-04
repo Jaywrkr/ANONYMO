@@ -28,7 +28,7 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const corte = Math.ceil(palabras.length / 2);
   const boton = "inline-flex min-h-[52px] items-center justify-center rounded-full px-8 text-[14px] font-medium tracking-[.04em] transition-colors duration-500 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
   return (
-    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="at min-h-screen overflow-x-clip pb-40 antialiased">
+    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Bodoni Moda Variable', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="at min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
       <Magia />
       <style>{`${estiloBase("at", "opacity: 0; transform: translateY(30px);")}

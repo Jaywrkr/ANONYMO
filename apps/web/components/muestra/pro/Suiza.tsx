@@ -108,11 +108,10 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </section></Sec>
 
       <Sec id="numeros" c={c}>{/* Números grandes en una grilla con una celda de color. */}
-      <section className="mx-auto grid max-w-[1440px] gap-0 px-5 md:grid-cols-4 md:px-8">
+      <section className={`mx-auto grid max-w-[1440px] gap-0 px-5 md:px-8 ${c.estrellas ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {[
           ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google"], [String(c.resenas), "reseñas"]] : []),
           [String(c.servicios.length), "servicios"],
-          ["1", "minuto para agendar"],
         ].slice(0, 4).map(([n, x], i) => (
           <div key={x} data-rev className="flex aspect-square flex-col justify-between p-6 md:p-8" style={v({ background: i === 0 ? k.bloque : "transparent", color: i === 0 ? k.sobreBloque : k.tinta, boxShadow: i ? `inset 0 0 0 1px ${k.linea}` : "none", "--d": `${i * 0.08}s` })}>
             <span className={etiqueta}>{String(i + 1).padStart(2, "0")}</span>

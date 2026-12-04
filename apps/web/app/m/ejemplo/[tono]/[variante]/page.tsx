@@ -1,6 +1,6 @@
 // Una plantilla con un negocio de ejemplo (sistema/79): para verla en el estudio y para mostrarla sin datos reales.
 import { notFound } from "next/navigation";
-import { fotosDeGrupo, FOTOS_RUBRO, type PlantillaMuestra, type Tono } from "@anonymo/pipeline";
+import { fotosDeGrupo, FOTOS_RUBRO, hoySegun, type PlantillaMuestra, type Tono } from "@anonymo/pipeline";
 import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { Asistente } from "@/components/muestra/Asistente";
 import { ejemploMuestra, TONOS, VARIANTES } from "@/lib/ejemplos-muestra";
@@ -34,7 +34,9 @@ export default async function Ejemplo({ params, searchParams }: { params: Promis
   // Con «?nota=0», como un negocio sin nota en Google (sistema/134): para ver que ninguna sección quede vacía.
   const sinNota = (await searchParams).nota === "0" ? { ...base, estrellas: undefined, resenas: 0 } : base;
   // La portada viva (sistema/149): el negocio de ejemplo abre de lunes a sábado, para ver «Abierto ahora». Con «?horario=0», sin horario.
-  const c = (await searchParams).horario === "0" ? sinNota : { ...sinNota, horario: [["Lunes a viernes", "9:00 – 19:00"], ["Sábado", "9:00 – 14:00"]] as [string, string][], horarioReal: true };
+  const HOR: [string, string][] = [["Lunes a viernes", "9:00 – 19:00"], ["Sábado", "9:00 – 14:00"]];
+  // Lo de hoy sale del mismo horario (sistema/188): la tarjeta y «abierto ahora» no se contradicen.
+  const c = (await searchParams).horario === "0" ? sinNota : { ...sinNota, horario: HOR, horarioReal: true, hoy: hoySegun(HOR) };
   // Con «?fotos=odontologia» (o psicologia, pediatria…) se ve con las fotos elegidas de ese rubro (sistema/131).
   const grupo = (await searchParams).fotos;
   const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeGrupo(grupo).slice(0, 10) : [];

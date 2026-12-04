@@ -34,7 +34,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const motivos = t.motivos.length ? t.motivos : c.servicios;
   const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   return (
-    <div style={{ ...sans, background: k.fondo, color: k.tinta }} className="so min-h-screen overflow-x-clip pb-40 antialiased">
+    <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-peso-titulo" as string]: 600, ["--m-fuente-titulo" as string]: "'Manrope Variable', sans-serif" } as CSSProperties} className="so min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
       <Magia />
       <style>{`
@@ -99,7 +99,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <div data-paralaje="0.1" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(4,14,22,.38) 0%, rgba(4,14,22,0) 30%, rgba(4,14,22,.12) 52%, rgba(4,14,22,.78) 100%)" }} />
           {/* Una sombra suave desde la izquierda: el titular se lee aunque la foto sea muy clara. */}
-          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(4,14,22,.55) 0%, rgba(4,14,22,.25) 45%, rgba(4,14,22,0) 75%)" }} />
+          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(4,14,22,.74) 0%, rgba(4,14,22,.5) 40%, rgba(4,14,22,.1) 72%, rgba(4,14,22,0) 100%)" }} />
           <div aria-hidden className="so-brillo pointer-events-none absolute inset-0" />
           <svg aria-hidden viewBox="0 0 1000 220" preserveAspectRatio="none" className="so-arco pointer-events-none absolute inset-x-[6%] top-[20%] h-[18%] w-[88%] md:top-[16%]">
             <defs><linearGradient id="so-luz" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" /><stop offset="1" stopColor={k.acento} stopOpacity="0" /></linearGradient></defs>
@@ -145,17 +145,16 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </div>
 
       {/* Presentación: el texto se enciende mientras se lee, y debajo los números de verdad. */}
-      <section className="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-28">
+      <section className="mx-auto max-w-[1320px] px-5 py-14 md:px-8 md:py-24">
         <div className="grid gap-8 lg:grid-cols-[1fr_3fr] lg:gap-16">
           <p style={{ ...serif, color: k.texto }} className="text-[24px]">Sobre nosotros</p>
           <p data-progreso className="so-luz text-[clamp(26px,3.6vw,52px)] font-medium leading-[1.14] tracking-[-0.035em]" style={{ ["--n" as string]: palabras.length } as CSSProperties}>
             {palabras.map((p, i) => <span key={i} style={{ ["--i" as string]: i } as CSSProperties}>{p} </span>)}
           </p>
         </div>
-        <dl className={`mt-16 grid gap-px overflow-hidden rounded-[24px] ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"} md:mt-24`} style={{ background: k.linea }}>
+        <dl className={`mt-16 grid gap-px overflow-hidden rounded-[24px] ${c.estrellas ? "sm:grid-cols-3" : ""} md:mt-24`} style={{ background: k.linea }}>
           {[
             ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google", true] as const, [String(c.resenas), "personas nos calificaron", true] as const] : []),
-            ["1", "minuto para agendar desde tu celular", true] as const,
             [String(c.servicios.length), "tratamientos en un solo lugar", true] as const,
           ].slice(0, 3).map(([n, x]) => (
             <div key={x} data-rev className="p-7 md:p-10" style={{ background: k.fondo }}>
@@ -199,7 +198,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}
-      <section id="visita" className="mx-auto max-w-[1320px] px-5 py-20 md:px-8 md:py-32">
+      <section id="visita" className="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <p style={{ ...serif, color: k.texto }} className="text-[24px]">Tu primera visita</p>
@@ -244,7 +243,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
 
       <Sec id="resenas" c={c}>{/* Su nota de Google, enorme. */}
       {c.estrellas ? (
-        <section className="mx-auto max-w-[1320px] px-5 py-24 text-center md:px-8 md:py-40">
+        <section className="mx-auto max-w-[1320px] px-5 py-20 text-center md:px-8 md:py-28">
           <div className="relative mx-auto w-fit">
             <svg aria-hidden viewBox="0 0 200 200" className="so-gira absolute left-1/2 top-1/2 -z-0 h-[150%] w-[150%] -translate-x-1/2 -translate-y-1/2 opacity-70">
               <defs><path id="so-circulo" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
@@ -273,7 +272,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       )}</Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas frecuentes. */}
-      <section id="preguntas" className="mx-auto max-w-[1320px] px-5 py-20 md:px-8 md:py-32">
+      <section id="preguntas" className="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <p style={{ ...serif, color: k.texto }} className="text-[24px]">Preguntas frecuentes</p>

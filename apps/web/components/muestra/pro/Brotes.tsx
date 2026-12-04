@@ -124,10 +124,9 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       {/* Presentación y números en tarjetas de colores inclinadas. */}
       <section className="mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-32">
         <Luz texto={t.intro} className="br-luz max-w-[24ch] text-[clamp(30px,4.6vw,64px)] leading-[1.08] tracking-[-0.01em]" style={redonda} />
-        <div className={`mt-14 grid gap-5 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        <div className={`mt-14 grid gap-5 ${c.estrellas ? "sm:grid-cols-3" : ""}`}>
           {[
             ...(c.estrellas ? [[nota(c.estrellas), "de 5 en Google"], [String(c.resenas), "familias nos calificaron"]] : []),
-            ["1 min", "para agendar por WhatsApp"],
             [String(c.servicios.length), "cosas que hacemos con cariño"],
           ].slice(0, 3).map(([n, x], i) => (
             <div key={x} data-rev className="br-tarjeta rounded-[32px] p-8" style={v({ background: colores[i], color: k.tinta, "--g": `${[-3, 2, -1][i]}deg`, transform: `rotate(${[-3, 2, -1][i]}deg)`, "--d": `${i * 0.1}s` })}>

@@ -29,7 +29,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const duro = (col: string) => ({ boxShadow: `5px 5px 0 ${col}`, border: `2px solid ${k.tinta}` });
   const hoy = `${!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"} ${c.hoy}`;
   return (
-    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="bz min-h-screen overflow-x-clip antialiased">
+    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Anton', Impact, sans-serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="bz min-h-screen overflow-x-clip antialiased">
       <Movimiento />
       <Magia />
       <style>{`${estiloBase("bz", "opacity: 0; transform: translateY(60px) skewY(4deg);")}
@@ -132,10 +132,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="frase" c={c}>{/* El texto que se enciende, sobre rojo. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
         <Luz texto={t.intro} className="bz-luz mx-auto max-w-[1200px] text-[clamp(40px,6.4vw,104px)] leading-[.92]" style={grito} />
-        <div className={`mx-auto mt-14 grid max-w-[1200px] gap-6 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        <div className={`mx-auto mt-14 grid max-w-[1200px] gap-6 ${c.estrellas ? "sm:grid-cols-3" : ""}`}>
           {[
             ...(c.estrellas ? [[nota(c.estrellas), "★ en Google"], [String(c.resenas), "reseñas"]] : []),
-            ["1 min", "para pedir por WhatsApp"],
             [String(c.servicios.length), "cosas en la carta"],
           ].slice(0, 3).map(([n, x], i) => (
             <div key={x} data-rev className="pt-5" style={v({ borderTop: `2px solid ${k.sobreBloque}`, "--d": `${i * 0.1}s` })}>

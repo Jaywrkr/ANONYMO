@@ -30,7 +30,7 @@ export interface EstiloExtras {
 
 function Bloque({ x, e, k, children }: { x: Extra; e: EstiloExtras; k: Paleta; children: ReactNode }) {
   return (
-    <section className={`${e.ancho ?? "mx-auto max-w-[1320px] px-5 md:px-8"} py-16 md:py-24`}>
+    <section className={`${e.ancho ?? "mx-auto max-w-[1320px] px-5 md:px-8"} py-14 md:py-20`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 data-rev style={e.titulo} className={e.tituloClase ?? "text-[clamp(38px,5vw,72px)] leading-[.95]"}>{x.titulo}</h2>
         {"nota" in x ? <p className="text-[13px]" style={{ ...e.etiqueta, color: k.texto }}>{x.nota}</p> : null}
@@ -51,9 +51,11 @@ function Una({ x, e, k, fotos }: { x: Extra; e: EstiloExtras; k: Paleta; fotos: 
         <Bloque x={x} e={e} k={k}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {x.items.map(([a, b], i) => (
-              <article key={a} data-rev className="flex min-h-[200px] flex-col justify-between gap-8 p-6 md:p-7" style={v({ ...tarjeta, "--d": `${i * 0.08}s` })}>
-                <span className="text-[13px] opacity-60" style={e.etiqueta}>{String(i + 1).padStart(2, "0")}</span>
-                <div><p style={nombre} className="text-[24px] leading-tight">{a}</p><p className="mt-2 text-[15px] leading-relaxed opacity-80">{b}</p></div>
+              <article key={a} data-rev className="flex flex-col overflow-hidden" style={v({ ...tarjeta, "--d": `${i * 0.08}s` })}>
+                {/* Con fotos, cada tarjeta lleva la suya (sistema/188): ya no son cuatro cajas grises solo con texto. */}
+                {fotos.length ? <div className="relative aspect-[16/10] overflow-hidden"><Img src={fotos[(i + 5) % fotos.length]} alt={a} /></div>
+                  : <span aria-hidden className="px-6 pt-6 text-[56px] leading-none md:px-7" style={{ ...nombre, color: k.acento }}>{String(i + 1).padStart(2, "0")}</span>}
+                <div className="flex flex-1 flex-col justify-end p-6 md:p-7"><p style={nombre} className="text-[22px] leading-tight md:text-[24px]">{a}</p><p className="mt-2 text-[15px] leading-relaxed opacity-80">{b}</p></div>
               </article>
             ))}
           </div>

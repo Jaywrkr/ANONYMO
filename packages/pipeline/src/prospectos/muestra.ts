@@ -1,5 +1,6 @@
 // La muestra de cada prospecto (sistema/72): una idea de su web, armada sin IA con lo que ya se sabe del negocio.
 // Se abre en /m/<id>. Cada vez que el negocio la abre, queda anotado y Jay recibe un aviso.
+import { hoySegun as hoySegunH } from "./horario.ts";
 import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
 import { grupoFotos } from "./fotos-rubro.ts";
@@ -249,7 +250,8 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
     mapa: p.mapa,
     horario: real ?? HORARIO_EJEMPLO,
     horarioReal: !!real,
-    hoy: real ? horasDe(p.horario![diaCuenca(ahora)]!) : HORARIO_EJEMPLO[0]![1],
+    // Lo de hoy sale siempre del mismo horario que muestra la web (sistema/188): así la tarjeta, «abierto ahora» y los turnos dicen lo mismo.
+    hoy: real ? horasDe(p.horario![diaCuenca(ahora)]!) : hoySegunH(HORARIO_EJEMPLO, ahora),
     // La web completa (sistema/151): su muestra ya trae el módulo que más le sirve a su rubro.
     modulos: modulosDeMuestra(grupoFotos(p.rubro), { servicios, detalles: pares.map(([, d]) => d) }),
   };

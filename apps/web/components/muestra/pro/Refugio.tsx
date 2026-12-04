@@ -45,7 +45,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const fondos = [k.suave, k.bloque, k.acento, k.fondo];
   const tintas = [k.tinta, k.sobreBloque, k.sobreAcento, k.tinta];
   return (
-    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="rf min-h-screen overflow-x-clip antialiased">
+    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Newsreader Variable', Georgia, serif", ["--m-peso-titulo" as string]: 300, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="rf min-h-screen overflow-x-clip antialiased">
       <Movimiento />
       <Magia />
       <style>{`
