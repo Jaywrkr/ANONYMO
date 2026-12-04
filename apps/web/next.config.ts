@@ -27,12 +27,14 @@ const config: NextConfig = {
       { source: "/estudio/:ruta*", headers: propio },
       { source: "/entrar", headers: propio },
       { source: "/portal/:ruta*", headers: [...propio, { key: "Referrer-Policy", value: "no-referrer" }] },
+      // Velocidad (web/186): las fuentes no cambian de nombre; el navegador las guarda un año.
+      { source: "/fuentes/:f*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
   // La web de Unmake es la portada y su banco de animaciones vive en /lab (sistema/102): páginas estáticas en public/.
   async rewrites() { return { beforeFiles: [{ source: "/", destination: "/unmake.html" }, { source: "/lab", destination: "/lab.html" }], afterFiles: [], fallback: [] }; },
   // Las páginas de la web anterior ya no existen: llevan a la portada.
-  async redirects() { return ["/unmake", "/agentes", "/agentes/:r*", "/casos", "/casos/:r*", "/proceso", "/sistema", "/en", "/en/:r*"].map((source) => ({ source, destination: "/", permanent: false })); },
+  async redirects() { return ["/unmake", "/agentes", "/agentes/:r*", "/casos", "/proceso", "/sistema", "/en", "/en/:r*"].map((source) => ({ source, destination: "/", permanent: false })); },
   // Precios en la web (web/12): solo si decides publicarlos (PRECIOS_PUBLICOS=1 y TARIFA_HORA).
   // Versión del estudio (sistema/34): hora del build y commit, para verlos en la esquina.
   env: {

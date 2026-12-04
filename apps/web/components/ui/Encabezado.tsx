@@ -10,7 +10,7 @@ const esInterna = (ruta: string) => /^\/(estudio|entrar|imprimir)(\/|$)/.test(ru
 // La muestra para un prospecto (/m, sistema/72) es la web de otro negocio: sin el marco de Unmake.
 // La propuesta (/p, sistema/80) es un documento para un solo negocio: también sin menú.
 // Las webs de los clientes (/web/<id>, sistema/138) son suyas: sin nada de Unmake.
-const esPortal = (ruta: string) => /^\/(portal|m|p|pagar|jay|web|w)(\/|$)/.test(ruta);
+const esPortal = (ruta: string) => /^\/(portal|m|p|pagar|jay|web|w|casos|en)(\/|$)/.test(ruta);
 
 export function Encabezado() {
   const ruta = usePathname() ?? "";

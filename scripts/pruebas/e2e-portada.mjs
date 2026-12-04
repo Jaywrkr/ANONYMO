@@ -24,6 +24,16 @@ try {
   exigir(/Agencia de estrategia, diseño y tecnología/.test(texto) && /^trabajo$/i.test(await p.locator("#trabajo h2").getAttribute("aria-label") ?? ""), "se presenta como agencia y muestra su trabajo");
   exigir(await p.locator("#heroC").count() === 1 && await p.locator("#pieC").count() === 1 && await p.locator("[data-desarmar]").count() >= 2, "el logo se desarma arriba, vuelve en el pie y se puede desarmar la web");
   exigir(!/\$\s?\d|USD/.test(texto), "no hay precios en la portada");
+  // web/186: que la IA y Google la encuentren, y que cada caso tenga su página.
+  const html = await p.content();
+  exigir(/application\/ld\+json/.test(html) && /"ProfessionalService"/.test(html) && !/fonts\.googleapis/.test(html), "datos para Google y la IA, y fuentes propias");
+  const llms = await (await fetch(`${B}/llms.txt`)).text();
+  const mapa = await (await fetch(`${B}/sitemap.xml`)).text();
+  exigir(/# Unmake/.test(llms) && /casos\/coresolutions/.test(llms) && /casos\/whitedot/.test(mapa), "llms.txt y el mapa del sitio con los casos");
+  const caso = await fetch(`${B}/casos/coresolutions`);
+  const ch = await caso.text();
+  exigir(caso.status === 200 && /<h1[^>]*>Core<i>solutions<\/i><\/h1>/.test(ch) && /CreativeWork/.test(ch) && !/_next\/static/.test(ch), "cada caso tiene su página propia, liviana");
+  exigir((await fetch(`${B}/casos/no-existe`)).status === 404, "un caso que no existe da 404");
   await p.screenshot({ path: join(capturas, "portada-1440.png") });
 
   // El caso de proyecto se abre desde la lista y se cierra con Escape.
