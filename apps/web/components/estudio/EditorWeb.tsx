@@ -4,7 +4,8 @@
 // que elegiste; a la derecha, su web en vivo en un marco, que cambia mientras escribes. Todo queda en borrador hasta
 // «Publicar cambios», y «Deshacer» (o ⌘Z) vuelve un paso atrás.
 // Nivel cliente (sistema/148): el mismo editor en su «Mi web», con su enlace del portal. Cambia textos, servicios y precios,
-// horario, WhatsApp, preguntas, fotos y aviso; el orden de las secciones, la plantilla y el color quedan para el estudio.
+// horario, WhatsApp, preguntas, fotos y aviso, y esconde o muestra secciones (sistema/191: todas menos la portada y el
+// cierre); el orden de las secciones, la plantilla y el color quedan para el estudio.
 // Tocar una parte de la web abre lo que se edita de ella.
 // Editor visual (sistema/190): en el celular la web queda arriba, siempre a la vista y en la parte que se edita, y los
 // campos abajo («Ver entera» la muestra completa). Cada parte de la lista dice qué tiene y avisa lo que sigue de ejemplo.
@@ -15,6 +16,7 @@ import { paletaMuestra } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { IDEA_MODULO, moduloInicial, NOMBRE_MODULO, TIPOS_MODULO, type Modulos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
 import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
+import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
 
 type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
 type Seccion = { id: string; oculta: boolean };
@@ -155,11 +157,15 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     x.c.secciones = { orden: ids, ocultas: x.c.secciones?.ocultas ?? [] };
   });
   const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(sid) + d)));
-  const alternar = (sid: string) => cambiar((x) => {
+  // Esconder o mostrar (sistema/191): cualquier sección menos la portada y el cierre, también el cliente.
+  // Lo escondido no se edita: si estaba abierta, el panel vuelve a la lista.
+  const alternar = (sid: string) => { if (seccionFija(sid)) return; if (elegida === sid) setAbierta(false); cambiar((x) => {
     const o = new Set(x.c.secciones?.ocultas ?? []);
     if (o.has(sid)) o.delete(sid); else o.add(sid);
-    x.c.secciones = { orden: x.c.secciones?.orden ?? [], ocultas: [...o] };
-  });
+    const orden = x.c.secciones?.orden ?? [];
+    // Sin nada escondido ni orden propio, queda como la plantilla: así mostrar lo que se escondió no cuenta como cambio.
+    x.c.secciones = orden.length || o.size ? { orden, ocultas: [...o] } : undefined;
+  }); };
   // «Antes y después» se edita solo donde sale de sus casos (Sonrisa); en otra plantilla lo arma ella.
   const editableDe = (sid: string) => { const t = EDITABLE[sid.replace(/-\d+$/, "")]; return t === "antesdespues" && !CON_CASOS.has(b.c.plantilla) ? undefined : t; };
   const tipo = elegida ? editableDe(elegida) : undefined;
@@ -171,6 +177,21 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     const o = new ResizeObserver(() => setAlto(el.offsetHeight)); o.observe(el);
     return () => o.disconnect();
   }, []);
+  // Con la web pegada arriba, lo que se enfoca o se lleva a la vista (un campo, una parte de la lista) queda debajo de
+  // ella y encima de la barra de abajo, no tapado (sistema/191).
+  const vistaArriba = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const poner = () => {
+      const v = vistaArriba.current;
+      const activo = cliente && panel === "editar" && !!v && getComputedStyle(v).position === "sticky";
+      raiz.style.scrollPaddingTop = activo ? `${56 + alto + v!.offsetHeight + 8}px` : "";
+      raiz.style.scrollPaddingBottom = activo ? "80px" : "";
+    };
+    poner();
+    addEventListener("resize", poner);
+    return () => { removeEventListener("resize", poner); raiz.style.scrollPaddingTop = ""; raiz.style.scrollPaddingBottom = ""; };
+  }, [cliente, panel, alto]);
 
   return (
     <div className={`flex flex-col md:min-h-[560px] ${cliente ? "md:h-full" : "md:h-[calc(100dvh-16px)]"}`}>
@@ -203,35 +224,56 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 md:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] md:grid-cols-[340px_minmax(0,1fr)]">
         {/* Izquierda: toda la web, sus secciones y los campos de la elegida. */}
         <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`} data-panel-campos>
           {!abierta && (<>
           {!cliente && <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>}
           {cliente ? (
             <>
-              {/* Lo que puede cambiar, en el orden en que aparece en su web; el aviso aparte, al final (sistema/155). */}
-              <p className="mb-2 text-[12px] text-suave">Elige qué cambiar, o tócalo en tu web</p>
+              {/* Su web parte por parte, en orden (sistema/191): lo que se ve se toca para cambiarlo y cada parte se puede
+                  esconder (menos la portada y el cierre). Lo escondido queda abajo, sin nada que editar, para volver a mostrarlo. */}
+              <p className="mb-2 text-[12px] text-suave">Tu web, parte por parte. Toca una para cambiarla, o tócala en tu web.</p>
               <ul data-secciones className="grid gap-1">
-                {secciones.filter((s) => !s.oculta && editableDe(s.id)).map((s) => {
-                  const r = resumen(editableDe(s.id)!, b);
-                  return (
-                  <li key={s.id} data-seccion={s.id}>
-                    <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
+                {secciones.filter((s) => !s.oculta).map((s) => {
+                  const ed = editableDe(s.id);
+                  const r = ed ? resumen(ed, b) : { texto: "Se arma sola con tus datos" };
+                  const cuerpo = (
+                    <>
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 text-[15px]">{nombreSeccion(s.id)}{r.falta && <span data-falta className="rounded-full bg-[#fdf0dc] px-2 py-0.5 text-[11px] text-[#8a4a06]">{r.falta}</span>}</span>
+                        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px]">{nombreSeccion(s.id)}{r.falta && <span data-falta className="shrink-0 rounded-full bg-[#fdf0dc] px-2 py-0.5 text-[11px] text-[#8a4a06]">{r.falta}</span>}</span>
                         {r.texto && <span data-resumen className="mt-0.5 block truncate text-[12.5px] text-medio">{r.texto}</span>}
                       </span>
                       {r.fotos?.length ? <span aria-hidden className="flex shrink-0 -space-x-2">{r.fotos.slice(0, 3).map((f, i) => (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img key={i} src={f} alt="" className="h-9 w-9 rounded-md object-cover shadow-[0_0_0_2px_#fff]" />
                       ))}</span> : null}
-                      <span aria-hidden className="text-suave">›</span>
-                    </button>
+                      {ed && <span aria-hidden className="text-suave">›</span>}
+                    </>
+                  );
+                  return (
+                  <li key={s.id} data-seccion={s.id} className={`flex min-w-0 items-stretch gap-1 overflow-hidden rounded-lg transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white"}`}>
+                    {ed
+                      ? <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f6f3ee]">{cuerpo}</button>
+                      : <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 py-2">{cuerpo}</div>}
+                    {seccionFija(s.id)
+                      ? <span className="flex w-[72px] shrink-0 items-center justify-center text-[11px] text-suave">Siempre</span>
+                      : <Interruptor id={s.id} visible onClick={() => alternar(s.id)} />}
                   </li>
                   );
                 })}
               </ul>
+              {secciones.some((s) => s.oculta) && (<>
+                <p className="mb-2 mt-5 text-[12px] text-suave">Escondidas: no salen en tu web</p>
+                <ul data-escondidas className="grid gap-1">
+                  {secciones.filter((s) => s.oculta).map((s) => (
+                    <li key={s.id} data-seccion-escondida={s.id} className="flex min-h-12 items-center gap-1 rounded-lg bg-white/60 pl-3">
+                      <span className="min-w-0 flex-1 truncate text-[15px] text-medio">{nombreSeccion(s.id)}</span>
+                      <Interruptor id={s.id} visible={false} onClick={() => alternar(s.id)} />
+                    </li>
+                  ))}
+                </ul>
+              </>)}
               <p className="mb-2 mt-5 text-[12px] text-suave">Por unos días</p>
               <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
                 <span className="min-w-0"><span className="block">Aviso arriba de tu web</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
@@ -248,7 +290,9 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                 <button type="button" onClick={() => abrir(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nombreSeccion(s.id)}</button>
                 <button type="button" aria-label={`Subir ${nombreSeccion(s.id)}`} disabled={i === 0} onClick={() => mover(s.id, -1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↑</button>
                 <button type="button" aria-label={`Bajar ${nombreSeccion(s.id)}`} disabled={i === secciones.length - 1} onClick={() => mover(s.id, 1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↓</button>
-                <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nombreSeccion(s.id)}` : `Ocultar ${nombreSeccion(s.id)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>
+                {seccionFija(s.id)
+                  ? <span className="flex h-10 min-w-16 shrink-0 items-center justify-center px-2 text-[11px] text-suave">Siempre</span>
+                  : <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nombreSeccion(s.id)}` : `Ocultar ${nombreSeccion(s.id)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>}
               </li>
             ))}
           </ul>
@@ -275,7 +319,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
         </aside>
 
         {/* Derecha: su web, en vivo. En el celular del cliente va arriba, pegada bajo la barra, mientras edita (sistema/190). */}
-        <div data-vista-web={cliente && panel === "editar" ? "arriba" : undefined}
+        <div ref={vistaArriba} data-vista-web={cliente && panel === "editar" ? "arriba" : undefined}
           // «Ver entera» en el celular del cliente: justo el alto libre entre la barra de arriba y la de abajo, sin doble scroll.
           style={cliente && panel === "editar" ? { top: 56 + alto } : cliente && panel === "ver" ? { height: `calc(100dvh - ${56 + alto + 64}px)`, minHeight: 0 } : undefined}
           className={`items-start justify-center bg-hueso md:static md:overflow-auto md:order-none md:flex md:h-auto md:min-h-[520px] md:p-6 ${panel === "ver" ? "flex h-[80dvh] min-h-[520px] overflow-auto p-3" : cliente ? "sticky z-10 order-first flex h-[36dvh] min-h-[240px] overflow-hidden border-b border-borde px-3 pt-2 shadow-[0_8px_16px_-12px_rgba(26,24,22,.35)]" : "hidden"}`}>
@@ -618,5 +662,19 @@ function PanelCasos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
       )}
       {error && <p role="alert" className="text-[13px] text-[#a33a0b]">{error}</p>}
     </div>
+  );
+}
+
+/** Mostrar o esconder una sección (sistema/191): un interruptor con su nombre, no un enlace suelto. */
+function Interruptor({ id, visible, onClick }: { id: string; visible: boolean; onClick: () => void }) {
+  return (
+    <button type="button" data-ocultar={id} role="switch" aria-checked={visible} onClick={onClick}
+      aria-label={visible ? `Esconder ${nombreSeccion(id)}` : `Mostrar ${nombreSeccion(id)}`}
+      className="flex w-[72px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] text-medio hover:bg-[#f6f3ee]">
+      <span aria-hidden className={`relative h-5 w-9 rounded-full transition-colors ${visible ? "bg-[#2fb47c]" : "bg-[#d9d4cc]"}`}>
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] ${visible ? "left-[18px]" : "left-0.5"}`} />
+      </span>
+      {visible ? "Se ve" : "Escondida"}
+    </button>
   );
 }

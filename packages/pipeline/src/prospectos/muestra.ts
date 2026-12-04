@@ -187,6 +187,8 @@ export interface ContenidoMuestra {
   antesDespues?: [string, string][];
 }
 
+export { SECCIONES_FIJAS, seccionFija } from "./secciones.ts";
+
 export const HORARIO_EJEMPLO: [string, string][] = [["Lunes a viernes", "9:00 – 18:00"], ["Sábado", "9:00 – 13:00"]];
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 

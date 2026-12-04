@@ -4,10 +4,12 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { Catalogo, Cotizador, Turnos } from "./Modulos";
+import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
 
 export function Sec({ id, c, children }: { id: string; c: ContenidoMuestra; children?: ReactNode }) {
   // Oculta: queda solo la marca, para que el editor sepa que existe y la pueda volver a mostrar.
-  if (c.secciones?.ocultas?.includes(id)) return <div data-sec={id} data-oculta="" hidden />;
+  // La portada y el cierre (con el pie) siempre se ven (sistema/191).
+  if (c.secciones?.ocultas?.includes(id) && !seccionFija(id)) return <div data-sec={id} data-oculta="" hidden />;
   return <div data-sec={id} style={{ display: "contents" }}>{children}</div>;
 }
 

@@ -13,6 +13,7 @@ import type { ContenidoMuestra } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
 import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
+import { seccionFija } from "./prospectos/secciones.ts";
 
 /**
  * La web Unmake (sistema/138): la misma plantilla de la muestra que el cliente vio, con sus datos.
@@ -267,8 +268,11 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const f = c.fotos.filter((x) => validas.has(x) || /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x));
     if (JSON.stringify(f) !== JSON.stringify(w.fotos)) { w.fotos = f; que.push("las fotos"); }
   }
-  // Lo que solo cambia el estudio (sistema/147): el orden de las secciones y la plantilla.
-  if ((c.secciones !== undefined || c.plantilla !== undefined) && quien === "cliente") throw new Error("El orden de las secciones y la plantilla los cambiamos nosotros. Escríbenos.");
+  // Lo que solo cambia el estudio (sistema/147): el orden de las secciones y la plantilla. Esconder o mostrar una sección,
+  // también el cliente (sistema/191); la portada y el cierre, nadie.
+  if (c.plantilla !== undefined && c.plantilla !== k.plantilla && quien === "cliente") throw new Error("La plantilla la cambiamos nosotros. Escríbenos.");
+  if (c.secciones !== undefined && quien === "cliente" && JSON.stringify((Array.isArray(c.secciones.orden) ? c.secciones.orden : []).map(String)) !== JSON.stringify(k.secciones?.orden ?? [])) throw new Error("El orden de las secciones lo cambiamos nosotros. Escríbenos.");
+  if (c.secciones !== undefined && (Array.isArray(c.secciones.ocultas) ? c.secciones.ocultas : []).some((x) => seccionFija(String(x)))) throw new Error("La portada y el cierre siempre se ven.");
   if (c.preguntas !== undefined) {
     if (!Array.isArray(c.preguntas) || c.preguntas.length > 8) throw new Error("Hasta 8 preguntas.");
     const q = c.preguntas.map(([p, r]) => [corto(p, 120, "La pregunta"), corto(r, 400, "La respuesta")] as [string, string]).filter(([p, r]) => p && r);

@@ -57,8 +57,10 @@ try {
   await p.waitForTimeout(400);
   const despues = await orden();
   exigir(despues.indexOf("ubicacion") === antes.indexOf("ubicacion") - 1, "subir una sección la sube en su web");
-  await p.click("[data-ocultar=cierre]");
-  exigir(await vista.locator("[data-sec=cierre][data-oculta]").waitFor({ state: "attached", timeout: 10000 }).then(() => true, () => false), "ocultar una sección la saca de su web (y queda en la lista para volver a mostrarla)");
+  // La portada y el cierre siempre se ven (sistema/191): se oculta otra.
+  exigir(!(await p.locator("[data-ocultar=cierre], [data-ocultar=portada]").count()), "la portada y el cierre no se pueden ocultar");
+  await p.click("[data-ocultar=pasos]");
+  exigir(await vista.locator("[data-sec=pasos][data-oculta]").waitFor({ state: "attached", timeout: 10000 }).then(() => true, () => false), "ocultar una sección la saca de su web (y queda en la lista para volver a mostrarla)");
 
   // Servicios.
   await aLista(p);
@@ -83,7 +85,7 @@ try {
   await aLista(p);
   await espera(p.locator("[data-seccion=preguntas]"));
   // Al cambiar de plantilla se pierde el orden: se vuelve a subir la ubicación (por encima de las preguntas; desde la 151
-  // la barbería trae Turnos justo antes de la ubicación) y a ocultar el cierre.
+  // la barbería trae Turnos justo antes de la ubicación) y a ocultar «Cómo funciona».
   for (let i = 0; i < 4; i++) {
     const lis = await p.locator("[data-secciones] li").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-seccion")));
     if (lis.indexOf("ubicacion") < lis.indexOf("preguntas")) break;
@@ -91,7 +93,7 @@ try {
   await p.locator("[data-seccion=ubicacion] button[aria-label^='Subir']").click();
     await p.waitForTimeout(250);
   }
-  await p.click("[data-ocultar=cierre]");
+  await p.click("[data-ocultar=pasos]");
   await p.waitForTimeout(400);
   await p.screenshot({ path: join(capturas, "2-borrador.png") });
 
@@ -105,7 +107,7 @@ try {
   const pub = await w.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => [x.getAttribute("data-sec"), x.hasAttribute("data-oculta")]));
   const ids = pub.map(([id]) => id);
   exigir(await w.locator("text=Barbería Luomo Real").count() > 0 && await w.locator("text=Diseño de barba").count() > 0, "su web publicada tiene el nombre y el servicio nuevos");
-  exigir(pub.some(([id, o]) => id === "cierre" && o) && ids.indexOf("ubicacion") < ids.indexOf("preguntas"), "y el orden y lo oculto se mantienen");
+  exigir(pub.some(([id, o]) => id === "pasos" && o) && ids.indexOf("ubicacion") < ids.indexOf("preguntas"), "y el orden y lo oculto se mantienen");
   exigir(await w.locator("[data-plantilla=navaja]").count() === 1, "y la plantilla elegida");
   await w.context().close();
   await p.reload();
