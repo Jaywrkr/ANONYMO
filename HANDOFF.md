@@ -6,6 +6,12 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.88 (web/187-ingles):** **la portada en inglés se arma con `python3 scripts/web-en.py`** desde `unmake.html` (lista de reemplazos; si un texto cambió, el script dice cuál falta). Después de cualquier cambio de texto en `unmake.html`, córrelo: la prueba de la portada revisa que `unmake-en.html` esté al día. `/en` es un rewrite a `unmake-en.html`; casos en `app/en/casos/[slug]/route.ts`; privacidad en `lib/privacidad-html.ts` con `app/privacidad` y `app/en/privacy`; `app/not-found.tsx` nuevo (pantalla completa).
+
+**Trabajo 1.87 (web/186-encontrable):** JSON-LD (`Organization`+`ProfessionalService`, `WebSite`) y fuentes propias en `public/fuentes` (OFL) en `unmake.html`; `public/llms.txt`; `app/sitemap.ts` con los casos. Casos: datos en `lib/casos.ts` (la portada tiene su copia en `CASES`), página en `app/casos/[slug]/route.ts` con `lib/caso-html.ts` (HTML puro, estático, `CreativeWork`); se quitó la redirección vieja de `/casos/:r*`. La portada hace `pushState` al abrir un caso y cierra con `popstate`. Medición: `medirU` en `unmake.html` (vista, `baja` al salir, desarmar, caso, formulario); `analitica.ts` acepta esos eventos y `embudoPortada`; la pantalla Métricas muestra el camino.
+
+**Trabajo 1.86 (web/185-cursor):** `#cur` se mueve en `pointermove` (sin interpolar en `ui`). `header .mk` es un botón con borde («a» + «desarmar la web», `.l2` se oculta en celular) y animación `aviso`. Fuera `#endC`/`drawEnd`; el festejo del formulario usa `kickPie` y `blobForce`. Pie con `nb=0` (sin franja).
+
 **Trabajo 1.85 (web/184-ia):** `#ia` con `#iaBox`: escribe `Q` letra por letra y reordena los `li` con `translate` (64 px por fila); solo corre visible (IntersectionObserver). Mensaje de venta de webs: «para que te encuentren las personas, Google y la IA».
 
 **Trabajo 1.84 (web/183-desarmar):** `[data-desarmar]` (la `.mk` del header, ahora botón, y `.dz` en el pie) y la tecla «d» llaman `desarmar()`: anima con WAAPI (`composite:'add'`) las hojas visibles de `SEL`, sube `DESP` (lo suma `drawLogoX` salvo `o.fijo`) y `kickPie()` empuja los puntos del pie. Pie con viñeta oscura (`radial-gradient` de 5 paradas).

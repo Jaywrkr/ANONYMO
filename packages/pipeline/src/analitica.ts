@@ -7,7 +7,8 @@ import { carpeta } from "./almacen.ts";
 export interface Evento { t: string; e: string; ruta: string; idioma?: string; equipo?: "celular" | "escritorio"; origen?: string; valor?: string | number }
 
 const dirAnalitica = () => join(carpeta(), "_analitica");
-const EVENTOS = new Set(["vista", "sala-tiempo", "sala-agente", "formulario", "compartir", "sonido", "idioma"]);
+// web/186: «baja» (hasta dónde bajó, 0-100), «desarmar», «caso» (cuál abrió) y «whatsapp» (cuando Atlas lleva a WhatsApp).
+const EVENTOS = new Set(["vista", "sala-tiempo", "sala-agente", "formulario", "compartir", "sonido", "idioma", "baja", "desarmar", "caso", "whatsapp"]);
 
 /**
  * Guarda el evento y devuelve su archivo (relativo a proyectos/). Con `suelto`, cada evento va en su propio archivo:
@@ -56,5 +57,23 @@ export function resumenAnalitica(dias = 30) {
     agentes: cuenta(ev.filter((e) => e.e === "sala-agente").map((e) => String(e.valor))).slice(0, 8),
     formularios: ev.filter((e) => e.e === "formulario").length,
     compartidos: ev.filter((e) => e.e === "compartir").length,
+    // El camino en la portada: cuántos llegan, hasta dónde bajan y cuántos piden algo.
+    portada: embudoPortada(ev),
+    casos: cuenta(ev.filter((e) => e.e === "caso").map((e) => String(e.valor))).slice(0, 8),
+  };
+}
+
+/** De las visitas a la portada: cuántas bajan a la mitad, cuántas llegan al final, desarman, abren un caso y piden. */
+export function embudoPortada(ev: Evento[]) {
+  const raiz = ev.filter((e) => e.ruta === "/");
+  const bajas = raiz.filter((e) => e.e === "baja").map((e) => Number(e.valor) || 0);
+  return {
+    visitas: raiz.filter((e) => e.e === "vista").length,
+    mitad: bajas.filter((v) => v >= 50).length,
+    final: bajas.filter((v) => v >= 100).length,
+    desarmar: raiz.filter((e) => e.e === "desarmar").length,
+    casos: raiz.filter((e) => e.e === "caso").length,
+    whatsapp: raiz.filter((e) => e.e === "whatsapp").length,
+    pedidos: raiz.filter((e) => e.e === "formulario").length,
   };
 }

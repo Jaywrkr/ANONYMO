@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { agentePorId } from "@anonymo/agentes";
 import { resumenAnalitica } from "@anonymo/pipeline";
 import { traer } from "@/lib/nube";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
@@ -55,14 +54,25 @@ export default async function Analitica({ searchParams }: { searchParams: Promis
       </div>
       <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cifra(r.vistas, "Visitas")}
-        {cifra(`${r.salaSegundos} s`, "Tiempo promedio en la sala")}
+        {cifra(r.portada.visitas ? `${Math.round((r.portada.final / r.portada.visitas) * 100)}%` : "—", "Llegan al final de la portada")}
         {cifra(r.formularios, "Pedidos desde el formulario")}
         {cifra(`${r.celular}% · ${r.ingles}%`, "Desde celular · en inglés")}
+      </div>
+      <div className="tarjeta mt-4 p-5">
+        <p className="text-[12px] text-suave">El camino en la portada</p>
+        <ol className="mt-3 grid gap-2.5 text-[14px]">
+          {([["Llegan", r.portada.visitas], ["Bajan hasta la mitad", r.portada.mitad], ["Llegan al final", r.portada.final], ["Abren un caso", r.portada.casos], ["Desarman la web", r.portada.desarmar], ["Van a WhatsApp", r.portada.whatsapp], ["Mandan un pedido", r.portada.pedidos]] as [string, number][]).map(([t, n]) => (
+            <li key={t}>
+              <span className="flex items-center justify-between gap-4"><span>{t}</span><span className="text-medio">{n}{r.portada.visitas && t !== "Llegan" ? ` · ${Math.round((n / r.portada.visitas) * 100)}%` : ""}</span></span>
+              <span className="mt-1 block h-[6px] rounded-full bg-borde"><i className="block h-full rounded-full bg-tinta" style={{ width: `${r.portada.visitas ? (n / r.portada.visitas) * 100 : 0}%` }} /></span>
+            </li>
+          ))}
+        </ol>
       </div>
       <div className="mamposteria mt-4">
         {lista("Páginas más vistas", r.paginas)}
         {lista("De dónde vienen", r.origenes)}
-        {lista("Agentes más vistos en la sala", r.agentes, (k) => <><Cara id={k} tam={20} titulo={false} />{agentePorId(k)?.nombre ?? k}</>)}
+        {lista("Casos más abiertos", r.casos)}
       </div>
       <p className="mt-2 max-w-xl text-[13px] text-suave">Sin cookies ni IP: solo página, evento, idioma, tipo de equipo y el dominio de origen. Respeta «No rastrear».</p>
     </div>
