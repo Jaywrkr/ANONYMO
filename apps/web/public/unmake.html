@@ -153,7 +153,7 @@ footer.big ul{font-size:15px;line-height:30px}footer.big ul a:hover{color:#0E0C0
 #load .lm{position:absolute;font:13px/18px 'IBM Plex Mono',monospace;color:#A39A92;bottom:clamp(24px,5vh,48px)}#load .lm.l{left:clamp(24px,5vw,72px)}#load .lm.r{right:clamp(24px,5vw,72px)}
 /* encabezado como una línea de cuatro columnas */
 header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}
-header .mk{font:400 26px/1 'Instrument Serif',serif;font-style:italic;justify-self:start;background:none;border:0;color:inherit;padding:0 8px;cursor:pointer;transition:rotate .5s cubic-bezier(.3,1.6,.4,1)}header .mk:hover{rotate:-18deg}
+header .mk{justify-self:start;display:inline-flex;align-items:center;gap:10px;background:none;border:1px solid currentColor;color:inherit;padding:6px 14px 6px 10px;min-height:40px;cursor:pointer;font:13px/1 'IBM Plex Mono',monospace}header .mk i{font:italic 400 24px/1 'Instrument Serif',serif;display:inline-block;transform-origin:50% 70%;animation:aviso 7s 3s infinite}@media(hover:hover){header .mk:hover{background:currentColor}header .mk:hover span,header .mk:hover i{color:#0E0C0C}header .mk:hover i{animation:none;rotate:-18deg}}@keyframes aviso{0%,86%,100%{rotate:0deg}89%{rotate:-22deg}92%{rotate:16deg}95%{rotate:-8deg}}@media(prefers-reduced-motion:reduce){header .mk i{animation:none}}
 header nav{gap:0;font:400 18px/1.2 'IBM Plex Sans',sans-serif}header nav a{font:inherit;padding:13px 0}header nav span{padding-right:.28em}
 header .cta{justify-self:end;font:400 18px/1.2 'IBM Plex Sans',sans-serif}header .cta i{display:none}
 /* portada: el logo y la frase abajo a la izquierda */
@@ -211,7 +211,7 @@ header>*{opacity:0;translate:0 -8px;transition:opacity .8s .3s,translate .8s .3s
 .cbody .big{color:#0E0C0C}
 .cimgs{display:grid;gap:32px;margin-top:72px}.cimgs img{width:100%;display:block}
 #cnext{color:#0E0C0C;border-color:rgba(14,12,12,.3)}
-@media(max-width:860px){header{grid-template-columns:1fr auto}header .mk,header nav{display:none}.htop{grid-template-columns:1fr}.htop .m{grid-column:1}.htop .m:last-child{display:none}
+@media(max-width:860px){header{grid-template-columns:1fr auto auto;gap:14px}header nav{display:none}header .mk{justify-self:end;padding:4px 10px 4px 8px;min-height:36px}header .mk span{font-size:12px}header .mk .l2{display:none}.htop{grid-template-columns:1fr}.htop .m{grid-column:1}.htop .m:last-child{display:none}
  #idea .in{grid-template-columns:1fr}#idea p{grid-column:1}.obra{grid-template-columns:32px minmax(0,1fr);min-height:96px}.obra .tp{display:none}.obra .nom{justify-content:flex-start;font-size:clamp(40px,12vw,64px)}
  .flujo{grid-template-columns:1fr 1fr;gap:40px 20px}.chero{grid-template-columns:1fr 1fr}.chero .cs{grid-column:1}.chero ul{grid-column:2}.cfoot{grid-column:1/-1}.cimg{grid-column:1/-1;grid-row:auto;margin-bottom:24px}.chead{grid-template-columns:1fr auto}.chead .m{display:none}}
 @media(prefers-reduced-motion:reduce){.hw,header>*{opacity:1;translate:0;transition:none}.flujo li{opacity:1}.flujo::after{transform:scaleX(1)}}
@@ -299,7 +299,7 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <button type="button" id="cnext" style="margin-top:72px;padding:0 16px">siguiente proyecto →</button>
 </div></div></div>
 <header class="pad"><a href="#inicio" aria-label="unmake., inicio"><svg class="logo" id="navLogo" role="img" aria-label="unmake."></svg></a>
-<button type="button" class="mk" data-desarmar aria-label="Desarmar la web" title="desarmar la web">a</button>
+<button type="button" class="mk" data-desarmar><i>a</i><span>desarmar<span class="l2"> la web</span></span></button>
 <nav aria-label="Principal"><span><a href="#trabajo">trabajo</a>,</span><span><a href="#metodo">método</a>,</span><span><a href="#contacto">contacto</a></span></nav>
 <a class="cta" href="#contacto"><i></i>hablemos</a></header>
 <main>
@@ -324,8 +324,6 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <div class="ia-box" id="iaBox" aria-hidden="true"><div class="ia-q"><span id="iaQ">mejor dentista cerca de mí</span><i></i></div><ol><li></li><li class="tu">tu negocio.</li><li></li></ol></div>
 </div></section>
 <section id="contacto" class="pad" data-pal="0" data-amt="1"><div class="in" style="width:100%">
-<span class="m">después construimos</span>
-<canvas id="endC" role="img" aria-label="hablemos: el logo unmake. se vuelve a armar"></canvas>
 <a href="#contacto" class="ln" data-dis data-text="hablemos." data-xh="30" style="width:fit-content"></a>
 <form class="fm" id="fm" novalidate>
 <fieldset class="chips"><legend class="m">qué necesitas</legend><button type="button" data-tipo="web" aria-pressed="false">una web</button><button type="button" data-tipo="marca" aria-pressed="false">una marca</button><button type="button" data-tipo="lanzamiento" aria-pressed="false">un lanzamiento</button><button type="button" data-tipo="todo" aria-pressed="false">todo, desde cero</button></fieldset>
@@ -509,7 +507,7 @@ if(!RM){const t0=performance.now();let k=0;const step=(now)=>{const dt=now-t0,ob
 else document.body.classList.add('listo');
 // state
 const mouse={x:.5,y:.48,px:-99,py:-99,on:false};let cx=-99,cy=-99;
-addEventListener('pointermove',(e)=>{mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight;mouse.px=e.clientX;mouse.py=e.clientY;if(e.pointerType==='mouse')mouse.on=true;});
+addEventListener('pointermove',(e)=>{cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;mouse.x=e.clientX/innerWidth;mouse.y=e.clientY/innerHeight;mouse.px=e.clientX;mouse.py=e.clientY;if(e.pointerType==='mouse')mouse.on=true;});
 const tch=(e)=>{const t=e.touches[0];if(!t)return;mouse.x=t.clientX/innerWidth;mouse.y=t.clientY/innerHeight;mouse.px=t.clientX;mouse.py=t.clientY;mouse.on=true;};addEventListener('touchstart',tch,{passive:true});addEventListener('touchmove',tch,{passive:true});addEventListener('touchend',()=>{mouse.on=false;mouse.px=mouse.py=-999;});
 const secs=$$('[data-amt]');let P=[...PALS[0]],amt=1,lx=.5,ly=.48;
 const bg=$('#bg'),bc=bg.getContext('2d');
@@ -536,8 +534,7 @@ function drawHero(t){const r=hero.getBoundingClientRect();if(r.bottom<0||!fit(he
  // web/177: el logo vive abajo a la izquierda, al lado del recuadro, como en una portada de estudio.
  const sl=$('#hslot').getBoundingClientRect(),cr=heroC.getBoundingClientRect(),lw=Math.min(sl.width,sl.height*LOGO.W/LOGO.H)*DPR,cxh=(sl.left-cr.left)*DPR+lw/2,cyh=(sl.top-cr.top+sl.height/2)*DPR;
  if(ready&&p<.01&&!RM)hg.tick(t);hc.clearRect(0,0,w,h);hc.globalAlpha=1-clamp((p-.8)/.2,0,1);drawLogoX(hc,cxh,cyh,lw,hg.st,e,{mg:mouse.on&&!RM?[mouse.px*DPR,mouse.py*DPR]:null});hc.globalAlpha=1;}
-const endC=$('#endC'),ec=endC.getContext('2d');let fiesta=-1e9;
-function drawEnd(){const r=endC.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0||!fit(endC))return;const w=endC.width,h=endC.height,k=clamp((innerHeight-r.top)/(innerHeight*.75),0,1),p0=1-(RM?1:k*k*(3-2*k)),fx=(performance.now()-fiesta)/1600,p=p0+(fx>=0&&fx<1&&!RM?Math.sin(Math.PI*fx)*.7:0);if(fx>=0&&fx<1)blobForce=BLOB[Math.floor(fx*10)%5];else if(fx>=1&&fx<1.1)blobForce=null;ec.clearRect(0,0,w,h);drawLogoX(ec,w/2,h/2,Math.min(w*(innerWidth<700?.7:.42),700*DPR),BASE,p);}
+let fiesta=-1e9;
 // labs
 const labs=$$('.lab').map((cv)=>({cv,a:A.find((x)=>x.name===cv.dataset.piece),vis:false,m:{x:0,y:0,in:false}}));
 labs.forEach((s)=>{s.a.init&&s.a.init();s.cv.addEventListener('pointermove',(e)=>{const r=s.cv.getBoundingClientRect();s.m.x=(e.clientX-r.left)*DPR;s.m.y=(e.clientY-r.top)*DPR;s.m.in=true;});s.cv.addEventListener('pointerleave',()=>s.m.in=false);});
@@ -551,7 +548,6 @@ function drawPrev(t){if(hov<0)return;const w=70,h=88,Pp=PALS[hov];glow(pc,w,h,Pp
 const cur=$('#cur'),pct=$('#pct');
 document.addEventListener('pointerover',(e)=>{cur.style.scale=e.target.closest('a,button,.lab')?(e.target.closest('.row,.obra')?0:3.4):1;});
 function ui(){
- cx+=(mouse.px-cx)*.22;cy+=(mouse.py-cy)*.22;cur.style.transform=`translate(${cx}px,${cy}px)`;
  pct.textContent=String(Math.round(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)).padStart(3,'0');}
 let ly0=0;addEventListener('scroll',()=>{const y=scrollY;document.querySelector('header').classList.toggle('hide',y>ly0&&y>200);ly0=y;},{passive:true});
 
@@ -655,7 +651,7 @@ mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingCl
  const build=()=>{const r=pc.getBoundingClientRect();if(!r.width)return;W=pc.width=Math.round(r.width*DPR);H=pc.height=Math.round(r.height*DPR);
   const o=document.createElement('canvas');o.width=W;o.height=H;const oc=o.getContext('2d'),lw=Math.min(W*(innerWidth<700?.86:.4),760*DPR);drawLogoX(oc,W/2,H/2,lw,BASE,0,{color:'#FFFFFF',fijo:true});
   const d=oc.getImageData(0,0,W,H).data,step=Math.max(2,Math.round(2*DPR));dots=[];for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){if(d[(y*W+x)*4+3]>120&&Math.random()<.62){const jx=x+(Math.random()-.5)*step,jy=y+(Math.random()-.5)*step;dots.push({hx:jx,hy:jy,x:jx,y:jy,vx:0,vy:0,a:.8+Math.random()*.2});}}
-  const nb=innerWidth<700?900:6500;band=[];for(let i=0;i<nb;i++){const g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;band.push({x:Math.random()*W,y:H/2+g*H*.1,v:(.15+Math.random()*.6)*DPR*(Math.random()<.5?-1:1),a:(innerWidth<700?.15:.3)+Math.random()*(innerWidth<700?.5:.7),s:Math.random()<.15?2:1});}};
+  const nb=0;band=[];for(let i=0;i<nb;i++){const g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;band.push({x:Math.random()*W,y:H/2+g*H*.1,v:(.15+Math.random()*.6)*DPR*(Math.random()<.5?-1:1),a:(innerWidth<700?.15:.3)+Math.random()*(innerWidth<700?.5:.7),s:Math.random()<.15?2:1});}};
  pc.addEventListener('pointermove',(e)=>{const r=pc.getBoundingClientRect();ms={x:(e.clientX-r.left)*DPR,y:(e.clientY-r.top)*DPR};});
  pc.addEventListener('pointerleave',()=>{ms={x:-1e4,y:-1e4};});
  new ResizeObserver(build).observe(pc);
@@ -711,12 +707,12 @@ mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingCl
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.get('correo')).trim())){say('Revisa tu correo: parece incompleto.');fm.correo.focus();return;}
   if(String(d.get('mensaje')).trim().length<10){say('Cuéntanos un poco más (al menos una frase).');fm.mensaje.focus();return;}
   bt.disabled=true;fm.classList.add('envia');bt.querySelector('span').textContent='enviando…';say('');
-  try{const r=await fetch('/api/pedido',{method:'POST',body:d}),j=await r.json();say(j.mensaje,j.ok);if(j.ok){fm.reset();pick(null);fiesta=performance.now();}}
+  try{const r=await fetch('/api/pedido',{method:'POST',body:d}),j=await r.json();say(j.mensaje,j.ok);if(j.ok){fm.reset();pick(null);fiesta=performance.now();if(window.kickPie)kickPie();const t1=performance.now(),fz=setInterval(()=>{const k=(performance.now()-t1)/1600;blobForce=k<1?BLOB[Math.floor(k*10)%5]:null;if(k>=1)clearInterval(fz);},60);}}
   catch(err){say('No pudimos enviar ahora. Escríbenos a hola@unmake.studio.');}
   bt.disabled=false;fm.classList.remove('envia');bt.querySelector('span').textContent='enviar pedido';});}
 if(!RM)$$('.faq details,.chips,.pn a').forEach((el)=>{const i=[...el.parentNode.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%6)*70+'ms';rio.observe(el);});
 const t0=performance.now();
-function loop(now){const t=RM?1.2:Math.max(0,(now-t0)/1000);try{smooth();drawBg(t);drawHero(t);drawEnd();drawPrev(t);ui();drawMetodo(t);if(window.drawPie)drawPie(t);labs.forEach((s)=>{if(!s.vis&&s.done)return;if(s.hold&&s.hold())return;if(!fit(s.cv))return;s.a.frame(s.cv.getContext('2d'),s.cv.width,s.cv.height,t,s.m);s.done=true;});}catch(e){console.error(e);}requestAnimationFrame(loop);}
+function loop(now){const t=RM?1.2:Math.max(0,(now-t0)/1000);try{smooth();drawBg(t);drawHero(t);drawPrev(t);ui();drawMetodo(t);if(window.drawPie)drawPie(t);labs.forEach((s)=>{if(!s.vis&&s.done)return;if(s.hold&&s.hold())return;if(!fit(s.cv))return;s.a.frame(s.cv.getContext('2d'),s.cv.width,s.cv.height,t,s.m);s.done=true;});}catch(e){console.error(e);}requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 }
 </script></body></html>

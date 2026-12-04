@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.86 (web/185-cursor):** `#cur` se mueve en `pointermove` (sin interpolar en `ui`). `header .mk` es un botón con borde («a» + «desarmar la web», `.l2` se oculta en celular) y animación `aviso`. Fuera `#endC`/`drawEnd`; el festejo del formulario usa `kickPie` y `blobForce`. Pie con `nb=0` (sin franja).
+
 **Trabajo 1.85 (web/184-ia):** `#ia` con `#iaBox`: escribe `Q` letra por letra y reordena los `li` con `translate` (64 px por fila); solo corre visible (IntersectionObserver). Mensaje de venta de webs: «para que te encuentren las personas, Google y la IA».
 
 **Trabajo 1.84 (web/183-desarmar):** `[data-desarmar]` (la `.mk` del header, ahora botón, y `.dz` en el pie) y la tecla «d» llaman `desarmar()`: anima con WAAPI (`composite:'add'`) las hojas visibles de `SEL`, sube `DESP` (lo suma `drawLogoX` salvo `o.fijo`) y `kickPie()` empuja los puntos del pie. Pie con viñeta oscura (`radial-gradient` de 5 paradas).
