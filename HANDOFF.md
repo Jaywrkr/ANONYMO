@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.82 (web/181-estrategia):** posicionamiento «estrategia primero»: hero, `.tag` con `data-k=3` (estrategia) y `DET[3]`, texto de «Cuidar», metas, `layout.tsx` y `opengraph-image.tsx`. Unmake no maneja redes de clientes: entrega la estrategia, el sistema y las piezas. Pie nuevo `#pie`: `--ruido` (textura generada), `#pieC` con `drawPie` (franja `band` y puntos `dots` del logo que el cursor aparta con resorte), `.pn` con `.ln` grandes y `sup`.
+
 **Trabajo 1.81 (web/180-agencia):** fuera `#estudio` («somos dos») y toda mención a Jay/Luna/«dos personas» hacia afuera (`unmake.html`, `contacto/acciones.ts`, `Formulario.tsx`, `contacto/page.tsx`, `layout.tsx`, `opengraph-image.tsx`). Ubicación: solo «Ecuador». `<meta description>` y `og:` en `unmake.html`. Una futura página «sobre nosotros» decide qué se dice del equipo.
 
 **Trabajo 1.80 (web/179-cierre):** `#contacto` lleva `#fm` (formulario) que manda a `/api/pedido` (nuevo; reusa `enviarPedido` de `app/contacto/acciones.ts`, solo mismo sitio). Al llegar, `fiesta` hace que `drawEnd` desarme y arme el logo y pasa `blobForce` por las cinco luces. Lee `?tipo=` para marcar la etiqueta. Fuera `#clock` y las menciones a Cuenca en carga, portada y caso.

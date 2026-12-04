@@ -21,7 +21,7 @@ try {
   exigir(/Unmake/.test(await p.title()), "la portada es la web de Unmake");
   const texto = await p.locator("body").innerText();
   exigir(!/anonymo/i.test(texto) && !/anonymo/i.test(await p.content()), "nada dice el nombre anterior");
-  exigir(/Agencia de diseño, tecnología y comunicación/.test(texto) && /^trabajo$/i.test(await p.locator("#trabajo h2").getAttribute("aria-label") ?? ""), "se presenta como agencia y muestra su trabajo");
+  exigir(/Agencia de estrategia, diseño y tecnología/.test(texto) && /^trabajo$/i.test(await p.locator("#trabajo h2").getAttribute("aria-label") ?? ""), "se presenta como agencia y muestra su trabajo");
   exigir(await p.locator("#heroC").count() === 1 && await p.locator("#endC").count() === 1, "el logo se desarma arriba y se arma al final");
   exigir(!/\$\s?\d|USD/.test(texto), "no hay precios en la portada");
   await p.screenshot({ path: join(capturas, "portada-1440.png") });
