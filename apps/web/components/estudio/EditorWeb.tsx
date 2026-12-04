@@ -17,9 +17,13 @@ import { IDEA_MODULO, moduloInicial, NOMBRE_MODULO, TIPOS_MODULO, type Modulos }
 import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
 import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
 import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
+import { bloqueEditable, esquemaDe, sigueDeEjemplo, type Esquema } from "@/components/muestra/pro/bloques";
+import type { Bloque } from "@anonymo/pipeline";
 
 type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
-type Seccion = { id: string; oculta: boolean };
+type Seccion = { id: string; oculta: boolean; nombre?: string };
+/** Cómo se llama una sección en el editor: la de listas, por su título (sistema/194). */
+const nom = (s: Seccion) => s.nombre || nombreSeccion(s.id);
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const campo = `min-h-11 w-full min-w-0 bg-white px-3 text-[16px] md:min-h-10 md:text-[14px] outline-none ${linea} focus:shadow-[inset_0_0_0_1px_var(--color-tinta)]`;
 const chico = `inline-flex min-h-9 items-center gap-1.5 bg-white px-3 text-[13px] ${linea} transition hover:shadow-[inset_0_0_0_1px_rgba(26,24,22,.45)] disabled:opacity-40`;
@@ -118,6 +122,9 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     if (b.aviso !== publicado.aviso) x.aviso = b.aviso;
     if (dif(n.modulos, a.modulos)) x.modulos = n.modulos ?? {};
     if (dif(n.antesDespues, a.antesDespues)) x.antesDespues = n.antesDespues ?? [];
+    // Secciones de listas (sistema/194): manda las que cambiaron; null = volvió a la de ejemplo.
+    if (dif(n.bloques, a.bloques)) x.bloques = Object.fromEntries([...new Set([...Object.keys(n.bloques ?? {}), ...Object.keys(a.bloques ?? {})])]
+      .filter((k) => dif(n.bloques?.[k], a.bloques?.[k])).map((k) => [k, n.bloques?.[k] ?? null]));
     return x;
   }, [b, publicado]);
   const nCambios = Object.keys(cambios).length;
@@ -144,30 +151,41 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
   // que puede ir un paso atrás), así dos clics seguidos no se pisan.
   const lista = useRef<Seccion[]>([]);
   lista.current = secciones;
+  // Los bloques del rubro (rubro-0, rubro-1…) se ordenan juntos, como la sección «rubro» que los agrupa (sistema/194).
+  const raiz = (sid: string) => (/^rubro-\d+$/.test(sid) ? "rubro" : sid);
   const ordenActual = (x: Borrador) => {
-    const ids = lista.current.map((s) => s.id);
+    const ids = [...new Set(lista.current.map((s) => raiz(s.id)))];
     const o = x.c.secciones?.orden ?? [];
     return [...ids].sort((a, b) => (o.indexOf(a) < 0 ? o.length + ids.indexOf(a) : o.indexOf(a)) - (o.indexOf(b) < 0 ? o.length + ids.indexOf(b) : o.indexOf(b)));
   };
-  const ordenar = (desde: string, hasta: number | ((ids: string[]) => number)) => cambiar((x) => {
+  const ordenar = (sid: string, hasta: number | ((ids: string[]) => number)) => cambiar((x) => {
+    const desde = raiz(sid);
     const actual = ordenActual(x);
     const destino = typeof hasta === "function" ? hasta(actual) : hasta;
     const ids = actual.filter((s) => s !== desde);
     ids.splice(destino, 0, desde);
     x.c.secciones = { orden: ids, ocultas: x.c.secciones?.ocultas ?? [] };
   });
-  const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(sid) + d)));
+  const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(raiz(sid)) + d)));
   // Esconder o mostrar (sistema/191): cualquier sección menos la portada y el cierre, también el cliente.
   // Lo escondido no se edita: si estaba abierta, el panel vuelve a la lista.
   const alternar = (sid: string) => { if (seccionFija(sid)) return; if (elegida === sid) setAbierta(false); cambiar((x) => {
     const o = new Set(x.c.secciones?.ocultas ?? []);
+    // Antes de sistema/194 se escondía toda la sección «rubro»: se abre en sus bloques para tocar uno solo.
+    if (o.has("rubro") && raiz(sid) === "rubro") { o.delete("rubro"); for (const s of lista.current) if (raiz(s.id) === "rubro") o.add(s.id); }
     if (o.has(sid)) o.delete(sid); else o.add(sid);
     const orden = x.c.secciones?.orden ?? [];
     // Sin nada escondido ni orden propio, queda como la plantilla: así mostrar lo que se escondió no cuenta como cambio.
     x.c.secciones = orden.length || o.size ? { orden, ocultas: [...o] } : undefined;
   }); };
   // «Antes y después» se edita solo donde sale de sus casos (Sonrisa); en otra plantilla lo arma ella.
-  const editableDe = (sid: string) => { const t = EDITABLE[sid.replace(/-\d+$/, "")]; return t === "antesdespues" && !CON_CASOS.has(b.c.plantilla) ? undefined : t; };
+  const editableDe = (sid: string) => {
+    const t = EDITABLE[sid.replace(/-\d+$/, "")];
+    if (t === "antesdespues" && !CON_CASOS.has(b.c.plantilla)) return undefined;
+    // Una sección de listas se edita si su plantilla y su rubro la tienen (sistema/194).
+    if (t === "bloque" && !esquemaDe(b.c, sid)) return undefined;
+    return t;
+  };
   const tipo = elegida ? editableDe(elegida) : undefined;
   // La barra de arriba queda fija en el celular: la web se pega justo debajo (sistema/190).
   const barra = useRef<HTMLDivElement>(null);
@@ -237,11 +255,11 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               <ul data-secciones className="grid gap-1">
                 {secciones.filter((s) => !s.oculta).map((s) => {
                   const ed = editableDe(s.id);
-                  const r = ed ? resumen(ed, b) : { texto: "Se arma sola con tus datos" };
+                  const r = ed ? resumen(ed, b, s.id) : { texto: "Se arma sola con tus datos" };
                   const cuerpo = (
                     <>
                       <span className="min-w-0 flex-1">
-                        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px]">{nombreSeccion(s.id)}{r.falta && <span data-falta className="shrink-0 rounded-full bg-[#fdf0dc] px-2 py-0.5 text-[11px] text-[#8a4a06]">{r.falta}</span>}</span>
+                        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px]">{nom(s)}{r.falta && <span data-falta className="shrink-0 rounded-full bg-[#fdf0dc] px-2 py-0.5 text-[11px] text-[#8a4a06]">{r.falta}</span>}</span>
                         {r.texto && <span data-resumen className="mt-0.5 block truncate text-[12.5px] text-medio">{r.texto}</span>}
                       </span>
                       {r.fotos?.length ? <span aria-hidden className="flex shrink-0 -space-x-2">{r.fotos.slice(0, 3).map((f, i) => (
@@ -268,7 +286,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                 <ul data-escondidas className="grid gap-1">
                   {secciones.filter((s) => s.oculta).map((s) => (
                     <li key={s.id} data-seccion-escondida={s.id} className="flex min-h-12 items-center gap-1 rounded-lg bg-white/60 pl-3">
-                      <span className="min-w-0 flex-1 truncate text-[15px] text-medio">{nombreSeccion(s.id)}</span>
+                      <span className="min-w-0 flex-1 truncate text-[15px] text-medio">{nom(s)}</span>
                       <Interruptor id={s.id} visible={false} onClick={() => alternar(s.id)} />
                     </li>
                   ))}
@@ -284,15 +302,15 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           <ul data-secciones className="grid gap-1">
             {secciones.map((s, i) => (
               <li key={s.id} data-seccion={s.id} draggable onDragStart={() => setArrastrando(s.id)} onDragEnd={() => setArrastrando(null)}
-                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (arrastrando && arrastrando !== s.id) ordenar(arrastrando, i); setArrastrando(null); }}
+                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (arrastrando && arrastrando !== s.id) ordenar(arrastrando, (ids) => ids.indexOf(raiz(s.id))); setArrastrando(null); }}
                 className={`flex min-h-10 items-center gap-1 ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : `bg-white ${linea}`} ${arrastrando === s.id ? "opacity-50" : ""}`}>
                 <span aria-hidden className="cursor-grab select-none px-2 text-suave">⋮⋮</span>
-                <button type="button" onClick={() => abrir(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nombreSeccion(s.id)}</button>
-                <button type="button" aria-label={`Subir ${nombreSeccion(s.id)}`} disabled={i === 0} onClick={() => mover(s.id, -1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↑</button>
-                <button type="button" aria-label={`Bajar ${nombreSeccion(s.id)}`} disabled={i === secciones.length - 1} onClick={() => mover(s.id, 1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↓</button>
+                <button type="button" onClick={() => abrir(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nom(s)}</button>
+                <button type="button" aria-label={`Subir ${nom(s)}`} disabled={i === 0} onClick={() => mover(s.id, -1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↑</button>
+                <button type="button" aria-label={`Bajar ${nom(s)}`} disabled={i === secciones.length - 1} onClick={() => mover(s.id, 1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↓</button>
                 {seccionFija(s.id)
                   ? <span className="flex h-10 min-w-16 shrink-0 items-center justify-center px-2 text-[11px] text-suave">Siempre</span>
-                  : <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nombreSeccion(s.id)}` : `Ocultar ${nombreSeccion(s.id)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>}
+                  : <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nom(s)}` : `Ocultar ${nom(s)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>}
               </li>
             ))}
           </ul>
@@ -302,7 +320,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           {abierta && (
           <div data-seccion-abierta={elegida ?? "toda"} className="aparece">
             <button type="button" onClick={() => setAbierta(false)} data-volver-secciones className="-ml-1 mb-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-[13px] text-medio hover:text-tinta">← {cliente ? "Todo lo que puedes cambiar" : "Secciones"}</button>
-            <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nombreSeccion(elegida) : cliente ? "Aviso arriba de tu web" : "Toda la web"}</p>
+            <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nom(secciones.find((s) => s.id === elegida) ?? { id: elegida, oculta: false }) : cliente ? "Aviso arriba de tu web" : "Toda la web"}</p>
             {elegida === null && (cliente ? <AvisoWeb b={b} cambiar={cambiar} /> : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
             {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
             {tipo === "servicios" && <Servicios b={b} cambiar={cambiar} />}
@@ -313,6 +331,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             {tipo === "catalogo" && <PanelCatalogo b={b} cambiar={cambiar} />}
             {tipo === "cotizador" && <PanelCotizador b={b} cambiar={cambiar} />}
             {tipo === "antesdespues" && <PanelCasos id={id} t={t} b={b} cambiar={cambiar} />}
+            {tipo === "bloque" && elegida && <PanelBloque sid={elegida} b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
           )}
@@ -585,7 +604,7 @@ function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
 }
 
 /** Lo que tiene cada parte, para la lista (sistema/190): una línea, unas fotos y si algo sigue de ejemplo. */
-function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador): { texto?: string; falta?: string; fotos?: string[] } {
+function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador, sid = ""): { texto?: string; falta?: string; fotos?: string[] } {
   const c = b.c, n = (x: number, uno: string, varios: string) => `${x} ${x === 1 ? uno : varios}`;
   const deEjemplo = (f: string) => !/\/img\/mw-|\/fotos\//.test(f);
   switch (tipo) {
@@ -600,6 +619,10 @@ function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador): { t
     case "turnos": { const t = c.modulos?.turnos; return { texto: t ? `${n(t.servicios.length, "servicio", "servicios")} · un turno cada ${t.cada} min` : undefined }; }
     case "catalogo": { const k = c.modulos?.catalogo; return { texto: k ? n(k.items.length, "producto", "productos") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
     case "cotizador": { const k = c.modulos?.cotizador; return { texto: k ? n(k.preguntas.length, "pregunta", "preguntas") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
+    case "bloque": {
+      const bl = bloqueEditable(c, sid);
+      return { texto: bl.filas.length ? bl.filas.slice(0, 3).map((f) => f[0]).filter(Boolean).join(" · ") : bl.titulo, falta: sigueDeEjemplo(c, sid) ? "De ejemplo" : undefined };
+    }
     case "antesdespues": return c.antesDespues?.length ? { texto: n(c.antesDespues.length, "caso", "casos"), fotos: c.antesDespues.map((x) => x[1]) } : { texto: "Sube tus casos reales", falta: "Ilustración" };
   }
 }
@@ -676,5 +699,60 @@ function Interruptor({ id, visible, onClick }: { id: string; visible: boolean; o
       </span>
       {visible ? "Se ve" : "Escondida"}
     </button>
+  );
+}
+
+/** Una sección de listas, sea cual sea (sistema/194): título, bajada si lleva y sus filas, con lo que pide cada una. Sirve
+ *  para los precios, el horario de clases, los estilos, los temas de Refugio, las ocasiones de Mantel… sin un panel por cada una. */
+function PanelBloque({ sid, b, cambiar }: Prop & { sid: string }) {
+  const esq = esquemaDe(b.c, sid) as Esquema;
+  const bl = bloqueEditable(b.c, sid);
+  const ejemplo = !b.c.bloques?.[sid];
+  // Cualquier cambio guarda el bloque entero como suyo y quita la nota «de ejemplo».
+  const poner = (f: (x: Bloque) => void) => cambiar((x) => {
+    const nuevo: Bloque = JSON.parse(JSON.stringify(bloqueEditable(x.c, sid)));
+    f(nuevo);
+    delete nuevo.nota;
+    x.c.bloques = { ...(x.c.bloques ?? {}), [sid]: nuevo };
+  });
+  const volver = () => cambiar((x) => {
+    if (!x.c.bloques) return;
+    const { [sid]: _, ...resto } = x.c.bloques;
+    x.c.bloques = Object.keys(resto).length ? resto : undefined;
+  });
+  const nombreFila = esq.fila || "Fila";
+  return (
+    <div className="grid gap-4" data-panel-bloque={sid}>
+      {ejemplo && bl.nota && <p data-aviso-ejemplo className="bg-[#fdf0dc] px-3 py-2 text-[13px] text-[#8a4a06]">Esto es de ejemplo: cámbialo por lo tuyo. La nota «{bl.nota}» se quita sola.</p>}
+      {esq.ayuda && <p className="text-[13px] text-medio">{esq.ayuda}</p>}
+      <Etiqueta t="Título de la sección"><Limite v={bl.titulo} max={60}><input value={bl.titulo} maxLength={60} aria-label="Título de la sección" onChange={(e) => { const v = e.target.value; poner((x) => { x.titulo = v; }); }} className={campo} /></Limite></Etiqueta>
+      {esq.intro && <Etiqueta t="Bajada (opcional)"><Limite v={bl.intro ?? ""} max={200}><textarea value={bl.intro ?? ""} maxLength={200} rows={2} onChange={(e) => { const v = e.target.value; poner((x) => { x.intro = v; }); }} className={`${campo} py-2`} /></Limite></Etiqueta>}
+      {bl.filas.map((f, i) => (
+        <div key={i} data-fila-bloque className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] text-suave">{nombreFila} {i + 1}{bl.destacado === i ? " · destacado" : ""}</span>
+            <span className="flex gap-1">
+              <button type="button" aria-label={`Subir ${nombreFila.toLowerCase()} ${i + 1}`} disabled={i === 0} onClick={() => poner((x) => { [x.filas[i - 1], x.filas[i]] = [x.filas[i]!, x.filas[i - 1]!]; if (x.destacado === i) x.destacado = i - 1; else if (x.destacado === i - 1) x.destacado = i; })} className="h-9 w-9 text-suave disabled:opacity-30">↑</button>
+              <button type="button" aria-label={`Bajar ${nombreFila.toLowerCase()} ${i + 1}`} disabled={i === bl.filas.length - 1} onClick={() => poner((x) => { [x.filas[i + 1], x.filas[i]] = [x.filas[i]!, x.filas[i + 1]!]; if (x.destacado === i) x.destacado = i + 1; else if (x.destacado === i + 1) x.destacado = i; })} className="h-9 w-9 text-suave disabled:opacity-30">↓</button>
+            </span>
+          </div>
+          {esq.campos.map((cp, j) => (
+            <Etiqueta key={j} t={cp.etiqueta}>
+              <Limite v={f[j] ?? ""} max={cp.max}>
+                {cp.largo
+                  ? <textarea value={f[j] ?? ""} maxLength={cp.max} rows={2} placeholder={cp.ejemplo} aria-label={`${cp.etiqueta} · ${nombreFila.toLowerCase()} ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((x) => { const r = x.filas[i]!; while (r.length < esq.campos.length) r.push(""); r[j] = v; }); }} className={`${campo} py-2`} />
+                  : <input value={f[j] ?? ""} maxLength={cp.max} placeholder={cp.ejemplo} aria-label={`${cp.etiqueta} · ${nombreFila.toLowerCase()} ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((x) => { const r = x.filas[i]!; while (r.length < esq.campos.length) r.push(""); r[j] = v; }); }} className={campo} />}
+              </Limite>
+            </Etiqueta>
+          ))}
+          <div className="flex flex-wrap gap-2">
+            {esq.destacable && <button type="button" aria-pressed={bl.destacado === i} onClick={() => poner((x) => { x.destacado = x.destacado === i ? undefined : i; })} className={chico}>{bl.destacado === i ? "Quitar el destaque" : "Destacar este"}</button>}
+            {bl.filas.length > 1 && <button type="button" onClick={() => poner((x) => { x.filas.splice(i, 1); if (x.destacado === i) x.destacado = undefined; else if (x.destacado !== undefined && x.destacado > i) x.destacado -= 1; })} className={quitarBtn}>Quitar {nombreFila.toLowerCase()}</button>}
+          </div>
+        </div>
+      ))}
+      {esq.max > 0 && bl.filas.length < esq.max && <button type="button" data-agregar-fila onClick={() => poner((x) => { x.filas.push(esq.campos.map(() => "")); })} className={chico}>+ Agregar {nombreFila.toLowerCase()}</button>}
+      {!ejemplo && <button type="button" data-volver-ejemplo onClick={volver} className={`${chico} justify-self-start`}>Volver al ejemplo</button>}
+    </div>
   );
 }

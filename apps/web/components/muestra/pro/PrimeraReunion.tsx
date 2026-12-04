@@ -3,25 +3,18 @@
 // «Su primera reunión» (sistema/192), la idea propia de Toga: se elige el área y qué tan urgente es, y aparece «Su carpeta»
 // con lo que conviene llevar, para ir marcando. El mensaje para agendar sale armado. No reemplaza la asesoría y lo dice.
 import { useState, type CSSProperties } from "react";
+import type { Bloque } from "@anonymo/pipeline";
 
-/** Qué llevar según el área, por palabras de su nombre. Sin coincidencia, lo de siempre. */
-function carpetaDe(area: string): string[] {
-  const a = area.toLowerCase();
-  if (/famil|divorc|aliment|custodia|herencia|sucesi/.test(a)) return ["Su cédula", "Partidas de matrimonio o de nacimiento de los hijos", "Lo que ya le hayan notificado, con su fecha", "Una lista de bienes o gastos, si aplica"];
-  if (/labor|trabaj|despid|empleo/.test(a)) return ["Su cédula", "Contrato o roles de pago", "Aviso de salida o liquidación, si hay", "Fechas de ingreso y salida"];
-  if (/penal|delit|denunc/.test(a)) return ["Su cédula", "La denuncia o la notificación", "Nombres de testigos, si hay", "Cualquier prueba: fotos, mensajes, documentos"];
-  if (/tribut|sri|impuest|contab/.test(a)) return ["RUC y cédula", "Las notificaciones del SRI", "Declaraciones de los últimos años", "Facturas o comprobantes relacionados"];
-  if (/societ|empres|mercantil|corporat/.test(a)) return ["RUC", "Escritura de constitución", "Nombramientos vigentes", "El contrato o documento en discusión"];
-  if (/civil|contrat|inmobil|propiedad|arriend/.test(a)) return ["Su cédula", "El contrato o la escritura", "Mensajes o cartas con la otra parte", "Pagos o recibos relacionados"];
-  return ["Su cédula", "Los documentos relacionados", "Lo que le hayan notificado, con su fecha", "Sus preguntas, anotadas"];
-}
 const URGENCIAS = ["Me notificaron y corre un plazo", "Quiero prevenir un problema", "Solo una consulta"];
 
-export function PrimeraReunion({ negocio, areas, titulo, cursiva, etiqueta, boton }: { negocio: string; areas: string[]; titulo: CSSProperties; cursiva: CSSProperties; etiqueta: string; boton: { className: string; style: CSSProperties } }) {
+export function PrimeraReunion({ negocio, bloque, titulo, cursiva, etiqueta, boton }: { negocio: string; bloque: Bloque; titulo: CSSProperties; cursiva: CSSProperties; etiqueta: string; boton: { className: string; style: CSSProperties } }) {
+  // Cada área y qué traer: lo escribe el estudio jurídico (sistema/194); el ejemplo sale de sus servicios.
+  const filas = bloque.filas.filter((f) => f[0]);
+  const areas = filas.map((f) => f[0]!);
   const [area, setArea] = useState(areas[0] ?? "");
   const [urgencia, setUrgencia] = useState("");
   const [listo, setListo] = useState<Record<string, boolean>>({});
-  const carpeta = carpetaDe(area);
+  const carpeta = (filas.find((f) => f[0] === area)?.[1] ?? "").split(/\s*,\s*/).filter(Boolean);
   const urgente = urgencia === URGENCIAS[0];
   const mensaje = `Hola ${negocio}, quisiera agendar una primera reunión${area ? ` sobre ${area.toLowerCase()}` : ""}.${urgencia ? ` ${urgente ? "Me notificaron y tengo un plazo corriendo." : urgencia === URGENCIAS[1] ? "Quiero prevenir un problema." : "Es solo una consulta."}` : ""}`;
   const op = (activo: boolean): CSSProperties => (activo ? { background: "var(--m-bloque)", color: "var(--m-sobreBloque)" } : { boxShadow: "inset 0 0 0 1px var(--m-linea)" });
@@ -31,7 +24,7 @@ export function PrimeraReunion({ negocio, areas, titulo, cursiva, etiqueta, boto
       <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
         <div>
           <p className={etiqueta} style={{ color: "var(--m-acento)" }}>Su primera reunión</p>
-          <h2 data-rev style={titulo} className="mt-5 text-[clamp(40px,4.8vw,72px)] leading-[1.02]">Llegue con todo lo que hace falta.</h2>
+          <h2 data-rev style={titulo} className="mt-5 text-[clamp(40px,4.8vw,72px)] leading-[1.02]">{bloque.titulo}</h2>
           <p className={`mt-10 ${etiqueta}`} style={{ color: "var(--m-texto)" }}>¿De qué se trata?</p>
           <div className="mt-4 flex flex-wrap gap-2">{areas.map((a) => <button key={a} type="button" data-area={a} aria-pressed={a === area} onClick={() => { setArea(a); setListo({}); }} className={chip} style={op(a === area)}>{a}</button>)}</div>
           <p className={`mt-8 ${etiqueta}`} style={{ color: "var(--m-texto)" }}>¿Qué tan urgente es?</p>

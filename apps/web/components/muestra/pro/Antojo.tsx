@@ -9,7 +9,7 @@ const VUELTAS = 5;
 /** La sombra dura de Brasa: borde de tinta y un bloque de color corrido. */
 const duro = (col: string): CSSProperties => ({ boxShadow: `5px 5px 0 ${col}`, border: "2px solid var(--m-tinta)" });
 
-export function Antojo({ negocio, platos, grito, boton }: { negocio: string; platos: string[]; grito: CSSProperties; boton: string }) {
+export function Antojo({ negocio, platos, titulo = "¿No sabes qué pedir?", grito, boton }: { negocio: string; platos: string[]; titulo?: string; grito: CSSProperties; boton: string }) {
   const lista = platos.length ? platos : ["La de la casa"];
   const [cual, setCual] = useState<number | null>(null);
   const [paso, setPaso] = useState(0);
@@ -35,7 +35,7 @@ export function Antojo({ negocio, platos, grito, boton }: { negocio: string; pla
     <section id="antojo" data-antojo className="mx-auto max-w-[1400px] px-5 py-16 md:px-8 md:py-24">
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-16">
         <div>
-          <h2 data-rev style={grito} className="text-[clamp(56px,9vw,140px)] leading-[.95]">¿No sabes qué pedir?</h2>
+          <h2 data-rev style={grito} className="text-[clamp(56px,9vw,140px)] leading-[.95]">{titulo}</h2>
           <button type="button" data-girar onClick={girar} disabled={girando} className={`${boton} mt-8 disabled:opacity-70`} style={{ background: "var(--m-acento)", color: "var(--m-sobreAcento)", ...duro("var(--m-bloque)") }}>{girando ? "Girando…" : plato ? "Otra vez" : "Gira"}</button>
         </div>
         <div>

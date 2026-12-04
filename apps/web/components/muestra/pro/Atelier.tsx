@@ -17,6 +17,7 @@ import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { ArmaTuVisita } from "./ArmaTuVisita";
+import { bloqueDe } from "./bloques";
 
 const bodoni: CSSProperties = { fontFamily: "'Bodoni Moda Variable', 'Didot', Georgia, serif", fontWeight: 400, fontVariationSettings: "'opsz' 96" };
 const italica: CSSProperties = { ...bodoni, fontStyle: "italic" };
@@ -125,9 +126,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </section></Sec>
 
       <Sec id="arma" c={c}>{/* Arma tu visita (sistema/191). */}
-      <ArmaTuVisita negocio={c.nombre} servicios={c.servicios} titulo={bodoni} cursiva={italica} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
+      <ArmaTuVisita negocio={c.nombre} servicios={c.servicios} bloque={bloqueDe(c, "arma")} titulo={bodoni} cursiva={italica} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: italica, tituloClase: "text-[clamp(48px,7vw,110px)] leading-[.92]", nombre: bodoni, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 32, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-10" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Tu cita, paso a paso. */}

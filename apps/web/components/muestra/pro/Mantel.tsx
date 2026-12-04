@@ -17,6 +17,7 @@ import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { MesaReserva } from "./MesaReserva";
+import { bloqueDe } from "./bloques";
 
 const fina: CSSProperties = { fontFamily: "'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif", fontWeight: 400 };
 const cursiva: CSSProperties = { ...fina, fontStyle: "italic", fontWeight: 300 };
@@ -129,7 +130,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: cursiva, tituloClase: "text-[clamp(44px,6vw,84px)] leading-none", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".24em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1300px] px-5 md:px-10" }} /></Sec>
 
       <Sec id="galeria" c={c}>{/* Fotos en dos columnas que se mueven a distinta velocidad. */}
@@ -141,7 +142,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       )}</Sec>
 
       <Sec id="reservar" c={c}>{/* Reserva tu mesa: la mesa se pone sola con un plato por persona (sistema/192). */}
-      <MesaReserva negocio={c.nombre} horario={c.horario} titulo={fina} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+      <MesaReserva negocio={c.nombre} horario={c.horario} bloque={bloqueDe(c, "reservar")} titulo={fina} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[820px] px-5 py-16 md:py-24">

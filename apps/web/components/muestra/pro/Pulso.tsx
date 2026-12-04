@@ -15,6 +15,7 @@ import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { TuSemana } from "./TuSemana";
+import { bloqueDe, clasesPorDia } from "./bloques";
 
 const ancha = (w: number, peso = 800): CSSProperties => ({ fontFamily: "'Archivo Variable', 'Arial Black', sans-serif", fontWeight: peso, fontStretch: `${w}%`, textTransform: "uppercase" });
 const cuerpo: CSSProperties = { fontFamily: "'Archivo Variable', 'Helvetica Neue', Arial, sans-serif", fontStretch: "100%" };
@@ -119,10 +120,10 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </section></Sec>
 
-      <Sec id="semana" c={c}>{/* Arma tu semana (sistema/193). */}
-      <TuSemana negocio={c.nombre} titulo={ancha(118, 900)} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+      <Sec id="semana" c={c}>{/* Arma tu semana (sistema/193); sin «Horario de clases» no tiene de dónde sacar las clases. */}
+      {clasesPorDia(c) && <TuSemana negocio={c.nombre} horario={clasesPorDia(c)!} bloque={bloqueDe(c, "semana")} titulo={ancha(118, 900)} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} />}</Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha(118, 900), tituloClase: "text-[clamp(44px,7vw,110px)] leading-[.86]", nombre: ancha(110, 800), etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* El plan: una barra que se llena mientras bajas. */}

@@ -17,6 +17,7 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Respira } from "./Respira";
 import { PrimerMensaje } from "./PrimerMensaje";
+import { bloqueDe } from "./bloques";
 
 const cuerpo: CSSProperties = { fontFamily: "'Figtree Variable', 'Helvetica Neue', Arial, sans-serif" };
 const libro: CSSProperties = { fontFamily: "'Newsreader Variable', Georgia, serif", fontWeight: 300, fontVariationSettings: "'opsz' 72" };
@@ -163,9 +164,9 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </section></Sec>
 
       <Sec id="empezar" c={c}>{/* ¿Qué te trae por aquí? Arma el primer mensaje (sistema/191). */}
-      <PrimerMensaje negocio={c.nombre} titulo={libro} cursiva={cursiva} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
+      <PrimerMensaje negocio={c.nombre} bloque={bloqueDe(c, "empezar")} titulo={libro} cursiva={cursiva} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...libro, letterSpacing: "-0.03em" }, nombre: libro, etiqueta: cursiva, radio: 28, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1280px] px-5 md:px-10" }} /></Sec>
 
       <Sec id="frase" c={c}>{/* La frase que se enciende al leerla, sobre el color oscuro. */}

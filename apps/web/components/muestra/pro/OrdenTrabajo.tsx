@@ -3,17 +3,18 @@
 // «Orden de trabajo» (sistema/193), la idea propia de Taller: qué, dónde, para cuándo y el sector. Se llena una orden en papel
 // de plano y, cuando tiene lo necesario, le cae el sello «LISTA». Se manda por WhatsApp para pedir el presupuesto.
 import { useState, type CSSProperties } from "react";
+import type { Bloque } from "@anonymo/pipeline";
 
-const LUGARES = ["Casa", "Oficina", "Local"];
 const CUANDO = ["Hoy mismo", "Esta semana", "Sin apuro"];
 
-export function OrdenTrabajo({ negocio, trabajos, titulo, mono, boton }: { negocio: string; trabajos: string[]; titulo: CSSProperties; mono: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+export function OrdenTrabajo({ negocio, trabajos, bloque, titulo, mono, boton }: { negocio: string; trabajos: string[]; bloque: Bloque; titulo: CSSProperties; mono: CSSProperties; boton: { className: string; style: CSSProperties } }) {
   const [que, setQue] = useState("");
-  const [donde, setDonde] = useState("Casa");
+  const LUGARES = bloque.filas.map((f) => f[0] ?? "").filter(Boolean);
+  const [donde, setDonde] = useState(LUGARES[0] ?? "");
   const [cuando, setCuando] = useState("");
   const [sector, setSector] = useState("");
   const lista = que && cuando;
-  const mensaje = lista ? `Hola ${negocio}, quiero pedir: ${que.toLowerCase()} en ${donde.toLowerCase()}${sector.trim() ? `, sector ${sector.trim()}` : ""}. Para ${cuando.toLowerCase()}. ¿Me pasan presupuesto?` : "";
+  const mensaje = lista ? `Hola ${negocio}, quiero pedir: ${que.toLowerCase()}${donde ? ` en ${donde.toLowerCase()}` : ""}${sector.trim() ? `, sector ${sector.trim()}` : ""}. Para ${cuando.toLowerCase()}. ¿Me pasan presupuesto?` : "";
   const op = (activo: boolean): CSSProperties => (activo ? { background: "var(--m-tinta)", color: "var(--m-fondo)" } : { boxShadow: "inset 0 0 0 1.5px var(--m-tinta)" });
   const chip = "min-h-11 px-4 text-[14px] font-bold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const fila = (n: string, etiqueta: string, valor: string) => (
@@ -26,7 +27,7 @@ export function OrdenTrabajo({ negocio, trabajos, titulo, mono, boton }: { negoc
     <section id="orden" data-orden-trabajo className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,1fr)] items-start gap-12 px-5 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-16 md:px-8 md:py-28">
       <div>
         <p style={mono} className="text-[12px] uppercase tracking-[.16em]" ><span style={{ color: "var(--m-acento)" }}>■</span> Pide tu presupuesto</p>
-        <h2 data-rev style={titulo} className="mt-4 text-[clamp(40px,5.6vw,84px)] font-bold leading-[.95] tracking-[-0.04em]">Llena tu orden de trabajo.</h2>
+        <h2 data-rev style={titulo} className="mt-4 text-[clamp(40px,5.6vw,84px)] font-bold leading-[.95] tracking-[-0.04em]">{bloque.titulo}</h2>
         <p style={mono} className="mt-10 text-[11px] uppercase tracking-[.16em] opacity-60">01 · Qué necesitas</p>
         <div className="mt-3 flex flex-wrap gap-2">{trabajos.slice(0, 6).map((x) => <button key={x} type="button" data-trabajo={x} aria-pressed={x === que} onClick={() => setQue(x)} style={op(x === que)} className={chip}>{x}</button>)}</div>
         <p style={mono} className="mt-7 text-[11px] uppercase tracking-[.16em] opacity-60">02 · Dónde</p>

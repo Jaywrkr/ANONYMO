@@ -125,7 +125,7 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: setenta, tituloClase: "text-[clamp(44px,6vw,92px)] leading-[.92]", nombre: setenta, etiqueta: { fontWeight: 600 }, radio: 36, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
+      <Sec id="rubro" grupo c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: setenta, tituloClase: "text-[clamp(44px,6vw,92px)] leading-[.92]", nombre: setenta, etiqueta: { fontWeight: 600 }, radio: 36, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo pedir en círculos. */}
       <section id="como" className="px-5 py-24 md:px-8 md:py-32" style={{ background: k.tinta, color: k.fondo }}>

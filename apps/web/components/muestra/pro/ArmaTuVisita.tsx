@@ -3,12 +3,13 @@
 // «Arma tu visita» (sistema/191), la idea propia de Atelier: se eligen los servicios y el momento del día, y se va
 // componiendo una tarjeta como una invitación de revista. La reserva llega armada por WhatsApp; el negocio confirma la hora.
 import { useState, type CSSProperties } from "react";
+import type { Bloque } from "@anonymo/pipeline";
 
-const MOMENTOS = ["En la mañana", "En la tarde", "El sábado"];
 const ROMANOS = ["I", "II", "III", "IV"];
 const lista = (x: string[]) => (x.length < 2 ? x.join("") : `${x.slice(0, -1).join(", ")} y ${x.at(-1)}`);
 
-export function ArmaTuVisita({ negocio, servicios, titulo, cursiva, boton }: { negocio: string; servicios: string[]; titulo: CSSProperties; cursiva: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+export function ArmaTuVisita({ negocio, servicios, bloque, titulo, cursiva, boton }: { negocio: string; servicios: string[]; bloque: Bloque; titulo: CSSProperties; cursiva: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+  const MOMENTOS = bloque.filas.map((f) => f[0] ?? "").filter(Boolean);
   const [elegidos, setElegidos] = useState<string[]>([]);
   const [momento, setMomento] = useState("");
   const poner = (s: string) => setElegidos((x) => (x.includes(s) ? x.filter((y) => y !== s) : x.length >= 4 ? x : [...x, s]));
@@ -18,7 +19,7 @@ export function ArmaTuVisita({ negocio, servicios, titulo, cursiva, boton }: { n
     <section id="arma" data-arma-visita className="mx-auto grid max-w-[1400px] items-center gap-14 px-5 py-20 md:px-10 md:py-32 lg:grid-cols-[1fr_auto] lg:gap-24">
       <div>
         <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: "var(--m-texto)" }}>Reserva a tu medida</p>
-        <h2 data-rev style={cursiva} className="mt-5 text-[clamp(52px,7vw,112px)] leading-[.9]">Arma tu visita.</h2>
+        <h2 data-rev style={cursiva} className="mt-5 text-[clamp(52px,7vw,112px)] leading-[.9]">{bloque.titulo}</h2>
         <p className="mt-8 text-[13px] uppercase tracking-[.2em]" style={{ color: "var(--m-texto)" }}>Qué quieres · hasta cuatro</p>
         <div className="mt-4 flex flex-wrap gap-2.5">
           {servicios.map((s) => (

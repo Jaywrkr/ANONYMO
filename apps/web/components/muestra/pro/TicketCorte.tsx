@@ -3,16 +3,18 @@
 // «Tu próximo corte» (sistema/193), la idea propia de Navaja: se elige el estilo y cada cuánto se corta, y sale un ticket de
 // barbería con su número y la fecha del próximo corte. La reserva va por WhatsApp.
 import { useMemo, useState, type CSSProperties } from "react";
+import type { Bloque } from "@anonymo/pipeline";
 
-const SEMANAS = [2, 3, 4];
 const DIA = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const fecha = (d: Date) => `${DIA[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]}`;
 
-export function TicketCorte({ negocio, estilos, titulo, mono, boton }: { negocio: string; estilos: string[]; titulo: CSSProperties; mono: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+export function TicketCorte({ negocio, estilos, bloque, titulo, mono, boton }: { negocio: string; estilos: string[]; bloque: Bloque; titulo: CSSProperties; mono: CSSProperties; boton: { className: string; style: CSSProperties } }) {
   const lista = estilos.length ? estilos.slice(0, 6) : ["Corte"];
   const [estilo, setEstilo] = useState(lista[0]!);
-  const [cada, setCada] = useState(3);
+  // Cada cuántas semanas: lo elige la barbería (sistema/194).
+  const SEMANAS = bloque.filas.map((f) => Number.parseInt(f[0] ?? "", 10)).filter((n) => n > 0 && n < 53);
+  const [cada, setCada] = useState(SEMANAS[1] ?? SEMANAS[0] ?? 3);
   const [proximo, setProximo] = useState("");
   // El número del ticket sale del nombre del negocio: siempre el mismo para la misma barbería, como un talonario.
   const numero = useMemo(() => String([...negocio].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) % 997, 7)).padStart(3, "0"), [negocio]);
@@ -26,7 +28,7 @@ export function TicketCorte({ negocio, estilos, titulo, mono, boton }: { negocio
     <section id="proximo" data-ticket-corte className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] items-center gap-14 px-5 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-20 md:px-10 md:py-28">
       <div>
         <p style={mono} className="text-[11px] uppercase tracking-[.24em] opacity-60">La silla te espera</p>
-        <h2 data-rev style={titulo} className="mt-4 text-[clamp(48px,7vw,104px)] leading-[.9]">Tu próximo corte</h2>
+        <h2 data-rev style={titulo} className="mt-4 text-[clamp(48px,7vw,104px)] leading-[.9]">{bloque.titulo}</h2>
         <p style={mono} className="mt-10 text-[11px] uppercase tracking-[.24em] opacity-60">Qué te haces</p>
         <div className="mt-3 flex flex-wrap gap-2">{lista.map((x) => <button key={x} type="button" data-estilo={x} aria-pressed={x === estilo} onClick={() => setEstilo(x)} style={{ ...mono, ...op(x === estilo) }} className={chip}>{x}</button>)}</div>
         <p style={mono} className="mt-8 text-[11px] uppercase tracking-[.24em] opacity-60">Cada cuánto te cortas</p>

@@ -1,6 +1,8 @@
 // Secciones propias de cada tipo de negocio (sistema/135): lo que una web de verdad de ese rubro tendría y las demás no.
 // Un gimnasio muestra su horario de clases; una guardería, un día con ellos; un abogado, cómo cobra. Todo es de ejemplo
-// (precios, horarios, menús) y la sección lo dice; la plantilla le pone su propio estilo.
+// (precios, horarios, menús) y la sección lo dice; la plantilla le pone su propio estilo. Desde sistema/194 son solo el punto
+// de partida: el cliente los cambia por los suyos en su editor (bloques.ts). Los controles de pediatría y «qué traer» de
+// abogados viven en las secciones propias de Brotes («crece») y Toga («reunion»), para no tener el mismo dato dos veces.
 import type { Grupo } from "./textos";
 
 export type Extra =
@@ -26,7 +28,6 @@ export const EXTRAS: Record<Grupo, Extra[]> = {
     { tipo: "linea", titulo: "Tu rutina, paso a paso", intro: "La que te armamos en la consulta, para que la sigas en casa.", items: [["Mañana", "Limpieza suave", "Un limpiador que no reseque."], ["Mañana", "Protector solar", "Todos los días, incluso nublado."], ["Noche", "Desmaquillar", "Siempre antes de dormir."], ["Noche", "Tratamiento", "El activo que te indicamos para tu piel."]] },
   ],
   pediatria: [
-    { tipo: "linea", titulo: "Sus controles, etapa por etapa", items: [["0 a 12 meses", "Cada mes", "Peso, talla, desarrollo y vacunas al día."], ["1 a 3 años", "Cada tres meses", "Lenguaje, alimentación y sueño."], ["3 a 6 años", "Cada seis meses", "Crecimiento, visión y preparación para la escuela."], ["6 a 12 años", "Una vez al año", "Control completo y certificado escolar."]] },
     { tipo: "lista", titulo: "Qué traer a la consulta", items: ["Carné de vacunas", "Cédula del niño", "Exámenes anteriores", "Tus preguntas anotadas", "Su juguete favorito", "Pañal y muda de ropa"] },
   ],
   guarderia: [
@@ -63,7 +64,6 @@ export const EXTRAS: Record<Grupo, Extra[]> = {
   ],
   legal: [
     { tipo: "tarjetas", titulo: "Cómo cobramos", intro: "Sabe cuánto va a pagar antes de empezar.", items: [["Tarifa fija", "Para trámites con pasos claros: escrituras, poderes, divorcios de mutuo acuerdo."], ["Por etapas", "Para juicios: un valor por cada etapa del proceso."], ["Por horas", "Para asesoría continua a empresas."], ["Primera reunión", "Con valor conocido, que se descuenta si sigue con nosotros."]] },
-    { tipo: "lista", titulo: "Para la primera reunión, traiga", items: ["Su cédula", "Los documentos del caso", "Contratos o escrituras", "Notificaciones que haya recibido", "Fechas importantes", "Sus preguntas por escrito"] },
   ],
   taller: [
     { tipo: "tarjetas", titulo: "Tipos de trabajo", items: [["Urgencias", "Vamos el mismo día cuando algo no da más."], ["Proyectos", "Obra o fabricación completa, con cronograma."], ["Mantenimiento", "Visitas programadas para que nada se dañe."], ["Asesoría", "Te decimos qué conviene antes de gastar."]] },

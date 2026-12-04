@@ -4,8 +4,8 @@
 // persona (y una vela si es aniversario). Días y horas salen de su horario real; la reserva llega armada por WhatsApp.
 import { useEffect, useState, type CSSProperties } from "react";
 import { diasConTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
+import type { Bloque } from "@anonymo/pipeline";
 
-const OCASIONES = ["Cena", "Cumpleaños", "Aniversario", "Negocios"];
 type Dia = { clave: string; etiqueta: string; horas: string[] };
 
 function Mesa({ n, vela }: { n: number; vela: boolean }) {
@@ -33,23 +33,25 @@ function Mesa({ n, vela }: { n: number; vela: boolean }) {
   );
 }
 
-export function MesaReserva({ negocio, horario, titulo, cursiva, etiqueta, boton }: { negocio: string; horario: [string, string][]; titulo: CSSProperties; cursiva: CSSProperties; etiqueta: string; boton: { className: string; style: CSSProperties } }) {
+export function MesaReserva({ negocio, horario, bloque, titulo, cursiva, etiqueta, boton }: { negocio: string; horario: [string, string][]; bloque: Bloque; titulo: CSSProperties; cursiva: CSSProperties; etiqueta: string; boton: { className: string; style: CSSProperties } }) {
   const [n, setN] = useState(2);
   const [dias, setDias] = useState<Dia[]>([]);
   const [dia, setDia] = useState(0);
   const [hora, setHora] = useState("");
-  const [ocasion, setOcasion] = useState("Cena");
+  // Las ocasiones son del restaurante (sistema/194); la primera es la de siempre y no se menciona en el mensaje.
+  const OCASIONES = bloque.filas.map((f) => f[0] ?? "").filter(Boolean);
+  const [ocasion, setOcasion] = useState(OCASIONES[0] ?? "");
   // Con la hora de Cuenca del navegador: hoy no ofrece horas que ya pasaron; una mesa necesita su hora y media.
   useEffect(() => { setDias(diasConTurnos(horario, { cada: 30, dias: 7 }, 90)); }, [horario]);
   const d = dias[Math.min(dia, Math.max(0, dias.length - 1))];
-  const mensaje = d && hora ? `Hola ${negocio}, quisiera reservar una mesa para ${n} ${n === 1 ? "persona" : "personas"}, ${d.etiqueta.toLowerCase()} a las ${hora}.${ocasion !== "Cena" ? ` Es por ${ocasion.toLowerCase()}.` : ""} ¿Tienen disponibilidad?` : "";
+  const mensaje = d && hora ? `Hola ${negocio}, quisiera reservar una mesa para ${n} ${n === 1 ? "persona" : "personas"}, ${d.etiqueta.toLowerCase()} a las ${hora}.${ocasion && ocasion !== OCASIONES[0] ? ` Es por ${ocasion.toLowerCase()}.` : ""} ¿Tienen disponibilidad?` : "";
   const op = (activo: boolean): CSSProperties => (activo ? { background: "var(--m-acento)", color: "var(--m-sobreAcento)" } : { boxShadow: "inset 0 0 0 1px var(--m-linea)" });
   const chip = "min-h-11 shrink-0 px-5 text-[15px] transition-colors duration-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
   return (
     <section id="reservar" data-mesa className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-20 md:px-10 md:py-28">
       <div className="order-2 md:order-1">
         <p className={etiqueta} style={{ color: "var(--m-acento)" }}>Reservas</p>
-        <h2 data-rev style={cursiva} className="mt-5 text-[clamp(50px,6.4vw,92px)] leading-none">Reserva tu mesa.</h2>
+        <h2 data-rev style={cursiva} className="mt-5 text-[clamp(50px,6.4vw,92px)] leading-none">{bloque.titulo}</h2>
         <p className={`mt-10 ${etiqueta}`} style={{ color: "var(--m-texto)" }}>¿Cuántos?</p>
         <div className="mt-4 flex items-center gap-5">
           <button type="button" aria-label="Uno menos" data-menos disabled={n <= 1} onClick={() => setN((x) => Math.max(1, x - 1))} className="grid h-12 w-12 place-items-center text-[22px] disabled:opacity-30" style={op(false)}>−</button>
@@ -72,7 +74,7 @@ export function MesaReserva({ negocio, horario, titulo, cursiva, etiqueta, boton
       <div className="order-1 md:order-2">
         <div className="relative p-6 md:p-10" style={{ boxShadow: "inset 0 0 0 1px var(--m-acento)" }}>
           <span aria-hidden className="absolute inset-2" style={{ boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--m-acento) 35%, transparent)" }} />
-          <Mesa n={n} vela={ocasion === "Aniversario" || ocasion === "Cumpleaños"} />
+          <Mesa n={n} vela={!!ocasion && ocasion !== OCASIONES[0]} />
           <p style={cursiva} className="mt-4 text-center text-[24px]">{`Mesa para ${n}`}{d && hora ? ` · ${d.etiqueta.toLowerCase()}, ${hora}` : ""}</p>
         </div>
       </div>

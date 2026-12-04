@@ -147,3 +147,25 @@ test("el consultorio sube sus casos de antes y después: solo fotos suyas y siem
   e = deshacerMiWeb(id, "cliente");
   assert.deepEqual(e.plantilla?.contenido.antesDespues, [[f("a"), f("b")]], "y se deshace");
 });
+
+test("las secciones de listas se guardan como bloques: el cliente pone sus precios y vuelve al ejemplo si quiere (sistema/194)", async () => {
+  const { guardarPlantilla, deshacerMiWeb, limpiarBloque } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-bloques", cliente: "Gimnasio Prueba", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
+  activarMiWeb(id, "jay", "autonomo");
+  const planes = { titulo: "Planes", filas: [["Mensual", "USD 40", "al mes", "Todo · Clases"], ["", "", "", ""]], destacado: 0 };
+  let e = guardarPlantilla(id, { bloques: { "rubro-1": planes } }, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.bloques?.["rubro-1"], { titulo: "Planes", filas: [["Mensual", "USD 40", "al mes", "Todo · Clases"]], destacado: 0 }, "la fila vacía no se guarda y no queda la nota de ejemplo");
+  assert.match(e.historia.at(-1)!.que, /Planes/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "rubro-1": { titulo: "", filas: [] } } }, "cliente"), /título/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "rubro-1": { titulo: "x", filas: Array(13).fill(["a"]) } } }, "cliente"), /Hasta 12 filas/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "rubro-1": { titulo: "x", filas: [[{ malo: 1 }]] } } as never }, "cliente"), /texto/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "../otro": planes } }, "cliente"), /no existe/);
+  assert.throws(() => limpiarBloque({ titulo: "x", filas: [["a".repeat(200)]] }, "x"), /máximo 160/);
+  e = guardarPlantilla(id, { bloques: { "rubro-1": null } }, "cliente");
+  assert.equal(e.plantilla?.contenido.bloques, undefined, "null la devuelve al ejemplo");
+  e = deshacerMiWeb(id, "cliente");
+  assert.equal(e.plantilla?.contenido.bloques?.["rubro-1"]?.filas[0]?.[1], "USD 40", "y se deshace");
+});

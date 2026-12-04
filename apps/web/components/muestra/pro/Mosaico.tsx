@@ -121,7 +121,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: titular, tituloClase: "text-[clamp(40px,5.4vw,84px)] leading-[.95]", nombre: titular, etiqueta: mano, radio: 6, tarjeta: { fondo: "#FFFDF8", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
+      <Sec id="rubro" grupo c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: titular, tituloClase: "text-[clamp(40px,5.4vw,84px)] leading-[.95]", nombre: titular, etiqueta: mano, radio: 6, tarjeta: { fondo: "#FFFDF8", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo pedir: una lista escrita a mano en una hoja de cuaderno. */}
       <section id="como" className="mx-auto max-w-[1000px] px-5 py-20 md:px-8 md:py-28">

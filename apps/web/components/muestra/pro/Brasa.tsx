@@ -15,6 +15,7 @@ import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { Antojo } from "./Antojo";
+import { bloqueDe } from "./bloques";
 
 const grito: CSSProperties = { fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontWeight: 400, textTransform: "uppercase" };
 const cuerpo: CSSProperties = { fontFamily: "'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -129,9 +130,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </section></Sec>
 
       <Sec id="antojo" c={c}>{/* ¿No sabes qué pedir? Gira (sistema/192). */}
-      <Antojo negocio={c.nombre} platos={c.servicios} grito={grito} boton={boton} /></Sec>
+      <Antojo negocio={c.nombre} platos={c.servicios} titulo={bloqueDe(c, "antojo").titulo} grito={grito} boton={boton} /></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="frase" c={c}>{/* El texto que se enciende, sobre rojo. */}

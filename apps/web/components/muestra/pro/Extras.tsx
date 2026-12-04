@@ -3,8 +3,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import type { Paleta } from "../estilos";
-import { grupoDe } from "./textos";
-import { EXTRAS, type Extra } from "./extras";
+import type { Extra } from "./extras";
+import { extrasDe } from "./bloques";
+import { Sec } from "./Sec";
 import { Img, v } from "./comun";
 
 export interface EstiloExtras {
@@ -33,7 +34,7 @@ function Bloque({ x, e, k, children }: { x: Extra; e: EstiloExtras; k: Paleta; c
     <section className={`${e.ancho ?? "mx-auto max-w-[1320px] px-5 md:px-8"} py-14 md:py-20`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 data-rev style={e.titulo} className={e.tituloClase ?? "text-[clamp(38px,5vw,72px)] leading-[.95]"}>{x.titulo}</h2>
-        {"nota" in x ? <p className="text-[13px]" style={{ ...e.etiqueta, color: k.texto }}>{x.nota}</p> : null}
+        {"nota" in x && x.nota ? <p className="text-[13px]" style={{ ...e.etiqueta, color: k.texto }}>{x.nota}</p> : null}
       </div>
       {x.intro ? <p data-rev className="mt-5 max-w-[52ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{x.intro}</p> : null}
       <div className="mt-10 md:mt-14">{children}</div>
@@ -145,10 +146,17 @@ function Una({ x, e, k, fotos }: { x: Extra; e: EstiloExtras; k: Paleta; fotos: 
 
 /** Las secciones propias del rubro del negocio, en el estilo de la plantilla. */
 export function Extras({ c, k, fotos = [], e }: { c: ContenidoMuestra; k: Paleta; fotos?: string[]; e: EstiloExtras }) {
-  const xs = EXTRAS[grupoDe(c.rubro)];
+  // Cada bloque del rubro es su propia sección (sistema/194): se esconde y se edita por separado. Lo que ya tenía escondida
+  // toda la sección «rubro» (antes de esto) sigue escondido. La nota «de ejemplo» solo mientras no ponga lo suyo.
+  const todoOculto = c.secciones?.ocultas?.includes("rubro");
+  const cc = todoOculto ? { ...c, secciones: { orden: c.secciones?.orden ?? [], ocultas: [...(c.secciones?.ocultas ?? []), ...extrasDe(c).map((x) => x.id)] } } : c;
   return (
     <div data-extras>
-      {xs.map((x) => <Una key={x.titulo} x={x} e={e} k={k} fotos={fotos} />)}
+      {extrasDe(c).map(({ id, x, ejemplo }) => (
+        <Sec key={id} id={id} c={cc} nombre={x.titulo}>
+          <Una x={ejemplo || !("nota" in x) ? x : { ...x, nota: "" } as Extra} e={e} k={k} fotos={fotos} />
+        </Sec>
+      ))}
       {c.preguntas?.length ? <Preguntas q={c.preguntas} e={e} k={k} /> : null}
     </div>
   );

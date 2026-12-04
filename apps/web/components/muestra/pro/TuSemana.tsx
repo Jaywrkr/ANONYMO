@@ -3,27 +3,27 @@
 // «Tu semana» (sistema/193), la idea propia de Pulso: se eligen los días, la hora y el objetivo, y se arma la semana con las
 // clases de su horario (el mismo de «Horario de clases»). Se manda por WhatsApp para la clase gratis.
 import { useState, type CSSProperties } from "react";
+import type { Bloque } from "@anonymo/pipeline";
 
-const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-// El horario de clases de ejemplo (extras.ts, gimnasio): mañana 06:00 y 07:00; noche 18:00, 19:00 y 20:00.
-const MANANA: string[][] = [["Funcional", "Fuerza"], ["Spinning", "Movilidad"], ["Funcional", "Fuerza"], ["Spinning", "Movilidad"], ["Funcional", "Fuerza"], ["Funcional"]];
-const NOCHE: string[][] = [["Spinning", "Fuerza", "Movilidad"], ["Funcional", "Box", "HIIT"], ["Spinning", "Fuerza", "Movilidad"], ["Funcional", "Box", "HIIT"], ["Spinning", "HIIT"], []];
-const OBJETIVOS: [string, string[]][] = [["Bajar de peso", ["HIIT", "Spinning", "Funcional"]], ["Ganar fuerza", ["Fuerza", "Box", "Funcional"]], ["Moverme mejor", ["Movilidad", "Funcional"]], ["Empezar de cero", ["Funcional", "Movilidad", "Spinning"]]];
 
-export function TuSemana({ negocio, titulo, boton }: { negocio: string; titulo: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+export function TuSemana({ negocio, horario, bloque, titulo, boton }: { negocio: string; horario: { dias: string[]; manana: string[][]; noche: string[][] }; bloque: Bloque; titulo: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+  // Un solo horario (sistema/194): las clases salen de su «Horario de clases»; aquí solo para qué sirve cada una.
+  const DIAS = horario.dias, MANANA = horario.manana, NOCHE = horario.noche;
+  const OBJETIVOS: [string, string[]][] = bloque.filas.filter((f) => f[0]).map(([o = "", cs = ""]) => [o, cs.split(/\s*,\s*/).filter(Boolean)]);
+  if (!OBJETIVOS.length) OBJETIVOS.push(["Empezar", []]);
   const [dias, setDias] = useState<number[]>([0, 2, 4]);
   const [noche, setNoche] = useState(true);
   const [objetivo, setObjetivo] = useState(0);
-  const quiere = OBJETIVOS[objetivo]![1];
-  const clase = (d: number) => { const hay = (noche ? NOCHE : MANANA)[d] ?? []; return quiere.find((q) => hay.includes(q)) ?? hay[0]; };
+  const quiere = (OBJETIVOS[objetivo] ?? OBJETIVOS[0]!)[1].map((q) => q.toLowerCase());
+  const clase = (d: number) => { const hay = (noche ? NOCHE : MANANA)[d] ?? []; return hay.find((h) => quiere.includes(h.toLowerCase())) ?? hay[0]; };
   const poner = (d: number) => setDias((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].sort()));
   const elegidos = dias.filter((d) => clase(d));
-  const mensaje = elegidos.length ? `Hola ${negocio}, quiero empezar: ${elegidos.map((d) => DIAS[d]!.toLowerCase()).join(", ")} en la ${noche ? "noche" : "mañana"}, para ${OBJETIVOS[objetivo]![0].toLowerCase()}. ¿Me dan la clase gratis?` : "";
+  const mensaje = elegidos.length ? `Hola ${negocio}, quiero empezar: ${elegidos.map((d) => DIAS[d]!.toLowerCase()).join(", ")} en la ${noche ? "noche" : "mañana"}, para ${(OBJETIVOS[objetivo] ?? OBJETIVOS[0]!)[0].toLowerCase()}. ¿Me dan la clase gratis?` : "";
   const op = (activo: boolean): CSSProperties => (activo ? { background: "var(--m-acento)", color: "var(--m-sobreAcento)" } : { boxShadow: "inset 0 0 0 1.5px color-mix(in srgb, var(--m-tinta) 40%, transparent)" });
   const chip = "min-h-12 px-4 text-[13px] font-extrabold uppercase italic tracking-[.04em] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   return (
     <section id="semana" data-tu-semana className="mx-auto max-w-[1400px] px-5 py-20 md:px-8 md:py-28">
-      <h2 data-rev style={titulo} className="text-[clamp(44px,8vw,128px)] leading-[.86]">Arma tu semana</h2>
+      <h2 data-rev style={titulo} className="text-[clamp(44px,8vw,128px)] leading-[.86]">{bloque.titulo}</h2>
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] md:gap-14">
         <div>
           <p className="text-[12px] font-bold uppercase tracking-[.16em] opacity-60">Qué días puedes</p>
@@ -35,7 +35,7 @@ export function TuSemana({ negocio, titulo, boton }: { negocio: string; titulo: 
         </div>
         {/* La semana armada: una columna por día, encendida si va. */}
         <div>
-          <div className="grid grid-cols-6 gap-1.5">
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${DIAS.length}, minmax(0, 1fr))` }}>
             {DIAS.map((d, i) => {
               const va = dias.includes(i) && clase(i);
               return (

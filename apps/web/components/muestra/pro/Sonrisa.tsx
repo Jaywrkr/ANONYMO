@@ -17,6 +17,7 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { HorasLibres } from "./HorasLibres";
 import { AntesDespues } from "./AntesDespues";
+import { grupoDe } from "./textos";
 
 const sans: CSSProperties = { fontFamily: "'Manrope Variable', 'Helvetica Neue', Arial, sans-serif" };
 const serif: CSSProperties = { fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: "italic", fontWeight: 400 };
@@ -202,9 +203,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </section></Sec>
 
       <Sec id="antesdespues" c={c}>{/* Antes y después que se desliza (sistema/189). Sonrisa también sale para medicina: ahí no va la boca dibujada (sistema/192). */}
-      {(/odont|dent|ortodon/i.test(c.rubro) || c.antesDespues?.length) ? <AntesDespues casos={c.antesDespues} titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /> : null}</Sec>
+      {(grupoDe(c.rubro) === "odontologia" || c.antesDespues?.length) ? <AntesDespues casos={c.antesDespues} titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /> : null}</Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}

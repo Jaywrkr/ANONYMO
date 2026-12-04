@@ -95,6 +95,19 @@ try {
   }
   await p.click("[data-ocultar=pasos]");
   await p.waitForTimeout(400);
+  // Secciones de listas (sistema/194): los precios de ejemplo de la barbería se cambian por los suyos desde el mismo panel.
+  await aLista(p);
+  const precios = p.locator("[data-secciones] li").filter({ hasText: "Precios" }).first();
+  const idPrecios = await precios.getAttribute("data-seccion");
+  exigir(/^rubro-\d+$/.test(idPrecios ?? ""), `los precios de su rubro son su propia sección (${idPrecios})`);
+  await precios.locator("button").first().click();
+  exigir(await espera(p.locator("[data-aviso-ejemplo]")), "el panel avisa que los precios son de ejemplo");
+  await p.locator("[data-panel-bloque] input[aria-label='Precio · plan 1']").fill("USD 12");
+  exigir(await espera(vista.locator(`[data-sec="${idPrecios}"]`).getByText("USD 12").first()) && !(await vista.locator(`[data-sec="${idPrecios}"]`).getByText("Precios de ejemplo").count()), "su precio se ve al instante y ya no dice «de ejemplo»");
+  await p.locator("[data-panel-bloque] [data-agregar-fila]").click();
+  exigir(await p.locator("[data-panel-bloque] [data-fila-bloque]").count() === 4, "puede agregar un plan");
+  await p.locator("[data-panel-bloque] [data-fila-bloque]").last().getByRole("button", { name: /Quitar/ }).click();
+  await aLista(p);
   await p.screenshot({ path: join(capturas, "2-borrador.png") });
 
   // Publicar.
@@ -109,6 +122,11 @@ try {
   exigir(await w.locator("text=Barbería Luomo Real").count() > 0 && await w.locator("text=Diseño de barba").count() > 0, "su web publicada tiene el nombre y el servicio nuevos");
   exigir(pub.some(([id, o]) => id === "pasos" && o) && ids.indexOf("ubicacion") < ids.indexOf("preguntas"), "y el orden y lo oculto se mantienen");
   exigir(await w.locator("[data-plantilla=navaja]").count() === 1, "y la plantilla elegida");
+  exigir(await w.locator(`[data-sec="${idPrecios}"]`).getByText("USD 12").count() > 0, "y sus precios");
+  const est = await ctx.newPage();
+  await est.goto(`${B}/estudio/${proyecto}/web`);
+  exigir(await espera(est.locator("[data-en-vivo]")) && !(await est.locator("[data-de-ejemplo]").filter({ hasText: "Precios" }).count()), "con sus precios puestos, el estudio ya no avisa que los precios son de ejemplo");
+  await est.close();
   await w.context().close();
   await p.reload();
   exigir(await espera(p.locator("[data-estado-borrador]:has-text('Todo publicado')")), "al volver al editor, sigue todo publicado");

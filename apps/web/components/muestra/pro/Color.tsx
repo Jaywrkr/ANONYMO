@@ -123,7 +123,7 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...gruesa, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { ...gruesa, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 700 }, radio: 28, tarjeta: { fondo: "rgba(255,255,255,.6)", texto: k.tinta, borde: "rgba(255,255,255,.8)" }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: "#fff" }, ancho: "relative mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
+      <Sec id="rubro" grupo c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...gruesa, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { ...gruesa, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 700 }, radio: 28, tarjeta: { fondo: "rgba(255,255,255,.6)", texto: k.tinta, borde: "rgba(255,255,255,.8)" }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: "#fff" }, ancho: "relative mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo funciona. */}
       <section id="como" className="relative mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-28">

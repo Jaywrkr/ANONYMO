@@ -14,6 +14,7 @@ import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
 import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
 import { seccionFija } from "./prospectos/secciones.ts";
+import { limpiarBloques, type Bloque } from "./prospectos/bloques.ts";
 
 /**
  * La web Unmake (sistema/138): la misma plantilla de la muestra que el cliente vio, con sus datos.
@@ -222,6 +223,8 @@ export interface CambiosPlantilla {
   modulos?: Modulos;
   /** Sus casos de antes y después (sistema/190): pares de fotos que subió (img/mw-…). Hasta 4. */
   antesDespues?: [string, string][];
+  /** Secciones de listas (sistema/194): id → bloque, o null para volver al de ejemplo. */
+  bloques?: Record<string, Bloque | null>;
 }
 
 const corto = (x: unknown, max: number, que: string) => {
@@ -304,6 +307,18 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const casos = c.antesDespues.filter((p) => Array.isArray(p) && suya(p[0]) && suya(p[1])).map(([a, d]) => [a, d] as [string, string]);
     if (casos.length !== c.antesDespues.filter((p) => Array.isArray(p) && (p[0] || p[1])).length) throw new Error("Cada caso lleva su foto de antes y su foto de después.");
     if (JSON.stringify(casos) !== JSON.stringify(k.antesDespues ?? [])) { k.antesDespues = casos.length ? casos : undefined; que.push(casos.length ? "el antes y después" : "el antes y después (volvió la ilustración)"); }
+  }
+  if (c.bloques !== undefined) {
+    // Cada sección de listas se guarda entera; null la devuelve a la de ejemplo. Lo puede hacer el cliente (sistema/194).
+    const limpios = limpiarBloques(c.bloques);
+    const nuevos: Record<string, Bloque> = { ...(k.bloques ?? {}) };
+    const cambiadas: string[] = [];
+    for (const [id, b] of Object.entries(limpios)) {
+      if (JSON.stringify(b ?? undefined) === JSON.stringify(nuevos[id])) continue;
+      if (b) nuevos[id] = b; else delete nuevos[id];
+      cambiadas.push(b?.titulo ?? "una sección (volvió la de ejemplo)");
+    }
+    if (cambiadas.length) { k.bloques = Object.keys(nuevos).length ? nuevos : undefined; que.push(cambiadas.length === 1 ? `«${cambiadas[0]}»` : `${cambiadas.length} secciones`); }
   }
   if (c.aviso !== undefined) { const a = corto(c.aviso, 90, "El aviso"); if (a !== (w.aviso ?? "")) { w.aviso = a || undefined; que.push(a ? "el aviso" : "el aviso (lo quitó)"); } }
   const h = e.historia.at(-1)!;

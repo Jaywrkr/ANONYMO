@@ -18,6 +18,7 @@ import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { PrimeraReunion } from "./PrimeraReunion";
+import { bloqueDe } from "./bloques";
 
 const caslon: CSSProperties = { fontFamily: "'Libre Caslon Text', 'Baskerville', Georgia, serif", fontWeight: 400 };
 const cursiva: CSSProperties = { ...caslon, fontStyle: "italic" };
@@ -136,9 +137,9 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
       </section></Sec>
 
       <Sec id="reunion" c={c}>{/* Su primera reunión: qué llevar, para ir marcando (sistema/192). */}
-      <PrimeraReunion negocio={c.nombre} areas={c.servicios} titulo={caslon} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+      <PrimeraReunion negocio={c.nombre} bloque={bloqueDe(c, "reunion")} titulo={caslon} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" }} /></Sec>
 
       <Sec id="frase" c={c}>{/* Cita grande. */}

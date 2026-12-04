@@ -89,7 +89,7 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         ))}
       </section></Sec>
 
-      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: fina, tituloClase: "text-[clamp(40px,5vw,76px)] leading-[1.05]", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".3em", fontSize: 11 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1280px] px-6 md:px-12" }} /></Sec>
+      <Sec id="rubro" grupo c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: fina, tituloClase: "text-[clamp(40px,5vw,76px)] leading-[1.05]", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".3em", fontSize: 11 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1280px] px-6 md:px-12" }} /></Sec>
 
       <Sec id="galeria" c={c}>{/* Franja de fotos que se desliza. */}
       {fotos.length > 2 && (

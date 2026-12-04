@@ -99,7 +99,7 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}><div className="relative z-10">
+      <Sec id="rubro" grupo c={c}><div className="relative z-10">
         <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha, tituloClase: "text-[clamp(40px,6vw,96px)] leading-[.9]", nombre: { ...ancha, textTransform: "none" }, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 24, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: `nc-boton ${boton}`, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} />
       </div></Sec>
 

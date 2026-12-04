@@ -17,6 +17,7 @@ import { espacio } from "@/lib/espacio";
 import { exigirEstudio, serif, titulo } from "@/lib/estudio";
 import { urlSitio } from "@/lib/sitio";
 import { VistaWeb } from "@/components/estudio/VistaWeb";
+import { extrasDe } from "@/components/muestra/pro/bloques";
 import { Cara, hace } from "@/components/estudio/piezas";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   const vivo = leerMiWeb(id);
   // La web Unmake (sistema/138): si el proyecto viene de una muestra, su web es esa plantilla con sus datos.
   const plantilla = vivo?.plantilla;
+  // Secciones del rubro con datos de ejemplo (precios, horarios) que siguen a la vista.
+  const deEjemplo = plantilla ? extrasDe(plantilla.contenido).filter((e) => e.ejemplo && "nota" in e.x && e.x.nota && !plantilla.contenido.secciones?.ocultas?.some((o) => o === e.id || o === "rubro")).map((e) => e.x.titulo) : [];
   // El negocio del que salió (sistema/176): para sus cobros y, si todavía no hay web, para crearla desde su muestra.
   const prospecto = await leerProspectos().then((l) => Object.values(l.prospectos).find((x) => x.proyecto === id), () => undefined);
   // ¿Su dominio ya muestra su web? (sistema/141). Se pregunta a su dominio, con poco tiempo de espera.
@@ -183,6 +186,13 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
 
         {/* 1b · Cobros (sistema/176): si pagó la web y si está al día con la mensualidad, con el botón para anotar el pago. */}
         {cobro && <div className="mt-4"><CobroProyecto id={id} d={cobro} /></div>}
+
+        {/* Lo que sigue de ejemplo (sistema/194): precios u horarios que no son suyos no deberían quedar en su web en vivo. */}
+        {deEjemplo.length > 0 && (
+          <p data-de-ejemplo className="mt-4 rounded-[14px] bg-[#fdf0dc] px-4 py-3 text-[13.5px] text-[#8a4a06]">
+            Sigue{deEjemplo.length === 1 ? "" : "n"} de ejemplo: <b className="font-medium">{deEjemplo.join(", ")}</b>. Que el cliente ponga lo suyo desde su panel, cámbialo tú en el editor o escóndela{deEjemplo.length === 1 ? "" : "s"}.
+          </p>
+        )}
 
         {/* 2 · Lo de todos los días: editarla, su panel y sus números. */}
         <div className="mt-4 grid gap-4 md:grid-cols-3">

@@ -3,9 +3,8 @@
 // «Crece con nosotros» (sistema/193), la idea propia de Brotes: se mueve la edad y un brote crece. En pediatría dice cada
 // cuánto le toca su control (lo mismo que su sección «Sus controles»); en una guardería, en qué sala estaría.
 import { useState, type CSSProperties } from "react";
+import type { Bloque } from "@anonymo/pipeline";
 
-const PEDIATRIA: [number, string, string][] = [[1, "Cada mes", "Peso, talla, desarrollo y vacunas al día."], [3, "Cada tres meses", "Lenguaje, alimentación y sueño."], [6, "Cada seis meses", "Crecimiento, visión y preparación para la escuela."], [13, "Una vez al año", "Control completo y certificado escolar."]];
-const SALAS: [number, string, string][] = [[1, "Sala Bebés", "Cuidado uno a uno, siestas a su ritmo."], [2, "Sala Caminantes", "Primeros pasos, juego y palabras."], [3, "Sala Exploradores", "Colores, música y mucha curiosidad."], [6, "Sala Prekínder", "Listos para la escuela, jugando."]];
 const EDADES = ["Menos de 1 año", ...Array.from({ length: 12 }, (_, i) => `${i + 1} ${i ? "años" : "año"}`)];
 
 function Brote({ edad }: { edad: number }) {
@@ -26,18 +25,18 @@ function Brote({ edad }: { edad: number }) {
   );
 }
 
-export function CreceConmigo({ negocio, rubro, titulo, boton }: { negocio: string; rubro: string; titulo: CSSProperties; boton: { className: string; style: CSSProperties } }) {
-  const guarderia = /guarder|nido|inicial|parvul|cuidado infantil|centro infantil/i.test(rubro);
+export function CreceConmigo({ negocio, guarderia, bloque, titulo, boton }: { negocio: string; guarderia: boolean; bloque: Bloque; titulo: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+  // Las etapas son del negocio (sistema/194): hasta qué edad, qué le toca y el detalle. Pediatría o guardería lo dice su grupo.
   const [edad, setEdad] = useState(2);
-  const tabla = guarderia ? SALAS : PEDIATRIA;
-  const [, que, detalle] = tabla.find(([hasta]) => edad < hasta) ?? tabla.at(-1)!;
+  const tabla = bloque.filas.map(([h = "", q = "", d = ""]) => [Number.parseInt(h, 10) || 99, q, d] as [number, string, string]).sort((a, b) => a[0] - b[0]);
+  const [, que = "", detalle = ""] = tabla.find(([hasta]) => edad < hasta) ?? tabla.at(-1) ?? [];
   const texto = EDADES[edad]!.toLowerCase();
   const mensaje = guarderia ? `Hola ${negocio}, quisiera información para mi hijo/a de ${texto}. ¿Tienen cupo en la ${que}?` : `Hola ${negocio}, quisiera agendar el control de mi hijo/a de ${texto}.`;
   return (
     <section id="crece" data-crece className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 rounded-[40px] p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] md:gap-14 md:p-14" style={{ background: "var(--m-suave)" }}>
         <div>
-          <h2 data-rev style={titulo} className="text-[clamp(40px,5.4vw,72px)] leading-[1]">{guarderia ? "¿En qué sala estaría?" : "¿Cuándo le toca su control?"}</h2>
+          <h2 data-rev style={titulo} className="text-[clamp(40px,5.4vw,72px)] leading-[1]">{bloque.titulo}</h2>
           <label className="mt-10 block">
             <span className="text-[16px] font-bold">¿Cuántos años tiene?</span>
             <span data-edad style={titulo} className="mt-2 block text-[40px] leading-none">{EDADES[edad]}</span>

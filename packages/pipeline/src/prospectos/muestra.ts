@@ -190,9 +190,13 @@ export interface ContenidoMuestra {
   modulos?: Modulos;
   /** Sus casos reales de antes y después (sistema/190): [foto de antes, foto de después]. Sin esto, va la ilustración. */
   antesDespues?: [string, string][];
+  /** Las secciones hechas de listas que el cliente ya escribió (sistema/194): precios, horario de clases, estilos, temas…
+   *  Por id de sección (rubro-0, empezar…). Lo que no está aquí sale de su rubro, de ejemplo. */
+  bloques?: Record<string, Bloque>;
 }
 
 export { SECCIONES_FIJAS, seccionFija } from "./secciones.ts";
+import type { Bloque } from "./bloques.ts";
 
 export const HORARIO_EJEMPLO: [string, string][] = [["Lunes a viernes", "9:00 – 18:00"], ["Sábado", "9:00 – 13:00"]];
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];

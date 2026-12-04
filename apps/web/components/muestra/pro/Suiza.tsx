@@ -120,7 +120,7 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         ))}
       </section></Sec>
 
-      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.05em" }, tituloClase: "text-[clamp(44px,6vw,96px)] leading-[.9]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 600 }, radio: 0, tarjeta: { fondo: "transparent", texto: k.tinta, borde: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-8" }} /></Sec>
+      <Sec id="rubro" grupo c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.05em" }, tituloClase: "text-[clamp(44px,6vw,96px)] leading-[.9]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 600 }, radio: 0, tarjeta: { fondo: "transparent", texto: k.tinta, borde: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Proceso en columnas con números enormes. */}
       <section id="proceso" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-32">
