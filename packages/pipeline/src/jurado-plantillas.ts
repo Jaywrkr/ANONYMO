@@ -54,7 +54,8 @@ export const urlEjemplo = (base: string, pl: PlantillaMuestra) => { const e = EJ
 /** Cuadros de la página de arriba abajo, con las animaciones de entrada ya hechas (si no, el juez ve secciones vacías). */
 export async function cuadrosDe(nav: Browser, url: string, ancho: number, cuantos: number): Promise<{ ancho: number; bytes: Buffer }[]> {
   const alto = ancho > 1000 ? 900 : 844;
-  const ctx = await nav.newContext({ viewport: { width: ancho, height: alto }, isMobile: ancho < 1000, deviceScaleFactor: 1, locale: "es-EC" });
+  // Sin movimiento: más liviano para el navegador del servidor y todo queda a la vista en las capturas.
+  const ctx = await nav.newContext({ viewport: { width: ancho, height: alto }, isMobile: ancho < 1000, deviceScaleFactor: 1, locale: "es-EC", reducedMotion: "reduce" });
   const p = await ctx.newPage();
   try {
     await p.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
@@ -75,15 +76,23 @@ export async function cuadrosDe(nav: Browser, url: string, ancho: number, cuanto
   } finally { await ctx.close(); }
 }
 
+const caido = (e: unknown) => /has been closed|Target closed|disconnected|crash/i.test(String((e as Error)?.message ?? e));
+async function conNavegador<T>(abrir: (() => Promise<Browser>) | undefined, fn: (nav: Browser) => Promise<T>): Promise<T> {
+  for (let intento = 1; ; intento++) {
+    const nav = await (abrir ?? navegadorCapturas)();
+    try { return await fn(nav); }
+    catch (e) { if (intento >= 2 || !caido(e)) throw intento >= 2 && caido(e) ? new Error("El navegador del servidor se cayó dos veces con esta página. Prueba otra vez en un rato.") : e; }
+    finally { await nav.close().catch(() => {}); }
+  }
+}
+
 /** Califica una plantilla con el Jurado y guarda la nota. `base`: la dirección del estudio (de ahí salen las páginas de ejemplo). */
 export async function calificarPlantilla(pl: PlantillaMuestra, base: string, o: { navegador?: () => Promise<Browser>; juez?: Juez } = {}): Promise<NotaPlantilla> {
   if (!EJEMPLO_JURADO[pl]) throw new Error("Esa plantilla no existe.");
-  const nav = await (o.navegador ?? navegadorCapturas)();
-  let capturas: { ancho: number; bytes: Buffer }[];
-  try {
-    const url = urlEjemplo(base, pl);
-    capturas = [...await cuadrosDe(nav, url, 1440, 6), ...await cuadrosDe(nav, url, 390, 4)];
-  } finally { await nav.close(); }
+  // En Vercel el navegador corre en un solo proceso y una página pesada lo tumba (sistema/196): un navegador por tamaño
+  // y, si se cae, se intenta una vez más con uno nuevo.
+  const url = urlEjemplo(base, pl);
+  const capturas = [...await conNavegador(o.navegador, (nav) => cuadrosDe(nav, url, 1440, 6)), ...await conNavegador(o.navegador, (nav) => cuadrosDe(nav, url, 390, 4))];
   const e = EJEMPLO_JURADO[pl];
   const r = await calificarPagina({ capturas, descripcion: `Plantilla «${PLANTILLAS_MUESTRA[pl].nombre}» para ${e.rubro}. ${PLANTILLAS_MUESTRA[pl].idea}`.trim() }, o.juez ?? juezReal);
   const n: NotaPlantilla = { nota: Math.round(r.nota * 10) / 10, resumen: r.resumen, arreglos: r.arreglos, fecha: new Date().toISOString(), ...(r.usd ? { usd: r.usd } : {}) };
