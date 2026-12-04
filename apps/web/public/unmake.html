@@ -153,7 +153,7 @@ footer.big ul{font-size:15px;line-height:30px}footer.big ul a:hover{color:#0E0C0
 #load .lm{position:absolute;font:13px/18px 'IBM Plex Mono',monospace;color:#A39A92;bottom:clamp(24px,5vh,48px)}#load .lm.l{left:clamp(24px,5vw,72px)}#load .lm.r{right:clamp(24px,5vw,72px)}
 /* encabezado como una línea de cuatro columnas */
 header{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}
-header .mk{font:400 26px/1 'Instrument Serif',serif;font-style:italic;justify-self:start}
+header .mk{font:400 26px/1 'Instrument Serif',serif;font-style:italic;justify-self:start;background:none;border:0;color:inherit;padding:0 8px;cursor:pointer;transition:rotate .5s cubic-bezier(.3,1.6,.4,1)}header .mk:hover{rotate:-18deg}
 header nav{gap:0;font:400 18px/1.2 'IBM Plex Sans',sans-serif}header nav a{font:inherit;padding:13px 0}header nav span{padding-right:.28em}
 header .cta{justify-self:end;font:400 18px/1.2 'IBM Plex Sans',sans-serif}header .cta i{display:none}
 /* portada: el logo y la frase abajo a la izquierda */
@@ -265,7 +265,7 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 #pie::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:var(--ruido);background-size:180px}
 .pt{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:start;padding-block:32px;position:relative}
 .pt .lt{font-size:22px}.pt p{margin:0;font:400 clamp(13px,1.05vw,16px)/1.5 'IBM Plex Sans',sans-serif}.pt .c1{text-align:right}.pt a{text-decoration:underline;text-underline-offset:3px}
-.pt .up{justify-self:end;color:#A39A92}
+.pt .up{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.pt .up a,.pt .dz{color:#F4EFE9;opacity:.75}.pt .dz{background:none;border:0;padding:0;min-height:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pt .dz:hover,.pt .up a:hover{opacity:1}
 #pieC{display:block;width:100%;height:100%;min-height:0;cursor:crosshair;position:relative}
 .pn{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(18px,4vw,64px) clamp(28px,5vw,80px);padding-block:24px 48px;position:relative}
 .pn a{display:flex;align-items:flex-start;gap:8px;color:#F4EFE9}.pn .ln{width:auto}.pn sup{font-size:11px;color:#A39A92;line-height:1;transition:color .3s}
@@ -287,7 +287,7 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <button type="button" id="cnext" style="margin-top:72px;padding:0 16px">siguiente proyecto →</button>
 </div></div></div>
 <header class="pad"><a href="#inicio" aria-label="unmake., inicio"><svg class="logo" id="navLogo" role="img" aria-label="unmake."></svg></a>
-<span class="mk" aria-hidden="true">a</span>
+<button type="button" class="mk" data-desarmar aria-label="Desarmar la web" title="desarmar la web">a</button>
 <nav aria-label="Principal"><span><a href="#trabajo">trabajo</a>,</span><span><a href="#metodo">método</a>,</span><span><a href="#contacto">contacto</a></span></nav>
 <a class="cta" href="#contacto"><i></i>hablemos</a></header>
 <main>
@@ -324,7 +324,7 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <footer id="pie"><div class="pt pad"><span class="lt">unmake.</span>
 <p class="c1">estrategia, marca, web y contenido<br>escríbenos: <a href="mailto:hola@unmake.studio">hola@unmake.studio</a><br>desde ecuador, para cualquier lugar</p>
 <p class="c2">para negocios que quieren verse como lo que son<br>y saber qué decir, a quién y dónde<br>©2026 unmake. agencia creativa</p>
-<a class="m up" href="#inicio">(↑ arriba)</a></div>
+<div class="up"><button type="button" class="m dz" data-desarmar>(desarmar la web)</button><a class="m" href="#inicio">(↑ arriba)</a></div></div>
 <canvas id="pieC" role="img" aria-label="El logo unmake. hecho de partículas; al pasar el cursor se desarma"></canvas>
 <nav class="pn pad" aria-label="Pie"><a href="#trabajo"><span class="ln" data-text="trabajo" data-xh="17"></span><sup class="m">lo que hicimos</sup></a><a href="#metodo"><span class="ln" data-text="método" data-xh="17"></span><sup class="m">cómo lo hacemos</sup></a><a href="#contacto"><span class="ln" data-text="hablemos" data-xh="17"></span><sup class="m">escríbenos</sup></a><a href="https://instagram.com/unmakestudio" rel="noopener"><span class="ln" data-text="instagram" data-xh="17"></span><sup class="m">@unmakestudio</sup></a></nav></footer>
 <script>
@@ -508,7 +508,8 @@ function drawBg(t){fit(bg,.25);const w=bg.width,h=bg.height,mid=innerHeight/2;le
  const R=.34*Math.max(w,h),g=bc.createRadialGradient(lx*w,ly*h,0,lx*w,ly*h,R);g.addColorStop(0,hexA(bcol,.92));g.addColorStop(.4,hexA(bcol,.42));g.addColorStop(1,hexA(bcol,0));bc.fillStyle=g;bc.fillRect(0,0,w,h);}
 // scattered logo
 const sr=rng(11),SC=Array.from({length:24},()=>({dx:(sr()-.5)*1.5,dy:(sr()-.5)*1.7,rot:(sr()-.5)*4}));
-function drawLogoX(c,cx,cy,width,st,p,o={}){const s=width/LOGO.W,ox=cx-width/2,oy=cy-LOGO.H*s/2;c.save();c.translate(ox,oy);c.scale(s,s);c.strokeStyle=c.fillStyle=o.color||INK;c.lineWidth=LOGO.T;c.lineJoin='miter';c.miterLimit=4;c.lineCap='square';
+let DESP=0;
+function drawLogoX(c,cx,cy,width,st,p,o={}){if(DESP&&!o.fijo)p=Math.min(1,p+DESP);const s=width/LOGO.W,ox=cx-width/2,oy=cy-LOGO.H*s/2;c.save();c.translate(ox,oy);c.scale(s,s);c.strokeStyle=c.fillStyle=o.color||INK;c.lineWidth=LOGO.T;c.lineJoin='miter';c.miterLimit=4;c.lineCap='square';
  const mg=o.mg,lx=mg?(mg[0]-ox)/s:0,ly=mg?(mg[1]-oy)/s:0,R=240;
  logoLines(st).forEach((ln,i)=>{const r=SC[i%24],pl=ln.pl;let mx=0,my=0;pl.forEach((q)=>{mx+=q[0];my+=q[1];});mx/=pl.length;my/=pl.length;let dx=r.dx*p*LOGO.W,dy=r.dy*p*LOGO.W,rot=r.rot*p;
   if(mg){const d=Math.hypot(mx-lx,my-ly)||1,f=Math.max(0,1-d/R);dx+=(mx-lx)/d*f*R*.6;dy+=(my-ly)/d*f*R*.6;rot+=f*r.rot;}
@@ -636,19 +637,38 @@ mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingCl
  const LUZ=['#F0602A','#FFB21A','#1FCF8F','#3D5BFF','#FF3D8B'];
  let W=0,H=0,dots=[],band=[],ms={x:-1e4,y:-1e4};
  const build=()=>{const r=pc.getBoundingClientRect();if(!r.width)return;W=pc.width=Math.round(r.width*DPR);H=pc.height=Math.round(r.height*DPR);
-  const o=document.createElement('canvas');o.width=W;o.height=H;const oc=o.getContext('2d'),lw=Math.min(W*(innerWidth<700?.86:.4),760*DPR);drawLogoX(oc,W/2,H/2,lw,BASE,0,{color:'#FFFFFF'});
+  const o=document.createElement('canvas');o.width=W;o.height=H;const oc=o.getContext('2d'),lw=Math.min(W*(innerWidth<700?.86:.4),760*DPR);drawLogoX(oc,W/2,H/2,lw,BASE,0,{color:'#FFFFFF',fijo:true});
   const d=oc.getImageData(0,0,W,H).data,step=Math.max(2,Math.round(2*DPR));dots=[];for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){if(d[(y*W+x)*4+3]>120&&Math.random()<.62){const jx=x+(Math.random()-.5)*step,jy=y+(Math.random()-.5)*step;dots.push({hx:jx,hy:jy,x:jx,y:jy,vx:0,vy:0,a:.8+Math.random()*.2});}}
   const nb=innerWidth<700?900:6500;band=[];for(let i=0;i<nb;i++){const g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;band.push({x:Math.random()*W,y:H/2+g*H*.1,v:(.15+Math.random()*.6)*DPR*(Math.random()<.5?-1:1),a:(innerWidth<700?.15:.3)+Math.random()*(innerWidth<700?.5:.7),s:Math.random()<.15?2:1});}};
  pc.addEventListener('pointermove',(e)=>{const r=pc.getBoundingClientRect();ms={x:(e.clientX-r.left)*DPR,y:(e.clientY-r.top)*DPR};});
  pc.addEventListener('pointerleave',()=>{ms={x:-1e4,y:-1e4};});
  new ResizeObserver(build).observe(pc);
+ window.kickPie=()=>{if(RM)return;for(const d of dots){const a=Math.random()*Math.PI*2,v=(4+Math.random()*14)*DPR;d.vx+=Math.cos(a)*v;d.vy+=Math.sin(a)*v;}};
  let pf=0;window.drawPie=(t)=>{const r=pc.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!W)return;
-  if(pf++%2===0){const u=t/8,i=Math.floor(u),f=clamp((u-i-.6)/.4,0,1),c=mix(LUZ[i%5],LUZ[(i+1)%5],f*f*(3-2*f));pie.style.background=`radial-gradient(80% 70% at 50% 52%,${c} 0%,${mix(c,'#0E0C0C',.35)} 42%,${mix(c,'#0E0C0C',.78)} 100%)`;}
+  if(pf++%2===0){const u=t/8,i=Math.floor(u),f=clamp((u-i-.6)/.4,0,1),c=mix(LUZ[i%5],LUZ[(i+1)%5],f*f*(3-2*f));pie.style.background=`radial-gradient(62% 58% at 50% 56%,${c} 0%,${mix(c,'#0E0C0C',.38)} 30%,${mix(c,'#0E0C0C',.75)} 58%,${mix(c,'#0E0C0C',.93)} 82%,#0E0C0C 100%)`;}
   px.clearRect(0,0,W,H);
   for(const b of band){if(!RM){b.x+=b.v;if(b.x<0)b.x+=W;if(b.x>W)b.x-=W;}const dy=Math.abs(b.y-H/2)/(H*.2);px.fillStyle=`rgba(244,239,233,${b.a*.75*(1-clamp(dy,0,1))})`;px.fillRect(b.x,b.y,b.s*DPR,b.s*DPR);}
   const R2=(innerWidth<700?60:110)*DPR,sz=Math.max(1,1.3*DPR);
   for(const d of dots){const dx=d.x-ms.x,dy=d.y-ms.y,q=dx*dx+dy*dy;if(q<R2*R2&&!RM){const k=(1-Math.sqrt(q)/R2)*2.2*DPR;d.vx+=dx/(Math.sqrt(q)+.01)*k;d.vy+=dy/(Math.sqrt(q)+.01)*k;}
-   d.vx+=(d.hx-d.x)*.045;d.vy+=(d.hy-d.y)*.045;d.vx*=.84;d.vy*=.84;d.x+=d.vx;d.y+=d.vy;px.fillStyle=`rgba(244,239,233,${d.a})`;px.fillRect(d.x,d.y,sz,sz);}};}
+   const sk=.045*(1-DESP*.97);d.vx+=(d.hx-d.x)*sk;d.vy+=(d.hy-d.y)*sk;d.vx*=DESP>.05?.97:.84;d.vy*=DESP>.05?.97:.84;d.x+=d.vx;d.y+=d.vy;px.fillStyle=`rgba(244,239,233,${d.a})`;px.fillRect(d.x,d.y,sz,sz);}};}
+
+// desarmar la web (web/183): la «a» de arriba, el botón del pie o la tecla «d» rompen lo que se ve en piezas
+// que flotan con la luz y en dos segundos se vuelven a armar.
+{let ocupado=false;
+ const SEL='main .hw,main h2,main .ln,main p,main .tag,main .chips button,main .obra,main canvas,main img,main .m,main label,main .btn,main .mt-bar button,#pie .pn a,#pie p,#pie .lt,header nav,header .lt';
+ const desarmar=()=>{if(ocupado)return;ocupado=true;const vh=innerHeight,vw=innerWidth;
+  let els=[...document.querySelectorAll(SEL)].filter((e)=>{const r=e.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<vh&&r.width<vw*.95;});
+  els=els.filter((e)=>!els.some((o)=>o!==e&&e.contains(o))).slice(0,90);
+  if(!els.length){ocupado=false;return;}
+  document.documentElement.style.overflowX='clip';const t0=performance.now(),dur=RM?600:2600;
+  els.forEach((e,i)=>{if(getComputedStyle(e).display==='inline')e.style.display='inline-block';
+   const r=e.getBoundingClientRect(),cx=r.left+r.width/2-vw/2,cy=r.top+r.height/2-vh/2,a=Math.atan2(cy,cx)+(Math.random()-.5)*1.4,d=(.18+Math.random()*.35)*Math.max(vw,vh),dx=Math.cos(a)*d,dy=Math.sin(a)*d,rot=(Math.random()-.5)*70,fl=(Math.random()-.5)*60;
+   const k=RM?[{opacity:1},{opacity:.2,offset:.5},{opacity:1}]:[{transform:'none'},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${.8+Math.random()*.4})`,offset:.28},{transform:`translate(${dx*1.08+fl}px,${dy*1.08-fl}px) rotate(${rot*1.25}deg) scale(1)`,offset:.6},{transform:'none'}];
+   e.animate(k,{duration:dur,delay:RM?0:Math.random()*120,easing:'cubic-bezier(.3,.7,.2,1)',composite:'add'});});
+  if(window.kickPie)kickPie();const luz=setInterval(()=>{const k=(performance.now()-t0)/dur;blobForce=k<1?BLOB[Math.floor(k*12)%5]:null;DESP=k<1&&!RM?Math.sin(Math.PI*clamp(k/.85,0,1))*.95:0;if(k>=1)clearInterval(luz);},40);
+  setTimeout(()=>{document.documentElement.style.overflowX='';blobForce=null;DESP=0;ocupado=false;},dur+200);};
+ $$('[data-desarmar]').forEach((b)=>b.addEventListener('click',desarmar));
+ addEventListener('keydown',(e)=>{if(e.key==='d'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))desarmar();});}
 
 // contacto (web/179): el pedido se manda sin salir; al llegar, el logo festeja.
 {const fm=$('#fm'),cs=$$('#fm .chips button'),bt=$('#fBtn'),msg=$('#fMsg');let tipo='';
