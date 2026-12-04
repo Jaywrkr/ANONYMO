@@ -14,6 +14,7 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { TuSemana } from "./TuSemana";
 
 const ancha = (w: number, peso = 800): CSSProperties => ({ fontFamily: "'Archivo Variable', 'Arial Black', sans-serif", fontWeight: peso, fontStretch: `${w}%`, textTransform: "uppercase" });
 const cuerpo: CSSProperties = { fontFamily: "'Archivo Variable', 'Helvetica Neue', Arial, sans-serif", fontStretch: "100%" };
@@ -35,7 +36,8 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .pu-late { animation: pu-late 1.6s ease-in-out infinite; }
         .pu-estira { font-stretch: calc(125% - var(--p, 0) * 63%); }
         .pu img[data-foto] { filter: grayscale(1) contrast(1.25) brightness(.85); }
-        .pu .pu-duo::after { content: ""; position: absolute; inset: 0; background: var(--m-acento); mix-blend-mode: multiply; opacity: .55; pointer-events: none; }
+        /* La foto en blanco y negro con poco velo (sistema/193): el neón queda para el titular y el latido; sobre la foto se veía de plantilla. */
+        .pu .pu-duo::after { content: ""; position: absolute; inset: 0; background: #000; opacity: .22; pointer-events: none; }
         .pu-prog .pu-fondo { opacity: 0; transition: opacity .6s ease, transform 1.2s cubic-bezier(.16,1,.3,1); transform: scale(1.1); }
         .pu-prog:hover .pu-fondo, .pu-prog:focus-within .pu-fondo { opacity: .55; transform: scale(1); }
         .pu-prog:hover .pu-nombre { color: var(--m-acento); }
@@ -116,6 +118,9 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           ))}
         </div>
       </section></Sec>
+
+      <Sec id="semana" c={c}>{/* Arma tu semana (sistema/193). */}
+      <TuSemana negocio={c.nombre} titulo={ancha(118, 900)} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha(118, 900), tituloClase: "text-[clamp(44px,7vw,110px)] leading-[.86]", nombre: ancha(110, 800), etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>

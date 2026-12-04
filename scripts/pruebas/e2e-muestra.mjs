@@ -380,6 +380,21 @@ try {
   const plato = await ej.locator("[data-antojo] [data-te-toco]").textContent().catch(() => "");
   exigir(!!plato && (await ej.locator("[data-antojo] [data-mensaje]").getAttribute("data-mensaje"))?.endsWith(`quiero pedir: ${plato}.`), `Brasa gira la carta y deja pedir lo que tocó (${plato})`);
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Brasa cabe en celular");
+  // Navaja, Taller, Brotes y Pulso (sistema/193): ticket del próximo corte, orden de trabajo, el brote que crece y tu semana.
+  const probar = async (url, sel, jugar, re, nombre) => {
+    await ej.goto(`${B}${url}`);
+    await ej.locator(sel).waitFor({ timeout: 8000 }).catch(() => {});
+    await jugar().catch(() => {});
+    const m = await ej.locator(`${sel} [data-mensaje]`).first().getAttribute("data-mensaje").catch(() => "");
+    exigir(re.test(m ?? ""), `${nombre} (${m})`);
+    exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, `${nombre.split(" ")[0]} cabe en celular`);
+  };
+  await probar("/m/ejemplo/belleza/navaja?fotos=barberia", "[data-ticket-corte]", async () => { await ej.locator("[data-estilo='Fade']").click(); await ej.locator("[data-cada='4']").click(); }, /quiero reservar: Fade\. Me corto cada 4 semanas: ¿me recuerdan el próximo para el \S+ \d+ \S+\?/, "Navaja arma el ticket del próximo corte");
+  await probar("/m/ejemplo/otro/taller?fotos=taller", "[data-orden-trabajo]", async () => { await ej.locator("[data-trabajo]").first().click(); await ej.locator("[data-cuando='Hoy mismo']").click(); }, /quiero pedir: .+ en casa\. Para hoy mismo\. ¿Me pasan presupuesto\?/, "Taller llena la orden de trabajo y le pone el sello");
+  exigir(await ej.locator("[data-orden-trabajo] [data-sello]").count() === 1, "la orden lista lleva su sello");
+  await probar("/m/ejemplo/salud/brotes?fotos=pediatria", "[data-crece]", async () => { await ej.locator("[data-crece] input[type=range]").fill("0"); }, /agendar el control de mi hijo\/a de menos de 1 año\./, "Brotes dice cuándo le toca su control según la edad");
+  exigir(/Cada mes/.test(await ej.locator("[data-le-toca]").innerText().catch(() => "")), "a un bebé le toca cada mes");
+  await probar("/m/ejemplo/otro/pulso?fotos=gimnasio", "[data-tu-semana]", async () => { await ej.locator("[data-dia-semana='Lun']").click(); await ej.locator("[data-turno-gym='manana']").click(); }, /quiero empezar: mié, vie en la mañana, para bajar de peso\./, "Pulso arma tu semana con sus clases");
   const rMal = await ej.goto(`${B}/m/ejemplo/nada/raro`);
   exigir(rMal?.status() === 404, "un ejemplo que no existe da 404");
   await ej.context().close();

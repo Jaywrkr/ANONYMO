@@ -14,6 +14,7 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { CreceConmigo } from "./CreceConmigo";
 
 const redonda: CSSProperties = { fontFamily: "'Fredoka Variable', 'Nunito Variable', sans-serif", fontWeight: 600 };
 const cuerpo: CSSProperties = { fontFamily: "'Nunito Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -157,6 +158,9 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           ))}
         </div>
       </section></Sec>
+
+      <Sec id="crece" c={c}>{/* Crece con nosotros: el brote que crece con la edad (sistema/193). */}
+      <CreceConmigo negocio={c.nombre} rubro={c.rubro} titulo={redonda} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` } }} /></Sec>
 
       <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: redonda, nombre: redonda, etiqueta: { fontWeight: 800 }, radio: 28, tarjeta: { fondo: "#FFFFFF", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>

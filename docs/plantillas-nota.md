@@ -13,10 +13,10 @@ Revisión del 4 dic 2026 (sistema/188), en escritorio y celular, con fotos de pr
 | Atelier | Dermatología, belleza | 8 | Lista (sistema/191): «Arma tu visita» con tarjeta de invitación; menos hueco antes de Servicios. Falta Jurado y fotos reales |
 | Toga | Abogados | 8 | Lista (sistema/192): «Su primera reunión» con su carpeta; menos hueco y foto de portada más grande. Falta Jurado y fotos reales |
 | Brasa | Comida rápida | 8 | Lista (sistema/192): ruleta del antojo; titular más grande en el celular. Falta Jurado y fotos reales |
-| Brotes | Pediatría, guardería | 6 | Sin foto las tarjetas y polaroids quedan vacías |
-| Navaja | Barbería | 6,5 | Galería y trabajos dependen de fotos |
-| Pulso | Gimnasio | 6 | Neón sobre verde se ve de plantilla |
-| Taller | Oficios | 6,5 | El antes/después queda como caja vacía sin fotos |
+| Brotes | Pediatría, guardería | 8 | Lista (sistema/193): «Crece con nosotros», el brote que crece con la edad. Falta Jurado y fotos reales |
+| Navaja | Barbería | 8 | Lista (sistema/193): ticket «Tu próximo corte». Depende de buenas fotos en galería y estilos. Falta Jurado |
+| Pulso | Gimnasio | 8 | Lista (sistema/193): «Arma tu semana»; foto de portada sin el verde. Falta Jurado y fotos reales |
+| Taller | Oficios | 8 | Lista (sistema/193): «Orden de trabajo» con sello. El antes/después necesita fotos reales del cliente. Falta Jurado |
 | Nítida | Arquitectos, consultoras | 5 | Rehacer o retirar |
 | Color | Marketing, tiendas | 5 | Rehacer o retirar (degradado de web hecha con IA) |
 | Sereno | Spa, yoga | 5 | Rehacer o retirar (se ve sin terminar) |
