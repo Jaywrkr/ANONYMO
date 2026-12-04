@@ -1,6 +1,6 @@
 // Las plantillas de la muestra (sistema/79): 2 variantes por rubro, con un negocio de ejemplo.
 import Link from "next/link";
-import { leerProspectos, PLANTILLAS_MUESTRA, resultadosMensaje, resultadosPlantillas, resultadosPortada } from "@anonymo/pipeline";
+import { leerProspectos, PLANTILLAS_MUESTRA, plantillaRetirada, resultadosMensaje, resultadosPlantillas, resultadosPortada } from "@anonymo/pipeline";
 import { exigirEstudio } from "@/lib/estudio";
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
@@ -102,7 +102,8 @@ export default async function Plantillas() {
         </section>
       )}
       <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {VARIANTES.map((v, i) => {
+        {/* Las que llegan a 8 primero; las retiradas al final, marcadas (sistema/192). */}
+        {[...VARIANTES.filter((x) => !plantillaRetirada(x)), ...VARIANTES.filter(plantillaRetirada)].map((v, i) => {
           // Cada plantilla se enseña con un rubro distinto; los demás se abren con los enlaces.
           const t = TONOS[i % TONOS.length]!;
           return (
@@ -112,7 +113,7 @@ export default async function Plantillas() {
                 <iframe title={`${PLANTILLAS_MUESTRA[v].nombre} · ${NOMBRE_TONO[t]}`} src={`/m/ejemplo/${t}/${v}`} loading="lazy" className="absolute left-1/2 top-0 h-[1040px] w-[390px] origin-top -translate-x-1/2 scale-50 border-0" />
               </div>
               <figcaption className="mt-2 text-[14px]">
-                <span className="font-medium">{PLANTILLAS_MUESTRA[v].nombre}</span> <span className="text-medio">· {PLANTILLAS_MUESTRA[v].idea}</span>
+                <span className="font-medium">{PLANTILLAS_MUESTRA[v].nombre}</span>{plantillaRetirada(v) && <span data-retirada className="ml-2 rounded-full bg-[#fdf0dc] px-2 py-0.5 text-[12px] text-[#8a4a06]">Retirada · no se reparte</span>} <span className="text-medio">· {PLANTILLAS_MUESTRA[v].idea}</span>
                 <span className="mt-1 flex flex-wrap gap-x-3 text-[13px]">
                   {TONOS.map((x) => <Link key={x} href={`/m/ejemplo/${x}/${v}`} target="_blank" className="inline-flex min-h-11 items-center text-medio underline underline-offset-4 md:min-h-0">{NOMBRE_TONO[x]} ↗</Link>)}
                 </span>

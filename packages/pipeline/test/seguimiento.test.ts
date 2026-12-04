@@ -182,7 +182,7 @@ test("a cada rubro le tocan solo las plantillas que le sirven (sistema/86 y 136)
     assert.ok(["toga", "nitido"].includes(plantillaDe({ id: `lugar-${i}`, rubro: "notaría" })));
     assert.ok(["navaja", "noche"].includes(plantillaDe({ id: `lugar-${i}`, rubro: "barbería" })));
   }
-  assert.equal(cuenta.size, 2, "a un pediatra le tocan sus dos, mitad y mitad");
+  assert.equal(cuenta.size, 1, "a un pediatra le toca la suya: la segunda opción está retirada (sistema/192)");
   assert.equal(plantillaDe({ id: "x", rubro: "pediatra", plantilla: "noche" }), "noche", "lo que elige Jay manda, aunque no sea de su rubro");
 });
 

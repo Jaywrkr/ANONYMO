@@ -60,6 +60,8 @@ export function moduloDelRubro(grupo: string | undefined): TipoModulo {
 }
 
 export function modulosDeMuestra(grupo: string | undefined, c: { servicios: string[]; detalles: string[] }): Modulos {
+  // Un restaurante fino no vende por catálogo: su web reserva mesa (Mantel, sistema/192). Si quiere pedidos, se activan a mano.
+  if (grupo === "restaurante") return {};
   const tipo = moduloDelRubro(grupo);
   const servicios = c.servicios.length ? c.servicios : ["Consulta"];
   if (tipo === "catalogo") {

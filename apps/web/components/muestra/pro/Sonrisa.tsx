@@ -201,8 +201,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </section></Sec>
 
-      <Sec id="antesdespues" c={c}>{/* Antes y después que se desliza (sistema/189). */}
-      <AntesDespues casos={c.antesDespues} titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+      <Sec id="antesdespues" c={c}>{/* Antes y después que se desliza (sistema/189). Sonrisa también sale para medicina: ahí no va la boca dibujada (sistema/192). */}
+      {(/odont|dent|ortodon/i.test(c.rubro) || c.antesDespues?.length) ? <AntesDespues casos={c.antesDespues} titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /> : null}</Sec>
 
       <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} /></Sec>

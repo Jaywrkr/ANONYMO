@@ -327,6 +327,7 @@ try {
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
   exigir(await p.locator("iframe").count() === 16, "la página de plantillas muestra las 16 (las 10 pro, «Nítida» y las 5 de antes)");
+  exigir(await p.locator("[data-retirada]").count() === 6, "y marca las 6 retiradas, que ya no se reparten (sistema/192)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);
@@ -359,6 +360,26 @@ try {
   const msgAtelier = await reservar.getAttribute("data-mensaje").catch(() => "");
   exigir(/quisiera reservar: .+\. De preferencia el sábado\./.test(msgAtelier ?? "") && await ej.locator("[data-tarjeta-visita] li").count() === 1, `Atelier arma la visita en la tarjeta y en el mensaje (${msgAtelier})`);
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Atelier cabe en celular");
+  // Mantel, Toga y Brasa (sistema/192): reservar mesa, la carpeta de la primera reunión y la ruleta del antojo.
+  await ej.goto(`${B}/m/ejemplo/otro/mantel?fotos=restaurante`);
+  exigir(!(await ej.locator("[data-modulo]").count()), "un restaurante fino ya no trae un pedido con precios: reserva mesa");
+  await ej.locator("[data-mesa] [data-mas]").click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-mesa] [data-hora-mesa]").first().click().catch(() => {});
+  const msgMesa = await ej.locator("[data-mesa] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/mesa para 3 personas, .+ a las \d{1,2}:\d{2}\./.test(msgMesa ?? "") && await ej.locator("[data-mesa] svg .mr-plato").count() === 3, `Mantel pone la mesa para los que vienen y arma la reserva (${msgMesa})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Mantel cabe en celular");
+  await ej.goto(`${B}/m/ejemplo/legal/toga?fotos=legal`);
+  await ej.locator("[data-primera-reunion] [data-urgencia]").first().click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-carpeta] label").first().click().catch(() => {});
+  const msgToga = await ej.locator("[data-primera-reunion] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/primera reunión sobre .+\. Me notificaron y tengo un plazo corriendo\./.test(msgToga ?? "") && /1 de 4 listos/.test(await ej.locator("[data-carpeta]").innerText()) && await ej.locator("[data-aviso-plazo]").count() === 1, `Toga arma su carpeta y el mensaje, y avisa del plazo (${msgToga})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Toga cabe en celular");
+  await ej.goto(`${B}/m/ejemplo/otro/brasa?fotos=comida`);
+  await ej.locator("[data-antojo] [data-girar]").click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-antojo] [data-te-toco]").waitFor({ timeout: 6000 }).catch(() => {});
+  const plato = await ej.locator("[data-antojo] [data-te-toco]").textContent().catch(() => "");
+  exigir(!!plato && (await ej.locator("[data-antojo] [data-mensaje]").getAttribute("data-mensaje"))?.endsWith(`quiero pedir: ${plato}.`), `Brasa gira la carta y deja pedir lo que tocó (${plato})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Brasa cabe en celular");
   const rMal = await ej.goto(`${B}/m/ejemplo/nada/raro`);
   exigir(rMal?.status() === 404, "un ejemplo que no existe da 404");
   await ej.context().close();

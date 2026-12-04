@@ -16,6 +16,7 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { MesaReserva } from "./MesaReserva";
 
 const fina: CSSProperties = { fontFamily: "'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif", fontWeight: 400 };
 const cursiva: CSSProperties = { ...fina, fontStyle: "italic", fontWeight: 300 };
@@ -98,7 +99,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <Sec id="servicios" c={c}>{/* La experiencia: filas que alternan foto y texto. */}
       <section id="experiencia" className="mx-auto max-w-[1300px] px-5 md:px-10">
         {c.servicios.slice(0, 3).map((s, i) => (
-          <article key={s} className={`grid items-center gap-10 py-14 md:grid-cols-2 md:gap-20 md:py-24 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
+          <article key={s} className={`grid items-center gap-10 py-12 md:grid-cols-2 md:gap-20 md:py-16 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
             <div data-rev="foto" className="relative aspect-[4/5] overflow-hidden"><div data-paralaje="0.08" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(i + 1)} alt={s} /></div></div>
             <div className={i % 2 ? "md:text-right" : ""}>
               <p style={{ ...cursiva, color: k.acento }} className="text-[64px] leading-none md:text-[90px]">{ROMANOS[i]}</p>
@@ -139,24 +140,8 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </section>
       )}</Sec>
 
-      <Sec id="reservar" c={c}>{/* Reservar: elegir día y personas (se ve cómo sería en la web final). */}
-      <section id="reservar" className="mx-auto max-w-[920px] px-5 py-20 text-center md:py-28">
-        <p className={etiqueta} style={{ color: k.acento }}>Reservas</p>
-        <h2 data-rev style={cursiva} className="mt-5 text-[clamp(50px,7vw,96px)] leading-none">{t.cierre}</h2>
-        <fieldset className="mt-12">
-          <legend className={`mx-auto ${etiqueta}`} style={{ color: k.texto }}>¿Qué día?</legend>
-          <div className="mt-a mt-5 flex flex-wrap justify-center gap-2">
-            {["Jueves", "Viernes", "Sábado", "Domingo"].map((d, i) => <span key={d} className="mt-op relative"><input type="radio" name="mt-dia" id={`mt-d${i}`} defaultChecked={i === 1} /><label htmlFor={`mt-d${i}`} className="inline-block px-6 py-3 text-[15px]" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>{d}</label></span>)}
-          </div>
-        </fieldset>
-        <fieldset className="mt-8">
-          <legend className={`mx-auto ${etiqueta}`} style={{ color: k.texto }}>¿Cuántos?</legend>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {["2", "4", "6", "8 o más"].map((d, i) => <span key={d} className="mt-op relative"><input type="radio" name="mt-p" id={`mt-p${i}`} defaultChecked={i === 0} /><label htmlFor={`mt-p${i}`} className="inline-block min-w-[64px] px-6 py-3 text-[15px]" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>{d}</label></span>)}
-          </div>
-        </fieldset>
-        <button type="button" data-demo data-iman className={`${boton} mt-12`} style={{ background: k.acento, color: k.sobreAcento }}>Confirmar por WhatsApp</button>
-      </section></Sec>
+      <Sec id="reservar" c={c}>{/* Reserva tu mesa: la mesa se pone sola con un plato por persona (sistema/192). */}
+      <MesaReserva negocio={c.nombre} horario={c.horario} titulo={fina} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[820px] px-5 py-16 md:py-24">

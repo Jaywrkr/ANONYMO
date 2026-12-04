@@ -109,11 +109,14 @@ try {
   const dental = p.locator("[data-muestra-revisar]", { hasText: "Dental" });
   const marco = dental.locator("iframe");
   exigir(/\/m\//.test(await marco.getAttribute("src") ?? ""), "cada una se ve como su web, dentro de un celular");
-  const otraPl = dental.locator("button[aria-pressed=false]").first();
-  const nombreOtra = await otraPl.innerText();
-  await otraPl.click();
-  await p.locator(`[role=status]:has-text('ahora va en «${nombreOtra}»')`).waitFor({ timeout: 15000 });
-  exigir(await dental.locator(`button[aria-pressed=true]:has-text('${nombreOtra}')`).isVisible(), "la otra plantilla de su rubro se elige con un toque");
+  // Desde sistema/192 a cada rubro le toca solo la suya (las segundas opciones se retiraron): otra se elige con «Otra».
+  exigir(await dental.locator("button[aria-pressed]").count() === 1, "a su rubro le toca una sola plantilla");
+  await dental.locator("button:has-text('Otra')").click();
+  const opcionesOtra = await dental.locator("select[aria-label='Otra plantilla'] option").allInnerTexts();
+  exigir(opcionesOtra.some((x) => /Nítida · retirada/.test(x)), "las retiradas se pueden elegir a mano, pero lo dicen");
+  await dental.locator("select[aria-label='Otra plantilla']").selectOption("refugio");
+  await p.locator(`[role=status]:has-text('ahora va en «Refugio»')`).waitFor({ timeout: 15000 });
+  exigir(await dental.locator("button[aria-pressed=false]").count() === 1, "y se cambia a otra plantilla con dos toques");
   await p.goto(`${B}/estudio/clientes/tanda`);
   const sinAprobadas = await p.locator("text=Falta revisar las muestras").waitFor({ timeout: 15000 }).then(() => true, () => false);
   if (!sinAprobadas) await p.screenshot({ path: join(capturas, "x-tanda-sin-aprobadas.png") });
@@ -276,8 +279,8 @@ try {
   await editor.locator("[data-panel-editor=ver]").click();
   exigir(/Cerrado el lunes por feriado/.test(await marcoC.locator("[data-aviso-web]").innerText({ timeout: 10000 }).catch(() => "")), "en el celular toca «Ver mi web» y ya ve el aviso, sin publicar");
   // Tocar una parte de su web abre lo que se edita de ella.
-  // Se toca su texto (bajo la cabecera de la web): el centro de la sección puede caer en el mapa, que es otra página.
-  await marcoC.locator("[data-sec=ubicacion] > *").first().click({ position: { x: 24, y: 120 } });
+  // Se toca un texto de la sección (su dirección u horario): el mapa es otra página y no avisa del toque.
+  await marcoC.locator("[data-sec=ubicacion] p, [data-sec=ubicacion] dt").first().click();
   exigir(await editor.locator("[data-seccion-abierta=ubicacion]").waitFor({ timeout: 8000 }).then(() => true, () => false), "toca su ubicación en la web y se abre para editarla");
   await editor.locator("[data-volver-secciones]").click();
   await editor.locator("[data-seccion=servicios] button:not([data-ocultar])").click();

@@ -4,7 +4,7 @@ import { hoySegun as hoySegunH } from "./horario.ts";
 import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
 import { grupoFotos } from "./fotos-rubro.ts";
-import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
+import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, plantillaRetirada, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
 import { COLOR_OFICIO, colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
 export type { Tono } from "./paleta.ts";
 import { nombreDe } from "./nombre.ts";
@@ -126,12 +126,17 @@ export const PLANTILLA_ALTERNA: Partial<Record<string, PlantillaMuestra>> = {
 
 const mitad = (id: string, n: number) => parseInt(createHash("sha256").update(`plantilla:${id}`).digest("hex").slice(0, 4), 16) % n;
 
-/** Las plantillas que le tocan a un rubro, la propia primero (sistema/136). Sin rubro conocido, las de su tono. */
+/** Sin plantilla de su rubro, la más cercana de su tono que llega a 8 (sistema/192). Conviene revisarla antes de mandar. */
+export const PLANTILLA_DE_TONO: Record<Tono, PlantillaMuestra> = { salud: "sonrisa", legal: "toga", belleza: "atelier", otro: "atelier" };
+
+/** Las plantillas que le tocan a un rubro, la propia primero (sistema/136). Las retiradas no entran (sistema/192): mientras no
+ *  haya una segunda opción que llegue a 8, a cada rubro le toca solo la suya. Sin rubro conocido, la de su tono. */
 export function opcionesDe(rubro: string): PlantillaMuestra[] {
   const g = grupoFotos(rubro);
-  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])];
+  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])].filter((x) => !plantillaRetirada(x));
   const pro = Object.values(PLANTILLA_PRO);
-  return PLANTILLAS_DE_RUBRO[tonoDe(rubro)].filter((x) => !pro.includes(x));
+  const propias = PLANTILLAS_DE_RUBRO[tonoDe(rubro)].filter((x) => !pro.includes(x) && !plantillaRetirada(x));
+  return propias.length ? propias : [PLANTILLA_DE_TONO[tonoDe(rubro)]];
 }
 
 /**

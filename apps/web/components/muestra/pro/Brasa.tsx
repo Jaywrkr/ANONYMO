@@ -14,6 +14,7 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { Antojo } from "./Antojo";
 
 const grito: CSSProperties = { fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontWeight: 400, textTransform: "uppercase" };
 const cuerpo: CSSProperties = { fontFamily: "'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -71,7 +72,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="portada" c={c}>{/* Portada: titular gigante con una foto metida entre las palabras. */}
       <section id="inicio" className="relative isolate mx-auto max-w-[1400px] px-5 pb-10 pt-6 md:px-8 md:pt-10">
         <canvas aria-hidden data-chispas={`${k.acento},#FF7A1A,#FFD166`} className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
-        <h1 style={grito} className="text-[clamp(54px,10.5vw,176px)] leading-[.86] tracking-[-0.01em]">
+        {/* En el celular el titular va más grande (sistema/192): a 54 px quedaba chico y cortado en líneas desparejas. */}
+        <h1 style={grito} className="text-[clamp(64px,16.5vw,176px)] leading-[.86] tracking-[-0.01em] md:text-[clamp(64px,10.5vw,176px)]">
           <span className="bz-linea"><span style={{ animationDelay: tras(0.1) }}>{l1} <span className="bz-ventana" style={{ animationDelay: tras(0.7) }}><Img src={f(0)} alt="" /></span></span></span>
           <span className="bz-linea"><span style={{ animationDelay: tras(0.22), color: k.acento }}>{resto1.join(" ")}</span></span>
           {f2 ? <span className="bz-linea"><span style={{ animationDelay: tras(0.34) }} className="bz-hueca bz-llena">{f2}</span></span> : null}
@@ -125,6 +127,9 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           </div>
         ))}
       </section></Sec>
+
+      <Sec id="antojo" c={c}>{/* ¿No sabes qué pedir? Gira (sistema/192). */}
+      <Antojo negocio={c.nombre} platos={c.servicios} grito={grito} boton={boton} /></Sec>
 
       <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
