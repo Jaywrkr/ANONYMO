@@ -25,9 +25,14 @@ Unmake es una agencia creativa con base en Ecuador que trabaja en línea para cu
 - [Unmake](https://unmake.studio/casos/unmake): nuestra propia marca: identidad, tipografía propia (Unmake Line) y movimiento.
 - [Whitedot](https://unmake.studio/casos/whitedot): videojuego propio en desarrollo.
 
+## In English
+
+Unmake is a strategy, design and technology agency based in Ecuador, working online for anywhere. English home: https://unmake.studio/en
+
 ## Contacto
 
 - Web: https://unmake.studio
 - Correo: hola@unmake.studio
 - Instagram: https://instagram.com/unmakestudio
 - Formulario: https://unmake.studio/#contacto
+- Privacidad: https://unmake.studio/privacidad

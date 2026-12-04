@@ -34,6 +34,18 @@ try {
   const ch = await caso.text();
   exigir(caso.status === 200 && /<h1[^>]*>Core<i>solutions<\/i><\/h1>/.test(ch) && /CreativeWork/.test(ch) && !/_next\/static/.test(ch), "cada caso tiene su página propia, liviana");
   exigir((await fetch(`${B}/casos/no-existe`)).status === 404, "un caso que no existe da 404");
+  // web/187: inglés, privacidad y la página que no existe.
+  const en = await (await fetch(`${B}/en`)).text();
+  exigir(/<html lang="en">/.test(en) && /Strategy,<\/span>/.test(en) && !/Pensamos la/.test(en) && /hreflang="es"/.test(en), "la portada en inglés");
+  const { execFileSync } = await import("node:child_process");
+  let alDia = true;
+  try { execFileSync("python3", ["scripts/web-en.py", "--revisar"], { stdio: "pipe" }); } catch { alDia = false; }
+  exigir(alDia, "la portada en inglés está al día con la española (python3 scripts/web-en.py)");
+  exigir((await fetch(`${B}/en/casos/jaywrkr`)).status === 200 && /lang="en"/.test(await (await fetch(`${B}/en/casos/jaywrkr`)).text()), "los casos en inglés");
+  const priv = await (await fetch(`${B}/privacidad`)).text();
+  exigir(/Tus datos/.test(priv) && /15 días/.test(priv) && (await fetch(`${B}/en/privacy`)).status === 200 && /href="\/privacidad"/.test(html), "la política de privacidad, enlazada desde la portada");
+  const nf = await fetch(`${B}/esta-pagina-no-existe`);
+  exigir(nf.status === 404 && /se desarmó/.test(await nf.text()), "la página que no existe dice que se desarmó");
   await p.screenshot({ path: join(capturas, "portada-1440.png") });
 
   // El caso de proyecto se abre desde la lista y se cierra con Escape.
@@ -47,7 +59,7 @@ try {
   exigir(await p.locator("#case.open").count() === 0, "y se cierra con Escape");
 
   // Las páginas de la web anterior llevan a la portada.
-  for (const ruta of ["/agentes", "/agentes/atlas", "/casos", "/proceso", "/sistema", "/en", "/en/casos", "/unmake"]) {
+  for (const ruta of ["/agentes", "/agentes/atlas", "/casos", "/proceso", "/sistema", "/en/casos", "/unmake"]) {
     const r = await fetch(B + ruta, { redirect: "manual" });
     exigir([307, 308].includes(r.status) && new URL(r.headers.get("location"), B).pathname === "/", `${ruta} lleva a la portada`);
   }
