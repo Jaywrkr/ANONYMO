@@ -261,7 +261,7 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 .info a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-width:700px){.fr{grid-template-columns:1fr}}
 /* pie (web/181): negro como la carga; el logo es polvo de luz que se desarma con el cursor */
-#pie{background:#0E0C0C;color:#F4EFE9;height:100vh;height:100svh;min-height:560px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;position:relative;z-index:2}
+#pie{background:#0E0C0C;transition:none;color:#F4EFE9;height:100vh;height:100svh;min-height:560px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;position:relative;z-index:2}
 #pie::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:var(--ruido);background-size:180px}
 .pt{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:start;padding-block:32px;position:relative}
 .pt .lt{font-size:22px}.pt p{margin:0;font:400 clamp(13px,1.05vw,16px)/1.5 'IBM Plex Sans',sans-serif}.pt .c1{text-align:right}.pt a{text-decoration:underline;text-underline-offset:3px}
@@ -633,18 +633,19 @@ mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingCl
 // Al pasar el cursor los puntos del logo se apartan (se desarma) y vuelven solos a su lugar.
 {const pie=$('#pie'),pc=$('#pieC'),px=pc.getContext('2d');
  {const n=document.createElement('canvas');n.width=n.height=180;const g=n.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.16?255:0;d.data[i]=244;d.data[i+1]=239;d.data[i+2]=233;d.data[i+3]=v*.22;}g.putImageData(d,0,0);pie.style.setProperty('--ruido',`url(${n.toDataURL()})`);}
- const LUZ=['#F0602A','#FFB21A','#1FCF8F','#3D5BFF','#FF3D8B'],rgb=LUZ.map((c)=>[1,3,5].map((i)=>parseInt(c.slice(i,i+2),16)));
- const luzEn=(x)=>{const t=clamp(x,0,.9999)*(LUZ.length-1),i=Math.floor(t),f=t-i;return rgb[i].map((v,k)=>Math.round(v+(rgb[i+1][k]-v)*f));};
+ const LUZ=['#F0602A','#FFB21A','#1FCF8F','#3D5BFF','#FF3D8B'];
  let W=0,H=0,dots=[],band=[],ms={x:-1e4,y:-1e4};
  const build=()=>{const r=pc.getBoundingClientRect();if(!r.width)return;W=pc.width=Math.round(r.width*DPR);H=pc.height=Math.round(r.height*DPR);
   const o=document.createElement('canvas');o.width=W;o.height=H;const oc=o.getContext('2d'),lw=Math.min(W*(innerWidth<700?.86:.4),760*DPR);drawLogoX(oc,W/2,H/2,lw,BASE,0,{color:'#FFFFFF'});
-  const d=oc.getImageData(0,0,W,H).data,step=Math.max(2,Math.round(2*DPR));dots=[];for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){if(d[(y*W+x)*4+3]>120&&Math.random()<.62){const jx=x+(Math.random()-.5)*step,jy=y+(Math.random()-.5)*step;dots.push({hx:jx,hy:jy,x:jx,y:jy,vx:0,vy:0,a:.55+Math.random()*.45});}}
+  const d=oc.getImageData(0,0,W,H).data,step=Math.max(2,Math.round(2*DPR));dots=[];for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){if(d[(y*W+x)*4+3]>120&&Math.random()<.62){const jx=x+(Math.random()-.5)*step,jy=y+(Math.random()-.5)*step;dots.push({hx:jx,hy:jy,x:jx,y:jy,vx:0,vy:0,a:.8+Math.random()*.2});}}
   const nb=innerWidth<700?900:6500;band=[];for(let i=0;i<nb;i++){const g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;band.push({x:Math.random()*W,y:H/2+g*H*.1,v:(.15+Math.random()*.6)*DPR*(Math.random()<.5?-1:1),a:(innerWidth<700?.15:.3)+Math.random()*(innerWidth<700?.5:.7),s:Math.random()<.15?2:1});}};
  pc.addEventListener('pointermove',(e)=>{const r=pc.getBoundingClientRect();ms={x:(e.clientX-r.left)*DPR,y:(e.clientY-r.top)*DPR};});
  pc.addEventListener('pointerleave',()=>{ms={x:-1e4,y:-1e4};});
  new ResizeObserver(build).observe(pc);
- window.drawPie=(t)=>{const r=pc.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!W)return;px.clearRect(0,0,W,H);
-  for(const b of band){if(!RM){b.x+=b.v;if(b.x<0)b.x+=W;if(b.x>W)b.x-=W;}const c=luzEn(b.x/W),dy=Math.abs(b.y-H/2)/(H*.2);px.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${b.a*(1-clamp(dy,0,1))})`;px.fillRect(b.x,b.y,b.s*DPR,b.s*DPR);}
+ let pf=0;window.drawPie=(t)=>{const r=pc.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!W)return;
+  if(pf++%2===0){const u=t/8,i=Math.floor(u),f=clamp((u-i-.6)/.4,0,1),c=mix(LUZ[i%5],LUZ[(i+1)%5],f*f*(3-2*f));pie.style.background=`radial-gradient(80% 70% at 50% 52%,${c} 0%,${mix(c,'#0E0C0C',.35)} 42%,${mix(c,'#0E0C0C',.78)} 100%)`;}
+  px.clearRect(0,0,W,H);
+  for(const b of band){if(!RM){b.x+=b.v;if(b.x<0)b.x+=W;if(b.x>W)b.x-=W;}const dy=Math.abs(b.y-H/2)/(H*.2);px.fillStyle=`rgba(244,239,233,${b.a*.75*(1-clamp(dy,0,1))})`;px.fillRect(b.x,b.y,b.s*DPR,b.s*DPR);}
   const R2=(innerWidth<700?60:110)*DPR,sz=Math.max(1,1.3*DPR);
   for(const d of dots){const dx=d.x-ms.x,dy=d.y-ms.y,q=dx*dx+dy*dy;if(q<R2*R2&&!RM){const k=(1-Math.sqrt(q)/R2)*2.2*DPR;d.vx+=dx/(Math.sqrt(q)+.01)*k;d.vy+=dy/(Math.sqrt(q)+.01)*k;}
    d.vx+=(d.hx-d.x)*.045;d.vy+=(d.hy-d.y)*.045;d.vx*=.84;d.vy*=.84;d.x+=d.vx;d.y+=d.vy;px.fillStyle=`rgba(244,239,233,${d.a})`;px.fillRect(d.x,d.y,sz,sz);}};}
