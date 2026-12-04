@@ -78,8 +78,8 @@ export function Formulario() {
         <p className={etiqueta}>{en ? "What happens next" : "Qué pasa después"}</p>
         <ol className="mt-4 grid gap-0">
           {(en
-            ? ["We read your request.", "Jay or Luna write to you within 24 hours.", "You get a proposal with a fixed price before we start."]
-            : ["Leemos tu pedido.", "Jay o Luna te escriben en menos de 24 horas.", "Recibes una propuesta con precio cerrado antes de empezar."]
+            ? ["We read your request.", "We write to you within 24 hours.", "You get a proposal with a fixed price before we start."]
+            : ["Leemos tu pedido.", "Te escribimos en menos de 24 horas.", "Recibes una propuesta con precio cerrado antes de empezar."]
           ).map((x, i) => (
             <li key={x} className="flex items-baseline gap-5 border-t border-linea py-5">
               <span className="display text-4xl text-gris">{String(i + 1).padStart(2, "0")}</span>

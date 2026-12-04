@@ -5,5 +5,5 @@ export const contentType = tipo;
 export const alt = "Unmake";
 
 export default function Imagen() {
-  return imagen({ etiqueta: "Jay y Luna", titulo: "Agencia creativa.", bajada: "Diseño, tecnología y comunicación, hechos por dos personas que lo han hecho muchas veces." });
+  return imagen({ etiqueta: "unmake.studio", titulo: "Agencia creativa.", bajada: "Estrategia, marca, web y contenido para negocios que quieren verse como lo que son." });
 }
