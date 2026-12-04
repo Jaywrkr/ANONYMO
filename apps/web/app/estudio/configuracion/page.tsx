@@ -31,6 +31,7 @@ export default async function Configuracion() {
         { href: "/estudio/criterio", nombre: "Criterio de la casa", para: "Lo que el equipo debe hacer y evitar siempre." },
         { href: "/estudio/banco", nombre: "Banco de calibración", para: "Ejemplos buenos y malos con los que aprende el equipo." },
         { href: "/estudio/biblioteca", nombre: "Biblioteca", para: "Todo lo que se ha entregado, para buscar y reutilizar." },
+        { href: "/estudio/atlas-web", nombre: "Atlas de la web", para: "El chat de unmake.studio: sus reglas y la prueba con 40 conversaciones." },
         { href: "/estudio/analitica", nombre: "Métricas de la web", para: "Visitas a unmake.studio." },
         { href: "/estudio/oficina", nombre: "La oficina", para: "El equipo trabajando, proyecto por proyecto." },
       ],

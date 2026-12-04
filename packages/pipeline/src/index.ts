@@ -79,3 +79,5 @@ export * from "./conocimiento.ts";
 export * from "./vigilancia.ts";
 export * from "./hitos.ts";
 export * from "./formato.ts";
+export * from "./atlas-web.ts";
+export * from "./atlas-web-banco.ts";
