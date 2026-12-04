@@ -5,13 +5,16 @@
 // «Publicar cambios», y «Deshacer» (o ⌘Z) vuelve un paso atrás.
 // Nivel cliente (sistema/148): el mismo editor en su «Mi web», con su enlace del portal. Cambia textos, servicios y precios,
 // horario, WhatsApp, preguntas, fotos y aviso; el orden de las secciones, la plantilla y el color quedan para el estudio.
-// En el celular, «Editar» y «Ver mi web» se turnan la pantalla. Tocar una parte de la web abre lo que se edita de ella.
+// Tocar una parte de la web abre lo que se edita de ella.
+// Editor visual (sistema/190): en el celular la web queda arriba, siempre a la vista y en la parte que se edita, y los
+// campos abajo («Ver entera» la muestra completa). Cada parte de la lista dice qué tiene y avisa lo que sigue de ejemplo.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ContenidoMuestra, PlantillaMuestra, WebPlantilla } from "@anonymo/pipeline";
 import { paletaMuestra } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { IDEA_MODULO, moduloInicial, NOMBRE_MODULO, TIPOS_MODULO, type Modulos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
-import { EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
+import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
+import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
 
 type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
 type Seccion = { id: string; oculta: boolean };
@@ -79,7 +82,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
       if (e.data?.tipo === "tocada") {
         const base = e.data.id.replace(/-\d+$/, "");
         // El cliente solo abre lo que puede cambiar; el estudio abre cualquier sección (para moverla u ocultarla).
-        if (!cliente || EDITABLE[base]) { setElegida(e.data.id); setAbierta(true); setPanel("editar"); }
+        if (!cliente || (EDITABLE[base] && (base !== "antesdespues" || CON_CASOS.has(plantillaAntes.current)))) { setElegida(e.data.id); setAbierta(true); setPanel("editar"); }
       }
     };
     addEventListener("message", f);
@@ -112,6 +115,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     if (dif(b.fotos, publicado.fotos)) x.fotos = b.fotos;
     if (b.aviso !== publicado.aviso) x.aviso = b.aviso;
     if (dif(n.modulos, a.modulos)) x.modulos = n.modulos ?? {};
+    if (dif(n.antesDespues, a.antesDespues)) x.antesDespues = n.antesDespues ?? [];
     return x;
   }, [b, publicado]);
   const nCambios = Object.keys(cambios).length;
@@ -156,12 +160,22 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     if (o.has(sid)) o.delete(sid); else o.add(sid);
     x.c.secciones = { orden: x.c.secciones?.orden ?? [], ocultas: [...o] };
   });
-  const tipo = elegida ? EDITABLE[elegida.replace(/-\d+$/, "")] : undefined;
+  // «Antes y después» se edita solo donde sale de sus casos (Sonrisa); en otra plantilla lo arma ella.
+  const editableDe = (sid: string) => { const t = EDITABLE[sid.replace(/-\d+$/, "")]; return t === "antesdespues" && !CON_CASOS.has(b.c.plantilla) ? undefined : t; };
+  const tipo = elegida ? editableDe(elegida) : undefined;
+  // La barra de arriba queda fija en el celular: la web se pega justo debajo (sistema/190).
+  const barra = useRef<HTMLDivElement>(null);
+  const [alto, setAlto] = useState(0);
+  useEffect(() => {
+    const el = barra.current; if (!el) return;
+    const o = new ResizeObserver(() => setAlto(el.offsetHeight)); o.observe(el);
+    return () => o.disconnect();
+  }, []);
 
   return (
     <div className={`flex flex-col md:min-h-[560px] ${cliente ? "md:h-full" : "md:h-[calc(100dvh-16px)]"}`}>
       {/* Arriba: qué es, cómo va el borrador, deshacer, celular o compu, y un solo botón: publicar. */}
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6 ${cliente ? "sticky top-14 z-20 bg-[#fbfaf7] md:static" : ""}`}>
+      <div ref={barra} className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6 ${cliente ? "sticky top-14 z-20 bg-[#fbfaf7] md:static" : ""}`}>
         {(!cliente || volver) && <Link href={volver?.href ?? `/estudio/${id}/web`} className="text-[13px] text-medio underline underline-offset-4">← {volver?.texto ?? "Su web"}</Link>}
         {/* En el panel del cliente el nombre ya está arriba (sistema/155): aquí, solo cómo va el borrador. */}
         {!cliente && <p className="min-w-0 truncate text-[16px] font-medium">{b.c.nombre}</p>}
@@ -171,7 +185,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           {/* En el celular no caben los dos lados: se turnan. */}
           <div role="group" aria-label="Qué ver" className={`flex md:hidden ${linea}`}>
             {(["editar", "ver"] as const).map((a) => (
-              <button key={a} type="button" aria-pressed={panel === a} data-panel-editor={a} onClick={() => setPanel(a)} className={`min-h-11 whitespace-nowrap px-3 text-[13px] ${panel === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "editar" ? "Editar" : "Vista previa"}</button>
+              <button key={a} type="button" aria-pressed={panel === a} data-panel-editor={a} onClick={() => setPanel(a)} className={`min-h-11 whitespace-nowrap px-3 text-[13px] ${panel === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "editar" ? "Editar" : "Ver entera"}</button>
             ))}
           </div>
           <div role="group" aria-label="Ver en" className={`hidden md:flex ${linea}`}>
@@ -191,7 +205,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
 
       <div className="grid min-h-0 flex-1 md:grid-cols-[340px_minmax(0,1fr)]">
         {/* Izquierda: toda la web, sus secciones y los campos de la elegida. */}
-        <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`}>
+        <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`} data-panel-campos>
           {!abierta && (<>
           {!cliente && <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>}
           {cliente ? (
@@ -199,13 +213,24 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               {/* Lo que puede cambiar, en el orden en que aparece en su web; el aviso aparte, al final (sistema/155). */}
               <p className="mb-2 text-[12px] text-suave">Elige qué cambiar, o tócalo en tu web</p>
               <ul data-secciones className="grid gap-1">
-                {secciones.filter((s) => !s.oculta && EDITABLE[s.id.replace(/-\d+$/, "")]).map((s) => (
+                {secciones.filter((s) => !s.oculta && editableDe(s.id)).map((s) => {
+                  const r = resumen(editableDe(s.id)!, b);
+                  return (
                   <li key={s.id} data-seccion={s.id}>
-                    <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[15px] transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
-                      {nombreSeccion(s.id)}<span aria-hidden className="text-suave">›</span>
+                    <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2 text-[15px]">{nombreSeccion(s.id)}{r.falta && <span data-falta className="rounded-full bg-[#fdf0dc] px-2 py-0.5 text-[11px] text-[#8a4a06]">{r.falta}</span>}</span>
+                        {r.texto && <span data-resumen className="mt-0.5 block truncate text-[12.5px] text-medio">{r.texto}</span>}
+                      </span>
+                      {r.fotos?.length ? <span aria-hidden className="flex shrink-0 -space-x-2">{r.fotos.slice(0, 3).map((f, i) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={i} src={f} alt="" className="h-9 w-9 rounded-md object-cover shadow-[0_0_0_2px_#fff]" />
+                      ))}</span> : null}
+                      <span aria-hidden className="text-suave">›</span>
                     </button>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
               <p className="mb-2 mt-5 text-[12px] text-suave">Por unos días</p>
               <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
@@ -243,15 +268,19 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             {tipo === "turnos" && <PanelTurnos b={b} cambiar={cambiar} />}
             {tipo === "catalogo" && <PanelCatalogo b={b} cambiar={cambiar} />}
             {tipo === "cotizador" && <PanelCotizador b={b} cambiar={cambiar} />}
+            {tipo === "antesdespues" && <PanelCasos id={id} t={t} b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
           )}
         </aside>
 
-        {/* Derecha: su web, en vivo. */}
-        <div className={`h-[80dvh] min-h-[520px] items-start justify-center overflow-auto bg-hueso p-3 md:flex md:h-auto md:p-6 ${panel === "editar" ? "hidden" : "flex"}`}>
-          <div className={`h-full bg-white ${aparato === "celular" ? "w-full md:w-[390px] md:max-w-full md:shadow-[0_0_0_8px_#1a1816]" : `w-full ${linea}`}`}>
-            <iframe ref={marco} src="/web/vista-previa" title={cliente ? "Tu web en vivo" : "Su web en vivo"} className="h-full min-h-[500px] w-full border-0" onLoad={mandar} />
+        {/* Derecha: su web, en vivo. En el celular del cliente va arriba, pegada bajo la barra, mientras edita (sistema/190). */}
+        <div data-vista-web={cliente && panel === "editar" ? "arriba" : undefined}
+          // «Ver entera» en el celular del cliente: justo el alto libre entre la barra de arriba y la de abajo, sin doble scroll.
+          style={cliente && panel === "editar" ? { top: 56 + alto } : cliente && panel === "ver" ? { height: `calc(100dvh - ${56 + alto + 64}px)`, minHeight: 0 } : undefined}
+          className={`items-start justify-center bg-hueso md:static md:overflow-auto md:order-none md:flex md:h-auto md:min-h-[520px] md:p-6 ${panel === "ver" ? "flex h-[80dvh] min-h-[520px] overflow-auto p-3" : cliente ? "sticky z-10 order-first flex h-[36dvh] min-h-[240px] overflow-hidden border-b border-borde px-3 pt-2 shadow-[0_8px_16px_-12px_rgba(26,24,22,.35)]" : "hidden"}`}>
+          <div className={`${cliente && panel === "editar" ? "h-auto md:h-full" : "h-full"} bg-white ${aparato === "celular" ? "w-full md:w-[390px] md:max-w-full md:shadow-[0_0_0_8px_#1a1816]" : `w-full ${linea}`}`}>
+            <iframe ref={marco} src="/web/vista-previa" title={cliente ? "Tu web en vivo" : "Su web en vivo"} className={`w-full border-0 md:h-full md:min-h-[500px] ${cliente && panel === "editar" ? "h-[760px]" : "h-full"}`} onLoad={mandar} />
           </div>
         </div>
       </div>
@@ -316,7 +345,7 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
 
 // ——— Paneles de los módulos (sistema/150). Los usan el estudio y el cliente: cambian lo de adentro, no lo activan. ———
 
-const quitarBtn = "justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4";
+const quitarBtn = "inline-flex min-h-9 items-center justify-self-start rounded-full px-3 text-[12.5px] text-[#a33a0b] shadow-[inset_0_0_0_1px_rgba(163,58,11,.3)] transition hover:bg-[#fbeee8]";
 
 function PanelTurnos({ b, cambiar }: Prop) {
   const t = b.c.modulos?.turnos;
@@ -421,9 +450,9 @@ function Servicios({ b, cambiar }: Prop) {
     <div className="grid gap-3">
       {b.c.servicios.map((s, i) => (
         <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
-          <Limite v={s} max={40}><input value={s} maxLength={40} aria-label={`Servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.servicios[i] = v; }); }} className={campo} /></Limite>
-          <Limite v={b.c.detalles[i] ?? ""} max={80}><input value={b.c.detalles[i] ?? ""} maxLength={80} placeholder="Detalle o precio: «Desde USD 10»" aria-label={`Detalle del servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.detalles[i] = v; }); }} className={campo} /></Limite>
-          {b.c.servicios.length > 1 && <button type="button" onClick={() => cambiar((x) => { x.c.servicios.splice(i, 1); x.c.detalles.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>}
+          <Etiqueta t={`Servicio ${i + 1} · nombre`}><Limite v={s} max={40}><input value={s} maxLength={40} aria-label={`Servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.servicios[i] = v; }); }} className={campo} /></Limite></Etiqueta>
+          <Etiqueta t="En una línea, qué incluye o desde cuánto"><Limite v={b.c.detalles[i] ?? ""} max={80}><input value={b.c.detalles[i] ?? ""} maxLength={80} placeholder="Desde USD 10" aria-label={`Detalle del servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.detalles[i] = v; }); }} className={campo} /></Limite></Etiqueta>
+          {b.c.servicios.length > 1 && <button type="button" onClick={() => cambiar((x) => { x.c.servicios.splice(i, 1); x.c.detalles.splice(i, 1); })} className={quitarBtn}>Quitar este servicio</button>}
         </div>
       ))}
       {b.c.servicios.length < 8 && <button type="button" data-agregar-servicio onClick={() => cambiar((x) => { x.c.servicios.push("Nuevo servicio"); x.c.detalles.push(""); })} className={chico}>+ Agregar servicio</button>}
@@ -458,9 +487,10 @@ function Preguntas({ b, cambiar }: Prop) {
       {!lista.length && <p className="text-[13px] text-medio">Ahora salen preguntas de ejemplo de su rubro. Agrega las suyas para reemplazarlas.</p>}
       {lista.map(([p, r], i) => (
         <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <span className="text-[12px] text-suave">Pregunta {i + 1}</span>
           <Limite v={p} max={100}><input value={p} maxLength={100} aria-label={`Pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![0] = v; }); }} className={campo} /></Limite>
           <Limite v={r} max={280}><textarea value={r} maxLength={280} rows={3} aria-label={`Respuesta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![1] = v; }); }} className={`${campo} py-2`} /></Limite>
-          <button type="button" onClick={() => cambiar((x) => { x.c.preguntas!.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>
+          <button type="button" onClick={() => cambiar((x) => { x.c.preguntas!.splice(i, 1); })} className={quitarBtn}>Quitar esta pregunta</button>
         </div>
       ))}
       {lista.length < 8 && <button type="button" onClick={() => cambiar((x) => { (x.c.preguntas ??= []).push(["¿Nueva pregunta?", "La respuesta."]); })} className={chico}>+ Agregar pregunta</button>}
@@ -487,16 +517,18 @@ function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
   }
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-medio">La primera sale más grande. Usa fotos del negocio.</p>
+      <p className="text-[13px] text-medio">La primera es la de la portada. Usa fotos de tu negocio: el lugar, tu equipo, tu trabajo.</p>
       <div className="grid grid-cols-3 gap-2">
         {b.fotos.map((f, i) => (
           <div key={f + i} className={`relative aspect-square overflow-hidden bg-hueso ${linea}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f} alt="" className="h-full w-full object-cover" />
-            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 text-[12px] text-white">
-              <button type="button" aria-label="Antes" disabled={i === 0} onClick={() => cambiar((x) => { [x.fotos[i - 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i - 1]!]; })} className="h-7 w-7 disabled:opacity-30">←</button>
-              <button type="button" aria-label="Quitar foto" onClick={() => cambiar((x) => { x.fotos.splice(i, 1); })} className="h-7 w-7">×</button>
-              <button type="button" aria-label="Después" disabled={i === b.fotos.length - 1} onClick={() => cambiar((x) => { [x.fotos[i + 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i + 1]!]; })} className="h-7 w-7 disabled:opacity-30">→</button>
+            <span className="absolute left-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-medium" data-foto-lugar>{i === 0 ? "Portada" : `${i + 1}`}</span>
+            {!/\/img\/mw-|\/fotos\//.test(f) && <span className="absolute right-1 top-1 rounded bg-[#fdf0dc] px-1.5 py-0.5 text-[10px] text-[#8a4a06]">Ejemplo</span>}
+            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 text-[14px] text-white">
+              <button type="button" aria-label="Antes" disabled={i === 0} onClick={() => cambiar((x) => { [x.fotos[i - 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i - 1]!]; })} className="h-10 w-10 disabled:opacity-30">←</button>
+              <button type="button" aria-label="Quitar foto" onClick={() => cambiar((x) => { x.fotos.splice(i, 1); })} className="h-10 w-10">×</button>
+              <button type="button" aria-label="Después" disabled={i === b.fotos.length - 1} onClick={() => cambiar((x) => { [x.fotos[i + 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i + 1]!]; })} className="h-10 w-10 disabled:opacity-30">→</button>
             </div>
           </div>
         ))}
@@ -504,6 +536,87 @@ function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
       <input ref={entrada} type="file" accept="image/*" hidden onChange={(e) => void subir(e.target.files)} />
       <button type="button" disabled={subiendo || b.fotos.length >= 12} onClick={() => entrada.current?.click()} className={chico}>{subiendo ? "Subiendo…" : "+ Subir una foto"}</button>
       {error && <p className="text-[13px] text-[#a33a0b]">{error}</p>}
+    </div>
+  );
+}
+
+/** Lo que tiene cada parte, para la lista (sistema/190): una línea, unas fotos y si algo sigue de ejemplo. */
+function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador): { texto?: string; falta?: string; fotos?: string[] } {
+  const c = b.c, n = (x: number, uno: string, varios: string) => `${x} ${x === 1 ? uno : varios}`;
+  const deEjemplo = (f: string) => !/\/img\/mw-|\/fotos\//.test(f);
+  switch (tipo) {
+    case "portada": return { texto: c.bajada || c.nombre, fotos: b.fotos.slice(0, 1) };
+    case "servicios": return { texto: c.servicios.slice(0, 3).join(" · "), falta: c.propia ? undefined : "De ejemplo" };
+    case "ubicacion": {
+      const hoy = hoySegun(c.horario);
+      return { texto: [c.direccion, hoy && `Hoy ${hoy}`].filter(Boolean).join(" · "), falta: !c.telefono ? "Falta WhatsApp" : !c.horarioReal ? "Horario de ejemplo" : undefined };
+    }
+    case "preguntas": return c.preguntas?.length ? { texto: n(c.preguntas.length, "pregunta", "preguntas") } : { texto: "Salen las de tu rubro", falta: "De ejemplo" };
+    case "galeria": return { texto: n(b.fotos.length, "foto", "fotos"), fotos: b.fotos, falta: b.fotos.length && b.fotos.every(deEjemplo) ? "De ejemplo" : undefined };
+    case "turnos": { const t = c.modulos?.turnos; return { texto: t ? `${n(t.servicios.length, "servicio", "servicios")} · un turno cada ${t.cada} min` : undefined }; }
+    case "catalogo": { const k = c.modulos?.catalogo; return { texto: k ? n(k.items.length, "producto", "productos") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
+    case "cotizador": { const k = c.modulos?.cotizador; return { texto: k ? n(k.preguntas.length, "pregunta", "preguntas") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
+    case "antesdespues": return c.antesDespues?.length ? { texto: n(c.antesDespues.length, "caso", "casos"), fotos: c.antesDespues.map((x) => x[1]) } : { texto: "Sube tus casos reales", falta: "Ilustración" };
+  }
+}
+
+/** Sube una foto de su negocio y devuelve su dirección (/w/<id>/img/mw-…). */
+async function subirFoto(id: string, t: string | undefined, f: File) {
+  const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar?foto=1${t ? `&t=${encodeURIComponent(t)}` : ""}`, { method: "POST", headers: { "content-type": f.type }, body: f });
+  const j = (await r.json().catch(() => ({}))) as { nombre?: string; error?: string };
+  if (!r.ok || !j.nombre) throw new Error(j.error ?? "No se pudo subir la foto.");
+  return `/w/${id}/img/${j.nombre}`;
+}
+
+/** Sus casos de antes y después (sistema/190): cada caso, su foto de antes y su foto de después. */
+function PanelCasos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
+  const casos = b.c.antesDespues ?? [];
+  // Un caso a medias (falta una foto) vive aquí hasta completarse: al servidor solo van pares completos.
+  const [medio, setMedio] = useState<[string, string]>(["", ""]);
+  const [subiendo, setSubiendo] = useState<"" | "antes" | "despues">("");
+  const [error, setError] = useState("");
+  async function subir(cual: 0 | 1, l: FileList | null) {
+    const f = l?.[0]; if (!f) return;
+    setSubiendo(cual ? "despues" : "antes"); setError("");
+    try {
+      const url = await subirFoto(id, t, f);
+      const nuevo: [string, string] = cual ? [medio[0], url] : [url, medio[1]];
+      if (nuevo[0] && nuevo[1]) { cambiar((x) => { (x.c.antesDespues ??= []).push(nuevo); }); setMedio(["", ""]); } else setMedio(nuevo);
+    } catch (e) { setError((e as Error).message); }
+    finally { setSubiendo(""); }
+  }
+  const Hueco = ({ cual }: { cual: 0 | 1 }) => (
+    <label className={`relative grid aspect-[4/3] cursor-pointer place-items-center overflow-hidden rounded-lg bg-white text-center text-[13px] ${linea}`}>
+      {medio[cual]
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={medio[cual]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        : <span className="px-2 text-medio">{subiendo === (cual ? "despues" : "antes") ? "Subiendo…" : <>+ Foto de <b className="font-medium text-tinta">{cual ? "después" : "antes"}</b></>}</span>}
+      <input type="file" accept="image/*" className="sr-only" data-subir-caso={cual ? "despues" : "antes"} disabled={!!subiendo} onChange={(e) => { void subir(cual, e.target.files); e.target.value = ""; }} />
+    </label>
+  );
+  return (
+    <div className="grid gap-4">
+      <p className="text-[13px] text-medio">Sube la foto de antes y la de después de un mismo paciente, con su permiso. Mientras no haya casos, tu web muestra una ilustración.</p>
+      {casos.map(([a, d], i) => (
+        <div key={a + d} data-caso-editor className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <span className="text-[12px] text-suave">Caso {i + 1}</span>
+          <div className="grid grid-cols-2 gap-2">{[a, d].map((f, j) => (
+            <div key={f} className="relative aspect-[4/3] overflow-hidden rounded-lg bg-hueso">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={f} alt="" className="h-full w-full object-cover" />
+              <span className="absolute left-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-medium">{j ? "Después" : "Antes"}</span>
+            </div>
+          ))}</div>
+          <button type="button" onClick={() => cambiar((x) => { x.c.antesDespues!.splice(i, 1); })} className={quitarBtn}>Quitar este caso</button>
+        </div>
+      ))}
+      {casos.length < 4 && (
+        <div className="grid gap-2">
+          <span className="text-[12px] text-suave">{casos.length ? "Otro caso" : "Tu primer caso"}</span>
+          <div className="grid grid-cols-2 gap-2"><Hueco cual={0} /><Hueco cual={1} /></div>
+        </div>
+      )}
+      {error && <p role="alert" className="text-[13px] text-[#a33a0b]">{error}</p>}
     </div>
   );
 }

@@ -219,6 +219,8 @@ export interface CambiosPlantilla {
   plantilla?: PlantillaMuestra;
   /** Turnos, Catálogo y Cotizador (sistema/150). Activarlos o quitarlos, solo Jay y Luna; el cliente cambia lo de adentro (precios, servicios). */
   modulos?: Modulos;
+  /** Sus casos de antes y después (sistema/190): pares de fotos que subió (img/mw-…). Hasta 4. */
+  antesDespues?: [string, string][];
 }
 
 const corto = (x: unknown, max: number, que: string) => {
@@ -291,6 +293,13 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const cuales = (x?: Modulos) => Object.keys(x ?? {}).sort().join(",");
     if (quien === "cliente" && cuales(m) !== cuales(k.modulos)) throw new Error("Los módulos los activamos nosotros. Escríbenos.");
     if (JSON.stringify(m) !== JSON.stringify(k.modulos ?? {})) { k.modulos = Object.keys(m).length ? m : undefined; que.push("los módulos"); }
+  }
+  if (c.antesDespues !== undefined) {
+    if (!Array.isArray(c.antesDespues) || c.antesDespues.length > 4) throw new Error("Hasta 4 casos de antes y después.");
+    const suya = (x: unknown) => typeof x === "string" && /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x) && x.startsWith(`/w/${id}/`);
+    const casos = c.antesDespues.filter((p) => Array.isArray(p) && suya(p[0]) && suya(p[1])).map(([a, d]) => [a, d] as [string, string]);
+    if (casos.length !== c.antesDespues.filter((p) => Array.isArray(p) && (p[0] || p[1])).length) throw new Error("Cada caso lleva su foto de antes y su foto de después.");
+    if (JSON.stringify(casos) !== JSON.stringify(k.antesDespues ?? [])) { k.antesDespues = casos.length ? casos : undefined; que.push(casos.length ? "el antes y después" : "el antes y después (volvió la ilustración)"); }
   }
   if (c.aviso !== undefined) { const a = corto(c.aviso, 90, "El aviso"); if (a !== (w.aviso ?? "")) { w.aviso = a || undefined; que.push(a ? "el aviso" : "el aviso (lo quitó)"); } }
   const h = e.historia.at(-1)!;

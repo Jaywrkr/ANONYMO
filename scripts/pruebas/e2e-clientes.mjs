@@ -256,6 +256,9 @@ try {
   const editor = c.locator("[data-editor-cliente]");
   exigir(await editor.waitFor({ timeout: 15000 }).then(() => true, () => false), "«Cambiar textos y fotos» abre el editor");
   exigir(await editor.locator("[data-seccion=servicios]").waitFor({ timeout: 20000 }).then(() => true, () => false), "ve las partes de su web que puede cambiar");
+  // Editor visual (sistema/190): en el celular su web queda arriba mientras edita, y cada parte dice qué tiene.
+  exigir(await editor.locator("[data-vista-web=arriba]").isVisible() && await editor.locator("[data-panel-campos]").isVisible(), "en el celular ve su web arriba y lo que cambia abajo, a la vez");
+  exigir(await editor.locator("[data-resumen]").count() >= 3, "cada parte de la lista dice qué tiene");
   exigir(await editor.locator("button[aria-label^='Subir'], [data-ocultar], select[aria-label='Plantilla'], input[type=color]").count() === 0, "pero no mueve secciones ni cambia plantilla ni color: eso es del estudio");
   const marcoC = c.frameLocator("iframe[title='Tu web en vivo']");
   // Desde sistema/156 cada cosa se abre sola: el aviso, al final de la lista.
@@ -264,7 +267,8 @@ try {
   await editor.locator("[data-panel-editor=ver]").click();
   exigir(/Cerrado el lunes por feriado/.test(await marcoC.locator("[data-aviso-web]").innerText({ timeout: 10000 }).catch(() => "")), "en el celular toca «Ver mi web» y ya ve el aviso, sin publicar");
   // Tocar una parte de su web abre lo que se edita de ella.
-  await marcoC.locator("[data-sec=ubicacion] > *").first().click();
+  // Se toca su texto (bajo la cabecera de la web): el centro de la sección puede caer en el mapa, que es otra página.
+  await marcoC.locator("[data-sec=ubicacion] > *").first().click({ position: { x: 24, y: 120 } });
   exigir(await editor.locator("[data-seccion-abierta=ubicacion]").waitFor({ timeout: 8000 }).then(() => true, () => false), "toca su ubicación en la web y se abre para editarla");
   await editor.locator("[data-volver-secciones]").click();
   await editor.locator("[data-seccion=servicios] button").click();

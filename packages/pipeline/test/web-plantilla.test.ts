@@ -118,3 +118,23 @@ test("negocio de prueba: con el WhatsApp de Jay o Luna, marcado y con lo mínimo
   assert.throws(() => negocioDePrueba({ nombre: "Ba", rubro: "barbería", telefono: "099 123 4567" }, "jay"), /nombre/);
   assert.throws(() => negocioDePrueba({ nombre: "Barbería X", rubro: "barbería", telefono: "123" }, "jay"), /WhatsApp/);
 });
+
+test("el consultorio sube sus casos de antes y después: solo fotos suyas y siempre en pares (sistema/190)", async () => {
+  const { guardarPlantilla, deshacerMiWeb } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-casos", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: ["https://images.unsplash.com/a"] }, "jay");
+  activarMiWeb(id, "jay", "autonomo");
+  const f = (n: string) => `/w/${id}/img/mw-${n.repeat(16)}.jpg`;
+  let e = guardarPlantilla(id, { antesDespues: [[f("a"), f("b")]] }, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.antesDespues, [[f("a"), f("b")]]);
+  assert.match(e.historia.at(-1)!.que, /antes y después/);
+  assert.throws(() => guardarPlantilla(id, { antesDespues: [[f("a"), ""]] }, "cliente"), /foto de antes y su foto de después/, "un caso sin su después no se guarda");
+  assert.throws(() => guardarPlantilla(id, { antesDespues: [[`/w/otro-negocio/img/mw-${"c".repeat(16)}.jpg`, f("b")]] }, "cliente"), /foto de antes/, "ni con fotos de otro negocio");
+  assert.throws(() => guardarPlantilla(id, { antesDespues: Array(5).fill([f("a"), f("b")]) }, "cliente"), /Hasta 4/);
+  e = guardarPlantilla(id, { antesDespues: [] }, "cliente");
+  assert.equal(e.plantilla?.contenido.antesDespues, undefined, "sin casos vuelve la ilustración");
+  e = deshacerMiWeb(id, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.antesDespues, [[f("a"), f("b")]], "y se deshace");
+});

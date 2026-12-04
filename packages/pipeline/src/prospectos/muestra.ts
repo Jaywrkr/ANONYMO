@@ -183,6 +183,8 @@ export interface ContenidoMuestra {
   secciones?: { orden?: string[]; ocultas?: string[] };
   /** Turnos, Catálogo con pedido y Cotizador (sistema/150): los que tiene activos su web. */
   modulos?: Modulos;
+  /** Sus casos reales de antes y después (sistema/190): [foto de antes, foto de después]. Sin esto, va la ilustración. */
+  antesDespues?: [string, string][];
 }
 
 export const HORARIO_EJEMPLO: [string, string][] = [["Lunes a viernes", "9:00 – 18:00"], ["Sábado", "9:00 – 13:00"]];

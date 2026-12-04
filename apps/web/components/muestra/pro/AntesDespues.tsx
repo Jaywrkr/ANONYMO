@@ -1,7 +1,7 @@
 "use client";
 
 // Antes y después (sistema/189): una sonrisa dibujada que cambia al deslizar. Es una ilustración, no un caso real, y lo
-// dice; los casos reales del consultorio (con permiso de cada paciente) los pondrá el cliente desde su editor.
+// dice. Con sus casos reales (sistema/190, los sube el consultorio desde su editor) van sus fotos y se elige el caso.
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 
 const SUP = [66, 56, 50, 44, 38]; // anchos de los dientes de arriba, del centro hacia afuera
@@ -47,8 +47,10 @@ function Boca({ antes, id }: { antes: boolean; id: string }) {
   );
 }
 
-export function AntesDespues({ titulo, boton }: { titulo?: CSSProperties; boton: { className: string; style: CSSProperties } }) {
+export function AntesDespues({ titulo, boton, casos = [] }: { titulo?: CSSProperties; boton: { className: string; style: CSSProperties }; casos?: [string, string][] }) {
   const [x, setX] = useState(50);
+  const [caso, setCaso] = useState(0);
+  const actual = casos[Math.min(caso, casos.length - 1)];
   const caja = useRef<HTMLDivElement>(null);
   // La primera vez que se ve, la línea se mueve sola un momento: así se entiende que se desliza.
   useEffect(() => {
@@ -81,11 +83,18 @@ export function AntesDespues({ titulo, boton }: { titulo?: CSSProperties; boton:
           <button type="button" data-demo className={`${boton.className} mt-8`} style={boton.style}>Agendar una valoración</button>
         </div>
         <div>
-          <div ref={caja} className="relative aspect-[720/340] select-none overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: "var(--m-suave)", ["--x" as string]: `${x}%` } as CSSProperties}>
-            <div className="absolute inset-[6%]"><Boca antes id="ad-antes" /></div>
-            <div className="absolute inset-0" style={{ background: "var(--m-suave)", clipPath: "inset(0 0 0 var(--x))" }}>
-              <div className="absolute inset-[6%]"><Boca antes={false} id="ad-despues" /></div>
-            </div>
+          <div ref={caja} className={`relative ${actual ? "aspect-[4/3]" : "aspect-[720/340]"} select-none overflow-hidden rounded-[28px] md:rounded-[40px]`} style={{ background: "var(--m-suave)", ["--x" as string]: `${x}%` } as CSSProperties}>
+            {actual ? (<>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={actual[0]} alt="Antes" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={actual[1]} alt="Después" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: "inset(0 0 0 var(--x))" }} />
+            </>) : (<>
+              <div className="absolute inset-[6%]"><Boca antes id="ad-antes" /></div>
+              <div className="absolute inset-0" style={{ background: "var(--m-suave)", clipPath: "inset(0 0 0 var(--x))" }}>
+                <div className="absolute inset-[6%]"><Boca antes={false} id="ad-despues" /></div>
+              </div>
+            </>)}
             <span className="pointer-events-none absolute left-4 top-4 rounded-full px-3 py-1.5 text-[13px] font-semibold" style={{ background: "var(--m-fondo)" }}>Antes</span>
             <span className="pointer-events-none absolute right-4 top-4 rounded-full px-3 py-1.5 text-[13px] font-semibold" style={{ background: "var(--m-acento)", color: "var(--m-sobreAcento)" }}>Después</span>
             <span aria-hidden className="pointer-events-none absolute inset-y-0 w-[3px] -translate-x-1/2" style={{ left: "var(--x)", background: "var(--m-fondo)" }} />
@@ -93,7 +102,13 @@ export function AntesDespues({ titulo, boton }: { titulo?: CSSProperties; boton:
             <input type="range" min={0} max={100} value={x} onChange={(e) => setX(Number(e.target.value))} aria-label="Mover para comparar antes y después"
               className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" style={{ touchAction: "pan-y" }} />
           </div>
-          <p className="mt-3 text-[13px]" style={{ color: "var(--m-texto)" }}>Ilustración. Aquí van los casos reales del consultorio, con permiso de cada paciente.</p>
+          {casos.length > 1 && (
+            <div className="mt-4 flex flex-wrap gap-2">{casos.map((_, i) => (
+              <button key={i} type="button" data-caso={i} aria-pressed={i === caso} onClick={() => { setCaso(i); setX(50); }} className="min-h-11 rounded-full px-5 text-[14px] font-semibold transition-colors"
+                style={i === caso ? { background: "var(--m-acento)", color: "var(--m-sobreAcento)" } : { boxShadow: "inset 0 0 0 1px var(--m-linea)" }}>Caso {i + 1}</button>
+            ))}</div>
+          )}
+          <p className="mt-3 text-[13px]" style={{ color: "var(--m-texto)" }}>{actual ? "Casos reales del consultorio, con permiso de cada paciente." : "Ilustración. Aquí van los casos reales del consultorio, con permiso de cada paciente."}</p>
         </div>
       </div>
     </section>

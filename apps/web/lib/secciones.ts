@@ -24,10 +24,12 @@ export const NOMBRE_SECCION: Record<string, string> = {
 export const nombreSeccion = (id: string) => NOMBRE_SECCION[id] ?? NOMBRE_SECCION[id.replace(/-\d+$/, "")] ?? "Sección";
 
 /** Las secciones que se pueden editar en el panel (las demás se arman solas con lo que sabemos del negocio). */
-export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "preguntas" | "galeria" | "turnos" | "catalogo" | "cotizador"> = {
+export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "preguntas" | "galeria" | "turnos" | "catalogo" | "cotizador" | "antesdespues"> = {
   portada: "portada", servicios: "servicios", carta: "servicios", ubicacion: "ubicacion", preguntas: "preguntas", galeria: "galeria",
-  turnos: "turnos", "catalogo-pedido": "catalogo", cotizador: "cotizador",
+  turnos: "turnos", "catalogo-pedido": "catalogo", cotizador: "cotizador", antesdespues: "antesdespues",
 };
+/** Plantillas cuyo «Antes y después» sale de los casos que sube el cliente (sistema/190). En las demás, lo arma la plantilla. */
+export const CON_CASOS = new Set(["sonrisa"]);
 
 /** Lo que se manda a la vista previa y lo que ella responde. */
 export type MensajeVista =
