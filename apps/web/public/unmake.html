@@ -243,12 +243,29 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 .mt-bar button i{display:block;height:3px;background:linear-gradient(90deg,#0E0C0C var(--f,0%),rgba(14,12,12,.15) var(--f,0%))}
 .mt-bar button.on{color:#0E0C0C}.mt-bar button:focus-visible{outline:2px solid #0E0C0C;outline-offset:2px}
 @media(max-width:700px){.mt-grid{grid-template-columns:1fr;gap:8px}#mtC{order:-1;aspect-ratio:4/3;max-height:40svh}.mt-step h3{font-size:44px;margin:6px 0 8px}.mt-step p{font-size:15px}.mt-bar{margin-top:16px}.mt-stick .hd{margin-bottom:8px}}
+/* contacto (web/179) */
+.fm{display:grid;gap:22px;max-width:760px;margin-top:8px}
+.fm .chips{border:0;padding:0;margin:24px 0 4px}.fm .chips legend{padding:0;margin-bottom:12px}
+.fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.fm label{display:grid;gap:6px}
+.fm input,.fm textarea{font:17px/1.5 'IBM Plex Sans',sans-serif;color:#0E0C0C;background:transparent;border:0;border-bottom:1px solid rgba(14,12,12,.3);border-radius:0;padding:8px 0;resize:vertical}
+.fm input:focus,.fm textarea:focus{outline:none;border-color:#0E0C0C}
+.fm ::placeholder{color:#8E857E}
+.hp{position:absolute;left:-9999px}
+.fend{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.fm .btn{font:inherit;cursor:pointer;background:#0E0C0C;color:#F4EFE9;border:0;padding:16px 22px;min-height:52px;display:inline-flex;align-items:center;gap:12px;font-size:16px}
+.fm .btn i{width:10px;height:10px;background:linear-gradient(115deg,#F0602A,#FFB21A);display:block}
+.fm .btn:disabled{opacity:.6;cursor:progress}.fm.envia .btn i{animation:gira .8s linear infinite}
+@keyframes gira{to{rotate:360deg}}
+.fmsg{margin:0;font-size:15px;max-width:44ch}.fmsg.mal{color:#B3261E}.fmsg.ok{color:#0E0C0C;font-weight:500}
+.info a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+@media(max-width:700px){.fr{grid-template-columns:1fr}}
 </style></head><body>
-<div id="load" aria-hidden="true"><canvas id="loadC"></canvas><div id="chips"></div><span class="lm l">unmake. estudio</span><b id="ln">0%</b><span class="lm r">cuenca, ecuador</span></div>
+<div id="load" aria-hidden="true"><canvas id="loadC"></canvas><div id="chips"></div><span class="lm l">unmake. estudio</span><b id="ln">0%</b><span class="lm r">estudio en línea</span></div>
 <canvas id="bg" aria-hidden="true"></canvas><div id="grain" aria-hidden="true"></div><canvas id="prev" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"></div><div id="pct" aria-hidden="true">000</div>
 <div id="cover" aria-hidden="true"></div>
 <div id="case" role="dialog" aria-modal="true" aria-label="Proyecto">
-<div class="chead pad"><span class="lt">unmake.</span><span class="m" id="cnum">caso 01</span><span class="m">cuenca, ecuador</span><button type="button" id="cx">cerrar ×</button></div>
+<div class="chead pad"><span class="lt">unmake.</span><span class="m" id="cnum">caso 01</span><span class="m">unmake.studio</span><button type="button" id="cx">cerrar ×</button></div>
 <div class="chero pad"><span class="cs">Caso de estudio</span><ul id="cserv"></ul>
 <h2 class="cname" id="ctitle">unmake.</h2>
 <div class="cfoot"><span>©<span id="cyr">2026</span></span><span id="csec"></span></div>
@@ -266,7 +283,7 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <div id="inicio"></div>
 <section id="hero" data-pal="0" data-amt="1" style="padding:0"><div class="stick">
 <canvas id="heroC" role="img" aria-label="unmake.: al bajar, las letras de línea se desarman y la a se queda"></canvas>
-<div class="hgrid pad"><div class="htop"><span class="m">est. 2026 — cuenca, ecuador</span><span class="m">somos dos personas.<br>baja para desarmar</span></div>
+<div class="hgrid pad"><div class="htop"><span class="m">est. 2026 — en línea</span><span class="m">somos dos personas.<br>baja para desarmar</span></div>
 <div><div class="hl1"><span class="badge" aria-label="diseño, tecnología, comunicación"><b>dis</b><span><i>tec</i><i>com</i></span></span><span class="hslot" id="hslot"></span></div>
 <h1 class="hl2"><span class="hw">Estudio</span> <span class="hw">de</span> <span class="hw">diseño,</span> <span class="hw">tecnología</span> <span class="hw">y</span> <span class="hw"><em>comunicación</em><span class="ast" aria-hidden="true">✳</span></span></h1></div></div>
 </div></section>
@@ -289,14 +306,20 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <span class="m">después construimos</span>
 <canvas id="endC" role="img" aria-label="hablemos: el logo unmake. se vuelve a armar"></canvas>
 <a href="#contacto" class="ln" data-dis data-text="hablemos." data-xh="30" style="width:fit-content"></a>
-<div class="chips" role="group" aria-label="Qué necesitas"><button type="button" data-tipo="web" aria-pressed="false">una web</button><button type="button" data-tipo="marca" aria-pressed="false">una marca</button><button type="button" data-tipo="lanzamiento" aria-pressed="false">un lanzamiento</button><button type="button" data-tipo="todo" aria-pressed="false">todo, desde cero</button></div><a class="btn" id="cBtn" href="/contacto"><i></i>cuéntanos tu proyecto</a>
-<div class="info"><div><span class="m">proyectos nuevos</span><p>[correo de unmake]</p></div><div><span class="m">instagram</span><p>[@usuario]</p></div><div><span class="m">estudio</span><p>Cuenca, Ecuador</p></div><div><span class="m">hora local</span><p id="clock">—</p></div></div>
+<form class="fm" id="fm" novalidate>
+<fieldset class="chips"><legend class="m">qué necesitas</legend><button type="button" data-tipo="web" aria-pressed="false">una web</button><button type="button" data-tipo="marca" aria-pressed="false">una marca</button><button type="button" data-tipo="lanzamiento" aria-pressed="false">un lanzamiento</button><button type="button" data-tipo="todo" aria-pressed="false">todo, desde cero</button></fieldset>
+<div class="fr"><label><span class="m">tu nombre</span><input name="nombre" autocomplete="name" maxlength="80" required placeholder="cómo te llamas"></label><label><span class="m">tu correo</span><input name="correo" type="email" autocomplete="email" maxlength="120" required placeholder="donde te respondemos"></label></div>
+<label><span class="m">tu proyecto</span><textarea name="mensaje" rows="3" maxlength="3000" required placeholder="qué haces y qué necesitas, en una o dos frases"></textarea></label>
+<label class="hp" aria-hidden="true">sitio<input name="sitio" tabindex="-1" autocomplete="off"></label>
+<div class="fend"><button type="submit" class="btn" id="fBtn"><i></i><span>enviar pedido</span></button><p class="fmsg" id="fMsg" role="status" aria-live="polite"></p></div>
+</form>
+<div class="info"><div><span class="m">correo</span><p><a href="mailto:hola@unmake.studio">hola@unmake.studio</a></p></div><div><span class="m">instagram</span><p><a href="https://instagram.com/unmakestudio" rel="noopener">@unmakestudio</a></p></div><div><span class="m">dónde</span><p>en línea, para cualquier lugar</p></div><div><span class="m">respuesta</span><p>en menos de 24 horas</p></div></div>
 </div></section>
 </main>
 <footer class="pad big"><div><span class="m">estudio</span><ul><li><a href="#metodo">cómo trabajamos</a></li><li><a href="#estudio">quiénes somos</a></li></ul></div>
 <div><span class="m">trabajo</span><ul><li><a href="#trabajo">proyectos</a></li></ul></div>
-<div><span class="m">empezar</span><ul><li><a href="/contacto">escríbenos</a></li></ul></div>
-<div><span class="m">dónde</span><ul><li>Cuenca, Ecuador</li><li>[@usuario]</li></ul></div>
+<div><span class="m">empezar</span><ul><li><a href="#contacto">cuéntanos tu proyecto</a></li></ul></div>
+<div><span class="m">escríbenos</span><ul><li><a href="mailto:hola@unmake.studio">hola@unmake.studio</a></li><li><a href="https://instagram.com/unmakestudio" rel="noopener">@unmakestudio</a></li></ul></div>
 <div class="fb"><span class="m">unmake. © 2026</span><span class="m">títulos escritos con unmake line</span><a class="m" href="#inicio">volver arriba</a></div></footer>
 <script>
 const LOGO={"W":1058.0,"H":266,"T":21,"v":{"u":[[[[31.5,95.5],[31.5,234.5],[138.5,234.5],[138.5,95.5]]],[[[31.5,95.5],[31.5,206.7],[58.2,234.5],[138.5,234.5],[138.5,95.5]]],[[[31.5,95.5],[31.5,234.5],[111.8,234.5],[138.5,206.7],[138.5,95.5]]],[[[31.5,95.5],[31.5,178.9],[85.0,234.5],[138.5,234.5],[138.5,95.5]]],[[[111.8,95.5],[138.5,95.5],[138.5,234.5],[31.5,234.5],[31.5,95.5]]]],"n":[[[[186.7,234.5],[186.7,95.5],[293.7,95.5],[293.7,234.5]]],[[[186.7,234.5],[186.7,95.5],[266.9,95.5],[293.7,123.3],[293.7,234.5]]],[[[186.7,234.5],[186.7,123.3],[213.4,95.5],[293.7,95.5],[293.7,234.5]]],[[[186.7,234.5],[186.7,151.1],[240.2,95.5],[293.7,95.5],[293.7,234.5]]],[[[186.7,234.5],[186.7,123.3],[213.4,95.5],[266.9,95.5],[293.7,123.3],[293.7,234.5]]]],"m":[[[[341.9,234.5],[341.9,95.5],[544.9,95.5],[544.9,234.5]],[[443.4,95.5],[443.4,234.5]]],[[[341.9,234.5],[341.9,95.5],[515.9,95.5],[544.9,123.3],[544.9,234.5]],[[443.4,95.5],[443.4,234.5]]],[[[341.9,234.5],[341.9,123.3],[370.9,95.5],[414.4,95.5],[443.4,123.3],[472.4,95.5],[515.9,95.5],[544.9,123.3],[544.9,234.5]],[[443.4,123.3],[443.4,234.5]]],[[[341.9,234.5],[341.9,95.5],[544.9,95.5],[544.9,234.5]],[[443.4,95.5],[443.4,178.9]]],[[[341.9,234.5],[341.9,95.5],[399.9,95.5],[443.4,137.2],[486.9,95.5],[544.9,95.5],[544.9,234.5]],[[443.4,137.2],[443.4,234.5]]]],"k":[[[[751.5,39.9],[751.5,234.5]],[[751.5,165.0],[801.5,165.0],[826.5,137.2],[826.5,95.5]],[[801.5,165.0],[826.5,192.8],[826.5,234.5]]],[[[751.5,39.9],[751.5,234.5]],[[826.5,95.5],[751.5,165.0],[826.5,234.5]]],[[[751.5,39.9],[751.5,234.5]],[[826.5,95.5],[789.0,165.0],[751.5,165.0]],[[789.0,165.0],[826.5,234.5]]],[[[776.5,39.9],[751.5,39.9],[751.5,234.5]],[[751.5,165.0],[801.5,165.0],[826.5,137.2],[826.5,95.5]],[[801.5,165.0],[826.5,192.8],[826.5,234.5]]],[[[751.5,39.9],[751.5,234.5]],[[826.5,95.5],[826.5,123.3],[789.0,165.0],[751.5,165.0]],[[789.0,165.0],[826.5,206.7],[826.5,234.5]]]],"e":[[[[981.7,234.5],[874.7,234.5],[874.7,95.5],[981.7,95.5],[981.7,165.0],[874.7,165.0]]],[[[954.9,234.5],[901.4,234.5],[874.7,206.7],[874.7,123.3],[901.4,95.5],[954.9,95.5],[981.7,123.3],[981.7,165.0],[874.7,165.0]]],[[[981.7,206.7],[954.9,234.5],[874.7,234.5],[874.7,95.5],[981.7,95.5],[981.7,165.0],[874.7,165.0]]],[[[981.7,234.5],[874.7,234.5],[874.7,123.3],[901.4,95.5],[981.7,95.5],[981.7,165.0],[874.7,165.0]]],[[[981.7,234.5],[874.7,234.5],[874.7,95.5],[954.9,95.5],[981.7,123.3],[981.7,165.0],[874.7,165.0]]]]},"order":["u","n","m","k","e"],"a":"M602.3679999999999 247.808Q591.136 247.808 584.896 238.136Q578.656 228.464 578.656 209.744Q578.656 191.96 583.6479999999999 174.01999999999998Q588.6399999999999 156.07999999999998 597.3759999999999 139.856Q606.1119999999999 123.632 617.1879999999999 111.152Q628.2639999999999 98.672 640.588 91.34Q652.9119999999999 84.00800000000001 665.0799999999999 84.00800000000001Q671.0079999999999 84.00800000000001 676.3119999999999 86.348Q681.6159999999999 88.68799999999999 685.0479999999999 93.68Q686.9199999999998 96.488 688.7919999999999 96.488Q690.6639999999999 96.488 692.536 93.68Q695.9679999999998 88.68799999999999 698.1519999999998 87.28399999999999Q700.3359999999999 85.88 702.2079999999999 85.88Q706.2639999999999 85.88 705.328 90.24799999999999L677.56 209.744Q672.8799999999999 230.024 683.8 230.024Q690.9759999999999 230.024 696.7479999999998 220.352Q702.5199999999999 210.68 708.4479999999999 190.4Q709.3839999999999 186.96800000000002 712.5039999999999 186.96800000000002Q714.6879999999999 186.96800000000002 715.3119999999999 188.84Q715.9359999999999 190.712 715.3119999999999 193.208Q709.3839999999999 222.536 699.3999999999999 235.172Q689.4159999999999 247.808 675.3759999999999 247.808Q663.2079999999999 247.808 658.06 237.512Q652.9119999999999 227.216 656.9679999999998 209.43200000000002L661.0239999999999 192.272Q661.6479999999999 190.088 660.2439999999999 189.776Q658.8399999999999 189.464 657.9039999999999 191.336Q640.7439999999999 222.848 627.4839999999999 235.328Q614.2239999999999 247.808 602.3679999999999 247.808ZM610.1679999999999 231.89600000000002Q617.656 231.89600000000002 626.704 222.848Q635.752 213.8 644.644 199.448Q653.536 185.096 661.0239999999999 168.56Q668.512 152.024 673.036 136.736Q677.56 121.448 677.56 110.84Q677.56 91.80799999999999 664.1439999999999 91.80799999999999Q656.0319999999999 91.80799999999999 646.9839999999999 99.14Q637.9359999999999 106.47200000000001 629.6679999999999 118.95200000000001Q621.3999999999999 131.43200000000002 614.6919999999999 147.18800000000002Q607.9839999999999 162.94400000000002 603.9279999999999 179.948Q599.872 196.952 599.872 213.176Q599.872 224.096 602.5239999999999 227.996Q605.1759999999999 231.89600000000002 610.1679999999999 231.89600000000002Z","abox":[578.7,84.0,715.6,247.8],"dot":[1014.6,224],"base":245,"xtop":85,"slots":{"u":[15,155],"n":[170.2,310.2],"m":[325.4,561.4],"k":[734.9999999999999,842.9999999999999],"e":[858.1999999999999,998.1999999999999]}};
@@ -452,7 +475,7 @@ const loadC=$('#loadC'),lc=loadC.getContext('2d'),chipsEl=$('#chips');
 // solo colores de la marca: las cinco luces (naranja, amarillo, azul, magenta, verde) y el papel
 // cada luz se funde con otra de la marca
 const GPAR={'#F0602A':'#FFB21A','#FFB21A':'#1FCF8F','#3D5BFF':'#FF3D8B','#FF3D8B':'#F0602A','#1FCF8F':'#FFB21A'};
-const CH=[['desarmar','#F0602A'],['marca','#FFB21A'],['web','#3D5BFF'],['contenido','#FF3D8B'],['tipografía propia','#1FCF8F'],['la «a»','#F4EFE9'],['fotografía','#F0602A'],['cuenca','#1FCF8F'],['2026','#F4EFE9'],['diseño','#FF3D8B'],['tecnología','#3D5BFF'],['comunicación','#FFB21A']];
+const CH=[['desarmar','#F0602A'],['marca','#FFB21A'],['web','#3D5BFF'],['contenido','#FF3D8B'],['tipografía propia','#1FCF8F'],['la «a»','#F4EFE9'],['fotografía','#F0602A'],['en línea','#1FCF8F'],['2026','#F4EFE9'],['diseño','#FF3D8B'],['tecnología','#3D5BFF'],['comunicación','#FFB21A']];
 const lr=rng(Date.now()%9973),puestos=[],chips=CH.map(([t,c],i)=>{const el=document.createElement('span');el.textContent=t;const c2=GPAR[c]||c;el.style.background=c===PAPER?c:`linear-gradient(115deg,${c} 15%,${c2} 95%)`;el.style.color=c==='#3D5BFF'?'#F4EFE9':'#0E0C0C';
  let x,y,n=0;const ax=innerWidth<700?.58:.8,dx=innerWidth<700?.42:.13,dy=innerWidth<700?.05:.05;do{x=.05+lr()*ax;y=.08+lr()*.76;n++;}while(n<200&&((innerWidth<700?(y>.41&&y<.58):(Math.abs(x-.5)<.2&&Math.abs(y-.5)<.16))||puestos.some((q)=>Math.abs(q[0]-x)<dx&&Math.abs(q[1]-y)<dy)));puestos.push([x,y]);el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';el.style.opacity=0;chipsEl.appendChild(el);return{el,x,y,d:.04+i*.055};});
 let cargado=false;addEventListener('load',()=>{cargado=true;});(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{if(document.readyState==='complete')cargado=true;});
@@ -490,8 +513,8 @@ function drawHero(t){const r=hero.getBoundingClientRect();if(r.bottom<0||!fit(he
  // web/177: el logo vive abajo a la izquierda, al lado del recuadro, como en una portada de estudio.
  const sl=$('#hslot').getBoundingClientRect(),cr=heroC.getBoundingClientRect(),lw=Math.min(sl.width,sl.height*LOGO.W/LOGO.H)*DPR,cxh=(sl.left-cr.left)*DPR+lw/2,cyh=(sl.top-cr.top+sl.height/2)*DPR;
  if(ready&&p<.01&&!RM)hg.tick(t);hc.clearRect(0,0,w,h);hc.globalAlpha=1-clamp((p-.8)/.2,0,1);drawLogoX(hc,cxh,cyh,lw,hg.st,e,{mg:mouse.on&&!RM?[mouse.px*DPR,mouse.py*DPR]:null});hc.globalAlpha=1;}
-const endC=$('#endC'),ec=endC.getContext('2d');
-function drawEnd(){const r=endC.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0||!fit(endC))return;const w=endC.width,h=endC.height,k=clamp((innerHeight-r.top)/(innerHeight*.75),0,1),p=1-(RM?1:k*k*(3-2*k));ec.clearRect(0,0,w,h);drawLogoX(ec,w/2,h/2,Math.min(w*(innerWidth<700?.7:.42),700*DPR),BASE,p);}
+const endC=$('#endC'),ec=endC.getContext('2d');let fiesta=-1e9;
+function drawEnd(){const r=endC.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0||!fit(endC))return;const w=endC.width,h=endC.height,k=clamp((innerHeight-r.top)/(innerHeight*.75),0,1),p0=1-(RM?1:k*k*(3-2*k)),fx=(performance.now()-fiesta)/1600,p=p0+(fx>=0&&fx<1&&!RM?Math.sin(Math.PI*fx)*.7:0);if(fx>=0&&fx<1)blobForce=BLOB[Math.floor(fx*10)%5];else if(fx>=1&&fx<1.1)blobForce=null;ec.clearRect(0,0,w,h);drawLogoX(ec,w/2,h/2,Math.min(w*(innerWidth<700?.7:.42),700*DPR),BASE,p);}
 // labs
 const labs=$$('.lab').map((cv)=>({cv,a:A.find((x)=>x.name===cv.dataset.piece),vis:false,m:{x:0,y:0,in:false}}));
 labs.forEach((s)=>{s.a.init&&s.a.init();s.cv.addEventListener('pointermove',(e)=>{const r=s.cv.getBoundingClientRect();s.m.x=(e.clientX-r.left)*DPR;s.m.y=(e.clientY-r.top)*DPR;s.m.in=true;});s.cv.addEventListener('pointerleave',()=>s.m.in=false);});
@@ -508,7 +531,6 @@ function ui(){
  cx+=(mouse.px-cx)*.22;cy+=(mouse.py-cy)*.22;cur.style.transform=`translate(${cx}px,${cy}px)`;
  pct.textContent=String(Math.round(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)).padStart(3,'0');}
 let ly0=0;addEventListener('scroll',()=>{const y=scrollY;document.querySelector('header').classList.toggle('hide',y>ly0&&y>200);ly0=y;},{passive:true});
-const clk=()=>{try{$('#clock').textContent=new Intl.DateTimeFormat('es-EC',{hour:'2-digit',minute:'2-digit',timeZone:'America/Guayaquil'}).format(new Date());}catch(e){}};clk();setInterval(clk,30000);
 
 // line headings: se arman al entrar, se desarman al pasar el cursor
 function lineSVG(el){const txt=el.dataset.text,xh=+el.dataset.xh,U=100,Tk=66;let x=0,out='',n=0,desc=/[gjpqy¿¡,;]/.test(txt);
@@ -601,7 +623,22 @@ mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingCl
   const txt=DET[+tg.dataset.k];if(RM){dt.textContent=txt;return;}const t0=performance.now(),f=(now)=>{if(id!==run)return;const k=(now-t0)/380;dt.textContent=[...txt].map((ch,i)=>ch===' '||k>i/txt.length+.25?ch:GLS[Math.floor(Math.random()*GLS.length)]).join('');if(k<1.3)requestAnimationFrame(f);else dt.textContent=txt;};requestAnimationFrame(f);};
  tags.forEach((tg)=>{tg.addEventListener('pointerenter',(e)=>{if(e.pointerType==='mouse')show(tg);});tg.addEventListener('pointerleave',(e)=>{if(e.pointerType==='mouse')show(null);});tg.addEventListener('pointerdown',(e)=>{lastPT=e.pointerType;});tg.addEventListener('click',()=>{if(lastPT==='mouse'){show(tg);lastPT='mouse';return;}show(tg.getAttribute('aria-pressed')==='true'?null:tg);});tg.addEventListener('blur',()=>show(null));});}
 // contacto: lo que eliges llega ya marcado al formulario
-{const b=$('#cBtn'),cs=$$('.chips button');cs.forEach((c)=>c.onclick=()=>{const on=c.getAttribute('aria-pressed')!=='true';cs.forEach((x)=>x.setAttribute('aria-pressed',x===c&&on));b.href='/contacto'+(on?'?tipo='+c.dataset.tipo:'');});}
+// contacto (web/179): el pedido se manda sin salir; al llegar, el logo festeja.
+{const fm=$('#fm'),cs=$$('#fm .chips button'),bt=$('#fBtn'),msg=$('#fMsg');let tipo='';
+ const q=new URLSearchParams(location.search).get('tipo');
+ const pick=(c)=>{tipo=c?c.dataset.tipo:'';cs.forEach((x)=>x.setAttribute('aria-pressed',x===c));};
+ cs.forEach((c)=>c.onclick=()=>pick(c.getAttribute('aria-pressed')==='true'?null:c));if(q)pick(cs.find((c)=>c.dataset.tipo===q)||null);
+ const say=(t,ok)=>{msg.textContent=t;msg.classList.toggle('ok',!!ok);msg.classList.toggle('mal',!ok);};
+ fm.addEventListener('submit',async(e)=>{e.preventDefault();if(bt.disabled)return;
+  const d=new FormData(fm);d.set('tipo',tipo);
+  if(!tipo){say('Elige qué necesitas.');cs[0].focus();return;}
+  if(String(d.get('nombre')).trim().length<2){say('Escribe tu nombre.');fm.nombre.focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.get('correo')).trim())){say('Revisa tu correo: parece incompleto.');fm.correo.focus();return;}
+  if(String(d.get('mensaje')).trim().length<10){say('Cuéntanos un poco más (al menos una frase).');fm.mensaje.focus();return;}
+  bt.disabled=true;fm.classList.add('envia');bt.querySelector('span').textContent='enviando…';say('');
+  try{const r=await fetch('/api/pedido',{method:'POST',body:d}),j=await r.json();say(j.mensaje,j.ok);if(j.ok){fm.reset();pick(null);fiesta=performance.now();}}
+  catch(err){say('No pudimos enviar ahora. Escríbenos a hola@unmake.studio.');}
+  bt.disabled=false;fm.classList.remove('envia');bt.querySelector('span').textContent='enviar pedido';});}
 if(!RM)$$('.faq details,.chips,footer.big>div').forEach((el)=>{const i=[...el.parentNode.children].indexOf(el);el.classList.add('rv');el.style.transitionDelay=(i%6)*70+'ms';rio.observe(el);});
 const t0=performance.now();
 function loop(now){const t=RM?1.2:Math.max(0,(now-t0)/1000);try{smooth();drawBg(t);drawHero(t);drawEnd();drawPrev(t);ui();drawMetodo(t);labs.forEach((s)=>{if(!s.vis&&s.done)return;if(s.hold&&s.hold())return;if(!fit(s.cv))return;s.a.frame(s.cv.getContext('2d'),s.cv.width,s.cv.height,t,s.m);s.done=true;});}catch(e){console.error(e);}requestAnimationFrame(loop);}
