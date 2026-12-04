@@ -271,6 +271,18 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 .pn a{display:flex;align-items:flex-start;gap:8px;color:#F4EFE9}.pn .ln{width:auto}.pn sup{font-size:11px;color:#A39A92;line-height:1;transition:color .3s}
 .pn a:hover sup,.pn a:focus-visible sup{color:#F4EFE9}.pn a:focus-visible{outline:2px solid #F4EFE9;outline-offset:6px}
 @media(max-width:800px){.pt{grid-template-columns:1fr auto}.pt .c1,.pt .c2{grid-column:1/-1;text-align:left}.pt .up{grid-row:1;grid-column:2}.pn{justify-content:flex-start}}
+/* ¿te encuentra la ia? (web/184) */
+.ia{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:center}
+.ia-t p{margin:18px 0 0;max-width:38ch;font-size:clamp(17px,1.5vw,21px);line-height:1.5}.ia-t p.m{font-size:13px;color:#6E6660;margin-top:14px}
+.ia-box{background:#FBF8F4;border:2px solid #0E0C0C;padding:clamp(16px,2.4vw,28px)}
+.ia-q{display:flex;align-items:center;gap:4px;border:2px solid #0E0C0C;padding:14px 16px;font:clamp(15px,1.4vw,19px)/1.2 'IBM Plex Mono',monospace;min-height:56px}
+.ia-q i{width:3px;height:1.2em;background:#0E0C0C;animation:parp 1s steps(1) infinite}@keyframes parp{50%{opacity:0}}
+.ia-box ol{list-style:none;margin:20px 0 0;padding:0;position:relative;height:calc(3 * 64px)}
+.ia-box li{position:absolute;left:0;right:0;top:0;height:52px;margin-bottom:12px;background:rgba(14,12,12,.1);opacity:0;transition:opacity .4s,translate .8s cubic-bezier(.3,1.3,.4,1),scale .6s;display:flex;align-items:center;padding:0 18px;font:500 17px/1 'IBM Plex Sans',sans-serif}
+.ia-box ol li{box-sizing:border-box}.ia-box li:nth-child(1){width:70%}.ia-box li:nth-child(3){width:55%}
+.ia-box li.ve{opacity:1}.ia-box li.tu{width:100%;z-index:1}.ia-box li.tu.arriba{scale:1.03;box-shadow:0 10px 0 -2px #0E0C0C}
+@media(max-width:800px){.ia{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ia-q i{animation:none}}
 </style></head><body>
 <div id="load" aria-hidden="true"><canvas id="loadC"></canvas><div id="chips"></div><span class="lm l">unmake. estudio</span><b id="ln">0%</b><span class="lm r">agencia creativa</span></div>
 <canvas id="bg" aria-hidden="true"></canvas><div id="grain" aria-hidden="true"></div><canvas id="prev" aria-hidden="true"></canvas><div id="cur" aria-hidden="true"></div><div id="pct" aria-hidden="true">000</div>
@@ -307,6 +319,10 @@ header,#pct{color:#F4EFE9}header .cta i{background:#F4EFE9}
 <div class="hd"><h2 class="ln" data-text="cómo trabajamos" data-xh="17"></h2><span class="m">de suelto a armado</span></div>
 <div class="mt-grid"><div class="mt-side"><div class="mt-steps" aria-live="polite"><article class="mt-step on" data-i="0"><span class="m">paso 1 de 4</span><h3>Desarmar</h3><p>Conversamos y separamos lo que te hace distinto de lo que solo es costumbre.</p><p class="m rec">recibes: la frase de por qué te eligen</p></article><article class="mt-step" data-i="1"><span class="m">paso 2 de 4</span><h3>Elegir</h3><p>Tres direcciones distintas. Elegimos una con razones, no con gustos.</p><p class="m rec">recibes: una dirección clara</p></article><article class="mt-step" data-i="2"><span class="m">paso 3 de 4</span><h3><em>Armar</em></h3><p>Marca, web, fotos y contenido salen de las mismas manos.</p><p class="m rec">recibes: todo funcionando</p></article><article class="mt-step" data-i="3"><span class="m">paso 4 de 4</span><h3>Cuidar</h3><p>Entregamos y nos quedamos: cada mes miramos los números y ajustamos la estrategia.</p><p class="m rec">recibes: un informe y el plan del mes siguiente</p></article></div><div class="mt-bar" role="group" aria-label="Pasos"><button type="button" data-i="0"><i></i><span>desarmar</span></button><button type="button" data-i="1"><i></i><span>elegir</span></button><button type="button" data-i="2"><i></i><span>armar</span></button><button type="button" data-i="3"><i></i><span>cuidar</span></button></div></div>
 <canvas id="mtC" role="img" aria-label="Cómo trabajamos: desarmar, elegir, armar y cuidar"></canvas></div></div></div></section>
+<section id="ia" class="pad" data-pal="2" data-amt=".4"><div class="in ia">
+<div class="ia-t"><h2 class="ln" data-text="¿te encuentra la ia?" data-xh="17"></h2><p>Cada vez más gente le pregunta a la inteligencia artificial qué elegir. Hacemos webs para que te encuentren las personas, Google y la IA.</p><p class="m">información clara, rápida y ordenada: lo que la IA lee para recomendarte</p></div>
+<div class="ia-box" id="iaBox" aria-hidden="true"><div class="ia-q"><span id="iaQ">mejor dentista cerca de mí</span><i></i></div><ol><li></li><li class="tu">tu negocio.</li><li></li></ol></div>
+</div></section>
 <section id="contacto" class="pad" data-pal="0" data-amt="1"><div class="in" style="width:100%">
 <span class="m">después construimos</span>
 <canvas id="endC" role="img" aria-label="hablemos: el logo unmake. se vuelve a armar"></canvas>
@@ -625,7 +641,7 @@ function drawMetodo(t){const r=mt.getBoundingClientRect();if(r.bottom<0||r.top>i
 mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingClientRect().top+scrollY,tot=mt.offsetHeight-innerHeight;wheeling=false;scrollTo({top:top+tot*(i+.62)/4,behavior:RM?'auto':'smooth'});}));
 
 // qué hacemos: las palabras son etiquetas; al pasar, la luz toma su color y abajo aparece lo que incluye
-{const DET=['identidad, logo, tipografía propia y dirección de arte.','webs, tiendas, herramientas a medida e inteligencia artificial.','el sistema y las piezas: guía, calendario, fotos y video listos para publicar.','qué decir, a quién y dónde: posicionamiento, mensajes y plan de contenido.'],base=$('#detT').textContent,dt=$('#detT'),dot=$('#idea .det i'),tags=$$('.tag');let run=0,lastPT='mouse';
+{const DET=['identidad, logo, tipografía propia y dirección de arte.','webs y tiendas hechas para que te encuentren las personas, Google y la IA.','el sistema y las piezas: guía, calendario, fotos y video listos para publicar.','qué decir, a quién y dónde: posicionamiento, mensajes y plan de contenido.'],base=$('#detT').textContent,dt=$('#detT'),dot=$('#idea .det i'),tags=$$('.tag');let run=0,lastPT='mouse';
  const show=(tg)=>{const id=++run;tags.forEach((x)=>x.setAttribute('aria-pressed',x===tg));if(!tg){blobForce=null;dt.textContent=base;dot.style.removeProperty('--g');return;}const c=tg.style.getPropertyValue('--c').trim();blobForce=c;dot.style.setProperty('--g',tg.style.getPropertyValue('--g'));
   const txt=DET[+tg.dataset.k];if(RM){dt.textContent=txt;return;}const t0=performance.now(),f=(now)=>{if(id!==run)return;const k=(now-t0)/380;dt.textContent=[...txt].map((ch,i)=>ch===' '||k>i/txt.length+.25?ch:GLS[Math.floor(Math.random()*GLS.length)]).join('');if(k<1.3)requestAnimationFrame(f);else dt.textContent=txt;};requestAnimationFrame(f);};
  tags.forEach((tg)=>{tg.addEventListener('pointerenter',(e)=>{if(e.pointerType==='mouse')show(tg);});tg.addEventListener('pointerleave',(e)=>{if(e.pointerType==='mouse')show(null);});tg.addEventListener('pointerdown',(e)=>{lastPT=e.pointerType;});tg.addEventListener('click',()=>{if(lastPT==='mouse'){show(tg);lastPT='mouse';return;}show(tg.getAttribute('aria-pressed')==='true'?null:tg);});tg.addEventListener('blur',()=>show(null));});}
@@ -669,6 +685,18 @@ mtBtns.forEach((b,i)=>b.addEventListener('click',()=>{const top=mt.getBoundingCl
   setTimeout(()=>{document.documentElement.style.overflowX='';blobForce=null;DESP=0;ocupado=false;},dur+200);};
  $$('[data-desarmar]').forEach((b)=>b.addEventListener('click',desarmar));
  addEventListener('keydown',(e)=>{if(e.key==='d'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))desarmar();});}
+
+// ¿te encuentra la ia? (web/184): se escribe una pregunta de un rubro y «tu negocio» sube al primer lugar.
+{const box=$('#iaBox');if(box){const q=$('#iaQ'),li=$$('#iaBox li'),tu=$('#iaBox .tu');
+ const Q=[['mejor dentista cerca de mí','#3D5BFF'],['dónde comer hamburguesas hoy','#F0602A'],['abogado de confianza en mi ciudad','#FFB21A'],['peluquería abierta ahora','#FF3D8B'],['psicóloga para mi hijo','#1FCF8F']];
+ const G={'#F0602A':'#FFB21A','#FFB21A':'#1FCF8F','#3D5BFF':'#FF3D8B','#FF3D8B':'#F0602A','#1FCF8F':'#FFB21A'};
+ const pon=(orden)=>orden.forEach((el,i)=>{el.style.translate=`0 ${i*64}px`;});
+ const otros=li.filter((e)=>e!==tu);let k=0,vivo=false,tmr=0;
+ const ciclo=()=>{if(!vivo)return;const [txt,c]=Q[k%Q.length];k++;tu.style.background=`linear-gradient(115deg,${c} 15%,${G[c]} 95%)`;tu.style.color=c==='#3D5BFF'?'#F4EFE9':'#0E0C0C';
+  pon([otros[0],otros[1],tu]);tu.classList.remove('arriba');li.forEach((e)=>e.classList.remove('ve'));q.textContent='';
+  if(RM){q.textContent=txt;li.forEach((e)=>e.classList.add('ve'));pon([tu,...otros]);tu.classList.add('arriba');tmr=setTimeout(ciclo,4000);return;}
+  let i=0;const esc=()=>{if(!vivo)return;q.textContent=txt.slice(0,++i);if(i<txt.length)tmr=setTimeout(esc,38+Math.random()*40);else tmr=setTimeout(()=>{li.forEach((e,j)=>setTimeout(()=>e.classList.add('ve'),j*140));tmr=setTimeout(()=>{pon([tu,...otros]);tu.classList.add('arriba');tmr=setTimeout(ciclo,2600);},900);},350);};esc();};
+ new IntersectionObserver((es)=>{const v=es[0].isIntersecting;if(v&&!vivo){vivo=true;ciclo();}else if(!v&&vivo){vivo=false;clearTimeout(tmr);}},{threshold:.3}).observe(box);}}
 
 // contacto (web/179): el pedido se manda sin salir; al llegar, el logo festeja.
 {const fm=$('#fm'),cs=$$('#fm .chips button'),bt=$('#fBtn'),msg=$('#fMsg');let tipo='';

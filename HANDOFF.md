@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 1.85 (web/184-ia):** `#ia` con `#iaBox`: escribe `Q` letra por letra y reordena los `li` con `translate` (64 px por fila); solo corre visible (IntersectionObserver). Mensaje de venta de webs: «para que te encuentren las personas, Google y la IA».
+
 **Trabajo 1.84 (web/183-desarmar):** `[data-desarmar]` (la `.mk` del header, ahora botón, y `.dz` en el pie) y la tecla «d» llaman `desarmar()`: anima con WAAPI (`composite:'add'`) las hojas visibles de `SEL`, sube `DESP` (lo suma `drawLogoX` salvo `o.fijo`) y `kickPie()` empuja los puntos del pie. Pie con viñeta oscura (`radial-gradient` de 5 paradas).
 
 **Trabajo 1.83 (web/182-pie-luz):** `drawPie` pinta el fondo de `#pie` cada dos cuadros con un `radial-gradient` de la luz del momento (`LUZ`, 8 s por color, mezcla suave con `mix`); la franja `band` va en papel.
