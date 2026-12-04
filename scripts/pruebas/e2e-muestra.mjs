@@ -332,6 +332,18 @@ try {
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);
   exigir(rEj?.status() === 200 && await ej.locator("[data-plantilla=grafico]").count() === 1 && await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "el ejemplo público abre y cabe en celular");
   exigir((await ej.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "y Google no lo indexa");
+  // Sonrisa (sistema/189): las próximas horas libres en la portada llevan a Turnos con esa hora elegida, y el antes y después se desliza.
+  await ej.goto(`${B}/m/ejemplo/salud/sonrisa?fotos=odontologia`);
+  const libre = ej.locator("[data-hora-libre]:visible").first();
+  await libre.waitFor({ timeout: 8000 }).catch(() => {});
+  const [diaLibre, horaLibre] = ((await libre.getAttribute("data-hora-libre").catch(() => "")) ?? "").split(" ");
+  await libre.click({ timeout: 5000 }).catch(() => {});
+  await ej.waitForTimeout(900);
+  exigir(!!horaLibre && await ej.locator(`#turnos [data-dia="${diaLibre}"][aria-pressed=true]`).count() === 1 && await ej.locator(`#turnos [data-hora="${horaLibre}"][aria-pressed=true]`).count() === 1, `tocar una hora libre de la portada la deja elegida en Turnos (${diaLibre} ${horaLibre})`);
+  const rango = ej.locator("[data-antes-despues] input[type=range]");
+  await rango.fill("15").catch(() => {});
+  exigir(await ej.locator("[data-antes-despues] [style*='--x: 15%']").count() === 1 && /Ilustración/.test(await ej.locator("[data-antes-despues]").innerText()), "el antes y después se desliza y dice que es una ilustración");
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Sonrisa cabe en celular");
   const rMal = await ej.goto(`${B}/m/ejemplo/nada/raro`);
   exigir(rMal?.status() === 404, "un ejemplo que no existe da 404");
   await ej.context().close();

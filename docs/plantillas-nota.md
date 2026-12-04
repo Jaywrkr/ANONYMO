@@ -7,7 +7,7 @@ Revisión del 4 dic 2026 (sistema/188), en escritorio y celular, con fotos de pr
 
 | Plantilla | Rubro | Nota | Qué le falta para 8 |
 |---|---|---|---|
-| Sonrisa | Odontología | 7,5 | Una idea propia memorable (p. ej. antes/después de sonrisa); revisar con fotos reales |
+| Sonrisa | Odontología | 8 | Lista (sistema/189): horas libres en la portada y antes/después. Falta confirmar con el Jurado y con fotos reales; luego, casos reales del consultorio desde el editor |
 | Refugio | Psicología | 7,5 | Las tarjetas apiladas se ven vacías sin foto propia |
 | Mantel | Restaurante fino | 7 | Mucho negro vacío entre platos; el pedido no es lo de un restaurante fino (mejor reservas) |
 | Atelier | Dermatología, belleza | 7,5 | Mucho espacio vacío arriba del título de servicios |

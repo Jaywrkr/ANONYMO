@@ -3,7 +3,7 @@
 // Los módulos de la web Unmake (sistema/150), dentro de cualquiera de las 16 plantillas: toman su letra y sus colores
 // (variables --m-*). Todo termina en un botón que abre su WhatsApp con el mensaje armado (data-demo + data-mensaje:
 // en la muestra se explica; en la web en vivo, EnVivo lo manda). Las horas libres se calculan en el navegador.
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { diasConTurnos, dolares, estimarCotizacion, mensajeCotizacion, mensajePedido, mensajeTurno, type ModuloCatalogo, type ModuloCotizador, type ModuloTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 
@@ -12,7 +12,7 @@ const marco: CSSProperties = { boxShadow: `inset 0 0 0 1px ${V.linea}` };
 
 function Caja({ id, eyebrow, titulo, children, bloquea }: { id: string; eyebrow: string; titulo: string; children: ReactNode; bloquea?: boolean }) {
   return (
-    <section id={id} data-modulo={id} data-bloquea={bloquea ? "" : undefined} className="mx-auto max-w-[1180px] px-5 py-16 md:px-8 md:py-24" style={{ color: V.tinta }}>
+    <section id={id} data-modulo={id} data-bloquea={bloquea ? "" : undefined} className="mx-auto max-w-[1180px] scroll-mt-20 md:scroll-mt-24 px-5 py-16 md:px-8 md:py-24" style={{ color: V.tinta }}>
       <p className="text-[13px] font-medium" style={{ color: V.acento }}>{eyebrow}</p>
       <h2 className="mt-3 text-[clamp(32px,5vw,56px)] leading-[1] tracking-[-0.02em]" style={{ fontFamily: "var(--m-fuente-titulo, inherit)", fontStyle: "var(--m-estilo-titulo, normal)", fontWeight: "var(--m-peso-titulo, inherit)" as unknown as number }}>{titulo}</h2>
       <div className="mt-10">{children}</div>
@@ -49,6 +49,8 @@ const Nombre = ({ valor, poner }: { valor: string; poner: (v: string) => void })
 /** Con turnos bloqueados (sistema/151), la web en vivo avisa qué horas ya están tomadas (EnVivo las trae). */
 export const EVENTO_OCUPADOS = "unmake:ocupados";
 export const EVENTO_TURNO_FALLO = "unmake:turno-fallo";
+/** La portada pide un día y una hora (HorasLibres, sistema/189): Turnos los deja elegidos. */
+export const EVENTO_ELEGIR_TURNO = "unmake:elegir-turno";
 type Ocupados = Record<string, [number, number][]>;
 
 export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
@@ -75,7 +77,30 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const [nombre, setNombre] = useState("");
   const s = t.servicios[servicio] ?? t.servicios[0]!;
   // Con la hora de Cuenca del navegador: hoy no ofrece horas que ya pasaron.
-  useEffect(() => { setDias(diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados)); setHora(""); }, [c.horario, t, s.minutos, ocupados]);
+  const pendiente = useRef<{ clave: string; hora: string } | undefined>(undefined);
+  useEffect(() => {
+    const ds = diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados);
+    setDias(ds); setHora("");
+    if (pendiente.current) { aplicar(ds, pendiente.current); pendiente.current = undefined; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.horario, t, s.minutos, ocupados]);
+  useEffect(() => {
+    const f = (e: Event) => {
+      const x = (e as CustomEvent<{ clave: string; hora: string }>).detail;
+      // Las horas de la portada son del primer servicio: si había otro elegido, se cambia y se elige al recalcular.
+      if (servicio !== 0 && t.servicios[0]!.minutos !== s.minutos) { pendiente.current = x; setServicio(0); return; }
+      setServicio(0);
+      aplicar(dias, x);
+    };
+    addEventListener(EVENTO_ELEGIR_TURNO, f);
+    return () => removeEventListener(EVENTO_ELEGIR_TURNO, f);
+  }, [dias, servicio, s.minutos, t.servicios]);
+  function aplicar(ds: typeof dias, x?: { clave: string; hora: string }) {
+    const i = ds.findIndex((d) => d.clave === x?.clave);
+    if (!x || i < 0 || !ds[i]!.horas.includes(x.hora)) return;
+    setDia(i); setHora(x.hora); setFallo("");
+    if (ds[i]!.horas.indexOf(x.hora) >= 8) setTodas(true);
+  }
   const d = dias[Math.min(dia, Math.max(0, dias.length - 1))];
   const mensaje = d && hora ? mensajeTurno(c.nombre, s.nombre, d.etiqueta, hora, nombre) : "";
   return (

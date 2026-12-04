@@ -1,6 +1,7 @@
 // Plantilla pro «Sonrisa» (sistema/132), pensada para odontología: clínica luminosa, azul hielo, una foto que llena la
 // portada, Manrope con Instrument Serif en cursiva para la voz cercana. Movimiento: titular que sube palabra por palabra,
 // cinta de tratamientos, texto que se enciende al leerlo, números que suben, una línea que dibuja el proceso.
+// Lo que la hace memorable (sistema/189): las próximas horas libres en la portada y un antes y después que se desliza.
 import "@fontsource-variable/manrope/wght.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
@@ -14,6 +15,8 @@ import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
+import { HorasLibres } from "./HorasLibres";
+import { AntesDespues } from "./AntesDespues";
 
 const sans: CSSProperties = { fontFamily: "'Manrope Variable', 'Helvetica Neue', Arial, sans-serif" };
 const serif: CSSProperties = { fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: "italic", fontWeight: 400 };
@@ -111,7 +114,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             </p>
           ) : null}
           <div className="relative flex min-h-[min(88svh,860px)] flex-col justify-end p-6 text-white md:p-12 lg:p-16">
-            <div className="grid items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
               <div>
                 <h1 className="max-w-[15ch] text-balance text-[clamp(40px,9.5vw,104px)] font-semibold leading-[.98] tracking-[-0.045em]"><Palabras texto={t.promesa} retraso={0.15} /></h1>
                 <p style={{ ...serif, animationDelay: "calc(var(--entrada, 0s) + .75s)" }} className="so-entra mt-5 text-[22px] opacity-90 md:text-[28px]">{c.nombre}</p>
@@ -120,13 +123,17 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
                   <button type="button" data-demo data-iman className={pill} style={{ background: k.acento, color: k.sobreAcento, outlineColor: "#fff" }}>Agendar por WhatsApp</button>
                   {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.35)" }}>Cómo llegar</a> : null}
                 </div>
+                {c.modulos?.turnos ? <HorasLibres c={c} forma="fila" className="so-entra mt-7 lg:hidden" /> : null}
               </div>
               <div className="so-entra hidden rounded-[24px] p-6 lg:block" style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.25)", animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
                 <p className="text-[13px] font-medium opacity-80">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
                 <p className="mt-1 text-[28px] font-semibold tracking-[-0.03em]">{c.hoy}</p>
                 <div className="my-5 h-px bg-white/25" />
-                <p className="text-[13px] font-medium opacity-80">Dirección</p>
-                <p className="mt-1 text-[17px] font-medium leading-snug">{c.direccion || c.ciudad}</p>
+                {/* Con turnos, lo útil aquí son las horas libres: se toca una y queda elegida abajo. */}
+                {c.modulos?.turnos ? <HorasLibres c={c} forma="tarjeta" /> : <>
+                  <p className="text-[13px] font-medium opacity-80">Dirección</p>
+                  <p className="mt-1 text-[17px] font-medium leading-snug">{c.direccion || c.ciudad}</p>
+                </>}
               </div>
             </div>
           </div>
@@ -184,7 +191,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
                   <span className="hidden md:block" />
                   <div className="aspect-[16/10] overflow-hidden rounded-[20px]"><Img src={f(i + 1)} alt={s} /></div>
                   <div className="flex flex-col justify-between gap-6">
-                    <p className="text-[18px] leading-relaxed opacity-85 md:text-[20px]">{c.detalles[i] || "Te explicamos cada paso antes de empezar."} En la primera cita sales con tu plan por escrito.</p>
+                    <p className="text-[18px] leading-relaxed opacity-85 md:text-[20px]">{c.detalles[i] || "Te explicamos cada paso antes de empezar."}</p>
                     <button type="button" data-demo className={`${pill} self-start`} style={{ background: k.sobreBloque, color: k.bloque }}>Agendar este tratamiento</button>
                   </div>
                 </div>
@@ -193,6 +200,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         </div>
       </section></Sec>
+
+      <Sec id="antesdespues" c={c}>{/* Antes y después que se desliza (sistema/189). */}
+      <AntesDespues titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} /></Sec>
