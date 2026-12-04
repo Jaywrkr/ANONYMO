@@ -344,6 +344,21 @@ try {
   await rango.fill("15").catch(() => {});
   exigir(await ej.locator("[data-antes-despues] [style*='--x: 15%']").count() === 1 && /Ilustración/.test(await ej.locator("[data-antes-despues]").innerText()), "el antes y después se desliza y dice que es una ilustración");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Sonrisa cabe en celular");
+  // Refugio (sistema/191): «¿Qué te trae por aquí?» arma el primer mensaje, y dice que no guarda nada.
+  await ej.goto(`${B}/m/ejemplo/salud/refugio?fotos=psicologia`);
+  await ej.locator("[data-primer-mensaje] [data-tema='Un duelo']").click({ timeout: 8000 }).catch(() => {});
+  const msgRefugio = await ej.locator("[data-primer-mensaje] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/primera conversación\. Estoy pasando por una pérdida\./.test(msgRefugio ?? "") && /no se guarda/.test(await ej.locator("[data-primer-mensaje]").innerText()), `Refugio arma el primer mensaje con lo que toca (${msgRefugio})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Refugio cabe en celular");
+  // Atelier (sistema/191): «Arma tu visita» compone la tarjeta y la reserva.
+  await ej.goto(`${B}/m/ejemplo/belleza/atelier?fotos=belleza`);
+  const reservar = ej.locator("[data-arma-visita] [data-mensaje]");
+  exigir(await reservar.isDisabled().catch(() => false), "Atelier no deja reservar sin elegir un servicio");
+  await ej.locator("[data-arma-visita] [data-servicio-visita]").first().click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-arma-visita] [data-momento='El sábado']").click().catch(() => {});
+  const msgAtelier = await reservar.getAttribute("data-mensaje").catch(() => "");
+  exigir(/quisiera reservar: .+\. De preferencia el sábado\./.test(msgAtelier ?? "") && await ej.locator("[data-tarjeta-visita] li").count() === 1, `Atelier arma la visita en la tarjeta y en el mensaje (${msgAtelier})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Atelier cabe en celular");
   const rMal = await ej.goto(`${B}/m/ejemplo/nada/raro`);
   exigir(rMal?.status() === 404, "un ejemplo que no existe da 404");
   await ej.context().close();

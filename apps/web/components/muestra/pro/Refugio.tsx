@@ -1,6 +1,7 @@
 // Plantilla pro «Refugio» (sistema/132), pensada para psicología: arena y salvia, una serif de libro (Newsreader) liviana y
 // enorme, Figtree para leer. Formas orgánicas en vez de cajas, bordes curvos entre secciones, tarjetas que se apilan al
 // bajar, una frase que se enciende palabra por palabra y un ejercicio de respiración que se puede hacer ahí mismo.
+// Lo que la hace memorable (sistema/191): «¿Qué te trae por aquí?» arma el primer mensaje, que es lo que más cuesta.
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource-variable/figtree/wght.css";
@@ -15,6 +16,7 @@ import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Respira } from "./Respira";
+import { PrimerMensaje } from "./PrimerMensaje";
 
 const cuerpo: CSSProperties = { fontFamily: "'Figtree Variable', 'Helvetica Neue', Arial, sans-serif" };
 const libro: CSSProperties = { fontFamily: "'Newsreader Variable', Georgia, serif", fontWeight: 300, fontVariationSettings: "'opsz' 72" };
@@ -153,11 +155,15 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
                   <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed opacity-80">{c.detalles[i] || "Te escuchamos y buscamos juntos la mejor forma de avanzar."}</p>
                 </div>
               </div>
-              <div className="rf-forma hidden aspect-square self-center overflow-hidden md:block" style={{ animationDelay: `${-i * 3}s` }}><Img src={f(i + 2)} alt={s} /></div>
+              {/* En el celular también va su forma con foto (sistema/191): sin ella la tarjeta quedaba vacía. */}
+              <div className="rf-forma relative aspect-square w-32 self-end justify-self-end overflow-hidden md:w-auto md:self-center md:justify-self-auto" style={{ animationDelay: `${-i * 3}s` }}><Img src={f(i + 2)} alt={s} /></div>
             </article>
           ))}
         </div>
       </section></Sec>
+
+      <Sec id="empezar" c={c}>{/* ¿Qué te trae por aquí? Arma el primer mensaje (sistema/191). */}
+      <PrimerMensaje negocio={c.nombre} titulo={libro} cursiva={cursiva} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
 
       <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...libro, letterSpacing: "-0.03em" }, nombre: libro, etiqueta: cursiva, radio: 28, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1280px] px-5 md:px-10" }} /></Sec>

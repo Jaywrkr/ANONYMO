@@ -10,6 +10,8 @@ export const NOMBRE_SECCION: Record<string, string> = {
   pasos: "Cómo funciona",
   respira: "Respiración",
   antesdespues: "Antes y después",
+  empezar: "¿Qué te trae por aquí?",
+  arma: "Arma tu visita",
   reservar: "Reservas",
   equipo: "Quién atiende",
   resenas: "Reseñas de Google",

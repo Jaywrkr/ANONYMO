@@ -1,6 +1,7 @@
 // Plantilla pro «Atelier» (sistema/133): editorial de moda, para dermatología, estética, salones de belleza, spas y uñas.
 // Bodoni Moda con Albert Sans, rosa empolvado y tinta café, fotos en óvalo, cursivas gigantes como portada de revista,
 // servicios que muestran su foto al pasar, una galería tipo revista y botones finos con borde.
+// Lo que la hace memorable (sistema/191): «Arma tu visita» compone una tarjeta de invitación con lo que eliges.
 import "@fontsource-variable/bodoni-moda/opsz.css";
 import "@fontsource-variable/bodoni-moda/opsz-italic.css";
 import "@fontsource-variable/albert-sans/wght.css";
@@ -15,6 +16,7 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { ArmaTuVisita } from "./ArmaTuVisita";
 
 const bodoni: CSSProperties = { fontFamily: "'Bodoni Moda Variable', 'Didot', Georgia, serif", fontWeight: 400, fontVariationSettings: "'opsz' 96" };
 const italica: CSSProperties = { ...bodoni, fontStyle: "italic" };
@@ -97,7 +99,7 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </div>
 
       {/* Presentación. */}
-      <section className="mx-auto grid max-w-[1400px] gap-12 px-5 py-24 md:px-10 md:py-36 lg:grid-cols-[1fr_2fr]">
+      <section className="mx-auto grid max-w-[1400px] gap-12 px-5 pb-16 pt-24 md:px-10 md:pb-20 md:pt-36 lg:grid-cols-[1fr_2fr]">
         <div data-rev="ovalo" className="relative mx-auto aspect-[3/4] w-[70%] overflow-hidden rounded-[50%] lg:w-full"><Img src={f(1)} alt={c.nombre} /></div>
         <div className="flex flex-col justify-center">
           <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>Nuestra forma</p>
@@ -121,6 +123,9 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         ))}
       </section></Sec>
+
+      <Sec id="arma" c={c}>{/* Arma tu visita (sistema/191). */}
+      <ArmaTuVisita negocio={c.nombre} servicios={c.servicios} titulo={bodoni} cursiva={italica} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
 
       <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: italica, tituloClase: "text-[clamp(48px,7vw,110px)] leading-[.92]", nombre: bodoni, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 32, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-10" }} /></Sec>

@@ -8,9 +8,9 @@ Revisión del 4 dic 2026 (sistema/188), en escritorio y celular, con fotos de pr
 | Plantilla | Rubro | Nota | Qué le falta para 8 |
 |---|---|---|---|
 | Sonrisa | Odontología | 8 | Lista (sistema/189): horas libres en la portada y antes/después. Falta confirmar con el Jurado y con fotos reales; luego, casos reales del consultorio desde el editor |
-| Refugio | Psicología | 7,5 | Las tarjetas apiladas se ven vacías sin foto propia |
+| Refugio | Psicología | 8 | Lista (sistema/191): «¿Qué te trae por aquí?» arma el primer mensaje; tarjetas con foto en el celular. Falta Jurado y fotos reales |
 | Mantel | Restaurante fino | 7 | Mucho negro vacío entre platos; el pedido no es lo de un restaurante fino (mejor reservas) |
-| Atelier | Dermatología, belleza | 7,5 | Mucho espacio vacío arriba del título de servicios |
+| Atelier | Dermatología, belleza | 8 | Lista (sistema/191): «Arma tu visita» con tarjeta de invitación; menos hueco antes de Servicios. Falta Jurado y fotos reales |
 | Toga | Abogados | 7 | Hueco grande antes de «cómo trabajamos»; la foto de portada pesa poco |
 | Brasa | Comida rápida | 7 | El titular se corta raro en el celular |
 | Brotes | Pediatría, guardería | 6 | Sin foto las tarjetas y polaroids quedan vacías |
