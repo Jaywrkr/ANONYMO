@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   openGraph: { siteName: "Unmake", locale: "es_EC", type: "website" },
   title: "Unmake — estudio de diseño, tecnología y comunicación",
-  description: "Diseño, tecnología y comunicación, hechos por dos personas.",
+  description: "Agencia creativa de diseño, tecnología y comunicación.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
