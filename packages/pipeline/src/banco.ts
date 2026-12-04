@@ -319,6 +319,29 @@ export async function calificarCiega(r: Referencia, juez: Juez = juezReal, dispo
   return { nota: rev.nota, resumen: rev.resumen.slice(0, 400), cumple: rev.comprobaciones.filter((c) => c.estado === "cumple").map((c) => c.id.replace(/^oficio-/, "")), conImagen: imagenes.length > 0, usd };
 }
 
+// ——— Las plantillas del estudio (sistema/195): el mismo juez, con una web lista para un cliente. ———
+export const ENCUADRE_PLANTILLA = [
+  "# Cómo leer esta web",
+  "Es una plantilla de Unmake: la web que se le ofrece a un negocio pequeño de este rubro, llena con datos y fotos de ejemplo.",
+  "- Califícala como una web que se entregaría hoy a un cliente: diseño, uso en celular, creatividad y contenido.",
+  "- Las fotos son de banco: no resta que sean de stock. Los precios u horarios que dicen «de ejemplo» tampoco restan.",
+  "- Las capturas son cuadros de la misma página de arriba abajo, en escritorio (1440 px) y en celular (390 px).",
+  "- En los arreglos, di qué cambiar en la plantilla, concreto y corto, de lo más importante a lo menos.",
+].join("\n");
+
+/** Califica una página a partir de sus capturas, con las condiciones de oficio de la web (las mismas del banco). */
+export async function calificarPagina(o: { capturas: { ancho: number; bytes: Buffer }[]; descripcion: string }, juez: Juez = juezReal, disponible = 150_000) {
+  const condiciones = condicionesBanco("web");
+  const imagenes = o.capturas.flatMap((c, i) => [{ type: "text", text: `Cuadro ${i + 1} · ${c.ancho} px` }, { type: "image", source: { type: "base64", media_type: "image/jpeg", data: c.bytes.toString("base64") } }]);
+  const pedido: Pedido = { id: "plantilla", cliente: "Plantilla de Unmake", tipo: "web", descripcion: o.descripcion, creado: "2026-01-01T00:00:00.000Z" };
+  const mensaje = [...imagenes, { type: "text", text: textoJuez(TAREA_BANCO.web, "Plantilla de web para negocios", pedido, condiciones, "Los colores y letras son los de la plantilla.", `${ENCUADRE_PLANTILLA}\n\n${o.descripcion}`) }];
+  const { texto: t, usd } = await juez(mensaje, disponible);
+  const rev = leerRevision(json(t), condiciones);
+  if (rev.nota === undefined) throw new Error("El juez no devolvió una nota válida.");
+  const arreglos = rev.comprobaciones.filter((c) => c.estado === "falla").map((c) => c.evidencia.slice(0, 240)).slice(0, 5);
+  return { nota: rev.nota, resumen: rev.resumen.slice(0, 500), arreglos, usd };
+}
+
 // ——— Calibración por rondas, en pasos cortos (cada paso cabe en una función de 5 minutos) ———
 export interface ResultadoCalibracion { ref: string; pasada: 1 | 2; nota?: number; error?: string; resumen?: string; cumple?: string[]; conImagen?: boolean; usd?: number }
 export interface EnCurso { id: string; ronda: number; maxRondas: number; disciplinas: DisciplinaBanco[]; repetir: number; pendientes: { ref: string; pasada: 1 | 2 }[]; resultados: ResultadoCalibracion[]; inicio: string; pulso: string; quien: string; huella: string;
