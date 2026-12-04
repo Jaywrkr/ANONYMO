@@ -1,10 +1,12 @@
 // Las plantillas de la muestra (sistema/79): 2 variantes por rubro, con un negocio de ejemplo.
 import Link from "next/link";
-import { leerProspectos, PLANTILLAS_MUESTRA, plantillaRetirada, resultadosMensaje, resultadosPlantillas, resultadosPortada } from "@anonymo/pipeline";
+import { leerJuradoPlantillas, leerProspectos, PLANTILLAS_JURADO, PLANTILLAS_MUESTRA, plantillaRetirada, resultadosMensaje, resultadosPlantillas, resultadosPortada } from "@anonymo/pipeline";
 import { exigirEstudio } from "@/lib/estudio";
 import { EncabezadoClientes } from "@/components/estudio/clientes/Encabezado";
 import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 import { TONOS, VARIANTES } from "@/lib/ejemplos-muestra";
+import { JuradoPlantillas } from "@/components/estudio/clientes/JuradoPlantillas";
+import { conNube } from "@/lib/nube";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Plantillas de la muestra — Estudio", robots: { index: false } };
@@ -26,11 +28,15 @@ export default async function Plantillas() {
   // Por versión de la portada (sistema/149): de las que abrieron, cuántos pasaron de la portada y cuántos jugaron con ella.
   const porPortada = todos ? resultadosPortada(todos) : [];
   const total = res ? VARIANTES.reduce((n, v) => n + res[v].enviadas, 0) : 0;
+  // La nota del Jurado (sistema/195). Si la nube no responde, el panel sale sin notas.
+  const jurado = await conNube(["_plantillas"], () => leerJuradoPlantillas()).catch(() => ({}) as ReturnType<typeof leerJuradoPlantillas>);
+  const filasJurado = PLANTILLAS_JURADO.map((id) => ({ id, nombre: PLANTILLAS_MUESTRA[id].nombre, ...jurado[id] }));
   const pct = (n: number, de: number) => (de ? `${Math.round((n / de) * 100)} %` : "—");
   return (
     <div className="px-5 pb-20 pt-7 md:px-10">
       <EncabezadoClientes donde="Clientes · los que encontró Imán" titulo="Negocios." ayuda="Qué plantilla de muestra responde mejor: cuántos la abren, pasan la portada y dicen «la quiero»." />
       <PestanasClientes actual="plantillas" />
+      <JuradoPlantillas filas={filasJurado} />
       <p className="mt-4 max-w-3xl text-[13px] text-suave">Cada negocio recibe una al azar entre las de su rubro, con sus colores si los conocemos. Para cambiarla: Lista → el negocio → «Más» → «Plantilla».</p>
 
       {res && (

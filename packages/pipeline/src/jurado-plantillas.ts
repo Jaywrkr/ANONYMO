@@ -1,0 +1,92 @@
+// El Jurado de las plantillas (sistema/195): la misma revisión de calidad que las entregas, sobre la página de ejemplo de cada
+// plantilla. Toma cuadros de arriba abajo en escritorio y celular, se los pasa al juez y guarda la nota con sus arreglos.
+// Cada plantilla es una llamada (un juez con ~10 imágenes): se califica de a una para no pasar el tiempo de una función.
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import type { Browser } from "playwright";
+import { carpeta } from "./almacen.ts";
+import { calificarPagina, juezReal, type Juez } from "./banco.ts";
+import { navegadorCapturas } from "./capturas-banco.ts";
+import { ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, plantillaRetirada, type PlantillaMuestra } from "./prospectos/tipos.ts";
+import type { Tono } from "./prospectos/paleta.ts";
+
+/** Con qué negocio de ejemplo se ve cada plantilla: su tono y el grupo de fotos y textos de su rubro. */
+export const EJEMPLO_JURADO: Record<PlantillaMuestra, { tono: Tono; fotos: string; rubro: string }> = {
+  sonrisa: { tono: "salud", fotos: "odontologia", rubro: "odontología" },
+  refugio: { tono: "salud", fotos: "psicologia", rubro: "psicología" },
+  brotes: { tono: "salud", fotos: "pediatria", rubro: "pediatría" },
+  mantel: { tono: "otro", fotos: "restaurante", rubro: "restaurante" },
+  brasa: { tono: "otro", fotos: "comida", rubro: "comida rápida" },
+  atelier: { tono: "belleza", fotos: "belleza", rubro: "salón de belleza" },
+  navaja: { tono: "belleza", fotos: "barberia", rubro: "barbería" },
+  pulso: { tono: "otro", fotos: "gimnasio", rubro: "gimnasio" },
+  toga: { tono: "legal", fotos: "legal", rubro: "estudio de abogados" },
+  taller: { tono: "otro", fotos: "taller", rubro: "taller de oficios" },
+  nitido: { tono: "salud", fotos: "medicina", rubro: "consultorio médico" },
+  grafico: { tono: "otro", fotos: "comida", rubro: "comida" },
+  sereno: { tono: "salud", fotos: "psicologia", rubro: "psicología" },
+  mosaico: { tono: "belleza", fotos: "belleza", rubro: "belleza" },
+  revista: { tono: "legal", fotos: "legal", rubro: "abogados" },
+  noche: { tono: "belleza", fotos: "barberia", rubro: "barbería" },
+};
+
+/** Las que se califican: las que se reparten (las retiradas no van a clientes). */
+export const PLANTILLAS_JURADO = ORDEN_PLANTILLAS.filter((x) => !plantillaRetirada(x));
+
+export interface NotaPlantilla { nota: number; resumen: string; arreglos: string[]; fecha: string; usd?: number }
+
+const ruta = () => join(carpeta(), "_plantillas", "jurado.json");
+export function leerJuradoPlantillas(): Partial<Record<PlantillaMuestra, NotaPlantilla>> {
+  try { if (existsSync(ruta())) return JSON.parse(readFileSync(ruta(), "utf8")); } catch {}
+  return {};
+}
+function guardar(pl: PlantillaMuestra, n: NotaPlantilla) {
+  const todo = { ...leerJuradoPlantillas(), [pl]: n };
+  mkdirSync(join(carpeta(), "_plantillas"), { recursive: true });
+  const tmp = `${ruta()}.${randomUUID()}.tmp`;
+  writeFileSync(tmp, JSON.stringify(todo, null, 1));
+  renameSync(tmp, ruta());
+}
+
+export const urlEjemplo = (base: string, pl: PlantillaMuestra) => { const e = EJEMPLO_JURADO[pl]; return `${base.replace(/\/$/, "")}/m/ejemplo/${e.tono}/${pl}?fotos=${e.fotos}`; };
+
+/** Cuadros de la página de arriba abajo, con las animaciones de entrada ya hechas (si no, el juez ve secciones vacías). */
+export async function cuadrosDe(nav: Browser, url: string, ancho: number, cuantos: number): Promise<{ ancho: number; bytes: Buffer }[]> {
+  const alto = ancho > 1000 ? 900 : 844;
+  const ctx = await nav.newContext({ viewport: { width: ancho, height: alto }, isMobile: ancho < 1000, deviceScaleFactor: 1, locale: "es-EC" });
+  const p = await ctx.newPage();
+  try {
+    await p.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
+    await p.waitForTimeout(3000);
+    const total = await p.evaluate(() => document.documentElement.scrollHeight);
+    // Recorrer la página una vez hace que aparezca todo lo que entra al bajar.
+    for (let y = 0; y < total; y += Math.round(alto * 0.8)) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(120); }
+    // Las fotos llegan al bajar: se esperan antes de tomar los cuadros (sin trabar si una no carga).
+    await p.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+    const out: { ancho: number; bytes: Buffer }[] = [];
+    for (let i = 0; i < cuantos; i++) {
+      const y = Math.round((Math.max(0, total - alto) * i) / Math.max(1, cuantos - 1));
+      await p.evaluate((v) => scrollTo(0, v), y);
+      await p.waitForTimeout(500);
+      out.push({ ancho, bytes: await p.screenshot({ type: "jpeg", quality: 70 }) });
+    }
+    return out;
+  } finally { await ctx.close(); }
+}
+
+/** Califica una plantilla con el Jurado y guarda la nota. `base`: la dirección del estudio (de ahí salen las páginas de ejemplo). */
+export async function calificarPlantilla(pl: PlantillaMuestra, base: string, o: { navegador?: () => Promise<Browser>; juez?: Juez } = {}): Promise<NotaPlantilla> {
+  if (!EJEMPLO_JURADO[pl]) throw new Error("Esa plantilla no existe.");
+  const nav = await (o.navegador ?? navegadorCapturas)();
+  let capturas: { ancho: number; bytes: Buffer }[];
+  try {
+    const url = urlEjemplo(base, pl);
+    capturas = [...await cuadrosDe(nav, url, 1440, 6), ...await cuadrosDe(nav, url, 390, 4)];
+  } finally { await nav.close(); }
+  const e = EJEMPLO_JURADO[pl];
+  const r = await calificarPagina({ capturas, descripcion: `Plantilla «${PLANTILLAS_MUESTRA[pl].nombre}» para ${e.rubro}. ${PLANTILLAS_MUESTRA[pl].idea}`.trim() }, o.juez ?? juezReal);
+  const n: NotaPlantilla = { nota: Math.round(r.nota * 10) / 10, resumen: r.resumen, arreglos: r.arreglos, fecha: new Date().toISOString(), ...(r.usd ? { usd: r.usd } : {}) };
+  guardar(pl, n);
+  return n;
+}
