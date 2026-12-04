@@ -32,19 +32,19 @@ test("diez fotos por rubro, sin repetir, enlazadas a Unsplash y con crédito", (
   assert.ok(f.length === 10 && f.every((x) => x.url.startsWith("https://images.unsplash.com/photo-") && x.autor && x.fuente === "Unsplash"));
 });
 
-test("cada rubro reparte sus dos plantillas mitad y mitad (sistema/136); a quien ya se le escribió le queda la suya", () => {
-  const esperado: [string, string, string][] = [["odontólogo", "sonrisa", "nitido"], ["psicóloga", "refugio", "sereno"], ["pediatra", "brotes", "grafico"], ["hamburguesas", "brasa", "revista"], ["restaurante", "mantel", "mosaico"], ["salón de belleza", "atelier", "grafico"], ["barbería", "navaja", "noche"], ["gimnasio", "pulso", "noche"], ["abogado", "toga", "nitido"], ["carpintería", "taller", "nitido"]];
-  for (const [rubro, a, b] of esperado) {
-    assert.deepEqual(opcionesDe(rubro), [a, b], rubro);
+test("cada rubro tiene su plantilla; las retiradas ya no se reparten (sistema/136 y 192); a quien ya se le escribió le queda la suya", () => {
+  const esperado: [string, string][] = [["odontólogo", "sonrisa"], ["psicóloga", "refugio"], ["pediatra", "brotes"], ["hamburguesas", "brasa"], ["restaurante", "mantel"], ["salón de belleza", "atelier"], ["barbería", "navaja"], ["gimnasio", "pulso"], ["abogado", "toga"], ["carpintería", "taller"]];
+  for (const [rubro, a] of esperado) {
+    assert.deepEqual(opcionesDe(rubro), [a], rubro);
     const salen = new Set(Array.from({ length: 40 }, (_, i) => plantillaDe({ id: `x-${rubro}-${i}`, rubro })));
-    assert.deepEqual([...salen].sort(), [a, b].sort(), `a ${rubro} le tocan las dos`);
+    assert.deepEqual([...salen], [a], `a ${rubro} solo le toca la suya`);
     assert.equal(plantillaDe({ id: "y", rubro, estado: "contactado" }), a, "su enlace ya mandado no cambia de cara");
   }
-  assert.equal(plantillaDe({ id: "z", rubro: "floristería" }), "nitido");
+  for (const r of ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"]) assert.ok(!esperado.some(([rubro]) => opcionesDe(rubro).includes(r as never)), `${r} ya no se reparte`);
+  assert.equal(plantillaDe({ id: "z", rubro: "floristería" }), "atelier", "sin rubro conocido, la de su tono que llega a 8");
   assert.equal(plantillaDe({ id: "c", rubro: "Odontólogo", plantilla: "noche" }), "noche", "lo que elige Jay manda");
   const c = contenidoMuestra({ id: "a", nombre: "Dra. Ana", rubro: "floristería", ciudad: "Cuenca", direccion: "", resenas: 0, estado: "nuevo", agregado: "", actualizado: "" });
-  assert.equal(c.plantilla, "nitido");
-  assert.equal(c.paleta.fondo, "#F2F0EB");
+  assert.equal(c.plantilla, "atelier");
 });
 
 test("solo se manda lo aprobado: aprobar, y si la muestra cambia vuelve a revisión (sistema/136)", () => {

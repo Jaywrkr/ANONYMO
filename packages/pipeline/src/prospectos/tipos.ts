@@ -122,6 +122,10 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
 };
 /** En qué orden se reparten solas. */
 export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+/** Las que no llegan a 8 (docs/plantillas-nota.md, sistema/192): no se reparten solas ni se ofrecen; se rehacen o se retiran.
+ *  Quien ya tiene una (por su enlace o porque la eligió Jay) la conserva. */
+export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+export const plantillaRetirada = (x: PlantillaMuestra) => PLANTILLAS_RETIRADAS.includes(x);
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 
 export interface ListaProspectos {

@@ -15,6 +15,8 @@ import { Extras } from "./Extras";
 import { Comparar } from "./Comparar";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { OrdenTrabajo } from "./OrdenTrabajo";
+import { bloqueDe } from "./bloques";
 
 const grotesca: CSSProperties = { fontFamily: "'Familjen Grotesk Variable', 'Helvetica Neue', Arial, sans-serif" };
 const mono: CSSProperties = { fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace" };
@@ -121,7 +123,10 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="orden" c={c}>{/* Orden de trabajo con sello (sistema/193). */}
+      <OrdenTrabajo negocio={c.nombre} trabajos={c.servicios} bloque={bloqueDe(c, "orden")} titulo={grotesca} mono={mono} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="antesdespues" c={c}>{/* Antes y después. */}

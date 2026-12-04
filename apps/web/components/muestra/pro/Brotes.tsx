@@ -14,6 +14,9 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { CreceConmigo } from "./CreceConmigo";
+import { bloqueDe } from "./bloques";
+import { grupoDe as grupoBrotes } from "./textos";
 
 const redonda: CSSProperties = { fontFamily: "'Fredoka Variable', 'Nunito Variable', sans-serif", fontWeight: 600 };
 const cuerpo: CSSProperties = { fontFamily: "'Nunito Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -124,10 +127,9 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       {/* Presentación y números en tarjetas de colores inclinadas. */}
       <section className="mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-32">
         <Luz texto={t.intro} className="br-luz max-w-[24ch] text-[clamp(30px,4.6vw,64px)] leading-[1.08] tracking-[-0.01em]" style={redonda} />
-        <div className={`mt-14 grid gap-5 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        <div className={`mt-14 grid gap-5 ${c.estrellas ? "sm:grid-cols-3" : ""}`}>
           {[
             ...(c.estrellas ? [[nota(c.estrellas), "de 5 en Google"], [String(c.resenas), "familias nos calificaron"]] : []),
-            ["1 min", "para agendar por WhatsApp"],
             [String(c.servicios.length), "cosas que hacemos con cariño"],
           ].slice(0, 3).map(([n, x], i) => (
             <div key={x} data-rev className="br-tarjeta rounded-[32px] p-8" style={v({ background: colores[i], color: k.tinta, "--g": `${[-3, 2, -1][i]}deg`, transform: `rotate(${[-3, 2, -1][i]}deg)`, "--d": `${i * 0.1}s` })}>
@@ -159,7 +161,10 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="crece" c={c}>{/* Crece con nosotros: el brote que crece con la edad (sistema/193). */}
+      <CreceConmigo negocio={c.nombre} guarderia={grupoBrotes(c.rubro) === "guarderia"} bloque={bloqueDe(c, "crece")} titulo={redonda} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` } }} /></Sec>
+
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: redonda, nombre: redonda, etiqueta: { fontWeight: 800 }, radio: 28, tarjeta: { fondo: "#FFFFFF", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo empezar: un caminito punteado que se dibuja al bajar. */}

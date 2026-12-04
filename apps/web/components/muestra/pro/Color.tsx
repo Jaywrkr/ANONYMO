@@ -110,11 +110,10 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="presentacion" c={c}>{/* Banda de degradado con la promesa y los números. */}
       <section className="relative mx-3 overflow-hidden rounded-[40px] px-6 py-20 text-white md:mx-5 md:px-14 md:py-28" style={{ background: degradado }}>
         <p style={gruesa} className="max-w-[18ch] text-[clamp(34px,4.6vw,72px)] leading-[1] tracking-[-0.04em]">{t.intro}</p>
-        <div className="mt-14 grid gap-6 sm:grid-cols-3">
+        <div className={`mt-14 grid gap-6 ${c.estrellas ? "sm:grid-cols-3" : ""}`}>
           {[
             ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google"], [String(c.resenas), "reseñas"]] : []),
             [String(c.servicios.length), "servicios"],
-            ["1 min", "para agendar"],
           ].slice(0, 3).map(([n, x], i) => (
             <div key={x} data-rev className="rounded-[28px] p-6" style={v({ background: "rgba(255,255,255,.16)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.35)", "--d": `${i * 0.1}s` })}>
               <p style={gruesa} className="text-[clamp(56px,6vw,90px)] leading-none"><span data-cuenta={/^\d/.test(n) && !n.includes(" ") ? n : undefined}>{n.replace(".", ",")}</span></p>
@@ -124,7 +123,7 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...gruesa, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { ...gruesa, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 700 }, radio: 28, tarjeta: { fondo: "rgba(255,255,255,.6)", texto: k.tinta, borde: "rgba(255,255,255,.8)" }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: "#fff" }, ancho: "relative mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
+      <Sec id="rubro" grupo c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...gruesa, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { ...gruesa, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 700 }, radio: 28, tarjeta: { fondo: "rgba(255,255,255,.6)", texto: k.tinta, borde: "rgba(255,255,255,.8)" }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: "#fff" }, ancho: "relative mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo funciona. */}
       <section id="como" className="relative mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-28">

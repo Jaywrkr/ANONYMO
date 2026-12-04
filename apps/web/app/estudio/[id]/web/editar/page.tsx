@@ -2,7 +2,7 @@
 // publica de una vez. Es el del estudio: además de textos y fotos, mueve y oculta secciones y cambia la plantilla.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { existe, leerMiWeb, opcionesDe, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA } from "@anonymo/pipeline";
+import { existe, leerMiWeb, opcionesDe, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, plantillaRetirada } from "@anonymo/pipeline";
 import { exigirEstudio } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
 import { EditorWeb } from "@/components/estudio/EditorWeb";
@@ -27,6 +27,6 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
     );
   }
   const propias = opcionesDe(w.contenido.rubro);
-  const plantillas = [...propias, ...ORDEN_PLANTILLAS.filter((x) => !propias.includes(x))].map((x) => ({ id: x, nombre: PLANTILLAS_MUESTRA[x].nombre, deSuRubro: propias.includes(x) }));
+  const plantillas = [...propias, ...ORDEN_PLANTILLAS.filter((x) => !propias.includes(x))].map((x) => ({ id: x, nombre: `${PLANTILLAS_MUESTRA[x].nombre}${plantillaRetirada(x) ? " · retirada" : ""}`, deSuRubro: propias.includes(x) }));
   return <><AlPublicar id={id} v={estado!.actualizado} /><EditorWeb id={id} inicial={w} plantillas={plantillas} /></>;
 }

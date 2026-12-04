@@ -14,6 +14,8 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { TicketCorte } from "./TicketCorte";
+import { bloqueDe, estilosDe } from "./bloques";
 
 const oswald: CSSProperties = { fontFamily: "'Oswald Variable', 'Arial Narrow', sans-serif", fontWeight: 600, textTransform: "uppercase" };
 const mono: CSSProperties = { fontFamily: "'Space Mono', ui-monospace, monospace" };
@@ -121,7 +123,10 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </ul>
       </section></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="proximo" c={c}>{/* Tu próximo corte: el ticket de la barbería (sistema/193). */}
+      <TicketCorte negocio={c.nombre} estilos={estilosDe(c) ?? c.servicios} bloque={bloqueDe(c, "proximo")} titulo={oswald} mono={mono} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: oswald, tituloClase: "text-[clamp(48px,7vw,104px)] leading-[.9]", nombre: oswald, etiqueta: mono, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="frase" c={c}>{/* El texto que se enciende. */}

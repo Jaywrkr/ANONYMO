@@ -23,7 +23,7 @@ export function VistaPrevia() {
   // Después de dibujar, le cuenta al editor qué secciones tiene, en el orden en que se ven.
   useLayoutEffect(() => {
     if (!d) return;
-    const secciones = [...document.querySelectorAll<HTMLElement>("[data-sec]")].map((x) => ({ id: x.dataset.sec!, oculta: x.hasAttribute("data-oculta") }));
+    const secciones = [...document.querySelectorAll<HTMLElement>("[data-sec]")].map((x) => ({ id: x.dataset.sec!, oculta: x.hasAttribute("data-oculta"), nombre: x.dataset.nombre }));
     parent.postMessage({ tipo: "lista", secciones } satisfies RespuestaVista, location.origin);
   }, [d]);
 

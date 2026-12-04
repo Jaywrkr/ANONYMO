@@ -57,19 +57,28 @@ test("el cliente cambia su web por partes, se publica al guardar y se deshace", 
   assert.equal(e.historia.at(-1)!.quien, "luna");
 });
 
-test("el estudio ordena las secciones y cambia la plantilla; el cliente no puede", async () => {
+test("el estudio ordena las secciones y cambia la plantilla; el cliente solo esconde o muestra (sistema/191)", async () => {
   const { guardarPlantilla } = await import("../src/index.ts");
   const pedido = { id: "web-plantilla-secciones", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   const id = pedido.id;
   crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
   activarMiWeb(id, "jay", "autonomo");
-  assert.throws(() => guardarPlantilla(id, { secciones: { orden: ["ubicacion"], ocultas: [] } }, "cliente"), /los cambiamos nosotros/);
-  assert.throws(() => guardarPlantilla(id, { plantilla: "navaja" }, "cliente"), /los cambiamos nosotros/);
-  let e = guardarPlantilla(id, { secciones: { orden: ["ubicacion", "portada"], ocultas: ["cierre"] } }, "jay");
-  assert.deepEqual(e.plantilla?.contenido.secciones, { orden: ["ubicacion", "portada"], ocultas: ["cierre"] });
+  assert.throws(() => guardarPlantilla(id, { secciones: { orden: ["ubicacion"], ocultas: [] } }, "cliente"), /orden de las secciones lo cambiamos nosotros/);
+  assert.throws(() => guardarPlantilla(id, { plantilla: contenidoMuestra(p).plantilla === "noche" ? "navaja" : "noche" }, "cliente"), /plantilla la cambiamos nosotros/);
+  // El cliente esconde y vuelve a mostrar una sección; la portada y el cierre no se esconden, ni él ni el estudio.
+  let e = guardarPlantilla(id, { secciones: { orden: [], ocultas: ["equipo"] } }, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.secciones, { orden: [], ocultas: ["equipo"] });
+  assert.throws(() => guardarPlantilla(id, { secciones: { orden: [], ocultas: ["portada"] } }, "cliente"), /siempre se ven/);
+  assert.throws(() => guardarPlantilla(id, { secciones: { orden: [], ocultas: ["cierre"] } }, "jay"), /siempre se ven/);
+  e = guardarPlantilla(id, { secciones: { orden: [], ocultas: [] } }, "cliente");
+  assert.equal(e.plantilla?.contenido.secciones, undefined, "mostrarla de nuevo la deja como estaba");
+  e = guardarPlantilla(id, { secciones: { orden: ["ubicacion", "portada"], ocultas: ["equipo"] } }, "jay");
+  assert.deepEqual(e.plantilla?.contenido.secciones, { orden: ["ubicacion", "portada"], ocultas: ["equipo"] });
+  e = guardarPlantilla(id, { secciones: { orden: ["ubicacion", "portada"], ocultas: [] } }, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.secciones?.ocultas, [], "con el orden del estudio, el cliente también muestra");
   // Plantilla y orden en el mismo guardado: queda el orden nuevo, no se descarta.
-  e = guardarPlantilla(id, { plantilla: "navaja", secciones: { orden: ["portada", "ubicacion", "preguntas"], ocultas: ["cierre"] } }, "jay");
+  e = guardarPlantilla(id, { plantilla: "navaja", secciones: { orden: ["portada", "ubicacion", "preguntas"], ocultas: ["equipo"] } }, "jay");
   assert.equal(e.plantilla?.contenido.plantilla, "navaja");
   assert.deepEqual(e.plantilla?.contenido.secciones?.orden, ["portada", "ubicacion", "preguntas"]);
   // Solo la plantilla: el orden viejo se descarta (era de otra plantilla).
@@ -117,4 +126,46 @@ test("negocio de prueba: con el WhatsApp de Jay o Luna, marcado y con lo mínimo
   assert.ok(cm(x).horarioReal, "con horario, para probar el «abierto hoy»");
   assert.throws(() => negocioDePrueba({ nombre: "Ba", rubro: "barbería", telefono: "099 123 4567" }, "jay"), /nombre/);
   assert.throws(() => negocioDePrueba({ nombre: "Barbería X", rubro: "barbería", telefono: "123" }, "jay"), /WhatsApp/);
+});
+
+test("el consultorio sube sus casos de antes y después: solo fotos suyas y siempre en pares (sistema/190)", async () => {
+  const { guardarPlantilla, deshacerMiWeb } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-casos", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: ["https://images.unsplash.com/a"] }, "jay");
+  activarMiWeb(id, "jay", "autonomo");
+  const f = (n: string) => `/w/${id}/img/mw-${n.repeat(16)}.jpg`;
+  let e = guardarPlantilla(id, { antesDespues: [[f("a"), f("b")]] }, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.antesDespues, [[f("a"), f("b")]]);
+  assert.match(e.historia.at(-1)!.que, /antes y después/);
+  assert.throws(() => guardarPlantilla(id, { antesDespues: [[f("a"), ""]] }, "cliente"), /foto de antes y su foto de después/, "un caso sin su después no se guarda");
+  assert.throws(() => guardarPlantilla(id, { antesDespues: [[`/w/otro-negocio/img/mw-${"c".repeat(16)}.jpg`, f("b")]] }, "cliente"), /foto de antes/, "ni con fotos de otro negocio");
+  assert.throws(() => guardarPlantilla(id, { antesDespues: Array(5).fill([f("a"), f("b")]) }, "cliente"), /Hasta 4/);
+  e = guardarPlantilla(id, { antesDespues: [] }, "cliente");
+  assert.equal(e.plantilla?.contenido.antesDespues, undefined, "sin casos vuelve la ilustración");
+  e = deshacerMiWeb(id, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.antesDespues, [[f("a"), f("b")]], "y se deshace");
+});
+
+test("las secciones de listas se guardan como bloques: el cliente pone sus precios y vuelve al ejemplo si quiere (sistema/194)", async () => {
+  const { guardarPlantilla, deshacerMiWeb, limpiarBloque } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-bloques", cliente: "Gimnasio Prueba", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
+  activarMiWeb(id, "jay", "autonomo");
+  const planes = { titulo: "Planes", filas: [["Mensual", "USD 40", "al mes", "Todo · Clases"], ["", "", "", ""]], destacado: 0 };
+  let e = guardarPlantilla(id, { bloques: { "rubro-1": planes } }, "cliente");
+  assert.deepEqual(e.plantilla?.contenido.bloques?.["rubro-1"], { titulo: "Planes", filas: [["Mensual", "USD 40", "al mes", "Todo · Clases"]], destacado: 0 }, "la fila vacía no se guarda y no queda la nota de ejemplo");
+  assert.match(e.historia.at(-1)!.que, /Planes/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "rubro-1": { titulo: "", filas: [] } } }, "cliente"), /título/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "rubro-1": { titulo: "x", filas: Array(13).fill(["a"]) } } }, "cliente"), /Hasta 12 filas/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "rubro-1": { titulo: "x", filas: [[{ malo: 1 }]] } } as never }, "cliente"), /texto/);
+  assert.throws(() => guardarPlantilla(id, { bloques: { "../otro": planes } }, "cliente"), /no existe/);
+  assert.throws(() => limpiarBloque({ titulo: "x", filas: [["a".repeat(200)]] }, "x"), /máximo 160/);
+  e = guardarPlantilla(id, { bloques: { "rubro-1": null } }, "cliente");
+  assert.equal(e.plantilla?.contenido.bloques, undefined, "null la devuelve al ejemplo");
+  e = deshacerMiWeb(id, "cliente");
+  assert.equal(e.plantilla?.contenido.bloques?.["rubro-1"]?.filas[0]?.[1], "USD 40", "y se deshace");
 });

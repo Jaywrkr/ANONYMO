@@ -74,11 +74,12 @@ export function Asistente({ c, alProbar, alQuerer, lugar = "fixed bottom-4 right
   return (
     <>
       {!abierto && !control && (
-        <button ref={abrir} type="button" data-asistente-abrir onClick={() => setAbierto(true)} aria-label={real ? "Hacer una pregunta" : "Prueba el asistente"} className={`${lugar} z-40 flex min-h-12 items-center gap-2.5 rounded-full py-2 ${compacto ? "px-2" : "pl-3 pr-5"} text-[14px] font-medium shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-[padding]`} style={{ background: "#ffffff", color: "#141414" }}>
+        <button ref={abrir} type="button" data-asistente-abrir onClick={() => setAbierto(true)} aria-label={real ? "Hacer una pregunta" : "Prueba el asistente"} className={`${lugar} z-40 flex min-h-12 items-center gap-2.5 rounded-full py-2 ${compacto ? "px-2" : "pl-3 pr-5 max-sm:px-2"} text-[14px] font-medium shadow-[0_10px_30px_rgba(0,0,0,.28)] transition-[padding]`} style={{ background: "#ffffff", color: "#141414" }}>
           <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full" style={{ background: k.acento, color: k.sobreAcento }}>
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.5L5 21v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" /></svg>
           </span>
-          {!compacto && <span>{real ? "¿Tienes una pregunta?" : "Prueba el asistente"}</span>}
+          {/* En el celular solo el globo (sistema/188): el botón ya no tapa la página. */}
+          {!compacto && <span className="max-sm:sr-only">{real ? "¿Tienes una pregunta?" : "Prueba el asistente"}</span>}
         </button>
       )}
       {abierto && (

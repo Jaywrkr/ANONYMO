@@ -327,11 +327,74 @@ try {
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
   exigir(await p.locator("iframe").count() === 16, "la página de plantillas muestra las 16 (las 10 pro, «Nítida» y las 5 de antes)");
+  exigir(await p.locator("[data-retirada]").count() === 6, "y marca las 6 retiradas, que ya no se reparten (sistema/192)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);
   exigir(rEj?.status() === 200 && await ej.locator("[data-plantilla=grafico]").count() === 1 && await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "el ejemplo público abre y cabe en celular");
   exigir((await ej.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "y Google no lo indexa");
+  // Sonrisa (sistema/189): las próximas horas libres en la portada llevan a Turnos con esa hora elegida, y el antes y después se desliza.
+  await ej.goto(`${B}/m/ejemplo/salud/sonrisa?fotos=odontologia`);
+  const libre = ej.locator("[data-hora-libre]:visible").first();
+  await libre.waitFor({ timeout: 8000 }).catch(() => {});
+  const [diaLibre, horaLibre] = ((await libre.getAttribute("data-hora-libre").catch(() => "")) ?? "").split(" ");
+  await libre.click({ timeout: 5000 }).catch(() => {});
+  await ej.waitForTimeout(900);
+  exigir(!!horaLibre && await ej.locator(`#turnos [data-dia="${diaLibre}"][aria-pressed=true]`).count() === 1 && await ej.locator(`#turnos [data-hora="${horaLibre}"][aria-pressed=true]`).count() === 1, `tocar una hora libre de la portada la deja elegida en Turnos (${diaLibre} ${horaLibre})`);
+  const rango = ej.locator("[data-antes-despues] input[type=range]");
+  await rango.fill("15").catch(() => {});
+  exigir(await ej.locator("[data-antes-despues] [style*='--x: 15%']").count() === 1 && /Ilustración/.test(await ej.locator("[data-antes-despues]").innerText()), "el antes y después se desliza y dice que es una ilustración");
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Sonrisa cabe en celular");
+  // Refugio (sistema/191): «¿Qué te trae por aquí?» arma el primer mensaje, y dice que no guarda nada.
+  await ej.goto(`${B}/m/ejemplo/salud/refugio?fotos=psicologia`);
+  await ej.locator("[data-primer-mensaje] [data-tema='Un duelo']").click({ timeout: 8000 }).catch(() => {});
+  const msgRefugio = await ej.locator("[data-primer-mensaje] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/primera conversación\. Estoy pasando por una pérdida\./.test(msgRefugio ?? "") && /no se guarda/.test(await ej.locator("[data-primer-mensaje]").innerText()), `Refugio arma el primer mensaje con lo que toca (${msgRefugio})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Refugio cabe en celular");
+  // Atelier (sistema/191): «Arma tu visita» compone la tarjeta y la reserva.
+  await ej.goto(`${B}/m/ejemplo/belleza/atelier?fotos=belleza`);
+  const reservar = ej.locator("[data-arma-visita] [data-mensaje]");
+  exigir(await reservar.isDisabled().catch(() => false), "Atelier no deja reservar sin elegir un servicio");
+  await ej.locator("[data-arma-visita] [data-servicio-visita]").first().click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-arma-visita] [data-momento='El sábado']").click().catch(() => {});
+  const msgAtelier = await reservar.getAttribute("data-mensaje").catch(() => "");
+  exigir(/quisiera reservar: .+\. De preferencia el sábado\./.test(msgAtelier ?? "") && await ej.locator("[data-tarjeta-visita] li").count() === 1, `Atelier arma la visita en la tarjeta y en el mensaje (${msgAtelier})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Atelier cabe en celular");
+  // Mantel, Toga y Brasa (sistema/192): reservar mesa, la carpeta de la primera reunión y la ruleta del antojo.
+  await ej.goto(`${B}/m/ejemplo/otro/mantel?fotos=restaurante`);
+  exigir(!(await ej.locator("[data-modulo]").count()), "un restaurante fino ya no trae un pedido con precios: reserva mesa");
+  await ej.locator("[data-mesa] [data-mas]").click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-mesa] [data-hora-mesa]").first().click().catch(() => {});
+  const msgMesa = await ej.locator("[data-mesa] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/mesa para 3 personas, .+ a las \d{1,2}:\d{2}\./.test(msgMesa ?? "") && await ej.locator("[data-mesa] svg .mr-plato").count() === 3, `Mantel pone la mesa para los que vienen y arma la reserva (${msgMesa})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Mantel cabe en celular");
+  await ej.goto(`${B}/m/ejemplo/legal/toga?fotos=legal`);
+  await ej.locator("[data-primera-reunion] [data-urgencia]").first().click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-carpeta] label").first().click().catch(() => {});
+  const msgToga = await ej.locator("[data-primera-reunion] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/primera reunión sobre .+\. Me notificaron y tengo un plazo corriendo\./.test(msgToga ?? "") && /1 de 4 listos/.test(await ej.locator("[data-carpeta]").innerText()) && await ej.locator("[data-aviso-plazo]").count() === 1, `Toga arma su carpeta y el mensaje, y avisa del plazo (${msgToga})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Toga cabe en celular");
+  await ej.goto(`${B}/m/ejemplo/otro/brasa?fotos=comida`);
+  await ej.locator("[data-antojo] [data-girar]").click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-antojo] [data-te-toco]").waitFor({ timeout: 6000 }).catch(() => {});
+  const plato = await ej.locator("[data-antojo] [data-te-toco]").textContent().catch(() => "");
+  exigir(!!plato && (await ej.locator("[data-antojo] [data-mensaje]").getAttribute("data-mensaje"))?.endsWith(`quiero pedir: ${plato}.`), `Brasa gira la carta y deja pedir lo que tocó (${plato})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Brasa cabe en celular");
+  // Navaja, Taller, Brotes y Pulso (sistema/193): ticket del próximo corte, orden de trabajo, el brote que crece y tu semana.
+  const probar = async (url, sel, jugar, re, nombre) => {
+    await ej.goto(`${B}${url}`);
+    await ej.locator(sel).waitFor({ timeout: 8000 }).catch(() => {});
+    await jugar().catch(() => {});
+    const m = await ej.locator(`${sel} [data-mensaje]`).first().getAttribute("data-mensaje").catch(() => "");
+    exigir(re.test(m ?? ""), `${nombre} (${m})`);
+    exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, `${nombre.split(" ")[0]} cabe en celular`);
+  };
+  await probar("/m/ejemplo/belleza/navaja?fotos=barberia", "[data-ticket-corte]", async () => { await ej.locator("[data-estilo='Fade']").click(); await ej.locator("[data-cada='4']").click(); }, /quiero reservar: Fade\. Me corto cada 4 semanas: ¿me recuerdan el próximo para el \S+ \d+ \S+\?/, "Navaja arma el ticket del próximo corte");
+  await probar("/m/ejemplo/otro/taller?fotos=taller", "[data-orden-trabajo]", async () => { await ej.locator("[data-trabajo]").first().click(); await ej.locator("[data-cuando='Hoy mismo']").click(); }, /quiero pedir: .+ en casa\. Para hoy mismo\. ¿Me pasan presupuesto\?/, "Taller llena la orden de trabajo y le pone el sello");
+  exigir(await ej.locator("[data-orden-trabajo] [data-sello]").count() === 1, "la orden lista lleva su sello");
+  await probar("/m/ejemplo/salud/brotes?fotos=pediatria", "[data-crece]", async () => { await ej.locator("[data-crece] input[type=range]").fill("0"); }, /agendar el control de mi hijo\/a de menos de 1 año\./, "Brotes dice cuándo le toca su control según la edad");
+  exigir(/Cada mes/.test(await ej.locator("[data-le-toca]").innerText().catch(() => "")), "a un bebé le toca cada mes");
+  await probar("/m/ejemplo/otro/pulso?fotos=gimnasio", "[data-tu-semana]", async () => { await ej.locator("[data-dia-semana='Lun']").click(); await ej.locator("[data-turno-gym='manana']").click(); }, /quiero empezar: mié, vie en la mañana, para bajar de peso\./, "Pulso arma tu semana con sus clases");
   const rMal = await ej.goto(`${B}/m/ejemplo/nada/raro`);
   exigir(rMal?.status() === 404, "un ejemplo que no existe da 404");
   await ej.context().close();

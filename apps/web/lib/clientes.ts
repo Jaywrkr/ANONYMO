@@ -1,5 +1,5 @@
 // Ayudas del escritorio de Imán, clientes nuevos (sistema/66).
-import { cuentaWeb, datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
+import { cuentaWeb, datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, plantillaRetirada, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 
 export const mal = (error: string, status = 400) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -129,7 +129,8 @@ export const vistaLista = (l: ListaProspectos, base: string, cobra?: string) => 
   /** Las 16 plantillas por su nombre (sistema/136), para elegir sin importar el pipeline en el navegador. */
   plantillas: NOMBRES_PLANTILLA,
 });
-const NOMBRES_PLANTILLA: [string, string][] = ORDEN_PLANTILLAS.map((k) => [k, PLANTILLAS_MUESTRA[k].nombre]);
+// Las retiradas (sistema/192) se pueden elegir a mano, pero lo dicen.
+const NOMBRES_PLANTILLA: [string, string][] = ORDEN_PLANTILLAS.map((k) => [k, `${PLANTILLAS_MUESTRA[k].nombre}${plantillaRetirada(k) ? " · retirada" : ""}`]);
 export type VistaLista = ReturnType<typeof vistaLista>;
 /** La lista cuando no se pudo leer o todavía no hay nada. */
 export const listaVacia = (): VistaLista => ({ firma: "", numero: "", semana: marcadorSemana([], OFERTA.web.precio), meta: META_SEMANA, prospectos: [], plantillas: NOMBRES_PLANTILLA });

@@ -4,17 +4,26 @@
 // que elegiste; a la derecha, su web en vivo en un marco, que cambia mientras escribes. Todo queda en borrador hasta
 // «Publicar cambios», y «Deshacer» (o ⌘Z) vuelve un paso atrás.
 // Nivel cliente (sistema/148): el mismo editor en su «Mi web», con su enlace del portal. Cambia textos, servicios y precios,
-// horario, WhatsApp, preguntas, fotos y aviso; el orden de las secciones, la plantilla y el color quedan para el estudio.
-// En el celular, «Editar» y «Ver mi web» se turnan la pantalla. Tocar una parte de la web abre lo que se edita de ella.
+// horario, WhatsApp, preguntas, fotos y aviso, y esconde o muestra secciones (sistema/191: todas menos la portada y el
+// cierre); el orden de las secciones, la plantilla y el color quedan para el estudio.
+// Tocar una parte de la web abre lo que se edita de ella.
+// Editor visual (sistema/190): en el celular la web queda arriba, siempre a la vista y en la parte que se edita, y los
+// campos abajo («Ver entera» la muestra completa). Cada parte de la lista dice qué tiene y avisa lo que sigue de ejemplo.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ContenidoMuestra, PlantillaMuestra, WebPlantilla } from "@anonymo/pipeline";
 import { paletaMuestra } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { IDEA_MODULO, moduloInicial, NOMBRE_MODULO, TIPOS_MODULO, type Modulos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
-import { EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
+import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
+import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
+import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
+import { bloqueEditable, esquemaDe, sigueDeEjemplo, type Esquema } from "@/components/muestra/pro/bloques";
+import type { Bloque } from "@anonymo/pipeline";
 
 type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
-type Seccion = { id: string; oculta: boolean };
+type Seccion = { id: string; oculta: boolean; nombre?: string };
+/** Cómo se llama una sección en el editor: la de listas, por su título (sistema/194). */
+const nom = (s: Seccion) => s.nombre || nombreSeccion(s.id);
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const campo = `min-h-11 w-full min-w-0 bg-white px-3 text-[16px] md:min-h-10 md:text-[14px] outline-none ${linea} focus:shadow-[inset_0_0_0_1px_var(--color-tinta)]`;
 const chico = `inline-flex min-h-9 items-center gap-1.5 bg-white px-3 text-[13px] ${linea} transition hover:shadow-[inset_0_0_0_1px_rgba(26,24,22,.45)] disabled:opacity-40`;
@@ -79,7 +88,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
       if (e.data?.tipo === "tocada") {
         const base = e.data.id.replace(/-\d+$/, "");
         // El cliente solo abre lo que puede cambiar; el estudio abre cualquier sección (para moverla u ocultarla).
-        if (!cliente || EDITABLE[base]) { setElegida(e.data.id); setAbierta(true); setPanel("editar"); }
+        if (!cliente || (EDITABLE[base] && (base !== "antesdespues" || CON_CASOS.has(plantillaAntes.current)))) { setElegida(e.data.id); setAbierta(true); setPanel("editar"); }
       }
     };
     addEventListener("message", f);
@@ -112,6 +121,10 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     if (dif(b.fotos, publicado.fotos)) x.fotos = b.fotos;
     if (b.aviso !== publicado.aviso) x.aviso = b.aviso;
     if (dif(n.modulos, a.modulos)) x.modulos = n.modulos ?? {};
+    if (dif(n.antesDespues, a.antesDespues)) x.antesDespues = n.antesDespues ?? [];
+    // Secciones de listas (sistema/194): manda las que cambiaron; null = volvió a la de ejemplo.
+    if (dif(n.bloques, a.bloques)) x.bloques = Object.fromEntries([...new Set([...Object.keys(n.bloques ?? {}), ...Object.keys(a.bloques ?? {})])]
+      .filter((k) => dif(n.bloques?.[k], a.bloques?.[k])).map((k) => [k, n.bloques?.[k] ?? null]));
     return x;
   }, [b, publicado]);
   const nCambios = Object.keys(cambios).length;
@@ -138,30 +151,70 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
   // que puede ir un paso atrás), así dos clics seguidos no se pisan.
   const lista = useRef<Seccion[]>([]);
   lista.current = secciones;
+  // Los bloques del rubro (rubro-0, rubro-1…) se ordenan juntos, como la sección «rubro» que los agrupa (sistema/194).
+  const raiz = (sid: string) => (/^rubro-\d+$/.test(sid) ? "rubro" : sid);
   const ordenActual = (x: Borrador) => {
-    const ids = lista.current.map((s) => s.id);
+    const ids = [...new Set(lista.current.map((s) => raiz(s.id)))];
     const o = x.c.secciones?.orden ?? [];
     return [...ids].sort((a, b) => (o.indexOf(a) < 0 ? o.length + ids.indexOf(a) : o.indexOf(a)) - (o.indexOf(b) < 0 ? o.length + ids.indexOf(b) : o.indexOf(b)));
   };
-  const ordenar = (desde: string, hasta: number | ((ids: string[]) => number)) => cambiar((x) => {
+  const ordenar = (sid: string, hasta: number | ((ids: string[]) => number)) => cambiar((x) => {
+    const desde = raiz(sid);
     const actual = ordenActual(x);
     const destino = typeof hasta === "function" ? hasta(actual) : hasta;
     const ids = actual.filter((s) => s !== desde);
     ids.splice(destino, 0, desde);
     x.c.secciones = { orden: ids, ocultas: x.c.secciones?.ocultas ?? [] };
   });
-  const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(sid) + d)));
-  const alternar = (sid: string) => cambiar((x) => {
+  const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(raiz(sid)) + d)));
+  // Esconder o mostrar (sistema/191): cualquier sección menos la portada y el cierre, también el cliente.
+  // Lo escondido no se edita: si estaba abierta, el panel vuelve a la lista.
+  const alternar = (sid: string) => { if (seccionFija(sid)) return; if (elegida === sid) setAbierta(false); cambiar((x) => {
     const o = new Set(x.c.secciones?.ocultas ?? []);
+    // Antes de sistema/194 se escondía toda la sección «rubro»: se abre en sus bloques para tocar uno solo.
+    if (o.has("rubro") && raiz(sid) === "rubro") { o.delete("rubro"); for (const s of lista.current) if (raiz(s.id) === "rubro") o.add(s.id); }
     if (o.has(sid)) o.delete(sid); else o.add(sid);
-    x.c.secciones = { orden: x.c.secciones?.orden ?? [], ocultas: [...o] };
-  });
-  const tipo = elegida ? EDITABLE[elegida.replace(/-\d+$/, "")] : undefined;
+    const orden = x.c.secciones?.orden ?? [];
+    // Sin nada escondido ni orden propio, queda como la plantilla: así mostrar lo que se escondió no cuenta como cambio.
+    x.c.secciones = orden.length || o.size ? { orden, ocultas: [...o] } : undefined;
+  }); };
+  // «Antes y después» se edita solo donde sale de sus casos (Sonrisa); en otra plantilla lo arma ella.
+  const editableDe = (sid: string) => {
+    const t = EDITABLE[sid.replace(/-\d+$/, "")];
+    if (t === "antesdespues" && !CON_CASOS.has(b.c.plantilla)) return undefined;
+    // Una sección de listas se edita si su plantilla y su rubro la tienen (sistema/194).
+    if (t === "bloque" && !esquemaDe(b.c, sid)) return undefined;
+    return t;
+  };
+  const tipo = elegida ? editableDe(elegida) : undefined;
+  // La barra de arriba queda fija en el celular: la web se pega justo debajo (sistema/190).
+  const barra = useRef<HTMLDivElement>(null);
+  const [alto, setAlto] = useState(0);
+  useEffect(() => {
+    const el = barra.current; if (!el) return;
+    const o = new ResizeObserver(() => setAlto(el.offsetHeight)); o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  // Con la web pegada arriba, lo que se enfoca o se lleva a la vista (un campo, una parte de la lista) queda debajo de
+  // ella y encima de la barra de abajo, no tapado (sistema/191).
+  const vistaArriba = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const poner = () => {
+      const v = vistaArriba.current;
+      const activo = cliente && panel === "editar" && !!v && getComputedStyle(v).position === "sticky";
+      raiz.style.scrollPaddingTop = activo ? `${56 + alto + v!.offsetHeight + 8}px` : "";
+      raiz.style.scrollPaddingBottom = activo ? "80px" : "";
+    };
+    poner();
+    addEventListener("resize", poner);
+    return () => { removeEventListener("resize", poner); raiz.style.scrollPaddingTop = ""; raiz.style.scrollPaddingBottom = ""; };
+  }, [cliente, panel, alto]);
 
   return (
     <div className={`flex flex-col md:min-h-[560px] ${cliente ? "md:h-full" : "md:h-[calc(100dvh-16px)]"}`}>
       {/* Arriba: qué es, cómo va el borrador, deshacer, celular o compu, y un solo botón: publicar. */}
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6 ${cliente ? "sticky top-14 z-20 bg-[#fbfaf7] md:static" : ""}`}>
+      <div ref={barra} className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-borde px-4 py-3 md:px-6 ${cliente ? "sticky top-14 z-20 bg-[#fbfaf7] md:static" : ""}`}>
         {(!cliente || volver) && <Link href={volver?.href ?? `/estudio/${id}/web`} className="text-[13px] text-medio underline underline-offset-4">← {volver?.texto ?? "Su web"}</Link>}
         {/* En el panel del cliente el nombre ya está arriba (sistema/155): aquí, solo cómo va el borrador. */}
         {!cliente && <p className="min-w-0 truncate text-[16px] font-medium">{b.c.nombre}</p>}
@@ -171,7 +224,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           {/* En el celular no caben los dos lados: se turnan. */}
           <div role="group" aria-label="Qué ver" className={`flex md:hidden ${linea}`}>
             {(["editar", "ver"] as const).map((a) => (
-              <button key={a} type="button" aria-pressed={panel === a} data-panel-editor={a} onClick={() => setPanel(a)} className={`min-h-11 whitespace-nowrap px-3 text-[13px] ${panel === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "editar" ? "Editar" : "Vista previa"}</button>
+              <button key={a} type="button" aria-pressed={panel === a} data-panel-editor={a} onClick={() => setPanel(a)} className={`min-h-11 whitespace-nowrap px-3 text-[13px] ${panel === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "editar" ? "Editar" : "Ver entera"}</button>
             ))}
           </div>
           <div role="group" aria-label="Ver en" className={`hidden md:flex ${linea}`}>
@@ -189,24 +242,56 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 md:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] md:grid-cols-[340px_minmax(0,1fr)]">
         {/* Izquierda: toda la web, sus secciones y los campos de la elegida. */}
-        <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`}>
+        <aside className={`min-h-0 overflow-y-auto p-4 md:block md:border-r md:border-borde ${panel === "ver" ? "hidden" : ""}`} data-panel-campos>
           {!abierta && (<>
           {!cliente && <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} className={`mb-3 flex min-h-10 w-full items-center px-3 text-left text-[14px] ${elegida === null ? "bg-tinta text-white" : `bg-white ${linea}`}`}>Toda la web: plantilla, color y aviso</button>}
           {cliente ? (
             <>
-              {/* Lo que puede cambiar, en el orden en que aparece en su web; el aviso aparte, al final (sistema/155). */}
-              <p className="mb-2 text-[12px] text-suave">Elige qué cambiar, o tócalo en tu web</p>
+              {/* Su web parte por parte, en orden (sistema/191): lo que se ve se toca para cambiarlo y cada parte se puede
+                  esconder (menos la portada y el cierre). Lo escondido queda abajo, sin nada que editar, para volver a mostrarlo. */}
+              <p className="mb-2 text-[12px] text-suave">Tu web, parte por parte. Toca una para cambiarla, o tócala en tu web.</p>
               <ul data-secciones className="grid gap-1">
-                {secciones.filter((s) => !s.oculta && EDITABLE[s.id.replace(/-\d+$/, "")]).map((s) => (
-                  <li key={s.id} data-seccion={s.id}>
-                    <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[15px] transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
-                      {nombreSeccion(s.id)}<span aria-hidden className="text-suave">›</span>
-                    </button>
+                {secciones.filter((s) => !s.oculta).map((s) => {
+                  const ed = editableDe(s.id);
+                  const r = ed ? resumen(ed, b, s.id) : { texto: "Se arma sola con tus datos" };
+                  const cuerpo = (
+                    <>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px]">{nom(s)}{r.falta && <span data-falta className="shrink-0 rounded-full bg-[#fdf0dc] px-2 py-0.5 text-[11px] text-[#8a4a06]">{r.falta}</span>}</span>
+                        {r.texto && <span data-resumen className="mt-0.5 block truncate text-[12.5px] text-medio">{r.texto}</span>}
+                      </span>
+                      {r.fotos?.length ? <span aria-hidden className="flex shrink-0 -space-x-2">{r.fotos.slice(0, 3).map((f, i) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={i} src={f} alt="" className="h-9 w-9 rounded-md object-cover shadow-[0_0_0_2px_#fff]" />
+                      ))}</span> : null}
+                      {ed && <span aria-hidden className="text-suave">›</span>}
+                    </>
+                  );
+                  return (
+                  <li key={s.id} data-seccion={s.id} className={`flex min-w-0 items-stretch gap-1 overflow-hidden rounded-lg transition ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white"}`}>
+                    {ed
+                      ? <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f6f3ee]">{cuerpo}</button>
+                      : <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 py-2">{cuerpo}</div>}
+                    {seccionFija(s.id)
+                      ? <span className="flex w-[72px] shrink-0 items-center justify-center text-[11px] text-suave">Siempre</span>
+                      : <Interruptor id={s.id} visible onClick={() => alternar(s.id)} />}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
+              {secciones.some((s) => s.oculta) && (<>
+                <p className="mb-2 mt-5 text-[12px] text-suave">Escondidas: no salen en tu web</p>
+                <ul data-escondidas className="grid gap-1">
+                  {secciones.filter((s) => s.oculta).map((s) => (
+                    <li key={s.id} data-seccion-escondida={s.id} className="flex min-h-12 items-center gap-1 rounded-lg bg-white/60 pl-3">
+                      <span className="min-w-0 flex-1 truncate text-[15px] text-medio">{nom(s)}</span>
+                      <Interruptor id={s.id} visible={false} onClick={() => alternar(s.id)} />
+                    </li>
+                  ))}
+                </ul>
+              </>)}
               <p className="mb-2 mt-5 text-[12px] text-suave">Por unos días</p>
               <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
                 <span className="min-w-0"><span className="block">Aviso arriba de tu web</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
@@ -217,13 +302,15 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           <ul data-secciones className="grid gap-1">
             {secciones.map((s, i) => (
               <li key={s.id} data-seccion={s.id} draggable onDragStart={() => setArrastrando(s.id)} onDragEnd={() => setArrastrando(null)}
-                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (arrastrando && arrastrando !== s.id) ordenar(arrastrando, i); setArrastrando(null); }}
+                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (arrastrando && arrastrando !== s.id) ordenar(arrastrando, (ids) => ids.indexOf(raiz(s.id))); setArrastrando(null); }}
                 className={`flex min-h-10 items-center gap-1 ${elegida === s.id ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : `bg-white ${linea}`} ${arrastrando === s.id ? "opacity-50" : ""}`}>
                 <span aria-hidden className="cursor-grab select-none px-2 text-suave">⋮⋮</span>
-                <button type="button" onClick={() => abrir(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nombreSeccion(s.id)}</button>
-                <button type="button" aria-label={`Subir ${nombreSeccion(s.id)}`} disabled={i === 0} onClick={() => mover(s.id, -1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↑</button>
-                <button type="button" aria-label={`Bajar ${nombreSeccion(s.id)}`} disabled={i === secciones.length - 1} onClick={() => mover(s.id, 1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↓</button>
-                <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nombreSeccion(s.id)}` : `Ocultar ${nombreSeccion(s.id)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>
+                <button type="button" onClick={() => abrir(s.id)} className={`min-h-10 min-w-0 flex-1 truncate text-left text-[14px] ${s.oculta ? "text-suave line-through" : ""}`}>{nom(s)}</button>
+                <button type="button" aria-label={`Subir ${nom(s)}`} disabled={i === 0} onClick={() => mover(s.id, -1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↑</button>
+                <button type="button" aria-label={`Bajar ${nom(s)}`} disabled={i === secciones.length - 1} onClick={() => mover(s.id, 1)} className="h-10 w-8 shrink-0 text-suave disabled:opacity-30">↓</button>
+                {seccionFija(s.id)
+                  ? <span className="flex h-10 min-w-16 shrink-0 items-center justify-center px-2 text-[11px] text-suave">Siempre</span>
+                  : <button type="button" data-ocultar={s.id} aria-label={s.oculta ? `Mostrar ${nom(s)}` : `Ocultar ${nom(s)}`} onClick={() => alternar(s.id)} className="h-10 min-w-16 shrink-0 px-2 text-[12px] text-medio hover:text-tinta">{s.oculta ? "Ver" : "Ocultar"}</button>}
               </li>
             ))}
           </ul>
@@ -233,7 +320,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           {abierta && (
           <div data-seccion-abierta={elegida ?? "toda"} className="aparece">
             <button type="button" onClick={() => setAbierta(false)} data-volver-secciones className="-ml-1 mb-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-[13px] text-medio hover:text-tinta">← {cliente ? "Todo lo que puedes cambiar" : "Secciones"}</button>
-            <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nombreSeccion(elegida) : cliente ? "Aviso arriba de tu web" : "Toda la web"}</p>
+            <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nom(secciones.find((s) => s.id === elegida) ?? { id: elegida, oculta: false }) : cliente ? "Aviso arriba de tu web" : "Toda la web"}</p>
             {elegida === null && (cliente ? <AvisoWeb b={b} cambiar={cambiar} /> : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
             {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
             {tipo === "servicios" && <Servicios b={b} cambiar={cambiar} />}
@@ -243,15 +330,20 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             {tipo === "turnos" && <PanelTurnos b={b} cambiar={cambiar} />}
             {tipo === "catalogo" && <PanelCatalogo b={b} cambiar={cambiar} />}
             {tipo === "cotizador" && <PanelCotizador b={b} cambiar={cambiar} />}
+            {tipo === "antesdespues" && <PanelCasos id={id} t={t} b={b} cambiar={cambiar} />}
+            {tipo === "bloque" && elegida && <PanelBloque sid={elegida} b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
           )}
         </aside>
 
-        {/* Derecha: su web, en vivo. */}
-        <div className={`h-[80dvh] min-h-[520px] items-start justify-center overflow-auto bg-hueso p-3 md:flex md:h-auto md:p-6 ${panel === "editar" ? "hidden" : "flex"}`}>
-          <div className={`h-full bg-white ${aparato === "celular" ? "w-full md:w-[390px] md:max-w-full md:shadow-[0_0_0_8px_#1a1816]" : `w-full ${linea}`}`}>
-            <iframe ref={marco} src="/web/vista-previa" title={cliente ? "Tu web en vivo" : "Su web en vivo"} className="h-full min-h-[500px] w-full border-0" onLoad={mandar} />
+        {/* Derecha: su web, en vivo. En el celular del cliente va arriba, pegada bajo la barra, mientras edita (sistema/190). */}
+        <div ref={vistaArriba} data-vista-web={cliente && panel === "editar" ? "arriba" : undefined}
+          // «Ver entera» en el celular del cliente: justo el alto libre entre la barra de arriba y la de abajo, sin doble scroll.
+          style={cliente && panel === "editar" ? { top: 56 + alto } : cliente && panel === "ver" ? { height: `calc(100dvh - ${56 + alto + 64}px)`, minHeight: 0 } : undefined}
+          className={`items-start justify-center bg-hueso md:static md:overflow-auto md:order-none md:flex md:h-auto md:min-h-[520px] md:p-6 ${panel === "ver" ? "flex h-[80dvh] min-h-[520px] overflow-auto p-3" : cliente ? "sticky z-10 order-first flex h-[36dvh] min-h-[240px] overflow-hidden border-b border-borde px-3 pt-2 shadow-[0_8px_16px_-12px_rgba(26,24,22,.35)]" : "hidden"}`}>
+          <div className={`${cliente && panel === "editar" ? "h-auto md:h-full" : "h-full"} bg-white ${aparato === "celular" ? "w-full md:w-[390px] md:max-w-full md:shadow-[0_0_0_8px_#1a1816]" : `w-full ${linea}`}`}>
+            <iframe ref={marco} src="/web/vista-previa" title={cliente ? "Tu web en vivo" : "Su web en vivo"} className={`w-full border-0 md:h-full md:min-h-[500px] ${cliente && panel === "editar" ? "h-[760px]" : "h-full"}`} onLoad={mandar} />
           </div>
         </div>
       </div>
@@ -316,7 +408,7 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
 
 // ——— Paneles de los módulos (sistema/150). Los usan el estudio y el cliente: cambian lo de adentro, no lo activan. ———
 
-const quitarBtn = "justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4";
+const quitarBtn = "inline-flex min-h-9 items-center justify-self-start rounded-full px-3 text-[12.5px] text-[#a33a0b] shadow-[inset_0_0_0_1px_rgba(163,58,11,.3)] transition hover:bg-[#fbeee8]";
 
 function PanelTurnos({ b, cambiar }: Prop) {
   const t = b.c.modulos?.turnos;
@@ -421,9 +513,9 @@ function Servicios({ b, cambiar }: Prop) {
     <div className="grid gap-3">
       {b.c.servicios.map((s, i) => (
         <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
-          <Limite v={s} max={40}><input value={s} maxLength={40} aria-label={`Servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.servicios[i] = v; }); }} className={campo} /></Limite>
-          <Limite v={b.c.detalles[i] ?? ""} max={80}><input value={b.c.detalles[i] ?? ""} maxLength={80} placeholder="Detalle o precio: «Desde USD 10»" aria-label={`Detalle del servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.detalles[i] = v; }); }} className={campo} /></Limite>
-          {b.c.servicios.length > 1 && <button type="button" onClick={() => cambiar((x) => { x.c.servicios.splice(i, 1); x.c.detalles.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>}
+          <Etiqueta t={`Servicio ${i + 1} · nombre`}><Limite v={s} max={40}><input value={s} maxLength={40} aria-label={`Servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.servicios[i] = v; }); }} className={campo} /></Limite></Etiqueta>
+          <Etiqueta t="En una línea, qué incluye o desde cuánto"><Limite v={b.c.detalles[i] ?? ""} max={80}><input value={b.c.detalles[i] ?? ""} maxLength={80} placeholder="Desde USD 10" aria-label={`Detalle del servicio ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.detalles[i] = v; }); }} className={campo} /></Limite></Etiqueta>
+          {b.c.servicios.length > 1 && <button type="button" onClick={() => cambiar((x) => { x.c.servicios.splice(i, 1); x.c.detalles.splice(i, 1); })} className={quitarBtn}>Quitar este servicio</button>}
         </div>
       ))}
       {b.c.servicios.length < 8 && <button type="button" data-agregar-servicio onClick={() => cambiar((x) => { x.c.servicios.push("Nuevo servicio"); x.c.detalles.push(""); })} className={chico}>+ Agregar servicio</button>}
@@ -458,9 +550,10 @@ function Preguntas({ b, cambiar }: Prop) {
       {!lista.length && <p className="text-[13px] text-medio">Ahora salen preguntas de ejemplo de su rubro. Agrega las suyas para reemplazarlas.</p>}
       {lista.map(([p, r], i) => (
         <div key={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <span className="text-[12px] text-suave">Pregunta {i + 1}</span>
           <Limite v={p} max={100}><input value={p} maxLength={100} aria-label={`Pregunta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![0] = v; }); }} className={campo} /></Limite>
           <Limite v={r} max={280}><textarea value={r} maxLength={280} rows={3} aria-label={`Respuesta ${i + 1}`} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.preguntas![i]![1] = v; }); }} className={`${campo} py-2`} /></Limite>
-          <button type="button" onClick={() => cambiar((x) => { x.c.preguntas!.splice(i, 1); })} className="justify-self-start text-[12px] text-[#a33a0b] underline underline-offset-4">Quitar</button>
+          <button type="button" onClick={() => cambiar((x) => { x.c.preguntas!.splice(i, 1); })} className={quitarBtn}>Quitar esta pregunta</button>
         </div>
       ))}
       {lista.length < 8 && <button type="button" onClick={() => cambiar((x) => { (x.c.preguntas ??= []).push(["¿Nueva pregunta?", "La respuesta."]); })} className={chico}>+ Agregar pregunta</button>}
@@ -487,16 +580,18 @@ function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
   }
   return (
     <div className="grid gap-3">
-      <p className="text-[13px] text-medio">La primera sale más grande. Usa fotos del negocio.</p>
+      <p className="text-[13px] text-medio">La primera es la de la portada. Usa fotos de tu negocio: el lugar, tu equipo, tu trabajo.</p>
       <div className="grid grid-cols-3 gap-2">
         {b.fotos.map((f, i) => (
           <div key={f + i} className={`relative aspect-square overflow-hidden bg-hueso ${linea}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f} alt="" className="h-full w-full object-cover" />
-            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 text-[12px] text-white">
-              <button type="button" aria-label="Antes" disabled={i === 0} onClick={() => cambiar((x) => { [x.fotos[i - 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i - 1]!]; })} className="h-7 w-7 disabled:opacity-30">←</button>
-              <button type="button" aria-label="Quitar foto" onClick={() => cambiar((x) => { x.fotos.splice(i, 1); })} className="h-7 w-7">×</button>
-              <button type="button" aria-label="Después" disabled={i === b.fotos.length - 1} onClick={() => cambiar((x) => { [x.fotos[i + 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i + 1]!]; })} className="h-7 w-7 disabled:opacity-30">→</button>
+            <span className="absolute left-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-medium" data-foto-lugar>{i === 0 ? "Portada" : `${i + 1}`}</span>
+            {!/\/img\/mw-|\/fotos\//.test(f) && <span className="absolute right-1 top-1 rounded bg-[#fdf0dc] px-1.5 py-0.5 text-[10px] text-[#8a4a06]">Ejemplo</span>}
+            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 text-[14px] text-white">
+              <button type="button" aria-label="Antes" disabled={i === 0} onClick={() => cambiar((x) => { [x.fotos[i - 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i - 1]!]; })} className="h-10 w-10 disabled:opacity-30">←</button>
+              <button type="button" aria-label="Quitar foto" onClick={() => cambiar((x) => { x.fotos.splice(i, 1); })} className="h-10 w-10">×</button>
+              <button type="button" aria-label="Después" disabled={i === b.fotos.length - 1} onClick={() => cambiar((x) => { [x.fotos[i + 1], x.fotos[i]] = [x.fotos[i]!, x.fotos[i + 1]!]; })} className="h-10 w-10 disabled:opacity-30">→</button>
             </div>
           </div>
         ))}
@@ -504,6 +599,160 @@ function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
       <input ref={entrada} type="file" accept="image/*" hidden onChange={(e) => void subir(e.target.files)} />
       <button type="button" disabled={subiendo || b.fotos.length >= 12} onClick={() => entrada.current?.click()} className={chico}>{subiendo ? "Subiendo…" : "+ Subir una foto"}</button>
       {error && <p className="text-[13px] text-[#a33a0b]">{error}</p>}
+    </div>
+  );
+}
+
+/** Lo que tiene cada parte, para la lista (sistema/190): una línea, unas fotos y si algo sigue de ejemplo. */
+function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador, sid = ""): { texto?: string; falta?: string; fotos?: string[] } {
+  const c = b.c, n = (x: number, uno: string, varios: string) => `${x} ${x === 1 ? uno : varios}`;
+  const deEjemplo = (f: string) => !/\/img\/mw-|\/fotos\//.test(f);
+  switch (tipo) {
+    case "portada": return { texto: c.bajada || c.nombre, fotos: b.fotos.slice(0, 1) };
+    case "servicios": return { texto: c.servicios.slice(0, 3).join(" · "), falta: c.propia ? undefined : "De ejemplo" };
+    case "ubicacion": {
+      const hoy = hoySegun(c.horario);
+      return { texto: [c.direccion, hoy && `Hoy ${hoy}`].filter(Boolean).join(" · "), falta: !c.telefono ? "Falta WhatsApp" : !c.horarioReal ? "Horario de ejemplo" : undefined };
+    }
+    case "preguntas": return c.preguntas?.length ? { texto: n(c.preguntas.length, "pregunta", "preguntas") } : { texto: "Salen las de tu rubro", falta: "De ejemplo" };
+    case "galeria": return { texto: n(b.fotos.length, "foto", "fotos"), fotos: b.fotos, falta: b.fotos.length && b.fotos.every(deEjemplo) ? "De ejemplo" : undefined };
+    case "turnos": { const t = c.modulos?.turnos; return { texto: t ? `${n(t.servicios.length, "servicio", "servicios")} · un turno cada ${t.cada} min` : undefined }; }
+    case "catalogo": { const k = c.modulos?.catalogo; return { texto: k ? n(k.items.length, "producto", "productos") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
+    case "cotizador": { const k = c.modulos?.cotizador; return { texto: k ? n(k.preguntas.length, "pregunta", "preguntas") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
+    case "bloque": {
+      const bl = bloqueEditable(c, sid);
+      return { texto: bl.filas.length ? bl.filas.slice(0, 3).map((f) => f[0]).filter(Boolean).join(" · ") : bl.titulo, falta: sigueDeEjemplo(c, sid) ? "De ejemplo" : undefined };
+    }
+    case "antesdespues": return c.antesDespues?.length ? { texto: n(c.antesDespues.length, "caso", "casos"), fotos: c.antesDespues.map((x) => x[1]) } : { texto: "Sube tus casos reales", falta: "Ilustración" };
+  }
+}
+
+/** Sube una foto de su negocio y devuelve su dirección (/w/<id>/img/mw-…). */
+async function subirFoto(id: string, t: string | undefined, f: File) {
+  const r = await fetch(`/portal/${encodeURIComponent(id)}/mi-web/cambiar?foto=1${t ? `&t=${encodeURIComponent(t)}` : ""}`, { method: "POST", headers: { "content-type": f.type }, body: f });
+  const j = (await r.json().catch(() => ({}))) as { nombre?: string; error?: string };
+  if (!r.ok || !j.nombre) throw new Error(j.error ?? "No se pudo subir la foto.");
+  return `/w/${id}/img/${j.nombre}`;
+}
+
+/** Sus casos de antes y después (sistema/190): cada caso, su foto de antes y su foto de después. */
+function PanelCasos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
+  const casos = b.c.antesDespues ?? [];
+  // Un caso a medias (falta una foto) vive aquí hasta completarse: al servidor solo van pares completos.
+  const [medio, setMedio] = useState<[string, string]>(["", ""]);
+  const [subiendo, setSubiendo] = useState<"" | "antes" | "despues">("");
+  const [error, setError] = useState("");
+  async function subir(cual: 0 | 1, l: FileList | null) {
+    const f = l?.[0]; if (!f) return;
+    setSubiendo(cual ? "despues" : "antes"); setError("");
+    try {
+      const url = await subirFoto(id, t, f);
+      const nuevo: [string, string] = cual ? [medio[0], url] : [url, medio[1]];
+      if (nuevo[0] && nuevo[1]) { cambiar((x) => { (x.c.antesDespues ??= []).push(nuevo); }); setMedio(["", ""]); } else setMedio(nuevo);
+    } catch (e) { setError((e as Error).message); }
+    finally { setSubiendo(""); }
+  }
+  const Hueco = ({ cual }: { cual: 0 | 1 }) => (
+    <label className={`relative grid aspect-[4/3] cursor-pointer place-items-center overflow-hidden rounded-lg bg-white text-center text-[13px] ${linea}`}>
+      {medio[cual]
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={medio[cual]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        : <span className="px-2 text-medio">{subiendo === (cual ? "despues" : "antes") ? "Subiendo…" : <>+ Foto de <b className="font-medium text-tinta">{cual ? "después" : "antes"}</b></>}</span>}
+      <input type="file" accept="image/*" className="sr-only" data-subir-caso={cual ? "despues" : "antes"} disabled={!!subiendo} onChange={(e) => { void subir(cual, e.target.files); e.target.value = ""; }} />
+    </label>
+  );
+  return (
+    <div className="grid gap-4">
+      <p className="text-[13px] text-medio">Sube la foto de antes y la de después de un mismo paciente, con su permiso. Mientras no haya casos, tu web muestra una ilustración.</p>
+      {casos.map(([a, d], i) => (
+        <div key={a + d} data-caso-editor className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <span className="text-[12px] text-suave">Caso {i + 1}</span>
+          <div className="grid grid-cols-2 gap-2">{[a, d].map((f, j) => (
+            <div key={f} className="relative aspect-[4/3] overflow-hidden rounded-lg bg-hueso">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={f} alt="" className="h-full w-full object-cover" />
+              <span className="absolute left-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-medium">{j ? "Después" : "Antes"}</span>
+            </div>
+          ))}</div>
+          <button type="button" onClick={() => cambiar((x) => { x.c.antesDespues!.splice(i, 1); })} className={quitarBtn}>Quitar este caso</button>
+        </div>
+      ))}
+      {casos.length < 4 && (
+        <div className="grid gap-2">
+          <span className="text-[12px] text-suave">{casos.length ? "Otro caso" : "Tu primer caso"}</span>
+          <div className="grid grid-cols-2 gap-2"><Hueco cual={0} /><Hueco cual={1} /></div>
+        </div>
+      )}
+      {error && <p role="alert" className="text-[13px] text-[#a33a0b]">{error}</p>}
+    </div>
+  );
+}
+
+/** Mostrar o esconder una sección (sistema/191): un interruptor con su nombre, no un enlace suelto. */
+function Interruptor({ id, visible, onClick }: { id: string; visible: boolean; onClick: () => void }) {
+  return (
+    <button type="button" data-ocultar={id} role="switch" aria-checked={visible} onClick={onClick}
+      aria-label={visible ? `Esconder ${nombreSeccion(id)}` : `Mostrar ${nombreSeccion(id)}`}
+      className="flex w-[72px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-[11px] text-medio hover:bg-[#f6f3ee]">
+      <span aria-hidden className={`relative h-5 w-9 rounded-full transition-colors ${visible ? "bg-[#2fb47c]" : "bg-[#d9d4cc]"}`}>
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] ${visible ? "left-[18px]" : "left-0.5"}`} />
+      </span>
+      {visible ? "Se ve" : "Escondida"}
+    </button>
+  );
+}
+
+/** Una sección de listas, sea cual sea (sistema/194): título, bajada si lleva y sus filas, con lo que pide cada una. Sirve
+ *  para los precios, el horario de clases, los estilos, los temas de Refugio, las ocasiones de Mantel… sin un panel por cada una. */
+function PanelBloque({ sid, b, cambiar }: Prop & { sid: string }) {
+  const esq = esquemaDe(b.c, sid) as Esquema;
+  const bl = bloqueEditable(b.c, sid);
+  const ejemplo = !b.c.bloques?.[sid];
+  // Cualquier cambio guarda el bloque entero como suyo y quita la nota «de ejemplo».
+  const poner = (f: (x: Bloque) => void) => cambiar((x) => {
+    const nuevo: Bloque = JSON.parse(JSON.stringify(bloqueEditable(x.c, sid)));
+    f(nuevo);
+    delete nuevo.nota;
+    x.c.bloques = { ...(x.c.bloques ?? {}), [sid]: nuevo };
+  });
+  const volver = () => cambiar((x) => {
+    if (!x.c.bloques) return;
+    const { [sid]: _, ...resto } = x.c.bloques;
+    x.c.bloques = Object.keys(resto).length ? resto : undefined;
+  });
+  const nombreFila = esq.fila || "Fila";
+  return (
+    <div className="grid gap-4" data-panel-bloque={sid}>
+      {ejemplo && bl.nota && <p data-aviso-ejemplo className="bg-[#fdf0dc] px-3 py-2 text-[13px] text-[#8a4a06]">Esto es de ejemplo: cámbialo por lo tuyo. La nota «{bl.nota}» se quita sola.</p>}
+      {esq.ayuda && <p className="text-[13px] text-medio">{esq.ayuda}</p>}
+      <Etiqueta t="Título de la sección"><Limite v={bl.titulo} max={60}><input value={bl.titulo} maxLength={60} aria-label="Título de la sección" onChange={(e) => { const v = e.target.value; poner((x) => { x.titulo = v; }); }} className={campo} /></Limite></Etiqueta>
+      {esq.intro && <Etiqueta t="Bajada (opcional)"><Limite v={bl.intro ?? ""} max={200}><textarea value={bl.intro ?? ""} maxLength={200} rows={2} onChange={(e) => { const v = e.target.value; poner((x) => { x.intro = v; }); }} className={`${campo} py-2`} /></Limite></Etiqueta>}
+      {bl.filas.map((f, i) => (
+        <div key={i} data-fila-bloque className={`grid gap-2 bg-white p-3 ${linea}`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] text-suave">{nombreFila} {i + 1}{bl.destacado === i ? " · destacado" : ""}</span>
+            <span className="flex gap-1">
+              <button type="button" aria-label={`Subir ${nombreFila.toLowerCase()} ${i + 1}`} disabled={i === 0} onClick={() => poner((x) => { [x.filas[i - 1], x.filas[i]] = [x.filas[i]!, x.filas[i - 1]!]; if (x.destacado === i) x.destacado = i - 1; else if (x.destacado === i - 1) x.destacado = i; })} className="h-9 w-9 text-suave disabled:opacity-30">↑</button>
+              <button type="button" aria-label={`Bajar ${nombreFila.toLowerCase()} ${i + 1}`} disabled={i === bl.filas.length - 1} onClick={() => poner((x) => { [x.filas[i + 1], x.filas[i]] = [x.filas[i]!, x.filas[i + 1]!]; if (x.destacado === i) x.destacado = i + 1; else if (x.destacado === i + 1) x.destacado = i; })} className="h-9 w-9 text-suave disabled:opacity-30">↓</button>
+            </span>
+          </div>
+          {esq.campos.map((cp, j) => (
+            <Etiqueta key={j} t={cp.etiqueta}>
+              <Limite v={f[j] ?? ""} max={cp.max}>
+                {cp.largo
+                  ? <textarea value={f[j] ?? ""} maxLength={cp.max} rows={2} placeholder={cp.ejemplo} aria-label={`${cp.etiqueta} · ${nombreFila.toLowerCase()} ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((x) => { const r = x.filas[i]!; while (r.length < esq.campos.length) r.push(""); r[j] = v; }); }} className={`${campo} py-2`} />
+                  : <input value={f[j] ?? ""} maxLength={cp.max} placeholder={cp.ejemplo} aria-label={`${cp.etiqueta} · ${nombreFila.toLowerCase()} ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((x) => { const r = x.filas[i]!; while (r.length < esq.campos.length) r.push(""); r[j] = v; }); }} className={campo} />}
+              </Limite>
+            </Etiqueta>
+          ))}
+          <div className="flex flex-wrap gap-2">
+            {esq.destacable && <button type="button" aria-pressed={bl.destacado === i} onClick={() => poner((x) => { x.destacado = x.destacado === i ? undefined : i; })} className={chico}>{bl.destacado === i ? "Quitar el destaque" : "Destacar este"}</button>}
+            {bl.filas.length > 1 && <button type="button" onClick={() => poner((x) => { x.filas.splice(i, 1); if (x.destacado === i) x.destacado = undefined; else if (x.destacado !== undefined && x.destacado > i) x.destacado -= 1; })} className={quitarBtn}>Quitar {nombreFila.toLowerCase()}</button>}
+          </div>
+        </div>
+      ))}
+      {esq.max > 0 && bl.filas.length < esq.max && <button type="button" data-agregar-fila onClick={() => poner((x) => { x.filas.push(esq.campos.map(() => "")); })} className={chico}>+ Agregar {nombreFila.toLowerCase()}</button>}
+      {!ejemplo && <button type="button" data-volver-ejemplo onClick={volver} className={`${chico} justify-self-start`}>Volver al ejemplo</button>}
     </div>
   );
 }

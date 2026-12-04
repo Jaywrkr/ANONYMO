@@ -4,11 +4,16 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { Catalogo, Cotizador, Turnos } from "./Modulos";
+import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
 
-export function Sec({ id, c, children }: { id: string; c: ContenidoMuestra; children?: ReactNode }) {
+/** `grupo`: la caja solo junta secciones (la del rubro: cada bloque es su propia sección adentro); se ordena como una, pero
+ *  el editor ve, esconde y edita cada bloque por separado (sistema/194). `nombre`: cómo la llama el editor. */
+export function Sec({ id, c, grupo, nombre, children }: { id: string; c: ContenidoMuestra; grupo?: boolean; nombre?: string; children?: ReactNode }) {
+  if (grupo) return <div data-sec-grupo={id} style={{ display: "contents" }}>{children}</div>;
   // Oculta: queda solo la marca, para que el editor sepa que existe y la pueda volver a mostrar.
-  if (c.secciones?.ocultas?.includes(id)) return <div data-sec={id} data-oculta="" hidden />;
-  return <div data-sec={id} style={{ display: "contents" }}>{children}</div>;
+  // La portada y el cierre (con el pie) siempre se ven (sistema/191).
+  if (c.secciones?.ocultas?.includes(id) && !seccionFija(id)) return <div data-sec={id} data-nombre={nombre} data-oculta="" hidden />;
+  return <div data-sec={id} data-nombre={nombre} style={{ display: "contents" }}>{children}</div>;
 }
 
 const idDe = (el: ReactNode) => (isValidElement<{ id?: string }>(el) && el.type === Sec ? el.props.id : undefined);

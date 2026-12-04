@@ -60,10 +60,13 @@ export function moduloDelRubro(grupo: string | undefined): TipoModulo {
 }
 
 export function modulosDeMuestra(grupo: string | undefined, c: { servicios: string[]; detalles: string[] }): Modulos {
+  // Un restaurante fino no vende por catálogo: su web reserva mesa (Mantel, sistema/192). Si quiere pedidos, se activan a mano.
+  if (grupo === "restaurante") return {};
   const tipo = moduloDelRubro(grupo);
   const servicios = c.servicios.length ? c.servicios : ["Consulta"];
   if (tipo === "catalogo") {
-    const PRECIOS = [6.5, 8.9, 4.5, 2.5, 12, 3.5];
+    // Precios de ejemplo que suenan a su rubro (sistema/188): un restaurante fino no vende su menú degustación a USD 6,50.
+    const PRECIOS = grupo === "restaurante" ? [45, 28, 32, 12, 18, 9] : [6.5, 8.9, 4.5, 2.5, 12, 3.5];
     return { catalogo: { titulo: "Pide aquí", ejemplo: true, items: servicios.slice(0, 6).map((nombre, i) => ({ nombre, precio: precioDe(c.detalles[i] ?? "") || PRECIOS[i % PRECIOS.length]! })) } };
   }
   if (tipo === "cotizador") {

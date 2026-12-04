@@ -13,6 +13,8 @@ import type { ContenidoMuestra } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
 import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
+import { seccionFija } from "./prospectos/secciones.ts";
+import { limpiarBloques, type Bloque } from "./prospectos/bloques.ts";
 
 /**
  * La web Unmake (sistema/138): la misma plantilla de la muestra que el cliente vio, con sus datos.
@@ -219,6 +221,10 @@ export interface CambiosPlantilla {
   plantilla?: PlantillaMuestra;
   /** Turnos, Catálogo y Cotizador (sistema/150). Activarlos o quitarlos, solo Jay y Luna; el cliente cambia lo de adentro (precios, servicios). */
   modulos?: Modulos;
+  /** Sus casos de antes y después (sistema/190): pares de fotos que subió (img/mw-…). Hasta 4. */
+  antesDespues?: [string, string][];
+  /** Secciones de listas (sistema/194): id → bloque, o null para volver al de ejemplo. */
+  bloques?: Record<string, Bloque | null>;
 }
 
 const corto = (x: unknown, max: number, que: string) => {
@@ -265,8 +271,11 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const f = c.fotos.filter((x) => validas.has(x) || /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x));
     if (JSON.stringify(f) !== JSON.stringify(w.fotos)) { w.fotos = f; que.push("las fotos"); }
   }
-  // Lo que solo cambia el estudio (sistema/147): el orden de las secciones y la plantilla.
-  if ((c.secciones !== undefined || c.plantilla !== undefined) && quien === "cliente") throw new Error("El orden de las secciones y la plantilla los cambiamos nosotros. Escríbenos.");
+  // Lo que solo cambia el estudio (sistema/147): el orden de las secciones y la plantilla. Esconder o mostrar una sección,
+  // también el cliente (sistema/191); la portada y el cierre, nadie.
+  if (c.plantilla !== undefined && c.plantilla !== k.plantilla && quien === "cliente") throw new Error("La plantilla la cambiamos nosotros. Escríbenos.");
+  if (c.secciones !== undefined && quien === "cliente" && JSON.stringify((Array.isArray(c.secciones.orden) ? c.secciones.orden : []).map(String)) !== JSON.stringify(k.secciones?.orden ?? [])) throw new Error("El orden de las secciones lo cambiamos nosotros. Escríbenos.");
+  if (c.secciones !== undefined && (Array.isArray(c.secciones.ocultas) ? c.secciones.ocultas : []).some((x) => seccionFija(String(x)))) throw new Error("La portada y el cierre siempre se ven.");
   if (c.preguntas !== undefined) {
     if (!Array.isArray(c.preguntas) || c.preguntas.length > 8) throw new Error("Hasta 8 preguntas.");
     const q = c.preguntas.map(([p, r]) => [corto(p, 120, "La pregunta"), corto(r, 400, "La respuesta")] as [string, string]).filter(([p, r]) => p && r);
@@ -291,6 +300,25 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const cuales = (x?: Modulos) => Object.keys(x ?? {}).sort().join(",");
     if (quien === "cliente" && cuales(m) !== cuales(k.modulos)) throw new Error("Los módulos los activamos nosotros. Escríbenos.");
     if (JSON.stringify(m) !== JSON.stringify(k.modulos ?? {})) { k.modulos = Object.keys(m).length ? m : undefined; que.push("los módulos"); }
+  }
+  if (c.antesDespues !== undefined) {
+    if (!Array.isArray(c.antesDespues) || c.antesDespues.length > 4) throw new Error("Hasta 4 casos de antes y después.");
+    const suya = (x: unknown) => typeof x === "string" && /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x) && x.startsWith(`/w/${id}/`);
+    const casos = c.antesDespues.filter((p) => Array.isArray(p) && suya(p[0]) && suya(p[1])).map(([a, d]) => [a, d] as [string, string]);
+    if (casos.length !== c.antesDespues.filter((p) => Array.isArray(p) && (p[0] || p[1])).length) throw new Error("Cada caso lleva su foto de antes y su foto de después.");
+    if (JSON.stringify(casos) !== JSON.stringify(k.antesDespues ?? [])) { k.antesDespues = casos.length ? casos : undefined; que.push(casos.length ? "el antes y después" : "el antes y después (volvió la ilustración)"); }
+  }
+  if (c.bloques !== undefined) {
+    // Cada sección de listas se guarda entera; null la devuelve a la de ejemplo. Lo puede hacer el cliente (sistema/194).
+    const limpios = limpiarBloques(c.bloques);
+    const nuevos: Record<string, Bloque> = { ...(k.bloques ?? {}) };
+    const cambiadas: string[] = [];
+    for (const [id, b] of Object.entries(limpios)) {
+      if (JSON.stringify(b ?? undefined) === JSON.stringify(nuevos[id])) continue;
+      if (b) nuevos[id] = b; else delete nuevos[id];
+      cambiadas.push(b?.titulo ?? "una sección (volvió la de ejemplo)");
+    }
+    if (cambiadas.length) { k.bloques = Object.keys(nuevos).length ? nuevos : undefined; que.push(cambiadas.length === 1 ? `«${cambiadas[0]}»` : `${cambiadas.length} secciones`); }
   }
   if (c.aviso !== undefined) { const a = corto(c.aviso, 90, "El aviso"); if (a !== (w.aviso ?? "")) { w.aviso = a || undefined; que.push(a ? "el aviso" : "el aviso (lo quitó)"); } }
   const h = e.historia.at(-1)!;

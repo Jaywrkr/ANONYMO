@@ -17,6 +17,8 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { PrimeraReunion } from "./PrimeraReunion";
+import { bloqueDe } from "./bloques";
 
 const caslon: CSSProperties = { fontFamily: "'Libre Caslon Text', 'Baskerville', Georgia, serif", fontWeight: 400 };
 const cursiva: CSSProperties = { ...caslon, fontStyle: "italic" };
@@ -30,7 +32,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
   const boton = "inline-flex min-h-[52px] items-center justify-center px-7 text-[14px] font-semibold tracking-[.02em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
   const [capital, ...resto] = t.promesa;
   return (
-    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="tg min-h-screen overflow-x-clip pb-40 antialiased">
+    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Libre Caslon Text', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="tg min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
       <Magia />
       <style>{`${estiloBase("tg", "opacity: 0; transform: translateY(20px);")}
@@ -71,7 +73,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         <div className="tg-regla h-[3px]" style={{ background: k.tinta, animationDelay: tras(0) }} />
         <div className="flex justify-between py-3 text-[12px] font-semibold uppercase tracking-[.2em]" style={{ color: k.texto }}><span>{c.rubro}</span><span>{c.ciudad}</span></div>
         <div className="h-px" style={{ background: k.tinta }} />
-        <div className="grid gap-12 pt-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16 md:pt-16">
+        <div className="grid gap-12 pt-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16 md:pt-16">
           <div>
             <h1 style={caslon} className="tg-aparece text-[clamp(42px,5.6vw,88px)] leading-[1.02] tracking-[-0.02em]">
               <span className="relative float-left mr-3 mt-[.06em] text-[2.6em] leading-[.78]" style={{ ...caslon, fontWeight: 700, color: k.acento }}><span aria-hidden className="tg-mancha pointer-events-none absolute left-1/2 top-1/2 -ml-[.6em] -mt-[.6em] h-[1.2em] w-[1.2em] rounded-full" style={{ background: k.acento }} /><span className="tg-tinta relative">{capital}</span></span>{resto.join("")}
@@ -134,7 +136,10 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         </div>
       </section></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="reunion" c={c}>{/* Su primera reunión: qué llevar, para ir marcando (sistema/192). */}
+      <PrimeraReunion negocio={c.nombre} bloque={bloqueDe(c, "reunion")} titulo={caslon} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" }} /></Sec>
 
       <Sec id="frase" c={c}>{/* Cita grande. */}
@@ -146,7 +151,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
       </section></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo trabajamos: línea de tiempo que se dibuja. */}
-      <section id="proceso" className="mx-auto max-w-[1100px] px-5 py-24 md:px-10 md:py-36">
+      <section id="proceso" className="mx-auto max-w-[1100px] px-5 pb-24 pt-16 md:px-10 md:pb-36 md:pt-24">
         <p className={etiqueta} style={{ color: k.acento }}>Cómo trabajamos</p>
         <h2 data-rev style={caslon} className="mt-5 text-[clamp(40px,4.8vw,72px)] leading-[1.02]">De la primera reunión al cierre</h2>
         <ol data-progreso className="relative mt-14 pl-12 md:pl-20">

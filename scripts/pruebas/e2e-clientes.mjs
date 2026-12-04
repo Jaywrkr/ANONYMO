@@ -109,11 +109,14 @@ try {
   const dental = p.locator("[data-muestra-revisar]", { hasText: "Dental" });
   const marco = dental.locator("iframe");
   exigir(/\/m\//.test(await marco.getAttribute("src") ?? ""), "cada una se ve como su web, dentro de un celular");
-  const otraPl = dental.locator("button[aria-pressed=false]").first();
-  const nombreOtra = await otraPl.innerText();
-  await otraPl.click();
-  await p.locator(`[role=status]:has-text('ahora va en «${nombreOtra}»')`).waitFor({ timeout: 15000 });
-  exigir(await dental.locator(`button[aria-pressed=true]:has-text('${nombreOtra}')`).isVisible(), "la otra plantilla de su rubro se elige con un toque");
+  // Desde sistema/192 a cada rubro le toca solo la suya (las segundas opciones se retiraron): otra se elige con «Otra».
+  exigir(await dental.locator("button[aria-pressed]").count() === 1, "a su rubro le toca una sola plantilla");
+  await dental.locator("button:has-text('Otra')").click();
+  const opcionesOtra = await dental.locator("select[aria-label='Otra plantilla'] option").allInnerTexts();
+  exigir(opcionesOtra.some((x) => /Nítida · retirada/.test(x)), "las retiradas se pueden elegir a mano, pero lo dicen");
+  await dental.locator("select[aria-label='Otra plantilla']").selectOption("refugio");
+  await p.locator(`[role=status]:has-text('ahora va en «Refugio»')`).waitFor({ timeout: 15000 });
+  exigir(await dental.locator("button[aria-pressed=false]").count() === 1, "y se cambia a otra plantilla con dos toques");
   await p.goto(`${B}/estudio/clientes/tanda`);
   const sinAprobadas = await p.locator("text=Falta revisar las muestras").waitFor({ timeout: 15000 }).then(() => true, () => false);
   if (!sinAprobadas) await p.screenshot({ path: join(capturas, "x-tanda-sin-aprobadas.png") });
@@ -256,22 +259,35 @@ try {
   const editor = c.locator("[data-editor-cliente]");
   exigir(await editor.waitFor({ timeout: 15000 }).then(() => true, () => false), "«Cambiar textos y fotos» abre el editor");
   exigir(await editor.locator("[data-seccion=servicios]").waitFor({ timeout: 20000 }).then(() => true, () => false), "ve las partes de su web que puede cambiar");
-  exigir(await editor.locator("button[aria-label^='Subir'], [data-ocultar], select[aria-label='Plantilla'], input[type=color]").count() === 0, "pero no mueve secciones ni cambia plantilla ni color: eso es del estudio");
+  // Editor visual (sistema/190): en el celular su web queda arriba mientras edita, y cada parte dice qué tiene.
+  exigir(await editor.locator("[data-vista-web=arriba]").isVisible() && await editor.locator("[data-panel-campos]").isVisible(), "en el celular ve su web arriba y lo que cambia abajo, a la vez");
+  exigir(await editor.locator("[data-resumen]").count() >= 3, "cada parte de la lista dice qué tiene");
+  exigir(await editor.locator("button[aria-label^='Subir'], select[aria-label='Plantilla'], input[type=color]").count() === 0, "pero no mueve secciones ni cambia plantilla ni color: eso es del estudio");
   const marcoC = c.frameLocator("iframe[title='Tu web en vivo']");
+  // Esconder una sección (sistema/191): también el cliente, menos la portada y el cierre. Lo escondido no se edita.
+  exigir(!(await editor.locator("[data-seccion=portada] [data-ocultar], [data-seccion=cierre] [data-ocultar]").count()), "la portada y el cierre no se pueden esconder");
+  const esconder = editor.locator("[data-secciones] [data-ocultar]").first();
+  const idEsc = await esconder.getAttribute("data-ocultar");
+  await esconder.click();
+  exigir(await editor.locator(`[data-seccion-escondida="${idEsc}"]`).waitFor({ timeout: 8000 }).then(() => true, () => false) && !(await editor.locator(`[data-secciones] [data-seccion="${idEsc}"]`).count()), `esconde «${idEsc}»: pasa a «Escondidas» y ya no hay nada que editar de ella`);
+  exigir(await marcoC.locator(`[data-sec="${idEsc}"][data-oculta]`).count() === 1, "y desaparece de su web");
+  await editor.locator(`[data-seccion-escondida="${idEsc}"] [data-ocultar]`).click();
+  exigir(await editor.locator(`[data-secciones] [data-seccion="${idEsc}"]`).waitFor({ timeout: 8000 }).then(() => true, () => false) && /Todo publicado/.test(await editor.locator("[data-estado-borrador]").innerText()), "al mostrarla de nuevo vuelve a su lugar, sin cambios pendientes");
   // Desde sistema/156 cada cosa se abre sola: el aviso, al final de la lista.
   await editor.locator("[data-elegir-aviso]").click();
   await editor.getByLabel("Aviso", { exact: true }).fill("Cerrado el lunes por feriado");
   await editor.locator("[data-panel-editor=ver]").click();
   exigir(/Cerrado el lunes por feriado/.test(await marcoC.locator("[data-aviso-web]").innerText({ timeout: 10000 }).catch(() => "")), "en el celular toca «Ver mi web» y ya ve el aviso, sin publicar");
   // Tocar una parte de su web abre lo que se edita de ella.
-  await marcoC.locator("[data-sec=ubicacion] > *").first().click();
+  // Se toca un texto de la sección (su dirección u horario): el mapa es otra página y no avisa del toque.
+  await marcoC.locator("[data-sec=ubicacion] p, [data-sec=ubicacion] dt").first().click();
   exigir(await editor.locator("[data-seccion-abierta=ubicacion]").waitFor({ timeout: 8000 }).then(() => true, () => false), "toca su ubicación en la web y se abre para editarla");
   await editor.locator("[data-volver-secciones]").click();
-  await editor.locator("[data-seccion=servicios] button").click();
+  await editor.locator("[data-seccion=servicios] button:not([data-ocultar])").click();
   await editor.getByLabel("Servicio 1", { exact: true }).fill("Limpieza dental");
   await editor.getByLabel("Detalle del servicio 1").fill("Desde USD 30");
   await editor.locator("[data-volver-secciones]").click();
-  await editor.locator("[data-seccion=galeria] button").click();
+  await editor.locator("[data-seccion=galeria] button:not([data-ocultar])").click();
   await editor.locator("input[type=file]").setInputFiles("scripts/pruebas/imagen.png");
   exigir(await editor.locator("img[src*='/img/mw-']").waitFor({ timeout: 20000 }).then(() => true, () => false), "sube una foto suya desde el celular");
   exigir(/3 cambios sin publicar/.test(await editor.locator("[data-estado-borrador]").innerText()), "y todo queda en borrador hasta publicar");

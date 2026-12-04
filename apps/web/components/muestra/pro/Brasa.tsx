@@ -14,6 +14,8 @@ import { Vivo } from "./Vivo";
 import { Extras } from "./Extras";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
+import { Antojo } from "./Antojo";
+import { bloqueDe } from "./bloques";
 
 const grito: CSSProperties = { fontFamily: "'Anton', 'Impact', 'Arial Narrow', sans-serif", fontWeight: 400, textTransform: "uppercase" };
 const cuerpo: CSSProperties = { fontFamily: "'Space Grotesk Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -29,7 +31,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const duro = (col: string) => ({ boxShadow: `5px 5px 0 ${col}`, border: `2px solid ${k.tinta}` });
   const hoy = `${!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"} ${c.hoy}`;
   return (
-    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="bz min-h-screen overflow-x-clip antialiased">
+    <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Anton', Impact, sans-serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="bz min-h-screen overflow-x-clip antialiased">
       <Movimiento />
       <Magia />
       <style>{`${estiloBase("bz", "opacity: 0; transform: translateY(60px) skewY(4deg);")}
@@ -71,7 +73,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="portada" c={c}>{/* Portada: titular gigante con una foto metida entre las palabras. */}
       <section id="inicio" className="relative isolate mx-auto max-w-[1400px] px-5 pb-10 pt-6 md:px-8 md:pt-10">
         <canvas aria-hidden data-chispas={`${k.acento},#FF7A1A,#FFD166`} className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
-        <h1 style={grito} className="text-[clamp(54px,10.5vw,176px)] leading-[.86] tracking-[-0.01em]">
+        {/* En el celular el titular va más grande (sistema/192): a 54 px quedaba chico y cortado en líneas desparejas. */}
+        <h1 style={grito} className="text-[clamp(64px,16.5vw,176px)] leading-[.86] tracking-[-0.01em] md:text-[clamp(64px,10.5vw,176px)]">
           <span className="bz-linea"><span style={{ animationDelay: tras(0.1) }}>{l1} <span className="bz-ventana" style={{ animationDelay: tras(0.7) }}><Img src={f(0)} alt="" /></span></span></span>
           <span className="bz-linea"><span style={{ animationDelay: tras(0.22), color: k.acento }}>{resto1.join(" ")}</span></span>
           {f2 ? <span className="bz-linea"><span style={{ animationDelay: tras(0.34) }} className="bz-hueca bz-llena">{f2}</span></span> : null}
@@ -126,16 +129,18 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         ))}
       </section></Sec>
 
-      <Sec id="rubro" c={c}>{/* Lo propio de su rubro (sistema/135). */}
+      <Sec id="antojo" c={c}>{/* ¿No sabes qué pedir? Gira (sistema/192). */}
+      <Antojo negocio={c.nombre} platos={c.servicios} titulo={bloqueDe(c, "antojo").titulo} grito={grito} boton={boton} /></Sec>
+
+      <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={{ titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="frase" c={c}>{/* El texto que se enciende, sobre rojo. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
         <Luz texto={t.intro} className="bz-luz mx-auto max-w-[1200px] text-[clamp(40px,6.4vw,104px)] leading-[.92]" style={grito} />
-        <div className={`mx-auto mt-14 grid max-w-[1200px] gap-6 ${c.estrellas ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        <div className={`mx-auto mt-14 grid max-w-[1200px] gap-6 ${c.estrellas ? "sm:grid-cols-3" : ""}`}>
           {[
             ...(c.estrellas ? [[nota(c.estrellas), "★ en Google"], [String(c.resenas), "reseñas"]] : []),
-            ["1 min", "para pedir por WhatsApp"],
             [String(c.servicios.length), "cosas en la carta"],
           ].slice(0, 3).map(([n, x], i) => (
             <div key={x} data-rev className="pt-5" style={v({ borderTop: `2px solid ${k.sobreBloque}`, "--d": `${i * 0.1}s` })}>

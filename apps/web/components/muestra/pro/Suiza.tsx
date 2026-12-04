@@ -108,11 +108,10 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </section></Sec>
 
       <Sec id="numeros" c={c}>{/* Números grandes en una grilla con una celda de color. */}
-      <section className="mx-auto grid max-w-[1440px] gap-0 px-5 md:grid-cols-4 md:px-8">
+      <section className={`mx-auto grid max-w-[1440px] gap-0 px-5 md:px-8 ${c.estrellas ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {[
           ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google"], [String(c.resenas), "reseñas"]] : []),
           [String(c.servicios.length), "servicios"],
-          ["1", "minuto para agendar"],
         ].slice(0, 4).map(([n, x], i) => (
           <div key={x} data-rev className="flex aspect-square flex-col justify-between p-6 md:p-8" style={v({ background: i === 0 ? k.bloque : "transparent", color: i === 0 ? k.sobreBloque : k.tinta, boxShadow: i ? `inset 0 0 0 1px ${k.linea}` : "none", "--d": `${i * 0.08}s` })}>
             <span className={etiqueta}>{String(i + 1).padStart(2, "0")}</span>
@@ -121,7 +120,7 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         ))}
       </section></Sec>
 
-      <Sec id="rubro" c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.05em" }, tituloClase: "text-[clamp(44px,6vw,96px)] leading-[.9]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 600 }, radio: 0, tarjeta: { fondo: "transparent", texto: k.tinta, borde: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-8" }} /></Sec>
+      <Sec id="rubro" grupo c={c}><Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.05em" }, tituloClase: "text-[clamp(44px,6vw,96px)] leading-[.9]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: { fontWeight: 600 }, radio: 0, tarjeta: { fondo: "transparent", texto: k.tinta, borde: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-8" }} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Proceso en columnas con números enormes. */}
       <section id="proceso" className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-32">

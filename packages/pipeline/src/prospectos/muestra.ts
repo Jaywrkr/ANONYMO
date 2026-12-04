@@ -1,9 +1,10 @@
 // La muestra de cada prospecto (sistema/72): una idea de su web, armada sin IA con lo que ya se sabe del negocio.
 // Se abre en /m/<id>. Cada vez que el negocio la abre, queda anotado y Jay recibe un aviso.
+import { hoySegun as hoySegunH } from "./horario.ts";
 import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
 import { grupoFotos } from "./fotos-rubro.ts";
-import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
+import { GRUPOS_RUBRO, ORDEN_PLANTILLAS, plantillaRetirada, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
 import { COLOR_OFICIO, colorDe, paletaMuestra, type OrigenColor, type Paleta, type Tono } from "./paleta.ts";
 export type { Tono } from "./paleta.ts";
 import { nombreDe } from "./nombre.ts";
@@ -125,12 +126,17 @@ export const PLANTILLA_ALTERNA: Partial<Record<string, PlantillaMuestra>> = {
 
 const mitad = (id: string, n: number) => parseInt(createHash("sha256").update(`plantilla:${id}`).digest("hex").slice(0, 4), 16) % n;
 
-/** Las plantillas que le tocan a un rubro, la propia primero (sistema/136). Sin rubro conocido, las de su tono. */
+/** Sin plantilla de su rubro, la más cercana de su tono que llega a 8 (sistema/192). Conviene revisarla antes de mandar. */
+export const PLANTILLA_DE_TONO: Record<Tono, PlantillaMuestra> = { salud: "sonrisa", legal: "toga", belleza: "atelier", otro: "atelier" };
+
+/** Las plantillas que le tocan a un rubro, la propia primero (sistema/136). Las retiradas no entran (sistema/192): mientras no
+ *  haya una segunda opción que llegue a 8, a cada rubro le toca solo la suya. Sin rubro conocido, la de su tono. */
 export function opcionesDe(rubro: string): PlantillaMuestra[] {
   const g = grupoFotos(rubro);
-  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])];
+  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])].filter((x) => !plantillaRetirada(x));
   const pro = Object.values(PLANTILLA_PRO);
-  return PLANTILLAS_DE_RUBRO[tonoDe(rubro)].filter((x) => !pro.includes(x));
+  const propias = PLANTILLAS_DE_RUBRO[tonoDe(rubro)].filter((x) => !pro.includes(x) && !plantillaRetirada(x));
+  return propias.length ? propias : [PLANTILLA_DE_TONO[tonoDe(rubro)]];
 }
 
 /**
@@ -182,7 +188,15 @@ export interface ContenidoMuestra {
   secciones?: { orden?: string[]; ocultas?: string[] };
   /** Turnos, Catálogo con pedido y Cotizador (sistema/150): los que tiene activos su web. */
   modulos?: Modulos;
+  /** Sus casos reales de antes y después (sistema/190): [foto de antes, foto de después]. Sin esto, va la ilustración. */
+  antesDespues?: [string, string][];
+  /** Las secciones hechas de listas que el cliente ya escribió (sistema/194): precios, horario de clases, estilos, temas…
+   *  Por id de sección (rubro-0, empezar…). Lo que no está aquí sale de su rubro, de ejemplo. */
+  bloques?: Record<string, Bloque>;
 }
+
+export { SECCIONES_FIJAS, seccionFija } from "./secciones.ts";
+import type { Bloque } from "./bloques.ts";
 
 export const HORARIO_EJEMPLO: [string, string][] = [["Lunes a viernes", "9:00 – 18:00"], ["Sábado", "9:00 – 13:00"]];
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -249,7 +263,8 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
     mapa: p.mapa,
     horario: real ?? HORARIO_EJEMPLO,
     horarioReal: !!real,
-    hoy: real ? horasDe(p.horario![diaCuenca(ahora)]!) : HORARIO_EJEMPLO[0]![1],
+    // Lo de hoy sale siempre del mismo horario que muestra la web (sistema/188): así la tarjeta, «abierto ahora» y los turnos dicen lo mismo.
+    hoy: real ? horasDe(p.horario![diaCuenca(ahora)]!) : hoySegunH(HORARIO_EJEMPLO, ahora),
     // La web completa (sistema/151): su muestra ya trae el módulo que más le sirve a su rubro.
     modulos: modulosDeMuestra(grupoFotos(p.rubro), { servicios, detalles: pares.map(([, d]) => d) }),
   };
