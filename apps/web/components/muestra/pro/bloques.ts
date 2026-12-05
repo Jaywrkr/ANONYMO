@@ -7,9 +7,9 @@
 // listo: el editor ya sabe editarla. La prueba bloques.test.ts avisa si falta algo.
 import type { Bloque, ContenidoMuestra } from "@anonymo/pipeline";
 import { EXTRAS, type Extra } from "./extras";
-import { grupoDe } from "./textos";
+import { grupoDe, TEXTOS, type Grupo } from "./textos";
 
-export type Campo = { etiqueta: string; max: number; ejemplo?: string; largo?: boolean };
+export type Campo = { etiqueta: string; max: number; ejemplo?: string; largo?: boolean; /** Se sube una foto en vez de escribir (sistema/204). */ foto?: boolean };
 export interface Esquema {
   /** Qué pide cada fila. */
   campos: Campo[];
@@ -87,6 +87,26 @@ function carpetaDe(area: string): string[] {
 
 type Idea = { esquema: Esquema; porDefecto: (c: Pick<ContenidoMuestra, "rubro" | "servicios">) => Bloque };
 
+/** Quién atiende, de ejemplo (sistema/204): una persona inventada por rubro, sin foto (va su inicial), hasta que el cliente
+ *  pone a su gente. Nombre, qué hace y su formación: es lo que el Jurado echaba de menos («falta la persona detrás»). */
+const EQUIPO_EJEMPLO: Record<Grupo, string[][]> = {
+  odontologia: [["Dra. Carolina Vélez", "Odontóloga · Ortodoncia", "Doce años cuidando sonrisas de familias enteras. Explica cada paso antes de empezar y no apura a nadie."]],
+  psicologia: [["Ps. María José Andrade", "Psicóloga clínica", "Máster en terapia cognitivo-conductual. Acompaña ansiedad, duelos y temas de pareja, a tu ritmo y sin juicios."]],
+  dermatologia: [["Dra. Elena Palacios", "Dermatóloga", "Especialista en piel sensible, acné y manchas. Te dice qué funciona y qué no hace falta comprar."]],
+  pediatria: [["Dr. Andrés Cordero", "Pediatra", "Les explica a los papás con calma y a los niños con juegos. Conoce a cada familia por su nombre."]],
+  fisioterapia: [["Lcda. Paula Ortiz", "Fisioterapeuta deportiva", "Diez años recuperando espaldas, rodillas y lesiones de deportistas, con ejercicios que puedes hacer en casa."]],
+  medicina: [["Dr. Felipe Calle", "Medicina familiar", "Atiende a toda la familia, de los abuelos a los nietos, y te explica las cosas claras."]],
+  guarderia: [["Lcda. Daniela Peña", "Directora · Educación inicial", "Cuida que cada niño llegue feliz y se vaya con algo nuevo aprendido."], ["Lcda. Sofía Rojas", "Sala Caminantes", "Juego, música y primeras palabras, con paciencia."]],
+  gimnasio: [["Mateo Rivera", "Entrenador · Fuerza", "Certificado en entrenamiento funcional. Arma tu plan desde el primer día y corrige cada movimiento."], ["Sofía Merchán", "Entrenadora · HIIT y spinning", "Clases que se sienten, sin que nadie se quede atrás."]],
+  comida: [["Diego Jara", "Cocinero y dueño", "Empezó con una plancha en una feria. Hoy sigue haciendo cada pedido al momento."]],
+  restaurante: [["Valeria Ochoa", "Chef y dueña", "Cocina de producto: trabaja con agricultores de la zona y cambia la carta con la temporada."]],
+  barberia: [["Kevin Morales", "Barbero · Degradados", "Ocho años en la silla. Su especialidad: fades limpios y barba con navaja."], ["Sebastián Loja", "Barbero · Clásicos", "Cortes de tijera y afeitado a la antigua."]],
+  belleza: [["Gabriela Sarmiento", "Estilista · Color", "Formada en colorimetría. Encuentra el tono que te queda, no el que está de moda."], ["Camila Ruiz", "Uñas y cejas", "Detalle, paciencia y diseños a tu medida."]],
+  legal: [["Ab. Juan Pablo Vega", "Socio · Familia y herencias", "Quince años llevando casos de familia. Honorarios claros desde la primera reunión."], ["Ab. Lucía Arévalo", "Laboral y contratos", "Revisa su caso con usted, sin términos que no se entienden."]],
+  taller: [["Luis Guamán", "Maestro soldador", "Veinte años de oficio en estructuras, puertas y rejas. Mide dos veces y corta una."]],
+  general: [["Ana Torres", "Fundadora", "Empezó este negocio para hacer las cosas bien y sigue atendiendo en persona."]],
+};
+
 export const IDEAS: Record<string, Idea> = {
   empezar: {
     esquema: { fila: "Tema", max: 8, ayuda: "Lo que la persona toca, el mensaje que se arma y lo que la web le responde.", campos: [{ etiqueta: "Tema", max: 40 }, { etiqueta: "Lo que dice el mensaje", max: 120, largo: true }, { etiqueta: "Lo que le responde la web", max: 160, largo: true }] },
@@ -120,6 +140,10 @@ export const IDEAS: Record<string, Idea> = {
   arma: { esquema: { fila: "Momento", max: 5, campos: [{ etiqueta: "Momento", max: 24, ejemplo: "En la tarde" }] }, porDefecto: () => ({ titulo: "Arma tu visita.", filas: fila1(["En la mañana", "En la tarde", "El sábado"]) }) },
   reservar: { esquema: { fila: "Ocasión", max: 6, ayuda: "La primera es la de siempre: no se menciona en el mensaje.", campos: [{ etiqueta: "Ocasión", max: 24 }] }, porDefecto: () => ({ titulo: "Reserva tu mesa.", filas: fila1(["Cena", "Cumpleaños", "Aniversario", "Negocios"]) }) },
   orden: { esquema: { fila: "Lugar", max: 5, campos: [{ etiqueta: "Lugar", max: 24 }] }, porDefecto: () => ({ titulo: "Llena tu orden de trabajo.", filas: fila1(["Casa", "Oficina", "Local"]) }) },
+  equipo: {
+    esquema: { fila: "Persona", max: 6, intro: true, ayuda: "Quién atiende: con nombre, qué hace y su formación. Una foto de frente da confianza; sin foto va su inicial.", campos: [{ etiqueta: "Nombre", max: 40, ejemplo: "Dra. Ana Pérez" }, { etiqueta: "Qué hace", max: 60, ejemplo: "Odontóloga · Ortodoncia" }, { etiqueta: "Formación y experiencia", max: 160, largo: true }, { etiqueta: "Foto", max: 160, foto: true }] },
+    porDefecto: (c) => ({ titulo: TEXTOS[grupoDe(c.rubro)].equipo.titulo, nota: "Equipo de ejemplo", filas: EQUIPO_EJEMPLO[grupoDe(c.rubro)].map((f) => [...f, ""]) }),
+  },
   antojo: { esquema: { fila: "", max: 0, ayuda: "Los platos salen de tus servicios." , campos: [] }, porDefecto: () => ({ titulo: "¿No sabes qué pedir?", filas: [] }) },
 };
 

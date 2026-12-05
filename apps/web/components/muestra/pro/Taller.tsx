@@ -11,7 +11,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Comparar } from "./Comparar";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -36,6 +37,8 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const f = (i: number) => (fotos.length ? fotos[i % fotos.length] : undefined);
   const franja = `repeating-linear-gradient(-45deg, ${k.acento} 0 14px, ${k.tinta} 14px 28px)`;
   const boton = "inline-flex min-h-14 items-center justify-center gap-3 px-7 text-[15px] font-bold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" };
   return (
     <div style={{ ...grotesca, background: k.fondo, color: k.tinta }} className="tl min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -127,7 +130,7 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <OrdenTrabajo negocio={c.nombre} trabajos={c.servicios} bloque={bloqueDe(c, "orden")} titulo={grotesca} mono={mono} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="antesdespues" c={c}>{/* Antes y después. */}
       <section id="trabajos" className="mx-auto max-w-[1360px] px-5 md:px-8">
@@ -169,21 +172,18 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </section>
       )}</Sec>
 
-      <Sec id="resenas" c={c}>{/* Nota de Google y equipo. */}
-      <section className="mx-auto grid max-w-[1360px] gap-4 px-5 py-24 md:grid-cols-2 md:px-8 md:py-32">
-        <div className={`p-8 md:p-12 ${c.estrellas ? "" : "md:col-span-2"}`} style={{ background: k.tinta, color: k.fondo }}>
-          <p className="text-[12px] uppercase" style={{ ...mono, color: k.acento }}>{t.equipo.titulo}</p>
-          <p data-rev className="mt-6 text-[clamp(30px,3.4vw,48px)] font-bold leading-[1.02] tracking-[-0.03em]">{t.equipo.frase}</p>
-          <p data-rev className="mt-5 max-w-[42ch] text-[17px] leading-relaxed opacity-75">{t.equipo.detalle}</p>
-        </div>
-        {c.estrellas ? (
+      <Sec id="resenas" c={c}>{/* Nota de Google. La persona va en «Quién atiende» (sistema/204). */}
+      {c.estrellas ? (<section className="mx-auto max-w-[1360px] px-5 py-24 md:px-8 md:py-32">
+        {(
           <div className="flex flex-col justify-between p-8 md:p-12" style={{ boxShadow: `inset 0 0 0 2px ${k.tinta}` }}>
             <div className="flex gap-1">{[0, 1, 2, 3, 4].map((i) => <Estrella key={i} className="h-6 w-6" color={i < Math.round(c.estrellas!) ? k.acento : k.linea} />)}</div>
             <p className="mt-8 text-[clamp(100px,14vw,200px)] font-bold leading-[.8] tracking-[-0.06em]"><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></p>
             <p className="mt-4 text-[13px] uppercase" style={{ ...mono, color: k.texto }}>{c.resenas} clientes en Google</p>
           </div>
-        ) : null}
-      </section></Sec>
+        )}
+      </section>) : null}</Sec>
+
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1000px] px-5 md:px-8">

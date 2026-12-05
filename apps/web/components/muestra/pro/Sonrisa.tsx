@@ -14,7 +14,8 @@ import { textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { HorasLibres } from "./HorasLibres";
 import { AntesDespues } from "./AntesDespues";
 import { grupoDe } from "./textos";
@@ -37,6 +38,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const palabras = t.intro.split(" ");
   const motivos = t.motivos.length ? t.motivos : c.servicios;
   const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" };
   return (
     <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-peso-titulo" as string]: 600, ["--m-fuente-titulo" as string]: "'Manrope Variable', sans-serif" } as CSSProperties} className="so min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -206,7 +209,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       {(grupoDe(c.rubro) === "odontologia" || c.antesDespues?.length) ? <AntesDespues casos={c.antesDespues} titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /> : null}</Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}
       <section id="visita" className="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
@@ -235,22 +238,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </section></Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién te atiende: aquí va el equipo de verdad. */}
-      <section className="px-3 md:px-5">
-        <div className="mx-auto grid max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px] lg:grid-cols-2" style={{ background: k.suave }}>
-          <div data-rev="foto" className="aspect-[4/5] lg:aspect-auto lg:min-h-[640px]"><Img src={f(3)} alt="Equipo" /></div>
-          <div className="flex flex-col justify-between gap-10 p-7 md:p-14">
-            <p style={{ ...serif, color: k.texto }} className="text-[24px]">{t.equipo.titulo}</p>
-            <div>
-              <h2 data-rev className="text-[clamp(36px,4.6vw,68px)] font-semibold leading-[.98] tracking-[-0.05em]">{t.equipo.frase}</h2>
-              <p data-rev className="mt-6 max-w-[42ch] text-[18px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {["Especialidad", "Años de experiencia", "Dónde estudiaste", "Por qué lo haces"].map((x) => <span key={x} className="rounded-full px-4 py-2 text-[13px] font-semibold" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>{x}</span>)}
-            </div>
-          </div>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="resenas" c={c}>{/* Su nota de Google, enorme. */}
       {c.estrellas ? (

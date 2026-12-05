@@ -13,7 +13,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { ArmaTuVisita } from "./ArmaTuVisita";
@@ -30,6 +31,8 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const palabras = t.promesa.replace(/\.$/, "").split(" ");
   const corte = Math.ceil(palabras.length / 2);
   const boton = "inline-flex min-h-[52px] items-center justify-center rounded-full px-8 text-[14px] font-medium tracking-[.04em] transition-colors duration-500 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: italica, tituloClase: "text-[clamp(48px,7vw,110px)] leading-[.92]", nombre: bodoni, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 32, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-10" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Bodoni Moda Variable', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="at min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -130,7 +133,7 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <ArmaTuVisita negocio={c.nombre} servicios={c.servicios} bloque={bloqueDe(c, "arma")} titulo={bodoni} cursiva={italica} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: italica, tituloClase: "text-[clamp(48px,7vw,110px)] leading-[.92]", nombre: bodoni, etiqueta: { textTransform: "uppercase", letterSpacing: ".2em", fontSize: 12 }, radio: 32, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-10" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Tu cita, paso a paso. */}
       <section id="ritual" className="mt-24 px-5 py-24 md:mt-36 md:px-10 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
@@ -160,20 +163,7 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </section>
       )}</Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién te atiende. */}
-      <section className="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:grid-cols-2 md:px-10">
-        <div>
-          <p className="text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>{t.equipo.titulo}</p>
-          <p data-rev style={bodoni} className="mt-6 text-[clamp(34px,4vw,60px)] leading-[1.05]">{t.equipo.frase}</p>
-          <p data-rev className="mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-        </div>
-        {c.estrellas ? (
-          <div className="text-center md:text-right">
-            <p style={italica} className="text-[clamp(120px,18vw,260px)] leading-[.8]"><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></p>
-            <p className="mt-4 text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}>{c.resenas} reseñas en Google</p>
-          </div>
-        ) : null}
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1000px] px-5 py-24 md:px-10 md:py-36">

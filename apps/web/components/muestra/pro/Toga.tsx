@@ -14,7 +14,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { PrimeraReunion } from "./PrimeraReunion";
@@ -31,6 +32,8 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
   const etiqueta = "text-[12px] font-semibold uppercase tracking-[.2em]";
   const boton = "inline-flex min-h-[52px] items-center justify-center px-7 text-[14px] font-semibold tracking-[.02em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
   const [capital, ...resto] = t.promesa;
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Libre Caslon Text', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="tg min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -140,7 +143,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
       <PrimeraReunion negocio={c.nombre} bloque={bloqueDe(c, "reunion")} titulo={caslon} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="frase" c={c}>{/* Cita grande. */}
       <section className="px-5 py-24 md:px-10 md:py-36" style={{ background: k.bloque, color: k.sobreBloque }}>
@@ -180,17 +183,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         </section>
       )}</Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién le atiende. */}
-      <section className="mx-auto max-w-[1320px] px-5 py-24 md:px-10 md:py-36">
-        <div className="grid gap-10 border-y py-14 md:grid-cols-[1fr_1.4fr] md:gap-20" style={{ borderColor: k.tinta }}>
-          <p style={caslon} className="text-[clamp(34px,3.8vw,56px)] leading-[1.05]">{t.equipo.titulo}</p>
-          <div>
-            <p data-rev style={cursiva} className="text-[clamp(24px,2.4vw,34px)] leading-[1.3]">{t.equipo.frase}</p>
-            <p data-rev className="mt-5 text-[17px] leading-[1.7]" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-            {c.estrellas ? <p className="mt-8 text-[15px]" style={{ color: k.texto }}><span style={caslon} className="text-[40px]" ><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></span> de 5 · {c.resenas} opiniones en Google</p> : null}
-          </div>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section id="preguntas" className="mx-auto max-w-[1320px] px-5 md:px-10">

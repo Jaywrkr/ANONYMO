@@ -13,7 +13,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { MesaReserva } from "./MesaReserva";
@@ -37,6 +38,8 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const f = (i: number) => (fotos.length ? fotos[i % fotos.length] : undefined);
   const etiqueta = "text-[12px] uppercase tracking-[.32em]";
   const boton = "inline-flex min-h-[54px] items-center justify-center px-9 text-[13px] uppercase tracking-[.24em] transition-colors duration-500 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: cursiva, tituloClase: "text-[clamp(44px,6vw,84px)] leading-none", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".24em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1300px] px-5 md:px-10" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Cormorant Garamond Variable', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "italic" } as CSSProperties} className="mt min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -131,7 +134,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       </section></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: cursiva, tituloClase: "text-[clamp(44px,6vw,84px)] leading-none", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".24em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1300px] px-5 md:px-10" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="galeria" c={c}>{/* Fotos en dos columnas que se mueven a distinta velocidad. */}
       {fotos.length > 2 && (
@@ -143,6 +146,8 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
 
       <Sec id="reservar" c={c}>{/* Reserva tu mesa: la mesa se pone sola con un plato por persona (sistema/192). */}
       <MesaReserva negocio={c.nombre} horario={c.horario} bloque={bloqueDe(c, "reservar")} titulo={fina} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
+
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[820px] px-5 py-16 md:py-24">

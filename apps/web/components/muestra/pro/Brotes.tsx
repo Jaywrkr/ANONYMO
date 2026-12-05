@@ -11,7 +11,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { CreceConmigo } from "./CreceConmigo";
@@ -40,6 +41,8 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const motivos = t.motivos.length ? t.motivos : c.servicios;
   const boton = "inline-flex min-h-[54px] items-center justify-center rounded-full px-7 text-[16px] font-extrabold transition-[transform,box-shadow] duration-150 active:translate-y-[4px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2";
   const sombra = (col: string) => ({ boxShadow: `0 5px 0 ${col}` });
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: redonda, nombre: redonda, etiqueta: { fontWeight: 800 }, radio: 28, tarjeta: { fondo: "#FFFFFF", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="br min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -165,7 +168,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <CreceConmigo negocio={c.nombre} guarderia={grupoBrotes(c.rubro) === "guarderia"} bloque={bloqueDe(c, "crece")} titulo={redonda} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: redonda, nombre: redonda, etiqueta: { fontWeight: 800 }, radio: 28, tarjeta: { fondo: "#FFFFFF", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo empezar: un caminito punteado que se dibuja al bajar. */}
       <section id="como" className="mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-28">
@@ -197,16 +200,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </section>
       )}</Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién los cuida. */}
-      <section className="mx-auto max-w-[1240px] px-5 py-16 md:px-8 md:py-24">
-        <div className="relative overflow-hidden rounded-[40px] p-8 md:p-14" style={{ background: k.suave }}>
-          <Forma tipo={4} color={k.acento} className="absolute -right-4 bottom-6 h-24 w-24" />
-          <Forma tipo={0} color={k.cielo[0]} className="absolute right-24 top-8 h-12 w-12" style={{ animationDelay: "-3s" }} />
-          <p className="text-[15px] font-extrabold" style={{ color: k.bloque }}>{t.equipo.titulo}</p>
-          <p data-rev style={redonda} className="mt-4 max-w-[22ch] text-[clamp(32px,4.4vw,58px)] leading-[1.02]">{t.equipo.frase}</p>
-          <p data-rev className="mt-5 max-w-[46ch] text-[18px] font-semibold leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="resenas" c={c}>{/* La nota de Google dentro de una estrella que gira. */}
       {c.estrellas ? (

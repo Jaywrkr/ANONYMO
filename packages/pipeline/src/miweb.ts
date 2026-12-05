@@ -311,6 +311,9 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   if (c.bloques !== undefined) {
     // Cada sección de listas se guarda entera; null la devuelve a la de ejemplo. Lo puede hacer el cliente (sistema/194).
     const limpios = limpiarBloques(c.bloques);
+    // «Quién atiende» lleva una foto por persona (sistema/204): solo una subida a su propia web, nunca un enlace de afuera.
+    const fotoSuya = (x: string) => !x || (/^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x) && x.startsWith(`/w/${id}/`));
+    for (const f of limpios.equipo?.filas ?? []) if (!fotoSuya(f[3] ?? "")) throw new Error("La foto de cada persona se sube desde el editor.");
     const nuevos: Record<string, Bloque> = { ...(k.bloques ?? {}) };
     const cambiadas: string[] = [];
     for (const [id, b] of Object.entries(limpios)) {

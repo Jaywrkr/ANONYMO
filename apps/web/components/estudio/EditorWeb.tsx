@@ -331,7 +331,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             {tipo === "catalogo" && <PanelCatalogo b={b} cambiar={cambiar} />}
             {tipo === "cotizador" && <PanelCotizador b={b} cambiar={cambiar} />}
             {tipo === "antesdespues" && <PanelCasos id={id} t={t} b={b} cambiar={cambiar} />}
-            {tipo === "bloque" && elegida && <PanelBloque sid={elegida} b={b} cambiar={cambiar} />}
+            {tipo === "bloque" && elegida && <PanelBloque sid={elegida} id={id} t={t} b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
           )}
@@ -704,7 +704,7 @@ function Interruptor({ id, visible, onClick }: { id: string; visible: boolean; o
 
 /** Una sección de listas, sea cual sea (sistema/194): título, bajada si lleva y sus filas, con lo que pide cada una. Sirve
  *  para los precios, el horario de clases, los estilos, los temas de Refugio, las ocasiones de Mantel… sin un panel por cada una. */
-function PanelBloque({ sid, b, cambiar }: Prop & { sid: string }) {
+function PanelBloque({ sid, id, t, b, cambiar }: Prop & { sid: string; id: string; t?: string }) {
   const esq = esquemaDe(b.c, sid) as Esquema;
   const bl = bloqueEditable(b.c, sid);
   const ejemplo = !b.c.bloques?.[sid];
@@ -721,6 +721,16 @@ function PanelBloque({ sid, b, cambiar }: Prop & { sid: string }) {
     x.c.bloques = Object.keys(resto).length ? resto : undefined;
   });
   const nombreFila = esq.fila || "Fila";
+  // Los campos de foto (sistema/204: «Quién atiende»): se sube y queda su dirección en la fila.
+  const [subiendo, setSubiendo] = useState("");
+  const [errorFoto, setErrorFoto] = useState("");
+  async function subirEn(i: number, j: number, l: FileList | null) {
+    const f = l?.[0]; if (!f) return;
+    setSubiendo(`${i}-${j}`); setErrorFoto("");
+    try { const url = await subirFoto(id, t, f); poner((x) => { const r = x.filas[i]!; while (r.length < esq.campos.length) r.push(""); r[j] = url; }); }
+    catch (e) { setErrorFoto((e as Error).message); }
+    finally { setSubiendo(""); }
+  }
   return (
     <div className="grid gap-4" data-panel-bloque={sid}>
       {ejemplo && bl.nota && <p data-aviso-ejemplo className="bg-[#fdf0dc] px-3 py-2 text-[13px] text-[#8a4a06]">Esto es de ejemplo: cámbialo por lo tuyo. La nota «{bl.nota}» se quita sola.</p>}
@@ -738,11 +748,22 @@ function PanelBloque({ sid, b, cambiar }: Prop & { sid: string }) {
           </div>
           {esq.campos.map((cp, j) => (
             <Etiqueta key={j} t={cp.etiqueta}>
+              {cp.foto ? (
+                <div className="flex items-center gap-3">
+                  <label data-subir-foto-bloque className={`relative grid h-20 w-16 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg bg-white text-center text-[12px] text-medio ${linea}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {f[j] ? <img src={f[j]} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <span className="px-1">{subiendo === `${i}-${j}` ? "Subiendo…" : "+ Foto"}</span>}
+                    <input type="file" accept="image/*" className="sr-only" aria-label={`${cp.etiqueta} · ${nombreFila.toLowerCase()} ${i + 1}`} disabled={!!subiendo} onChange={(e) => { void subirEn(i, j, e.target.files); e.target.value = ""; }} />
+                  </label>
+                  {f[j] ? <button type="button" onClick={() => poner((x) => { x.filas[i]![j] = ""; })} className={quitarBtn}>Quitar foto</button> : <span className="text-[12px] text-suave">Sin foto va su inicial.</span>}
+                </div>
+              ) : (
               <Limite v={f[j] ?? ""} max={cp.max}>
                 {cp.largo
                   ? <textarea value={f[j] ?? ""} maxLength={cp.max} rows={2} placeholder={cp.ejemplo} aria-label={`${cp.etiqueta} · ${nombreFila.toLowerCase()} ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((x) => { const r = x.filas[i]!; while (r.length < esq.campos.length) r.push(""); r[j] = v; }); }} className={`${campo} py-2`} />
                   : <input value={f[j] ?? ""} maxLength={cp.max} placeholder={cp.ejemplo} aria-label={`${cp.etiqueta} · ${nombreFila.toLowerCase()} ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((x) => { const r = x.filas[i]!; while (r.length < esq.campos.length) r.push(""); r[j] = v; }); }} className={campo} />}
               </Limite>
+              )}
             </Etiqueta>
           ))}
           <div className="flex flex-wrap gap-2">
@@ -752,6 +773,7 @@ function PanelBloque({ sid, b, cambiar }: Prop & { sid: string }) {
         </div>
       ))}
       {esq.max > 0 && bl.filas.length < esq.max && <button type="button" data-agregar-fila onClick={() => poner((x) => { x.filas.push(esq.campos.map(() => "")); })} className={chico}>+ Agregar {nombreFila.toLowerCase()}</button>}
+      {errorFoto && <p role="alert" className="text-[13px] text-[#a33a0b]">{errorFoto}</p>}
       {!ejemplo && <button type="button" data-volver-ejemplo onClick={volver} className={`${chico} justify-self-start`}>Volver al ejemplo</button>}
     </div>
   );
