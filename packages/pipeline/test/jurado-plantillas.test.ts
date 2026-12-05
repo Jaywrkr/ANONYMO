@@ -17,7 +17,7 @@ test("califica solo las que se reparten, cada una con fotos de su rubro", () => 
 test("guarda la nota del juez con sus arreglos", async () => {
   const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
   const pagina = { goto: async () => {}, waitForLoadState: async () => {}, waitForTimeout: async () => {}, evaluate: async () => 2000, screenshot: async () => jpg };
-  const nav = { newContext: async () => ({ newPage: async () => pagina, close: async () => {} }), close: async () => {} } as unknown as Browser;
+  const nav = { newContext: async () => ({ route: async () => {}, newPage: async () => pagina, close: async () => {} }), close: async () => {} } as unknown as Browser;
   let imagenes = 0;
   const n = await calificarPlantilla("toga", "http://local", {
     navegador: async () => nav,
