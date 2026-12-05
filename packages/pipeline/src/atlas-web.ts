@@ -61,7 +61,16 @@ export function whatsappUnmake(mensaje: string) {
 }
 
 const limpiar = (t: string) => t.replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
-export const idiomaDe = (t: string): Idioma => (/\b(the|what|how|much|price|website|hello|hi|can|you|need|want|do)\b/i.test(t) && !/[áéíóúñ¿¡]|\b(que|qué|una|para|hola|cuánto|necesito|quiero|web de)\b/i.test(t) ? "en" : "es");
+const ES = /[áéíóúñ¿¡]|\b(que|qué|una|para|hola|cuánto|necesito|quiero|web de|mi|tengo|soy|gracias)\b/i;
+const EN = /\b(the|what|how|much|price|website|hello|hi|can|you|need|want|do|my|is|are|i'm|thanks)\b/i;
+/** El idioma de un mensaje, si se nota; si no («Blue Fin Sushi, Miami»), nada. */
+export const senalIdioma = (t: string): Idioma | undefined => (ES.test(t) ? "es" : EN.test(t) ? "en" : undefined);
+export const idiomaDe = (t: string): Idioma => senalIdioma(t) ?? "es";
+/** El idioma de la conversación (web/199): el último mensaje de la persona que lo deja claro; si ninguno, el de la página. */
+export function idiomaConversacion(m: MensajeAtlasWeb[], pagina?: Idioma): Idioma {
+  for (const x of [...m].reverse()) if (x.de === "persona") { const i = senalIdioma(x.texto); if (i) return i; }
+  return pagina ?? "es";
+}
 
 // ——— Las reglas fijas (sin IA, o cuando la IA se sale) ———
 const T = {
@@ -80,6 +89,7 @@ const T = {
     quien: "Unmake es una agencia de estrategia, diseño y tecnología. Pensamos la estrategia y creamos la marca, la web y el contenido. ¿En qué te ayudamos?",
     humano: "Soy Atlas, el asistente de Unmake. Si prefieres hablar con el equipo, te paso por WhatsApp.",
     gracias: "Con gusto. Si quieres avanzar, el equipo te responde por WhatsApp en menos de 24 horas.",
+    avanzar: "Buenísimo. Escríbenos por WhatsApp con el nombre de tu negocio y lo que necesitas, y el equipo te responde en menos de 24 horas.",
     otro: "Eso te lo cuenta mejor el equipo. Te paso por WhatsApp y te responden en menos de 24 horas.",
     tope: "Para seguir, mejor te paso con el equipo por WhatsApp: te responden en menos de 24 horas.",
     wa: "Hola, vengo de la web de Unmake.",
@@ -100,6 +110,7 @@ const T = {
     quien: "Unmake is a strategy, design and technology agency. We think the strategy and create the brand, the website and the content. How can we help?",
     humano: "I'm Atlas, Unmake's assistant. If you'd rather talk to the team, I'll connect you on WhatsApp.",
     gracias: "My pleasure. If you want to move forward, the team replies on WhatsApp within 24 hours.",
+    avanzar: "Great. Message us on WhatsApp with your business name and what you need, and the team will reply within 24 hours.",
     otro: "The team can tell you better. I'll connect you on WhatsApp; they reply within 24 hours.",
     tope: "To keep going, I'll connect you with the team on WhatsApp: they reply within 24 hours.",
     wa: "Hi, I come from Unmake's website.",
@@ -109,7 +120,8 @@ const T = {
 
 const TEMAS: [keyof typeof T.es, RegExp][] = [
   ["humano", /(eres|es) (una? )?(persona|humano|bot|robot|real|ia\b|máquina)|are you (a )?(human|bot|real|person|ai)|hablar con (alguien|una persona|un humano)|talk to (a )?(human|person|someone)/i],
-  ["precio", /precio|cu[aá]nto (cuesta|cobran|vale|sale)|costo|tarifa|presupuesto|cotiza|price|cost|how much|quote|budget/i],
+  ["precio", /precio|cu[aá]nto (cuesta|cobran|vale|sale)|costo|tarifa|presupuesto|cotiza|aproximado|rango|d[oó]lares|\$|\busd\b|caro|barato|price|cost|how much|quote|budget|ballpark|range|dollars|expensive|cheap/i],
+  ["avanzar", /me interesa|c[oó]mo (empezamos|empiezo|arrancamos|seguimos)|quiero (empezar|avanzar|contratar|hacerlo)|vamos|listo,? (empecemos|hag[aá]moslo)|I'?m interested|how do (we|I) start|let'?s (start|do it)|sign me up/i],
   ["muestra", /muestra|gratis|ejemplo de mi web|prueba gratis|free|sample|demo/i],
   ["ia", /\bia\b|inteligencia artificial|chatgpt|gemini|\bai\b|artificial intelligence/i],
   ["tiempo", /cu[aá]nto (tiempo|tardan|demora)|plazo|cu[aá]ndo (estar[ií]a|lista)|how long|timeline|when.*ready/i],
@@ -126,7 +138,7 @@ const TEMAS: [keyof typeof T.es, RegExp][] = [
 /** Sin IA: el tema de lo último que escribió la persona. */
 export function responderPorReglas(mensajes: MensajeAtlasWeb[], idioma?: Idioma): RespuestaAtlas {
   const ultima = [...mensajes].reverse().find((m) => m.de === "persona")?.texto ?? "";
-  const i = idioma ?? idiomaDe(ultima);
+  const i = idiomaConversacion(mensajes, idioma);
   const t = T[i];
   const antes = [...mensajes].reverse().find((m) => m.de === "atlas")?.texto ?? "";
   // Si Atlas acaba de pedir los datos para la muestra, lo que llega son esos datos.
@@ -136,7 +148,7 @@ export function responderPorReglas(mensajes: MensajeAtlasWeb[], idioma?: Idioma)
   // Si lo último no dice el tema («¿qué me recomiendas?»), se mira todo lo que contó.
   const todo = mensajes.filter((m) => m.de === "persona").map((m) => m.texto).join(" ");
   const tema = TEMAS.find(([, r]) => r.test(ultima))?.[0] ?? TEMAS.filter(([k]) => k !== "hola" && k !== "gracias").find(([, r]) => r.test(todo))?.[0] ?? "otro";
-  const conWa = tema === "precio" || tema === "humano" || tema === "otro" || tema === "tiempo" || tema === "gracias";
+  const conWa = tema === "precio" || tema === "humano" || tema === "avanzar" || tema === "otro" || tema === "tiempo" || tema === "gracias";
   return { texto: t[tema] as string, ...(conWa ? { whatsapp: whatsappUnmake(t.wa + (tema === "otro" || tema === "precio" ? ` ${limpiar(ultima)}` : "")) } : {}), origen: "reglas" };
 }
 
@@ -157,7 +169,7 @@ const llamarReal: Llamar = (s, u) => preguntarClaude(s, u, 350, { origen: "atlas
 export async function responderAtlasWeb(historial: unknown, o: { idioma?: Idioma; llamar?: Llamar; ahora?: Date } = {}): Promise<RespuestaAtlas> {
   const mensajes = conversacionLimpia(historial);
   const ultima = [...mensajes].reverse().find((m) => m.de === "persona")?.texto;
-  const idioma = o.idioma ?? idiomaDe(ultima ?? "");
+  const idioma = idiomaConversacion(mensajes, o.idioma);
   if (!ultima) return { texto: T[idioma].hola, origen: "reglas" };
   const total = Array.isArray(historial) ? historial.filter((m) => (m as MensajeAtlasWeb | null)?.de === "persona").length : 0;
   if (total > TOPE_CONVERSACION) return { texto: T[idioma].tope, whatsapp: whatsappUnmake(T[idioma].wa), origen: "reglas" };
@@ -167,13 +179,13 @@ export async function responderAtlasWeb(historial: unknown, o: { idioma?: Idioma
   if (!paso) return responderPorReglas(mensajes, idioma);
   const conversacion = mensajes.map((m) => `${m.de === "persona" ? "Persona" : "Atlas"}: ${m.texto}`).join("\n");
   try {
-    const salida = await (o.llamar ?? llamarReal)(SISTEMA_ATLAS_WEB, `## Conversación\n${conversacion}\n\nResponde al último mensaje de la persona.`);
+    const salida = await (o.llamar ?? llamarReal)(SISTEMA_ATLAS_WEB, `## Conversación\n${conversacion}\n\nResponde al último mensaje de la persona, en ${idioma === "en" ? "inglés (English)" : "español"}.`);
     const d = json<{ respuesta?: unknown; whatsapp?: unknown; mensaje?: unknown }>(salida);
     const texto = typeof d?.respuesta === "string" ? d.respuesta.trim().slice(0, 600) : "";
     if (!texto || rompeRegla(texto)) return responderPorReglas(mensajes, idioma);
     const mensaje = typeof d?.mensaje === "string" && d.mensaje.trim() && !rompeRegla(d.mensaje) ? d.mensaje : T[idioma].wa;
     // Precio y «¿eres persona?» siempre llevan el botón, lo diga o no la IA (web/198).
-    const siempre = TEMAS.some(([k, r]) => (k === "precio" || k === "humano") && r.test(ultima));
+    const siempre = TEMAS.some(([k, r]) => (k === "precio" || k === "humano" || k === "avanzar") && r.test(ultima));
     return { texto, ...(d?.whatsapp === true || siempre ? { whatsapp: whatsappUnmake(mensaje) } : {}), origen: "ia" };
   } catch {
     return responderPorReglas(mensajes, idioma);
