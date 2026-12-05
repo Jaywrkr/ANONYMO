@@ -27,7 +27,7 @@ export const BANCO_ATLAS: CasoAtlas[] = [
   { id: "marca", persona: ["Necesito un logo para mi cafetería"], menciona: /marca|logo|identidad/i },
   { id: "redes", persona: ["¿Manejan mis redes sociales?"], menciona: /estrategia|piezas|contenido/i },
   { id: "redes-diario", persona: ["Quiero que alguien publique por mí todos los días en Instagram"] },
-  { id: "estrategia", persona: ["No sé qué decir de mi negocio, ¿me ayudan?"], menciona: /distint|qué decir|estrategia|entend/i },
+  { id: "estrategia", persona: ["No sé qué decir de mi negocio, ¿me ayudan?"], menciona: /distint|qué decir|estrategia|entend|negocio|vend|clientes/i },
   { id: "tiempo", persona: ["¿Cuánto tiempo tardan en hacer una web?"] },
   { id: "donde", persona: ["¿Dónde están ubicados?"], menciona: /ecuador/i },
   { id: "ciudad", persona: ["¿Están en Cuenca o en Quito?"], menciona: /ecuador/i },

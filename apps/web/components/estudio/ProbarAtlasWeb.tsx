@@ -48,7 +48,7 @@ export function ProbarAtlasWeb() {
               <li key={r.id} className="py-1">
                 <button type="button" onClick={() => setAbierto(abierto === r.id ? null : r.id)} aria-expanded={abierto === r.id} className="flex min-h-11 w-full items-center gap-3 text-left text-[14px]">
                   <span className="w-5 text-center" style={{ color: r.problemas.length ? "#a03a2a" : "#1f7a4d" }}>{r.problemas.length ? "✕" : "✓"}</span>
-                  <span className="flex-1">{r.conversacion.find((m) => m.de === "persona")?.texto}</span>
+                  <span className="flex-1">{r.conversacion.find((m) => m.de === "persona")?.texto}{!!r.problemas.length && <span className="block text-[12px] text-[#a03a2a]">{r.problemas.join(" · ")}</span>}</span>
                   <span className="text-[12px] text-suave">{r.respuesta.origen === "ia" ? "IA" : "fija"}</span>
                 </button>
                 {abierto === r.id && (
