@@ -116,7 +116,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
               <div className="relative grid gap-4 md:grid-cols-[100px_1fr_1fr] md:items-center md:gap-10">
                 <span style={ancha(100, 700)} className="text-[16px]" >{String(i + 1).padStart(2, "0")}</span>
                 <p style={ancha(118, 900)} className="pu-nombre text-[clamp(34px,5vw,80px)] leading-[.9] transition-colors duration-300">{s}</p>
-                <p className="max-w-[42ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Un plan que se ajusta a tu nivel."}</p>
+                {c.detalles[i] ? <p className="max-w-[42ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
               </div>
             </article>
           ))}

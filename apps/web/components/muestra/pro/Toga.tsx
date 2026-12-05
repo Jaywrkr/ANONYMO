@@ -118,12 +118,13 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
       </section></Sec>
 
       <Sec id="presentacion" c={c}>{/* Tres compromisos. */}
-      <section className="mx-auto mt-24 grid max-w-[1320px] gap-px px-5 md:mt-32 md:grid-cols-3 md:px-10" style={{ background: k.linea }}>
+      {/* Tres compromisos (sistema/206): uno debajo del otro, como cláusulas, en vez de tres columnas iguales. */}
+      <section className="mx-auto mt-24 max-w-[1100px] px-5 md:mt-32 md:px-10">
         {razones.map(([a, b], i) => (
-          <div key={a} data-rev className="p-8 md:p-10" style={v({ background: k.fondo, "--d": `${i * 0.1}s` })}>
-            <p style={{ ...cursiva, color: k.acento }} className="text-[22px]">{["Primero", "Segundo", "Tercero"][i]}</p>
-            <p style={caslon} className="mt-4 text-[28px] leading-tight">{a}</p>
-            <p className="mt-3 text-[16px] leading-[1.7]" style={{ color: k.texto }}>{b}</p>
+          <div key={a} data-rev className="grid gap-3 py-8 md:grid-cols-[180px_minmax(0,1fr)_minmax(0,1fr)] md:gap-10 md:py-10" style={v({ borderTop: `1px solid ${k.linea}`, "--d": `${i * 0.1}s` })}>
+            <p style={{ ...cursiva, color: k.acento }} className="text-[24px] md:text-[28px]">{["Primero", "Segundo", "Tercero"][i]}</p>
+            <p style={caslon} className="text-[28px] leading-tight md:text-[32px]">{a}</p>
+            <p className="text-[16px] leading-[1.7] md:pt-1.5" style={{ color: k.texto }}>{b}</p>
           </div>
         ))}
       </section></Sec>
@@ -145,7 +146,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
                   <span className="tg-mas text-[24px] font-light">+</span>
                 </summary>
                 <div className="grid gap-6 pb-8 pl-0 md:grid-cols-[1fr_200px] md:pl-20">
-                  <p className="text-[17px] leading-[1.7]" style={{ color: k.texto }}>{c.detalles[i] || "Le explicamos sus opciones con claridad."} Le decimos plazos y costos antes de empezar.</p>
+                  <p className="text-[17px] leading-[1.7]" style={{ color: k.texto }}>{c.detalles[i] || "Plazos y costos claros antes de empezar."}</p>
                   <div className="relative aspect-[4/3] overflow-hidden"><Img src={f(i + 1)} alt={s} /></div>
                 </div>
               </details>

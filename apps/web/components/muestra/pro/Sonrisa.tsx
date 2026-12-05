@@ -193,7 +193,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
                   <span className="hidden md:block" />
                   <div className="aspect-[16/10] overflow-hidden rounded-[20px]"><Img src={f(i + 1)} alt={s} /></div>
                   <div className="flex flex-col justify-between gap-6">
-                    <p className="text-[18px] leading-relaxed opacity-85 md:text-[20px]">{c.detalles[i] || "Te explicamos cada paso antes de empezar."}</p>
+                    {c.detalles[i] ? <p className="text-[18px] leading-relaxed opacity-85 md:text-[20px]">{c.detalles[i]}</p> : null}
                     <button type="button" data-demo className={`${pill} self-start`} style={{ background: k.sobreBloque, color: k.bloque }}>Agendar este tratamiento</button>
                   </div>
                 </div>

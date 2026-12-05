@@ -145,21 +145,20 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Lo que hacemos: tarjetas grandes que se deslizan de lado. */}
+      <Sec id="servicios" c={c}>{/* Lo que hacemos: tarjetas de colores, de tamaños e inclinaciones distintas, que se deslizan de lado (sin foto de banco: sistema/206). */}
       <section id="que-hacemos" className="py-10 md:py-16">
         <div className="mx-auto flex max-w-[1240px] items-end justify-between gap-6 px-5 md:px-8">
           <h2 data-rev style={redonda} className="text-[clamp(42px,6vw,84px)] leading-[.95]">Qué hacemos</h2>
           <p className="hidden text-[15px] font-bold md:block" style={{ color: k.texto }}>Desliza para ver más</p>
         </div>
-        <div className="br-gal mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 md:px-8">
+        <div className="br-gal mt-10 flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-5 pb-10 pt-4 md:px-8">
           {c.servicios.map((s, i) => (
-            <article key={s} data-rev className="br-tarjeta relative flex min-h-[420px] w-[82vw] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[36px] p-7 sm:w-[420px]" style={v({ background: colores[i % 5], "--g": "0deg", "--d": `${i * 0.08}s` })}>
+            <article key={s} data-rev className={`br-tarjeta relative flex shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[36px] p-7 ${i % 2 ? "min-h-[320px] w-[70vw] self-end sm:w-[320px]" : "min-h-[380px] w-[80vw] sm:w-[440px]"}`} style={v({ background: colores[i % 5], "--g": `${i % 2 ? 2 : -1.5}deg`, "--d": `${i * 0.08}s` })}>
               <Forma tipo={i} color="rgba(255,255,255,.55)" className="absolute -right-6 -top-6 h-40 w-40" style={{ animationDelay: `${-i}s` }} />
               <span style={redonda} className="relative grid h-14 w-14 place-items-center rounded-full bg-white text-[24px]">{i + 1}</span>
               <div className="relative">
-                <div className="mb-6 aspect-[16/10] overflow-hidden rounded-[24px] border-[6px] border-white"><Img src={f(i + 1)} alt={s} /></div>
-                <h3 style={redonda} className="text-[32px] leading-tight">{s}</h3>
-                <p className="mt-2 text-[17px] font-semibold leading-relaxed opacity-85">{c.detalles[i] || "Con paciencia, juego y mucho cariño."}</p>
+                <h3 style={redonda} className={`${i % 2 ? "text-[30px]" : "text-[clamp(34px,3.4vw,44px)]"} leading-[1.05]`}>{s}</h3>
+                {c.detalles[i] ? <p className="mt-2 text-[17px] font-semibold leading-relaxed opacity-85">{c.detalles[i]}</p> : null}
               </div>
             </article>
           ))}

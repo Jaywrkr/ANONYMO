@@ -82,7 +82,7 @@ export function Sereno({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <span style={{ ...fina, color: k.acento }} className="text-[28px] tracking-[.2em]">{PUNTOS[i % 6]}</span>
             <div>
               <h2 data-rev style={fina} className="text-[clamp(36px,4vw,60px)] leading-[1.05]">{s}</h2>
-              <p data-rev className="mt-4 max-w-[38ch] text-[16px] leading-[1.9]" style={{ color: k.texto }}>{c.detalles[i] || "Con calma y atención."}</p>
+              {c.detalles[i] ? <p data-rev className="mt-4 max-w-[38ch] text-[16px] leading-[1.9]" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </div>
             <div data-rev="papel" className="relative aspect-[4/3] overflow-hidden"><Img src={f(i + 1)} alt={s} /></div>
           </article>

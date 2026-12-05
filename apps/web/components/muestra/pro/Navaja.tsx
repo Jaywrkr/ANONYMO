@@ -120,7 +120,7 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           {c.servicios.map((s, i) => (
             <li key={s} data-rev className="py-6" style={v({ borderBottom: `1px solid ${k.linea}`, "--d": `${i * 0.08}s` })}>
               <div className="flex items-baseline"><span style={oswald} className="text-[clamp(26px,3.4vw,44px)] leading-none">{s}</span><span className="nv-puntos" /><button type="button" data-demo className="text-[13px] uppercase tracking-[.14em] underline underline-offset-4" style={{ color: k.acento }}>Reservar</button></div>
-              <p className="mt-2 text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Hecho con calma y buen pulso."}</p>
+              {c.detalles[i] ? <p className="mt-2 text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </li>
           ))}
         </ul>

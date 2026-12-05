@@ -156,7 +156,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
                 <span style={cursiva} className="text-[28px] opacity-70">{["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"][i] ?? i + 1}</span>
                 <div>
                   <h3 style={libro} className="text-[clamp(34px,4.4vw,64px)] leading-[1] tracking-[-0.03em]">{s}</h3>
-                  <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed opacity-80">{c.detalles[i] || "Te escuchamos y buscamos juntos la mejor forma de avanzar."}</p>
+                  {c.detalles[i] ? <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed opacity-80">{c.detalles[i]}</p> : null}
                 </div>
               </div>
               {/* En el celular también va su forma con foto (sistema/191): sin ella la tarjeta quedaba vacía. */}

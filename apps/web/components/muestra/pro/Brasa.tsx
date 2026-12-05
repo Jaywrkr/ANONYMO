@@ -58,7 +58,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       {/* Cinta de arriba con lo de hoy. */}
       <div aria-hidden className="overflow-hidden py-2" style={{ background: k.acento, color: k.sobreAcento }}>
         <div className="bz-cinta" style={v({ "--vel": "24s" })}>
-          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{[hoy, "Pide por WhatsApp", c.direccion || c.ciudad, "Hecho al momento"].map((x, i) => <span key={i} style={grito} className="whitespace-nowrap px-6 text-[15px] tracking-[.04em]">{x} ✦</span>)}</div>)}
+          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{[hoy, "Pide por WhatsApp", c.direccion || c.ciudad, "Pan de la casa"].map((x, i) => <span key={i} style={grito} className="whitespace-nowrap px-6 text-[15px] tracking-[.04em]">{x} ✦</span>)}</div>)}
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <div aria-hidden className="bz-mini grid aspect-square place-items-center rounded-full" style={{ background: i % 2 ? k.acento : k.tinta, color: i % 2 ? k.sobreAcento : k.fondo, ...duro(k.bloque) }}><span style={grito} className="text-[clamp(30px,4vw,56px)] leading-none">{String(i + 1).padStart(2, "0")}</span></div>
             <div>
               <p style={grito} className="text-[clamp(34px,5vw,72px)] leading-[.9]">{s}</p>
-              <p className="mt-2 max-w-[48ch] text-[16px] md:text-[18px]" style={{ color: k.texto }}>{c.detalles[i] || "Hecho al momento, como debe ser."}</p>
+              {c.detalles[i] ? <p className="mt-2 max-w-[48ch] text-[16px] md:text-[18px]" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </div>
             <button type="button" data-demo className={`${boton} col-span-2 md:col-span-1`} style={{ background: k.fondo, color: k.tinta, ...duro(k.bloque), borderColor: k.tinta }}>Pedir este</button>
           </div>

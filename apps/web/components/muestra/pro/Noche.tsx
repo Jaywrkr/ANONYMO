@@ -93,7 +93,7 @@ export function Noche({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <article key={s} data-rev className="group grid grid-cols-[90px_1fr] items-center gap-5 border-t py-6 md:grid-cols-[160px_1fr_1fr] md:gap-10 md:py-8" style={v({ borderColor: k.linea, "--d": `${i * 0.06}s` })}>
               <div className="nc-pantalla relative aspect-square overflow-hidden rounded-full transition-shadow duration-500 group-hover:shadow-[0_0_40px_var(--m-acento)]"><Img src={f(i + 2)} alt={s} /></div>
               <p style={ancha} className="text-[clamp(26px,3.6vw,54px)] leading-[.95] transition-[color,text-shadow] duration-300 group-hover:[color:var(--m-acento)] group-hover:[text-shadow:0_0_24px_var(--m-acento)]">{s}</p>
-              <p className="col-span-2 text-[16px] leading-relaxed md:col-span-1" style={{ color: k.texto }}>{c.detalles[i] || "Hasta tarde, como debe ser."}</p>
+              {c.detalles[i] ? <p className="col-span-2 text-[16px] leading-relaxed md:col-span-1" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </article>
           ))}
         </div>

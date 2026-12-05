@@ -104,26 +104,22 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Servicios en fichas. */}
+      <Sec id="servicios" c={c}>{/* Servicios en hoja de taller. */}
       <section id="servicios" className="mx-auto max-w-[1360px] px-5 py-24 md:px-8 md:py-32">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 data-rev className="text-[clamp(44px,6.4vw,100px)] font-bold leading-[.92] tracking-[-0.045em]">Servicios</h2>
           <p className="text-[12px] uppercase" style={{ ...mono, color: k.texto }}>{String(c.servicios.length).padStart(2, "0")} servicios / todos con garantía</p>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
+        {/* Hoja de servicios (sistema/206): filas con código, como una orden de taller; antes, fichas iguales con foto de banco. */}
+        <ol data-hoja className="mt-12" style={{ borderTop: `2px solid ${k.tinta}` }}>
           {c.servicios.map((s, i) => (
-            <article key={s} data-rev className="tl-tarjeta grid grid-cols-[1fr_120px] gap-5 p-6 md:grid-cols-[1fr_180px] md:p-8" style={v({ background: k.suave, "--d": `${(i % 2) * 0.08}s` })}>
-              <div className="flex flex-col justify-between gap-8">
-                <span className="text-[12px]" style={{ ...mono, color: k.acento === k.tinta ? k.texto : k.acento }}>S-{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="text-[clamp(24px,2.4vw,34px)] font-bold leading-tight tracking-[-0.03em]">{s}</h3>
-                  <p className="mt-2 text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Bien hecho y a tiempo."}</p>
-                </div>
-              </div>
-              <div className="relative aspect-square overflow-hidden"><Img src={f(i + 1)} alt={s} /></div>
-            </article>
+            <li key={s} data-rev className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-6 md:grid-cols-[6rem_minmax(0,1.1fr)_minmax(0,1fr)] md:items-baseline md:gap-x-10 md:py-8" style={v({ borderBottom: `1px solid ${k.linea}`, "--d": `${(i % 4) * 0.06}s` })}>
+              <span className="text-[12px]" style={{ ...mono, color: k.acento === k.tinta ? k.texto : k.acento }}>S-{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="text-[clamp(24px,2.6vw,38px)] font-bold leading-tight tracking-[-0.03em]">{s}</h3>
+              {c.detalles[i] ? <p className="col-start-2 text-[16px] leading-relaxed md:col-start-3" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
+            </li>
           ))}
-        </div>
+        </ol>
       </section></Sec>
 
       <Sec id="orden" c={c}>{/* Orden de trabajo con sello (sistema/193). */}

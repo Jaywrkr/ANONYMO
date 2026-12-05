@@ -122,7 +122,7 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <div key={s} data-rev className="at-fila relative grid gap-4 border-t py-8 md:grid-cols-[80px_1.3fr_1fr_auto] md:items-center md:gap-10 md:py-10" style={{ borderColor: k.tinta }}>
             <span className="flex items-center gap-4 text-[13px] tracking-[.2em]" style={{ color: k.texto }}>{String(i + 1).padStart(2, "0")}<span className="relative block aspect-[3/4] w-14 overflow-hidden rounded-[50%] md:hidden"><Img src={f(i + 2)} alt="" /></span></span>
             <p style={bodoni} className="at-nombre text-[clamp(32px,4vw,58px)] leading-[1]">{s}</p>
-            <p className="max-w-[40ch] text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Hecho a tu medida, con calma."}</p>
+            {c.detalles[i] ? <p className="max-w-[40ch] text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             <button type="button" data-demo className={`${boton} justify-self-start`} style={{ boxShadow: `inset 0 0 0 1px ${k.tinta}` }}>Reservar</button>
             <div aria-hidden className="at-flota pointer-events-none absolute left-[62%] top-1/2 z-10 aspect-[3/4] w-[200px] overflow-hidden rounded-[50%]"><Img src={f(i + 2)} alt="" /></div>
           </div>

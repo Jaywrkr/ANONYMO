@@ -48,17 +48,21 @@ function Una({ x, e, k, fotos }: { x: Extra; e: EstiloExtras; k: Paleta; fotos: 
   const nombre = e.nombre ?? e.titulo;
   switch (x.tipo) {
     case "tarjetas":
+      // Índice en vez de cuatro cajas iguales (sistema/206): cada tipo en su fila, con el nombre grande y su detalle al lado.
+      // Con fotos, una sola foto acompaña la lista (en escritorio queda fija mientras bajas).
       return (
         <Bloque x={x} e={e} k={k}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {x.items.map(([a, b], i) => (
-              <article key={a} data-rev className="flex flex-col overflow-hidden" style={v({ ...tarjeta, "--d": `${i * 0.08}s` })}>
-                {/* Con fotos, cada tarjeta lleva la suya (sistema/188): ya no son cuatro cajas grises solo con texto. */}
-                {fotos.length ? <div className="relative aspect-[16/10] overflow-hidden"><Img src={fotos[(i + 5) % fotos.length]} alt={a} /></div>
-                  : <span aria-hidden className="px-6 pt-6 text-[56px] leading-none md:px-7" style={{ ...nombre, color: k.acento }}>{String(i + 1).padStart(2, "0")}</span>}
-                <div className="flex flex-1 flex-col justify-end p-6 md:p-7"><p style={nombre} className="text-[22px] leading-tight md:text-[24px]">{a}</p><p className="mt-2 text-[15px] leading-relaxed opacity-80">{b}</p></div>
-              </article>
-            ))}
+          <div data-indice className={`grid gap-10 ${fotos.length ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,.62fr)] lg:gap-16" : ""}`}>
+            <ol style={{ borderTop: `1px solid ${k.linea}` }}>
+              {x.items.map(([a, b], i) => (
+                <li key={a} data-rev className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-6 md:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-8 md:py-8" style={v({ borderBottom: `1px solid ${k.linea}`, "--d": `${i * 0.06}s` })}>
+                  <span aria-hidden className="pt-1 text-[15px] tabular-nums" style={{ ...e.etiqueta, color: k.acento }}>{String(i + 1).padStart(2, "0")}</span>
+                  <p style={nombre} className="text-[clamp(24px,2.6vw,34px)] leading-[1.05]">{a}</p>
+                  <p className="col-start-2 text-[16px] leading-relaxed md:col-start-3 md:pt-1" style={{ color: k.texto }}>{b}</p>
+                </li>
+              ))}
+            </ol>
+            {fotos.length ? <div className="relative hidden lg:block"><div className="sticky top-28 aspect-[4/5] overflow-hidden" style={{ borderRadius: r }}><Img src={fotos[5 % fotos.length]} alt={x.titulo} /></div></div> : null}
           </div>
         </Bloque>
       );
@@ -122,31 +126,48 @@ function Una({ x, e, k, fotos }: { x: Extra; e: EstiloExtras; k: Paleta; fotos: 
         </Bloque>
       );
     case "precios":
-      return (
-        <Bloque x={x} e={e} k={k}>
-          <div className="grid gap-4 md:grid-cols-3">
-            {x.items.map((p, i) => {
-              const d = p.destacado;
-              return (
-                <article key={p.nombre} data-rev className="flex flex-col p-7 md:p-9" style={v({ ...(d ? { background: e.destacada.fondo, color: e.destacada.texto, borderRadius: r } : tarjeta), "--d": `${i * 0.1}s` })}>
-                  <p style={nombre} className="text-[26px] leading-none">{p.nombre}</p>
-                  <p style={e.titulo} className="mt-6 text-[clamp(44px,5vw,64px)] leading-none">{p.precio}</p>
-                  <p className="mt-2 text-[14px] opacity-70">{p.detalle}</p>
-                  <ul className="mt-6 grid flex-1 gap-2.5 text-[15px]">{p.incluye.map((a) => <li key={a} className="flex gap-2.5"><span aria-hidden>·</span>{a}</li>)}</ul>
-                  <button type="button" data-demo className={`${e.boton} mt-8`} style={d ? { ...e.botonEstilo, background: e.destacada.texto, color: e.destacada.fondo } : e.botonEstilo}>Lo quiero</button>
+      // El plan destacado manda (sistema/206): grande a la izquierda; los demás, en filas a su lado. Antes eran tres cajas iguales.
+      {
+        const top = x.items.find((p) => p.destacado) ?? x.items[0];
+        const resto = x.items.filter((p) => p !== top);
+        return (
+          <Bloque x={x} e={e} k={k}>
+            <div data-planes className={`grid gap-4 ${resto.length ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-8" : "max-w-[640px]"}`}>
+              {top ? (
+                <article data-rev className="flex flex-col p-7 md:p-11" style={{ background: e.destacada.fondo, color: e.destacada.texto, borderRadius: r }}>
+                  <p style={nombre} className="text-[28px] leading-none md:text-[34px]">{top.nombre}</p>
+                  <p style={e.titulo} className="mt-8 text-[clamp(56px,7vw,96px)] leading-none">{top.precio}</p>
+                  <p className="mt-3 text-[15px] opacity-75">{top.detalle}</p>
+                  <ul className="mt-8 grid flex-1 gap-3 text-[16px]">{top.incluye.map((a) => <li key={a} className="flex gap-3"><span aria-hidden className="opacity-60">—</span>{a}</li>)}</ul>
+                  <button type="button" data-demo className={`${e.boton} mt-10 self-start`} style={{ ...e.botonEstilo, background: e.destacada.texto, color: e.destacada.fondo }}>Quiero {top.nombre.toLowerCase()}</button>
                 </article>
-              );
-            })}
-          </div>
-        </Bloque>
-      );
+              ) : null}
+              {resto.length ? (
+                <div style={{ borderTop: `1px solid ${k.linea}` }}>
+                  {resto.map((p, i) => (
+                    <article key={p.nombre} data-rev className="py-7 md:py-9" style={v({ borderBottom: `1px solid ${k.linea}`, "--d": `${(i + 1) * 0.08}s` })}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                        <p style={nombre} className="text-[24px] leading-tight">{p.nombre}</p>
+                        <p style={e.titulo} className="text-[clamp(32px,3.4vw,44px)] leading-none">{p.precio}</p>
+                      </div>
+                      <p className="mt-2 text-[14px]" style={{ color: k.texto }}>{[p.detalle, ...p.incluye].filter(Boolean).join(" · ")}</p>
+                      <button type="button" data-demo className={`${e.boton} mt-5`} style={e.botonEstilo}>Quiero {p.nombre.toLowerCase()}</button>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </Bloque>
+        );
+      }
     case "estilos":
+      // Muro de alturas distintas (sistema/206) en vez de una grilla de cuadros iguales.
       return (
         <Bloque x={x} e={e} k={k}>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+          <div data-muro className="columns-2 gap-3 md:columns-3 md:gap-5">
             {x.items.map(([a, b], i) => (
-              <figure key={a} data-rev style={v({ "--d": `${(i % 3) * 0.08}s` })}>
-                <div className="relative aspect-[4/5] overflow-hidden" style={{ borderRadius: r }}><Img src={fotos.length ? fotos[(i + 3) % fotos.length] : undefined} alt={a} /></div>
+              <figure key={a} data-rev className="mb-5 break-inside-avoid md:mb-8" style={v({ "--d": `${(i % 3) * 0.08}s` })}>
+                <div className={`relative overflow-hidden ${["aspect-[4/5]", "aspect-square", "aspect-[3/4]", "aspect-[5/6]"][i % 4]}`} style={{ borderRadius: r }}><Img src={fotos.length ? fotos[(i + 3) % fotos.length] : undefined} alt={a} /></div>
                 <figcaption className="mt-3"><p style={nombre} className="text-[20px] leading-tight md:text-[24px]">{a}</p><p className="mt-1 text-[14px]" style={{ color: k.texto }}>{b}</p></figcaption>
               </figure>
             ))}

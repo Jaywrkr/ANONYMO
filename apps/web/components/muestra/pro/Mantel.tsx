@@ -125,7 +125,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <div className={i % 2 ? "md:text-right" : ""}>
               <p style={{ ...cursiva, color: k.acento }} className="text-[64px] leading-none md:text-[90px]">{ROMANOS[i]}</p>
               <h2 data-rev style={fina} className="mt-4 text-[clamp(40px,4.6vw,68px)] leading-[1]">{s}</h2>
-              <p data-rev className={`mt-6 max-w-[38ch] text-[17px] leading-[1.8] ${i % 2 ? "md:ml-auto" : ""}`} style={{ color: k.texto }}>{c.detalles[i] || "Preparado con calma, servido con cuidado."}</p>
+              {c.detalles[i] ? <p data-rev className={`mt-6 max-w-[38ch] text-[17px] leading-[1.8] ${i % 2 ? "md:ml-auto" : ""}`} style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </div>
           </article>
         ))}

@@ -101,7 +101,7 @@ export function Suiza({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <div key={s} data-rev className="sz-fila grid cursor-default gap-2 border-b-2 px-3 py-7 transition-colors duration-300 md:grid-cols-4 md:items-baseline md:py-10" style={v({ borderColor: k.tinta, "--d": `${i * 0.06}s` })}>
               <span className="text-[15px] font-semibold">{String(i + 1).padStart(2, "0")}</span>
               <p className="text-[clamp(30px,4vw,60px)] font-bold leading-[.95] tracking-[-0.04em] md:col-span-2">{s}</p>
-              <p className="text-[16px] leading-relaxed opacity-80">{c.detalles[i] || "Bien hecho, a tiempo."}</p>
+              {c.detalles[i] ? <p className="text-[16px] leading-relaxed opacity-80">{c.detalles[i]}</p> : null}
             </div>
           ))}
         </div>
