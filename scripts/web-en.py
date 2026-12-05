@@ -63,7 +63,9 @@ T = [
     ("'qué decir, a quién y dónde: posicionamiento, mensajes y plan de contenido.'", "'what to say, to whom and where: positioning, messages and content plan.'"),
     # trabajo
     ('<h2 class="ln" data-text="trabajo" data-xh="17"></h2>', '<h2 class="ln" data-text="work" data-xh="17"></h2>'),
-    ('04 proyectos · toca uno para abrirlo', '04 projects · tap one to open it'),
+    ('05 proyectos · toca uno para abrirlo', '05 projects · tap one to open it'),
+    ('aria-label="Infinito: marca · visuales"', 'aria-label="Infinito: brand · visuals"'),
+    ('>marca · visuales<', '>brand · visuals<'),
     ('aria-label="Unmake: identidad · web"', 'aria-label="Unmake: identity · web"'),
     ('aria-label="Jaywrkr: marca personal · contenido"', 'aria-label="Jaywrkr: personal brand · content"'),
     ('aria-label="Coresolutions: web · herramientas"', 'aria-label="Coresolutions: web · tools"'),
@@ -81,6 +83,9 @@ T = [
     ("t:'Una empresa de infraestructura y ciberseguridad que necesitaba explicar algo complejo en una pantalla. Hicimos su web y las herramientas con las que el equipo trabaja cada día.'", "t:'An infrastructure and cybersecurity company that needed to explain something complex on one screen. We made its website and the tools the team uses every day.'"),
     ("serv:['Videojuego','Identidad','Mundo'],sec:'Juego propio<br>En desarrollo'", "serv:['Video game','Identity','World'],sec:'Own game<br>In development'"),
     ("t:'Un píxel blanco en un mundo negro que va creciendo. Un juego sobre empezar de cero, con reglas simples y un solo color. Está en desarrollo.'", "t:'A white pixel in a black world that keeps growing. A game about starting from zero, with simple rules and a single color. In development.'"),
+    ("serv:['Identidad','Sistema de diseño','Web','App'],sec:'Visuales en vivo<br>Ecuador'", "serv:['Identity','Design system','Web','App'],sec:'Live visuals<br>Ecuador'"),
+    ("t:'Un VJ que dibuja sus visuales en vivo con un motor propio. Le hicimos la marca, un infinito de píxeles con el centro en tomate, el sistema de diseño de todas sus pantallas de show y una web donde los visuales escuchan la música de quien la visita.'", "t:'A VJ who draws his visuals live with his own engine. We made the brand, an infinity sign in pixels with a tomato center, the design system for all his show screens and a website where the visuals listen to the visitor’s music.'"),
+    ('alt="El tablero de show de Infinito"', 'alt="Infinito’s show dashboard"'),
     ('alt="La web de Jaywrkr"', 'alt="Jaywrkr’s website"'),
     ('alt="La web de Coresolutions"', 'alt="Coresolutions’ website"'),
     # cómo trabajamos

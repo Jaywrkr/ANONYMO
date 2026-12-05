@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 2.03 (web/202-infinito):** Caso «Infinito» (slug `infinito`, 05) en `unmake.html` (obras + `CASES` + `WORKP`), `lib/casos.ts` y `web-en.py`. Imágenes en `public/trabajo/infinito.webp` (tablero de show) e `infinito-marca.webp`, capturadas de `docs/marca/sistema.html` del repo TDAI2026. Por pedido de Jay se llama solo «Infinito» (sin «Jay»).
+
 **Trabajo 2.02 (sistema/201-jurado-copiar):** Botón «Copiar todo» en `JuradoPlantillas.tsx`. Primera vuelta real del Jurado (4 dic): Sonrisa 6.3, Refugio 7.4, Brotes 6.5, Brasa 6.5, Mantel 6.0, Atelier 6.0, Navaja 6.2, Pulso 6.5, Toga 6.5, Taller 6.4.
 
 **Trabajo 2.01 (sistema/200-jurado-ruta):** La ruta del Jurado de plantillas se mudó a `app/trabajo/plantillas/route.ts`: `outputFileTracingIncludes` solo mete los binarios de `@sparticuz/chromium` en `/trabajo/*`; fuera de ahí el navegador arranca sin sus librerías y se cae en `newPage` («Target page, context or browser has been closed»). **Toda ruta que use el navegador del servidor va bajo `/trabajo/`.** `cuadrosDe` bloquea mapas, videos y medición de terceros.

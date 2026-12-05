@@ -50,6 +50,14 @@ export const CASOS: Caso[] = [
     texto_en: "A white pixel in a black world that keeps growing. A game about starting from zero, with simple rules and a single color. In development.",
     imagenes: [], luz: ["#1FCF8F", "#3D5BFF"],
   },
+  {
+    slug: "infinito", a: "In", b: "finito", anio: "2026",
+    servicios: ["Identidad", "Sistema de diseño", "Web", "App"], sector: "Visuales en vivo · Ecuador",
+    servicios_en: ["Identity", "Design system", "Web", "App"], sector_en: "Live visuals · Ecuador",
+    texto: "Un VJ que dibuja sus visuales en vivo con un motor propio. Le hicimos la marca, un infinito de píxeles con el centro en tomate, el sistema de diseño de todas sus pantallas de show y una web donde los visuales escuchan la música de quien la visita.",
+    texto_en: "A VJ who draws his visuals live with his own engine. We made the brand, an infinity sign in pixels with a tomato center, the design system for all his show screens and a website where the visuals listen to the visitor’s music.",
+    hero: "/trabajo/infinito.webp", imagenes: ["/trabajo/infinito-marca.webp"], luz: ["#F0602A", "#3D5BFF"],
+  },
 ];
 
 export const casoPorSlug = (s: string) => CASOS.find((c) => c.slug === s);
