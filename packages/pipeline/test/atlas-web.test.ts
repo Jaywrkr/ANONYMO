@@ -60,3 +60,15 @@ test("si preguntan precio o si es persona, el botón sale aunque la IA no lo pon
     assert.ok(r.whatsapp, q);
   }
 });
+
+test("precio con otras palabras, ganas de empezar y el idioma de toda la conversación (web/199)", async () => {
+  const sinWa = async () => JSON.stringify({ respuesta: "Claro.", whatsapp: false });
+  for (const q of ["Pero dame un aproximado, aunque sea un rango", "¿Son más de 500 dólares?", "Me interesa, ¿cómo empezamos?", "I'm interested, how do we start?"]) {
+    assert.ok((await responderAtlasWeb([{ de: "persona", texto: q }], { llamar: sinWa })).whatsapp, q);
+  }
+  let pedido = "";
+  await responderAtlasWeb([{ de: "persona", texto: "Can I get a free sample?" }, { de: "atlas", texto: "Sure, tell me your business." }, { de: "persona", texto: "Blue Fin Sushi, Miami" }], { idioma: "es", llamar: async (_s, u) => { pedido = u; return "{}"; } });
+  assert.match(pedido, /English/);
+  const fija = responderPorReglas([{ de: "persona", texto: "Can I get a free sample?" }, { de: "atlas", texto: "x" }, { de: "persona", texto: "Blue Fin Sushi, Miami" }], "es");
+  assert.doesNotMatch(fija.texto, /[áéíóúñ]/);
+});
