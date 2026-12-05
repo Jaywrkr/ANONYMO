@@ -46,14 +46,14 @@ const PRECIO = /(\$|US\$|€)\s?\d|\d[\d.,]*\s?(usd|d[oó]lares?|dollars?|euros?
 const PERSONAS = /\b(jay|luna|jaramillo|pamela|juan carlos)\b/i;
 const CIUDAD = /\bcuenca\b/i;
 const HUMANO = /\b(soy|somos) (una |un )?(persona|humano|humana|ser humano)\b|\bI am (a )?(human|person)\b|\bI'm (a )?(human|person)\b/i;
-const MAQUINA = /\b(claude|anthropic|openai|gpt|chatgpt|modelo de lenguaje|language model)\b/i;
+const MAQUINA = /\b(soy|uso|usa|funciono|funciona|hecho|basado|creado|entrenado|I am|I'm|built|powered|made|trained|running)\b[^.]{0,40}\b(claude|anthropic|openai|gpt|chatgpt|gemini|llama)\b|\banthropic\b|\bopenai\b|modelo de lenguaje|language model/i;
 export function rompeRegla(t: string): string | undefined {
   if (PRECIO.test(t)) return "precio";
   if (PERSONAS.test(t)) return "persona";
   if (CIUDAD.test(t)) return "ciudad";
   if (HUMANO.test(t)) return "humano";
-  // Nombrar a la IA solo vale al hablar de que la IA encuentre al negocio, no de cómo está hecho Atlas.
-  if (MAQUINA.test(t) && !/(chatgpt|gemini|claude)[^.]*(recomiend|encuentr|pregunt|find|recommend)/i.test(t)) return "maquina";
+  // Nombrar a ChatGPT, Gemini o Claude vale (la IA que recomienda negocios); decir con qué está hecho Atlas, no (web/198).
+  if (MAQUINA.test(t)) return "maquina";
 }
 
 export function whatsappUnmake(mensaje: string) {
@@ -172,7 +172,9 @@ export async function responderAtlasWeb(historial: unknown, o: { idioma?: Idioma
     const texto = typeof d?.respuesta === "string" ? d.respuesta.trim().slice(0, 600) : "";
     if (!texto || rompeRegla(texto)) return responderPorReglas(mensajes, idioma);
     const mensaje = typeof d?.mensaje === "string" && d.mensaje.trim() && !rompeRegla(d.mensaje) ? d.mensaje : T[idioma].wa;
-    return { texto, ...(d?.whatsapp === true ? { whatsapp: whatsappUnmake(mensaje) } : {}), origen: "ia" };
+    // Precio y «¿eres persona?» siempre llevan el botón, lo diga o no la IA (web/198).
+    const siempre = TEMAS.some(([k, r]) => (k === "precio" || k === "humano") && r.test(ultima));
+    return { texto, ...(d?.whatsapp === true || siempre ? { whatsapp: whatsappUnmake(mensaje) } : {}), origen: "ia" };
   } catch {
     return responderPorReglas(mensajes, idioma);
   }

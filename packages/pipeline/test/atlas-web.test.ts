@@ -16,8 +16,8 @@ test("el banco tiene 40 conversaciones y las reglas fijas las pasan todas", asyn
 });
 
 test("nunca deja salir precios, nombres, la ciudad ni que es persona", () => {
-  for (const t of ["La web cuesta $400", "Son 390 USD más IVA", "Unos 300 dólares", "Habla con Jay", "Luna te escribe", "Estamos en Cuenca", "Soy una persona del equipo", "Soy Claude, de Anthropic"]) assert.ok(rompeRegla(t), t);
-  for (const t of ["Hacemos webs para que ChatGPT y Gemini te recomienden.", "Somos de Ecuador.", "Te paso con el equipo por WhatsApp."]) assert.equal(rompeRegla(t), undefined, t);
+  for (const t of ["La web cuesta $400", "Son 390 USD más IVA", "Unos 300 dólares", "Habla con Jay", "Luna te escribe", "Estamos en Cuenca", "Soy una persona del equipo", "Soy Claude, de Anthropic", "Estoy hecho con GPT", "I'm powered by Claude"]) assert.ok(rompeRegla(t), t);
+  for (const t of ["Hacemos webs para que ChatGPT y Gemini te recomienden.", "Cada vez más gente le pregunta a ChatGPT, Gemini o Claude qué elegir.", "AI like ChatGPT recommends businesses every day.", "Somos de Ecuador.", "Te paso con el equipo por WhatsApp."]) assert.equal(rompeRegla(t), undefined, t);
 });
 
 test("usa la IA y su botón de WhatsApp con el mensaje que armó", async () => {
@@ -51,4 +51,12 @@ test("limpia lo que llega del navegador", () => {
   const h = conversacionLimpia([{ de: "persona", texto: "a".repeat(900) }, { de: "sistema", texto: "x" }, null, { de: "atlas", texto: 3 }, ...Array.from({ length: 20 }, () => ({ de: "persona", texto: "hola" }))]);
   assert.equal(h.length, 12);
   assert.ok(h.every((m) => m.texto.length <= 400 && (m.de === "persona" || m.de === "atlas")));
+});
+
+test("si preguntan precio o si es persona, el botón sale aunque la IA no lo ponga", async () => {
+  for (const q of ["¿Eres una persona real?", "Are you a bot?", "How much is a website?"]) {
+    const r = await responderAtlasWeb([{ de: "persona", texto: q }], { llamar: async () => JSON.stringify({ respuesta: "I'm Atlas, Unmake's assistant.", whatsapp: false }) });
+    assert.equal(r.origen, "ia", q);
+    assert.ok(r.whatsapp, q);
+  }
 });
