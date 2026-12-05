@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 2.01 (sistema/200-jurado-ruta):** La ruta del Jurado de plantillas se mudó a `app/trabajo/plantillas/route.ts`: `outputFileTracingIncludes` solo mete los binarios de `@sparticuz/chromium` en `/trabajo/*`; fuera de ahí el navegador arranca sin sus librerías y se cae en `newPage` («Target page, context or browser has been closed»). **Toda ruta que use el navegador del servidor va bajo `/trabajo/`.** `cuadrosDe` bloquea mapas, videos y medición de terceros.
+
 **Trabajo 2.00 (web/199-atlas-ajustes2):** Segunda prueba real: 36/40, 40 con IA. Tema `avanzar` en `TEMAS` (fuerza WhatsApp, con texto fijo propio); `precio` reconoce aproximado/rango/dólares/$. `idiomaConversacion` toma el último mensaje de la persona con señal clara (`senalIdioma`) y si no, el de la página; se le pide a la IA el idioma explícito.
 
 **Trabajo 1.99 (web/198-atlas-ajustes):** Primera prueba real de Atlas: 36/40, 39 con IA. `responderAtlasWeb` fuerza el WhatsApp si el último mensaje es de precio o «¿eres persona?» (`TEMAS`). `MAQUINA` en `rompeRegla` ahora solo marca frases tipo «soy/hecho con/powered by + modelo», Anthropic, OpenAI o «modelo de lenguaje».

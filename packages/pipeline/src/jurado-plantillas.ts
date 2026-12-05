@@ -56,6 +56,8 @@ export async function cuadrosDe(nav: Browser, url: string, ancho: number, cuanto
   const alto = ancho > 1000 ? 900 : 844;
   // Sin movimiento: más liviano para el navegador del servidor y todo queda a la vista en las capturas.
   const ctx = await nav.newContext({ viewport: { width: ancho, height: alto }, isMobile: ancho < 1000, deviceScaleFactor: 1, locale: "es-EC", reducedMotion: "reduce" });
+  // Mapas, videos y medición de terceros no suman a la nota y son lo que más pesa al navegador del servidor (sistema/200).
+  await ctx.route(/google\.[a-z.]+\/maps|maps\.google|maps\.googleapis|youtube|vimeo|vercel-insights|_vercel\/(insights|speed)/, (r) => r.abort());
   const p = await ctx.newPage();
   try {
     await p.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
