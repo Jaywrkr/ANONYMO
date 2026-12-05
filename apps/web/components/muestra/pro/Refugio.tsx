@@ -93,7 +93,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <section id="inicio" data-toque className="relative isolate mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-8 md:px-10 md:pb-28 md:pt-16 lg:grid-cols-[1.25fr_1fr]">
         <div aria-hidden className="rf-calma pointer-events-none absolute inset-0 -z-10" />
         <div>
-          <p className="rf-pal text-[15px]" style={{ color: k.texto, animationDelay: "var(--entrada, 0s)" }}>{c.rubro} en {c.ciudad}</p>
+          {/* Sin el «Psicóloga en Cuenca» de arriba (sistema/203): la bajada ya lo dice y el Jurado lo veía repetido. */}
           <h1 style={libro} className="mt-6 text-balance text-[clamp(52px,9vw,112px)] leading-[.95] tracking-[-0.035em]">
             {t.promesa.split(" ").map((p, i) => <span key={i} className="rf-pal inline-block" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.12}s)` }}>{p}&nbsp;</span>)}
           </h1>

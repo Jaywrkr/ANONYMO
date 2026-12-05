@@ -22,7 +22,8 @@ const EJEMPLO_RUBRO: Record<string, { nombre: string; rubro: string }> = {
   barberia: { nombre: "Barbería El Filo", rubro: "Barbería" },
   gimnasio: { nombre: "Fuerza Andina", rubro: "Gimnasio" },
   legal: { nombre: "Vega & Asociados", rubro: "Abogados" },
-  taller: { nombre: "Carpintería El Roble", rubro: "Carpintería" },
+  // Las fotos del grupo son de forja y mecánica (sistema/203): el ejemplo de carpintería no les cuadraba.
+  taller: { nombre: "Taller Norte", rubro: "Metalmecánica" },
 };
 
 export default async function Ejemplo({ params, searchParams }: { params: Promise<{ tono: string; variante: string }>; searchParams: Promise<{ fotos?: string; nota?: string; horario?: string }> }) {

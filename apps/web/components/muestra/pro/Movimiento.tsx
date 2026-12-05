@@ -42,11 +42,17 @@ export function Movimiento() {
       requestAnimationFrame(paso);
     };
 
+    // La cabecera cambia de fondo al bajar también con «reducir movimiento» (sistema/203): no es animación, es lectura.
+    // Antes salía antes del return de abajo y con esa opción el menú quedaba transparente sobre el contenido.
+    const marcarCabecera = () => { const bajo = scrollY > 40 ? "1" : "0"; cabeceras.forEach((el) => (el.dataset.bajo = bajo)); };
+    marcarCabecera();
+
     if (quieto) {
       revs.forEach((el) => (el.dataset.visto = "1"));
       cuentas.forEach(contar);
       progresos.forEach((el) => el.style.setProperty("--p", "1"));
-      return;
+      addEventListener("scroll", marcarCabecera, { passive: true });
+      return () => removeEventListener("scroll", marcarCabecera);
     }
 
     // Lo que ya está a la vista no se esconde; el resto espera a que se vea. Sin JavaScript, todo se ve.
@@ -81,8 +87,7 @@ export function Movimiento() {
         const centro = r.top + r.height / 2 - alto / 2;
         el.style.transform = `translate3d(0, ${(-centro * Number(el.dataset.paralaje || 0.1)).toFixed(1)}px, 0)`;
       }
-      const bajo = scrollY > 40 ? "1" : "0";
-      cabeceras.forEach((el) => (el.dataset.bajo = bajo));
+      marcarCabecera();
     };
     const alMover = () => { if (!pedido) pedido = requestAnimationFrame(medir); };
     medir();

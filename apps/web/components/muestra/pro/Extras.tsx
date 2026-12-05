@@ -94,8 +94,20 @@ function Una({ x, e, k, fotos }: { x: Extra; e: EstiloExtras; k: Paleta; fotos: 
     case "semana":
       return (
         <Bloque x={x} e={e} k={k}>
-          <div data-rev className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-            <table className="w-full min-w-[620px] border-separate border-spacing-1.5 text-left">
+          {/* En el celular, día por día (sistema/203): la tabla de 7 columnas se cortaba por la derecha. */}
+          <div data-rev className="grid gap-3 md:hidden">
+            {x.columnas.map((d, j) => {
+              const del = x.filas.map(([h, celdas]) => [h, celdas[j]] as const).filter(([, t]) => t && t !== "—");
+              return del.length ? (
+                <div key={d} className="p-4" style={{ ...tarjeta, borderRadius: Math.min(e.radio, 16) }}>
+                  <p className="text-[13px] font-semibold" style={{ ...e.etiqueta, color: k.texto }}>{d}</p>
+                  <ul className="mt-2 grid gap-1.5">{del.map(([h, t]) => <li key={h} className="flex justify-between gap-4 text-[15px]"><span className="tabular-nums" style={{ color: k.texto }}>{h}</span><span className="text-right">{t}</span></li>)}</ul>
+                </div>
+              ) : null;
+            })}
+          </div>
+          <div data-rev className="hidden md:block">
+            <table className="w-full border-separate border-spacing-1.5 text-left">
               <thead><tr><th className="w-24" />{x.columnas.map((d) => <th key={d} scope="col" className="px-3 pb-2 text-[13px] font-semibold" style={{ ...e.etiqueta, color: k.texto }}>{d}</th>)}</tr></thead>
               <tbody>
                 {x.filas.map(([h, celdas]) => (

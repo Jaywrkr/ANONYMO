@@ -22,7 +22,7 @@ export const EJEMPLO_JURADO: Record<PlantillaMuestra, { tono: Tono; fotos: strin
   navaja: { tono: "belleza", fotos: "barberia", rubro: "barbería" },
   pulso: { tono: "otro", fotos: "gimnasio", rubro: "gimnasio" },
   toga: { tono: "legal", fotos: "legal", rubro: "estudio de abogados" },
-  taller: { tono: "otro", fotos: "taller", rubro: "taller de oficios" },
+  taller: { tono: "otro", fotos: "taller", rubro: "taller de metalmecánica" },
   nitido: { tono: "salud", fotos: "medicina", rubro: "consultorio médico" },
   grafico: { tono: "otro", fotos: "comida", rubro: "comida" },
   sereno: { tono: "salud", fotos: "psicologia", rubro: "psicología" },
@@ -54,8 +54,9 @@ export const urlEjemplo = (base: string, pl: PlantillaMuestra) => { const e = EJ
 /** Cuadros de la página de arriba abajo, con las animaciones de entrada ya hechas (si no, el juez ve secciones vacías). */
 export async function cuadrosDe(nav: Browser, url: string, ancho: number, cuantos: number): Promise<{ ancho: number; bytes: Buffer }[]> {
   const alto = ancho > 1000 ? 900 : 844;
-  // Sin movimiento: más liviano para el navegador del servidor y todo queda a la vista en las capturas.
-  const ctx = await nav.newContext({ viewport: { width: ancho, height: alto }, isMobile: ancho < 1000, deviceScaleFactor: 1, locale: "es-EC", reducedMotion: "reduce" });
+  // Con movimiento (sistema/203): con «reducir movimiento» el juez veía secciones a medio armar y anotaba «sin movimiento».
+  // La caída del navegador no era por peso sino por la ruta sin Chromium completo (sistema/200).
+  const ctx = await nav.newContext({ viewport: { width: ancho, height: alto }, isMobile: ancho < 1000, deviceScaleFactor: 1, locale: "es-EC" });
   // Mapas, videos y medición de terceros no suman a la nota y son lo que más pesa al navegador del servidor (sistema/200).
   await ctx.route(/google\.[a-z.]+\/maps|maps\.google|maps\.googleapis|youtube|vimeo|vercel-insights|_vercel\/(insights|speed)/, (r) => r.abort());
   const p = await ctx.newPage();
@@ -67,6 +68,12 @@ export async function cuadrosDe(nav: Browser, url: string, ancho: number, cuanto
     for (let y = 0; y < total; y += Math.round(alto * 0.8)) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(120); }
     // Las fotos llegan al bajar: se esperan antes de tomar los cuadros (sin trabar si una no carga).
     await p.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+    // Las fotos son de carga diferida (sistema/203): sin esto el juez veía huecos donde la foto aún no llegaba.
+    await p.evaluate(async () => {
+      const imgs = [...document.images];
+      imgs.forEach((i) => { i.loading = "eager"; });
+      await Promise.race([Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); })))), new Promise((r) => setTimeout(r, 10_000))]);
+    }).catch(() => {});
     const out: { ancho: number; bytes: Buffer }[] = [];
     for (let i = 0; i < cuantos; i++) {
       const y = Math.round((Math.max(0, total - alto) * i) / Math.max(1, cuantos - 1));
