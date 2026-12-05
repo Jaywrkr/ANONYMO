@@ -30,6 +30,10 @@ for (const [nombre, vista] of [["escritorio", { width: 1440, height: 900 }], ["c
     ok(await p.locator("[data-jurado]").textContent().then((t) => /Promedio/.test(t)), "muestra el promedio");
     await p.locator('[data-fila-jurado="toga"] button').nth(0).click();
     ok(await p.locator('[data-fila-jurado="toga"]').textContent().then((t) => /Revisión de prueba/.test(t)), "al tocar la fila se lee el resumen");
+    await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await p.locator("[data-jurado] button", { hasText: "Copiar todo" }).click();
+    const copia = await p.evaluate(() => navigator.clipboard.readText());
+    ok(/Toga · \d\.\d/.test(copia), "«Copiar todo» junta nota, resumen y arreglos");
     await p.reload();
     ok(await p.locator('[data-fila-jurado="toga"] span').first().textContent() === nota, "la nota queda guardada");
     await p.locator("[data-jurado]").screenshot({ path: `${CAP}/con-nota.png` });

@@ -12,6 +12,14 @@ export function JuradoPlantillas({ filas: inicio }: { filas: FilaJurado[] }) {
   const [corriendo, setCorriendo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [abierta, setAbierta] = useState<string | null>(null);
+  const [copiado, setCopiado] = useState(false);
+
+  // Todo en un texto para pegarlo en el chat con Claude (sistema/201).
+  async function copiar() {
+    const t = filas.filter((f) => f.nota !== undefined).map((f) => [`## ${f.nombre} · ${f.nota!.toFixed(1)}`, f.resumen ?? "", ...(f.arreglos ?? []).map((a) => `- ${a}`)].join("\n")).join("\n\n");
+    try { await navigator.clipboard.writeText(`Jurado de plantillas\n\n${t}`); setCopiado(true); setTimeout(() => setCopiado(false), 2500); }
+    catch { setError("No se pudo copiar. Abre cada fila y cópiala a mano."); }
+  }
 
   async function una(id: string) {
     setCorriendo(id);
@@ -44,9 +52,12 @@ export function JuradoPlantillas({ filas: inicio }: { filas: FilaJurado[] }) {
           <h2 className="text-[15px] font-medium">Nota del Jurado</h2>
           <p className="text-[12px] text-suave">La misma revisión que las entregas, sobre la página de ejemplo en escritorio y celular. Unos centavos por plantilla.</p>
         </div>
+        <div className="flex gap-2">
+        {notas.length > 0 && <button type="button" onClick={copiar} className="min-h-11 rounded-full px-5 text-[14px] shadow-[0_0_0_1px_rgba(26,24,22,.15)]">{copiado ? "Copiado ✓" : "Copiar todo"}</button>}
         <button type="button" onClick={todas} disabled={ocupado} className="min-h-11 rounded-full bg-[#1a1816] px-5 text-[14px] text-white disabled:opacity-50">
           {ocupado ? "Calificando…" : "Calificar todas"}
         </button>
+        </div>
       </div>
       {prom !== undefined && <p className="mt-3 text-[13px] text-medio">Promedio: <b style={{ color: color(prom) }}>{prom.toFixed(1)}</b> · {notas.length} de {filas.length} calificadas</p>}
       {error && <p role="alert" className="mt-3 rounded-xl bg-[#fbe9e5] px-3 py-2 text-[13px] text-[#a03a2a]">{error}</p>}
