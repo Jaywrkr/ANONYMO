@@ -17,7 +17,7 @@ test("califica solo las que se reparten, cada una con fotos de su rubro", () => 
 test("guarda la nota del juez con sus arreglos", async () => {
   const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
   const pagina = { goto: async () => {}, waitForLoadState: async () => {}, waitForTimeout: async () => {}, evaluate: async () => 2000, screenshot: async () => jpg };
-  const nav = { newContext: async () => ({ newPage: async () => pagina, close: async () => {} }), close: async () => {} } as unknown as Browser;
+  const nav = { newContext: async () => ({ route: async () => {}, newPage: async () => pagina, close: async () => {} }), close: async () => {} } as unknown as Browser;
   let imagenes = 0;
   const n = await calificarPlantilla("toga", "http://local", {
     navegador: async () => nav,
@@ -37,7 +37,7 @@ test("si el navegador del servidor se cae, abre otro y sigue", async () => {
   let abiertos = 0;
   const navegador = async () => {
     const n = ++abiertos;
-    return { newContext: async () => { if (n === 1) throw new Error("browserContext.newPage: Target page, context or browser has been closed"); return { newPage: async () => pagina, close: async () => {} }; }, close: async () => {} } as unknown as Browser;
+    return { newContext: async () => { if (n === 1) throw new Error("browserContext.newPage: Target page, context or browser has been closed"); return { route: async () => {}, newPage: async () => pagina, close: async () => {} }; }, close: async () => {} } as unknown as Browser;
   };
   const n = await calificarPlantilla("sonrisa", "http://local", { navegador, juez: async () => ({ texto: JSON.stringify({ nota: 8, resumen: "Bien.", comprobaciones: [] }) }) });
   assert.equal(n.nota, 8);

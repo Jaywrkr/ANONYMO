@@ -17,7 +17,7 @@ export function JuradoPlantillas({ filas: inicio }: { filas: FilaJurado[] }) {
     setCorriendo(id);
     setError(null);
     try {
-      const r = await fetch("/estudio/clientes/plantillas/jurado", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plantilla: id }) });
+      const r = await fetch("/trabajo/plantillas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plantilla: id }) });
       const d = await r.json().catch(() => ({ error: "El servidor no respondió bien." }));
       if (!r.ok) throw new Error(d.error ?? "No se pudo calificar.");
       setFilas((f) => f.map((x) => (x.id === id ? { ...x, nota: d.nota, resumen: d.resumen, arreglos: d.arreglos, fecha: d.fecha } : x)));

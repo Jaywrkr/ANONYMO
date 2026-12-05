@@ -1,5 +1,6 @@
 // Califica una plantilla con el Jurado (sistema/195): capturas de su página de ejemplo y la misma revisión que las entregas.
 // Una por pedido, para no pasar el tiempo de una función; «Calificar todas» las pide de a una desde el navegador.
+// Vive bajo /trabajo (sistema/200): solo esas funciones llevan el navegador completo del servidor (next.config.ts).
 import { calificarPlantilla, PLANTILLAS_JURADO, type PlantillaMuestra } from "@anonymo/pipeline";
 import { mal, permiso } from "@/lib/clientes";
 import { baseUrl } from "@/lib/base";
