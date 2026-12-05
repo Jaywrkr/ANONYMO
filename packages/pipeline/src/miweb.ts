@@ -204,6 +204,8 @@ export function deshacerMiWeb(id: string, quien: QuienMiWeb): EstadoMiWeb {
 export interface CambiosPlantilla {
   nombre?: string;
   bajada?: string;
+  /** El titular de la portada; "" vuelve al de su rubro (sistema/205). */
+  titular?: string;
   telefono?: string;
   direccion?: string;
   horario?: [string, string][];
@@ -244,6 +246,7 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   paso(e, quien, "", true);
   if (c.nombre !== undefined) { const n = corto(c.nombre, 60, "El nombre"); if (!n) throw new Error("El nombre no puede quedar vacío."); if (n !== k.nombre) { k.nombre = n; e.negocio = n; que.push("el nombre"); } }
   if (c.bajada !== undefined) { const b = corto(c.bajada, 160, "La frase principal"); if (b && b !== k.bajada) { k.bajada = b; que.push("la frase principal"); } }
+  if (c.titular !== undefined) { const t = corto(c.titular, 70, "El titular"); if (t !== (k.titular ?? "")) { k.titular = t || undefined; que.push(t ? "el titular" : "el titular (volvió el de ejemplo)"); } }
   if (c.telefono !== undefined) { const t = corto(c.telefono, 20, "El teléfono"); if (t && !/^[+\d][\d\s-]{6,}$/.test(t)) throw new Error("El teléfono solo lleva números (por ejemplo 099 123 4567)."); if (t !== (k.telefono ?? "")) { k.telefono = t || undefined; que.push("el WhatsApp"); } }
   if (c.direccion !== undefined) { const d = corto(c.direccion, 120, "La dirección"); if (d !== k.direccion) { k.direccion = d; que.push("la dirección"); } }
   if (c.horario !== undefined) {

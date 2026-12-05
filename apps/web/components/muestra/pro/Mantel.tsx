@@ -38,6 +38,8 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const f = (i: number) => (fotos.length ? fotos[i % fotos.length] : undefined);
   const etiqueta = "text-[12px] uppercase tracking-[.32em]";
   const boton = "inline-flex min-h-[54px] items-center justify-center px-9 text-[13px] uppercase tracking-[.24em] transition-colors duration-500 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
+  // Lo de la carta: sale en la portada (los tres primeros) y en «Esta temporada».
+  const platos: [string, string][] = t.platos ?? c.servicios.map((s, i): [string, string] => [s, c.detalles[i] ?? ""]);
   // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
   const ex: EstiloExtras = { titulo: cursiva, tituloClase: "text-[clamp(44px,6vw,84px)] leading-none", nombre: fina, etiqueta: { textTransform: "uppercase", letterSpacing: ".24em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.acento}`, color: k.tinta }, ancho: "mx-auto max-w-[1300px] px-5 md:px-10" };
   return (
@@ -76,21 +78,36 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada a pantalla completa. */}
-      <section id="inicio" data-toque className="relative -mt-20 grid h-[100svh] min-h-[620px] place-items-center overflow-hidden text-center" style={{ color: "#F4EEE2" }}>
-        <div data-paralaje="0.18" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="mt-acerca" /></div>
-        <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(5,12,9,.55), rgba(5,12,9,.25) 40%, rgba(5,12,9,.7))" }} />
-        <div aria-hidden className="mt-vela pointer-events-none absolute inset-0" />
-        <div className="relative px-6">
-          <p className={`mt-aparece ${etiqueta}`} style={{ animationDelay: tras(0.2), color: k.acento }}>{c.rubro} · {c.ciudad}</p>
-          <h1 style={{ ...cursiva, animationDelay: tras(0.45) }} className="mt-aparece mx-auto mt-6 max-w-[14ch] text-[clamp(56px,10vw,150px)] leading-[.95]">{t.promesa}</h1>
-          <div className="mt-aparece mt-10 flex flex-wrap justify-center gap-4" style={{ animationDelay: tras(0.9) }}>
-            <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Reservar una mesa</button>
-            <a href="#menu" className={boton} style={{ boxShadow: "inset 0 0 0 1px rgba(244,238,226,.6)" }}>Ver el menú</a>
-          </div>
-          <div className="mt-aparece mt-7 flex justify-center" style={{ animationDelay: tras(1.1) }}><Vivo c={c} abierto={k.acento} className="text-[13px] uppercase tracking-[.18em]" style={{ color: "#F4EEE2" }} /></div>
+      <Sec id="portada" c={c}>{/* Portada (sistema/205): la carta de esta noche, enmarcada junto a la foto. Antes, titular centrado sobre foto oscura. */}
+      <section id="inicio" data-toque className="relative -mt-20 grid min-h-[100svh] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" style={{ background: k.bloque, color: k.sobreBloque }}>
+        <div className="relative min-h-[58svh] overflow-hidden lg:min-h-full">
+          <div data-paralaje="0.12" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="mt-acerca" /></div>
+          <div aria-hidden className="absolute inset-x-0 top-0 h-32" style={{ background: "linear-gradient(180deg, rgba(5,12,9,.55), rgba(5,12,9,0))" }} />
+          <div aria-hidden className="mt-vela pointer-events-none absolute inset-0" />
         </div>
-        <span aria-hidden className="mt-baja absolute bottom-0 left-1/2 h-24 w-px" style={{ background: k.acento, animationDelay: tras(1.4) }} />
+        <div className="flex items-center px-5 pb-16 pt-14 md:px-12 lg:pt-32">
+          <div className="mt-aparece relative mx-auto w-full max-w-[520px] px-7 py-12 text-center md:px-12 md:py-14" style={{ border: `1px solid ${k.acento}`, animationDelay: tras(0.25) }}>
+            <span aria-hidden className="pointer-events-none absolute inset-2" style={{ border: "1px solid color-mix(in srgb, var(--m-acento) 40%, transparent)" }} />
+            <p className={etiqueta} style={{ color: k.acento }}>{c.rubro} · {c.ciudad}</p>
+            <p style={cursiva} className="mt-5 text-[clamp(46px,5.4vw,76px)] leading-[.95]">{c.nombre}</p>
+            <div className="mt-6"><Adorno color={k.acento} /></div>
+            <h1 style={fina} className="mx-auto mt-6 max-w-[24ch] text-[clamp(22px,2.2vw,28px)] leading-snug">{t.promesa}</h1>
+            <ol className="mt-8 grid gap-4">
+              {platos.slice(0, 3).map(([s, d], i) => (
+                <li key={s} className="mt-aparece" style={{ animationDelay: tras(0.6 + i * 0.15) }}>
+                  <p className={etiqueta} style={{ color: k.acento }}>{ROMANOS[i]}</p>
+                  <p style={fina} className="mt-1 text-[21px] leading-tight">{s}</p>
+                  {d ? <p className="mx-auto mt-1 max-w-[36ch] text-[13px]" style={{ color: "color-mix(in srgb, var(--m-sobreBloque) 70%, transparent)" }}>{d}</p> : null}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-10 flex flex-wrap justify-center gap-3">
+              <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Reservar una mesa</button>
+              <a href="#menu" className={boton} style={{ boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--m-sobreBloque) 55%, transparent)" }}>Ver la carta</a>
+            </div>
+            <div className="mt-6 flex justify-center"><Vivo c={c} abierto={k.acento} className="text-[12px] uppercase tracking-[.18em]" style={{ color: k.sobreBloque }} /></div>
+          </div>
+        </div>
       </section></Sec>
 
       <Sec id="presentacion" c={c}>{/* Presentación centrada. */}
@@ -122,7 +139,7 @@ export function Mantel({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <h2 style={cursiva} className="mt-5 text-[clamp(46px,6vw,80px)] leading-none">Esta temporada</h2>
           <div className="mt-6"><Adorno color={k.acento} /></div>
           <ol className="mt-10 grid gap-8">
-            {(t.platos ?? c.servicios.map((s, i): [string, string] => [s, c.detalles[i] ?? ""])).slice(0, 6).map(([s, d], i) => (
+            {platos.slice(0, 6).map(([s, d], i) => (
               <li key={s} data-rev style={v({ "--d": `${i * 0.08}s` })}>
                 <p className={etiqueta} style={{ color: k.acento }}>{ROMANOS[i]}</p>
                 <p style={fina} className="mt-2 text-[28px] leading-tight md:text-[32px]">{s}</p>

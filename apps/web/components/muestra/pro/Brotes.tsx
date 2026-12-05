@@ -15,7 +15,7 @@ import { Extras, type EstiloExtras } from "./Extras";
 import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
-import { CreceConmigo } from "./CreceConmigo";
+import { CreceConmigo, EdadesPortada } from "./CreceConmigo";
 import { bloqueDe } from "./bloques";
 import { grupoDe as grupoBrotes } from "./textos";
 
@@ -83,13 +83,13 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: la promesa rebota palabra por palabra en colores; la foto es una tarjeta inclinada con stickers. */}
-      <section id="inicio" className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-16 pt-12 md:px-8 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
+      <Sec id="portada" c={c}>{/* Portada: la promesa rebota palabra por palabra; debajo, la edad del hijo a un toque; la foto es una tarjeta inclinada con stickers. */}
+      <section id="inicio" className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-16 pt-10 md:px-8 md:pt-14 lg:grid-cols-[1.15fr_1fr]">
         <Forma tipo={1} color={k.acento} arrastra={0} className="absolute left-[2%] top-6 z-10 h-10 w-10 md:h-14 md:w-14" />
         <Forma tipo={2} color={k.cielo[0]} arrastra={0} className="absolute right-[6%] top-2 z-10 h-12 w-16 md:h-16 md:w-24" style={{ animationDelay: "-2s" }} />
         <div className="relative">
           <p className="br-entra inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-extrabold" style={{ background: k.suave, animationDelay: tras(0.1) }}>{c.rubro} en {c.ciudad}</p>
-          <h1 style={redonda} className="mt-6 text-[clamp(46px,9vw,108px)] leading-[.95] tracking-[-0.02em]">
+          <h1 style={redonda} className="mt-6 text-[clamp(44px,7.4vw,84px)] leading-[.95] tracking-[-0.02em]">
             {t.promesa.split(" ").map((p, i) => <span key={i} className="br-pal mr-[.22em]" style={{ animationDelay: tras(0.2 + i * 0.09), color: i % 3 === 1 ? k.bloque : undefined }}>{p}</span>)}
           </h1>
           <p className="br-entra mt-6 max-w-[36ch] text-[19px] font-semibold leading-relaxed md:text-[21px]" style={{ color: k.texto, animationDelay: tras(0.9) }}>{c.bajada}</p>
@@ -98,6 +98,8 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <button type="button" data-demo data-iman className={boton} style={{ background: k.bloque, color: k.sobreBloque, ...sombra(k.tinta) }}>Agendar por WhatsApp</button>
             {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={{ background: "#fff", color: k.tinta, ...sombra(k.tinta), outline: `2px solid ${k.tinta}`, outlineOffset: "-2px" }}>Cómo llegar</a> : null}
           </div>
+          {/* La idea de la portada (sistema/205): la edad del hijo a un toque, que baja a lo que le toca. */}
+          {c.secciones?.ocultas?.includes("crece") ? null : <div className="br-entra" style={{ animationDelay: tras(1.15) }}><EdadesPortada color={k.cielo[0] ?? k.acento} fondo={k.suave} tinta={k.tinta} titulo={redonda} /></div>}
         </div>
         <div className="relative mx-auto w-full max-w-[520px]">
           <div className="br-entra relative aspect-[4/5] overflow-hidden rounded-[36px] border-[10px] border-white" style={{ ["--g" as string]: "3deg", boxShadow: "0 30px 60px rgba(30,27,75,.16)", animationDelay: tras(0.4) } as CSSProperties}>

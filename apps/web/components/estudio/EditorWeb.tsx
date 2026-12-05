@@ -18,6 +18,7 @@ import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/s
 import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
 import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
 import { bloqueEditable, esquemaDe, sigueDeEjemplo, type Esquema } from "@/components/muestra/pro/bloques";
+import { titularDe } from "@/components/muestra/pro/textos";
 import type { Bloque } from "@anonymo/pipeline";
 
 type Borrador = { c: ContenidoMuestra; fotos: string[]; aviso: string };
@@ -110,6 +111,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     const dif = (p: unknown, q: unknown) => JSON.stringify(p ?? null) !== JSON.stringify(q ?? null);
     if (n.nombre !== a.nombre) x.nombre = n.nombre;
     if (n.bajada !== a.bajada) x.bajada = n.bajada;
+    if ((n.titular ?? "") !== (a.titular ?? "")) x.titular = n.titular ?? "";
     if ((n.telefono ?? "") !== (a.telefono ?? "")) x.telefono = n.telefono ?? "";
     if (n.direccion !== a.direccion) x.direccion = n.direccion;
     if (dif(n.horario, a.horario)) x.horario = n.horario;
@@ -503,6 +505,7 @@ function Portada({ b, cambiar }: Prop) {
   return (
     <div className="grid gap-4">
       <Etiqueta t="Nombre · como está en tu letrero"><Limite v={b.c.nombre} max={45}><input value={b.c.nombre} maxLength={45} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.nombre = v; }); }} className={campo} aria-label="Nombre" /></Limite></Etiqueta>
+      <Etiqueta t="Titular · lo primero que se lee, en grande"><Limite v={b.c.titular ?? ""} max={70}><input value={b.c.titular ?? ""} maxLength={70} placeholder={titularDe(b.c)} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.titular = v || undefined; }); }} className={campo} aria-label="Titular" /></Limite></Etiqueta>
       <Etiqueta t="Frase principal · una o dos frases cortas"><Limite v={b.c.bajada} max={120}><textarea value={b.c.bajada} maxLength={120} rows={3} onChange={(e) => { const v = e.target.value; cambiar((x) => { x.c.bajada = v; }); }} className={`${campo} py-2`} aria-label="Frase principal" /></Limite></Etiqueta>
     </div>
   );

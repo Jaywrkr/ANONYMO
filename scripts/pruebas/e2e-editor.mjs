@@ -48,6 +48,9 @@ try {
   await p.getByLabel("Nombre", { exact: true }).fill("Barbería Luomo Real");
   exigir(await espera(vista.locator("text=Barbería Luomo Real").first()), "lo que escribes se ve al instante en su web");
   exigir(/1 cambio sin publicar/.test(await p.locator("[data-estado-borrador]").innerText()), "y queda como borrador sin publicar");
+  // El titular de la portada es suyo (sistema/205).
+  await p.getByLabel("Titular", { exact: true }).fill("Cortes con calma en el centro");
+  exigir(await espera(vista.locator("h1", { hasText: "Cortes con calma" }).first()), "el titular nuevo se ve al instante en su portada");
 
   // Ordenar y ocultar.
   const orden = async () => vista.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
@@ -133,6 +136,7 @@ try {
   exigir(await w.locator("text=Barbería Luomo Real").count() > 0 && await w.locator("text=Diseño de barba").count() > 0, "su web publicada tiene el nombre y el servicio nuevos");
   exigir(pub.some(([id, o]) => id === "pasos" && o) && ids.indexOf("ubicacion") < ids.indexOf("preguntas"), "y el orden y lo oculto se mantienen");
   exigir(await w.locator("[data-plantilla=navaja]").count() === 1, "y la plantilla elegida");
+  { const h = await w.locator("h1").allInnerTexts(); exigir(h.some((x) => /Cortes con calma/i.test(x.replace(/\s+/g, " "))), `y su titular (${h.join(" / ").slice(0, 160)})`); }
   exigir(await w.locator(`[data-sec="${idPrecios}"]`).getByText("USD 12").count() > 0, "y sus precios");
   exigir(await w.locator("[data-sec=equipo] img[alt='Juan Barbero']").count() === 1 && !/Equipo de ejemplo/.test(await w.locator("[data-sec=equipo]").innerText()), "y su persona con foto, sin «de ejemplo»");
   const est = await ctx.newPage();

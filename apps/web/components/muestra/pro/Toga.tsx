@@ -88,9 +88,24 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             </div>
             <div className="tg-aparece mt-5" style={{ animationDelay: tras(0.6) }}><Vivo c={c} abierto={k.acento} className="text-[13px] font-semibold uppercase tracking-[.14em]" style={{ color: k.texto }} /></div>
           </div>
-          <div className="relative">
-            <div data-rev="foto" className="tg-aparece relative aspect-[4/5] overflow-hidden" style={{ animationDelay: tras(0.25) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
-            <div data-arrastra="0" className="tg-timbre absolute -bottom-10 -left-8 z-10 grid h-36 w-36 place-items-center rounded-full md:-left-14 md:h-44 md:w-44" style={{ background: k.fondo }}>
+          {/* El índice del estudio (sistema/205): sus áreas como párrafos numerados. Antes, una foto de banco de manos escribiendo. */}
+          <div className="relative self-start">
+            <div className="tg-aparece relative px-6 pb-14 pt-8 md:px-10 md:pt-10" style={{ background: k.suave, boxShadow: `inset 0 0 0 1px ${k.linea}`, animationDelay: tras(0.25) }}>
+              <p className="text-[12px] font-semibold uppercase tracking-[.2em]" style={{ color: k.texto }}>Índice · en qué le ayudamos</p>
+              <ol className="mt-5">
+                {c.servicios.slice(0, 6).map((s, i) => (
+                  <li key={s} className="tg-aparece" style={{ animationDelay: tras(0.4 + i * 0.08), borderTop: `1px solid ${k.linea}` }}>
+                    <a href="#areas" className="group flex items-baseline gap-4 py-4">
+                      <span style={{ ...caslon, color: k.acento }} className="w-10 shrink-0 text-[18px]">§ {i + 1}</span>
+                      <span style={caslon} className="min-w-0 text-[clamp(20px,1.9vw,26px)] leading-tight transition-transform duration-300 group-hover:translate-x-1">{s}</span>
+                      <span aria-hidden className="mb-1.5 hidden flex-1 border-b border-dotted sm:block" style={{ borderColor: k.texto, opacity: 0.4 }} />
+                      <span aria-hidden className="shrink-0 text-[13px] font-semibold" style={{ color: k.texto }}>{String(i + 1).padStart(2, "0")}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div data-arrastra="0" className="tg-timbre absolute -bottom-12 -right-4 z-10 grid h-32 w-32 place-items-center rounded-full md:-right-10 md:h-40 md:w-40" style={{ background: k.fondo }}>
               <svg aria-hidden viewBox="0 0 200 200" className="tg-gira absolute inset-2">
                 <defs><path id="tg-c" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" /></defs>
                 <circle cx="100" cy="100" r="94" fill="none" stroke={k.tinta} strokeWidth="1" /><circle cx="100" cy="100" r="54" fill="none" stroke={k.tinta} strokeWidth="1" />
