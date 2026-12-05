@@ -48,6 +48,9 @@ try {
   await p.getByLabel("Nombre", { exact: true }).fill("Barbería Luomo Real");
   exigir(await espera(vista.locator("text=Barbería Luomo Real").first()), "lo que escribes se ve al instante en su web");
   exigir(/1 cambio sin publicar/.test(await p.locator("[data-estado-borrador]").innerText()), "y queda como borrador sin publicar");
+  // El titular de la portada es suyo (sistema/205).
+  await p.getByLabel("Titular", { exact: true }).fill("Cortes con calma en el centro");
+  exigir(await espera(vista.locator("h1", { hasText: "Cortes con calma" }).first()), "el titular nuevo se ve al instante en su portada");
 
   // Ordenar y ocultar.
   const orden = async () => vista.locator("[data-sec]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-sec")));
@@ -108,6 +111,17 @@ try {
   exigir(await p.locator("[data-panel-bloque] [data-fila-bloque]").count() === 4, "puede agregar un plan");
   await p.locator("[data-panel-bloque] [data-fila-bloque]").last().getByRole("button", { name: /Quitar/ }).click();
   await aLista(p);
+
+  // «Quién atiende» (sistema/204): de ejemplo con su inicial; pone su nombre y sube su foto.
+  const equipo = p.locator("[data-secciones] li[data-seccion=equipo]").first();
+  exigir(await equipo.count() === 1, "«Quién atiende» está en la lista de secciones");
+  exigir(await espera(vista.locator("[data-sec=equipo] [data-equipo]")) && /Equipo de ejemplo/.test(await vista.locator("[data-sec=equipo]").innerText()), "la vista previa muestra una persona de ejemplo, no un aviso");
+  await equipo.locator("button").first().click();
+  await p.locator("[data-panel-bloque] input[aria-label='Nombre · persona 1']").fill("Juan Barbero");
+  await p.locator("[data-panel-bloque] input[type=file]").first().setInputFiles("scripts/pruebas/imagen.png");
+  exigir(await espera(p.locator("[data-panel-bloque] [data-subir-foto-bloque] img")), "sube la foto de la persona");
+  exigir(await espera(vista.locator("[data-sec=equipo]").getByText("Juan Barbero").first()) && await espera(vista.locator("[data-sec=equipo] img[alt='Juan Barbero']")), "su nombre y su foto se ven al instante");
+  await aLista(p);
   await p.screenshot({ path: join(capturas, "2-borrador.png") });
 
   // Publicar.
@@ -122,7 +136,9 @@ try {
   exigir(await w.locator("text=Barbería Luomo Real").count() > 0 && await w.locator("text=Diseño de barba").count() > 0, "su web publicada tiene el nombre y el servicio nuevos");
   exigir(pub.some(([id, o]) => id === "pasos" && o) && ids.indexOf("ubicacion") < ids.indexOf("preguntas"), "y el orden y lo oculto se mantienen");
   exigir(await w.locator("[data-plantilla=navaja]").count() === 1, "y la plantilla elegida");
+  { const h = await w.locator("h1").allInnerTexts(); exigir(h.some((x) => /Cortes con calma/i.test(x.replace(/\s+/g, " "))), `y su titular (${h.join(" / ").slice(0, 160)})`); }
   exigir(await w.locator(`[data-sec="${idPrecios}"]`).getByText("USD 12").count() > 0, "y sus precios");
+  exigir(await w.locator("[data-sec=equipo] img[alt='Juan Barbero']").count() === 1 && !/Equipo de ejemplo/.test(await w.locator("[data-sec=equipo]").innerText()), "y su persona con foto, sin «de ejemplo»");
   const est = await ctx.newPage();
   await est.goto(`${B}/estudio/${proyecto}/web`);
   exigir(await espera(est.locator("[data-en-vivo]")) && !(await est.locator("[data-de-ejemplo]").filter({ hasText: "Precios" }).count()), "con sus precios puestos, el estudio ya no avisa que los precios son de ejemplo");

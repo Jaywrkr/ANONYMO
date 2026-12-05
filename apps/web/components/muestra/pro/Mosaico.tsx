@@ -115,7 +115,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <article key={s} data-rev className="relative" style={v({ "--g": `${[-2, 2, -1, 3][i % 4]}deg`, "--d": `${i * 0.08}s` })}>
               <Pegada src={f(i + 3)} alt={s} giro={[-3, 2, -1, 3][i % 4]} cinta={cinta} />
               <h3 style={titular} className="mt-6 text-[28px] leading-tight">{s}</h3>
-              <p className="mt-2 text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Hecho con calma."}</p>
+              {c.detalles[i] ? <p className="mt-2 text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </article>
           ))}
         </div>

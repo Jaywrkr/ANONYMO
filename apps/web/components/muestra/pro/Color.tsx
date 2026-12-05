@@ -99,7 +99,7 @@ export function Color({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <article key={s} data-rev className="co-tarjeta grid grid-cols-[1fr_110px] gap-5 rounded-[32px] p-6 md:grid-cols-[1fr_160px] md:p-8" style={v({ ...vidrio, "--d": `${(i % 2) * 0.1}s` })}>
               <div className="flex flex-col justify-between gap-8">
                 <span style={{ ...gruesa, backgroundImage: degradado }} className="co-texto text-[56px] leading-none">{String(i + 1).padStart(2, "0")}</span>
-                <div><h3 style={gruesa} className="text-[28px] leading-tight tracking-[-0.03em]">{s}</h3><p className="mt-2 text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Hecho con cuidado."}</p></div>
+                <div><h3 style={gruesa} className="text-[28px] leading-tight tracking-[-0.03em]">{s}</h3>{c.detalles[i] ? <p className="mt-2 text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}</div>
               </div>
               <div className="relative overflow-hidden rounded-[22px]"><Img src={f(i + 1)} alt={s} /></div>
             </article>

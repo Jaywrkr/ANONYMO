@@ -124,13 +124,13 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     promesa: "Entrena con un plan. Mira el cambio.",
     intro: "Sin máquinas de adorno ni rutinas copiadas. Te evaluamos, te armamos un plan y te acompañamos hasta que lo logres.",
     motivos: ["Fuerza", "Funcional", "Cardio", "Movilidad", "Pérdida de peso", "Rendimiento", "Clases grupales", "Personalizado"],
-    proceso: [["Evaluación", "Medimos dónde estás y a dónde quieres llegar."], ["Tu plan", "Rutina y frecuencia a tu medida."], ["Seguimiento", "Medimos cada mes y ajustamos."]],
+    proceso: [["Evaluación", "Medimos dónde estás y a dónde quieres llegar."], ["Tu plan", "Qué días vienes y qué haces cada día, por escrito."], ["Seguimiento", "Medimos cada mes y ajustamos."]],
     preguntas: [["¿Tienen clase de prueba?", "Sí, la primera clase es gratis."], ["¿Necesito experiencia?", "No. Empiezas a tu nivel y subes con nosotros."], ["¿Qué horarios tienen?", "Desde temprano en la mañana hasta la noche."], ["¿Hay planes mensuales?", "Sí, mensual, trimestral y por clases sueltas."]],
     cierre: "Agenda tu clase gratis",
     equipo: { titulo: "Quién te entrena", frase: "Tus entrenadores y sus certificaciones.", detalle: "La gente se queda por el entrenador. Aquí van sus fotos, su especialidad y los resultados que han logrado." },
   },
   comida: {
-    promesa: "Hecho al momento. Comido en segundos.",
+    promesa: "Carne a la plancha y pan de la casa, listo en diez minutos.",
     intro: "Carne fresca, pan de la casa y salsas que no vas a encontrar en otro lado. Nada se prepara antes de que lo pidas.",
     motivos: ["Smash burgers", "Papas crocantes", "Alitas", "Salsas de la casa", "Combos", "Para compartir", "A domicilio"],
     proceso: [["Pide", "Por WhatsApp o en el local."], ["Lo hacemos", "Al momento, a la plancha."], ["Disfruta", "Caliente, en la mesa o en tu casa."]],
@@ -139,7 +139,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     equipo: { titulo: "Quién cocina", frase: "La gente detrás de la plancha.", detalle: "Aquí va su historia: cómo empezó, quién cocina y por qué lo hacen así." },
   },
   restaurante: {
-    promesa: "Una mesa para recordar.",
+    promesa: "Lo que da la temporada, cocinado esta noche.",
     intro: "Cocina de autor con producto de temporada, una carta de vinos pensada para cada plato y un servicio que se adelanta a lo que necesitas.",
     motivos: ["Menú degustación", "Producto local", "Vinos", "Cenas privadas", "Aniversarios", "Cocina de autor"],
     proceso: [["Reserva", "Escoge día, hora y número de personas."], ["Te recibimos", "Una mesa lista y una copa de bienvenida."], ["La experiencia", "Siete tiempos que cuentan una historia."]],
@@ -158,7 +158,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     equipo: { titulo: "Quién te corta", frase: "Los barberos, con su estilo y su silla.", detalle: "La gente vuelve por su barbero. Aquí van sus fotos, su especialidad y su Instagram." },
   },
   belleza: {
-    promesa: "Tu mejor versión, con manos expertas.",
+    promesa: "Sales con el corte y el color que pediste.",
     intro: "Técnicas actuales, productos que cuidan tu piel y tu cabello, y un espacio pensado para que te relajes desde que entras.",
     motivos: ["Color", "Corte", "Peinados", "Uñas", "Cejas", "Pestañas", "Faciales", "Novias"],
     proceso: [["Reserva", "Escoge tu turno por WhatsApp."], ["Asesoría", "Te escuchamos y te proponemos lo que mejor te queda."], ["Tu momento", "Llegas, te relajas y sales como querías."]],
@@ -167,7 +167,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     equipo: { titulo: "Quién te atiende", frase: "Tu estilista, con su técnica y sus marcas favoritas.", detalle: "Tus clientas vuelven por ti. Aquí va tu historia, tu formación y tus mejores trabajos." },
   },
   legal: {
-    promesa: "Su caso, en manos de quien lo conoce a fondo.",
+    promesa: "Sepa qué hacer con su caso desde la primera reunión.",
     intro: "Le explicamos su situación con claridad, le decimos qué hacer y cuánto cuesta desde la primera reunión. Sin letra pequeña.",
     motivos: ["Familia", "Laboral", "Contratos", "Empresas", "Propiedades", "Herencias", "Tributario", "Penal"],
     proceso: [["Primera reunión", "Escuchamos su caso y revisamos los documentos."], ["Estrategia", "Le decimos qué opciones tiene, plazos y costos."], ["Acompañamiento", "Le informamos cada avance hasta el final."]],
@@ -195,7 +195,13 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
   },
 };
 
-export const textosDe = (c: ContenidoMuestra) => TEXTOS[grupoDe(c.rubro)];
+export const textosDe = (c: ContenidoMuestra) => {
+  const t = TEXTOS[grupoDe(c.rubro)];
+  // El titular de la portada lo puede escribir el cliente (sistema/205); si no, va el de su rubro.
+  return c.titular ? { ...t, promesa: c.titular } : t;
+};
+/** El titular de la portada: el suyo o el de su rubro. */
+export const titularDe = (c: Pick<ContenidoMuestra, "rubro" | "titular">) => c.titular || TEXTOS[grupoDe(c.rubro)].promesa;
 
 /** Un mapa de Google sin clave, para insertar. */
 export const mapaInsertado = (c: ContenidoMuestra) => `https://www.google.com/maps?q=${encodeURIComponent(`${c.nombre}, ${c.direccion || c.ciudad}`)}&output=embed`;

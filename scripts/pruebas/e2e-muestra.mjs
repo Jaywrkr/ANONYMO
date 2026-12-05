@@ -394,6 +394,11 @@ try {
   exigir(await ej.locator("[data-orden-trabajo] [data-sello]").count() === 1, "la orden lista lleva su sello");
   await probar("/m/ejemplo/salud/brotes?fotos=pediatria", "[data-crece]", async () => { await ej.locator("[data-crece] input[type=range]").fill("0"); }, /agendar el control de mi hijo\/a de menos de 1 año\./, "Brotes dice cuándo le toca su control según la edad");
   exigir(/Cada mes/.test(await ej.locator("[data-le-toca]").innerText().catch(() => "")), "a un bebé le toca cada mes");
+  // La portada de Brotes (sistema/205): la edad a un toque baja a «Crece con nosotros» con esa edad puesta.
+  await ej.goto(`${B}/m/ejemplo/salud/brotes?fotos=pediatria`);
+  await ej.locator("[data-edades-portada] button", { hasText: "4" }).click();
+  await ej.waitForTimeout(900);
+  exigir((await ej.locator("[data-edad]").innerText().catch(() => "")) === "4 años", "la portada de Brotes elige la edad y baja a lo que le toca");
   await probar("/m/ejemplo/otro/pulso?fotos=gimnasio", "[data-tu-semana]", async () => { await ej.locator("[data-dia-semana='Lun']").click(); await ej.locator("[data-turno-gym='manana']").click(); }, /quiero empezar: mié, vie en la mañana, para bajar de peso\./, "Pulso arma tu semana con sus clases");
   const rMal = await ej.goto(`${B}/m/ejemplo/nada/raro`);
   exigir(rMal?.status() === 404, "un ejemplo que no existe da 404");

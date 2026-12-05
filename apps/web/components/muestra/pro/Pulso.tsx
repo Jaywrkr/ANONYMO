@@ -11,7 +11,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { TuSemana } from "./TuSemana";
@@ -26,6 +27,8 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const motivos = t.motivos.length ? t.motivos : c.servicios;
   const boton = "inline-flex min-h-14 items-center justify-center px-8 text-[14px] font-extrabold uppercase italic tracking-[.04em] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
   const corte = { clipPath: "polygon(0 0, 100% 0, 100% 88%, 0 100%)" };
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: ancha(118, 900), tituloClase: "text-[clamp(44px,7vw,110px)] leading-[.86]", nombre: ancha(110, 800), etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="pu min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -113,7 +116,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
               <div className="relative grid gap-4 md:grid-cols-[100px_1fr_1fr] md:items-center md:gap-10">
                 <span style={ancha(100, 700)} className="text-[16px]" >{String(i + 1).padStart(2, "0")}</span>
                 <p style={ancha(118, 900)} className="pu-nombre text-[clamp(34px,5vw,80px)] leading-[.9] transition-colors duration-300">{s}</p>
-                <p className="max-w-[42ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Un plan que se ajusta a tu nivel."}</p>
+                {c.detalles[i] ? <p className="max-w-[42ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
               </div>
             </article>
           ))}
@@ -124,7 +127,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       {clasesPorDia(c) && <TuSemana negocio={c.nombre} horario={clasesPorDia(c)!} bloque={bloqueDe(c, "semana")} titulo={ancha(118, 900)} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} />}</Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: ancha(118, 900), tituloClase: "text-[clamp(44px,7vw,110px)] leading-[.86]", nombre: ancha(110, 800), etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em" }, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="pasos" c={c}>{/* El plan: una barra que se llena mientras bajas. */}
       <section id="plan" className="px-5 py-24 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
@@ -156,15 +159,7 @@ export function Pulso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </section>
       )}</Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién te entrena. */}
-      <section className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 md:grid-cols-2 md:px-8">
-        <div data-rev className="pu-duo relative aspect-[4/5] overflow-hidden" style={corte}><Img src={f(1)} alt="Quién te entrena" /></div>
-        <div>
-          <p className="text-[13px] font-bold uppercase tracking-[.14em]" style={{ color: k.acento }}>{t.equipo.titulo}</p>
-          <p data-rev style={ancha(110, 900)} className="mt-5 text-[clamp(36px,4.6vw,72px)] leading-[.9]">{t.equipo.frase}</p>
-          <p data-rev className="mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1100px] px-5 py-24 md:px-8 md:py-36">

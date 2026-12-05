@@ -11,7 +11,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { Antojo } from "./Antojo";
@@ -30,6 +31,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const boton = "inline-flex min-h-14 items-center justify-center px-7 text-[15px] font-bold uppercase tracking-[.06em] transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
   const duro = (col: string) => ({ boxShadow: `5px 5px 0 ${col}`, border: `2px solid ${k.tinta}` });
   const hoy = `${!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"} ${c.hoy}`;
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Anton', Impact, sans-serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="bz min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -55,7 +58,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       {/* Cinta de arriba con lo de hoy. */}
       <div aria-hidden className="overflow-hidden py-2" style={{ background: k.acento, color: k.sobreAcento }}>
         <div className="bz-cinta" style={v({ "--vel": "24s" })}>
-          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{[hoy, "Pide por WhatsApp", c.direccion || c.ciudad, "Hecho al momento"].map((x, i) => <span key={i} style={grito} className="whitespace-nowrap px-6 text-[15px] tracking-[.04em]">{x} ✦</span>)}</div>)}
+          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{[hoy, "Pide por WhatsApp", c.direccion || c.ciudad, "Pan de la casa"].map((x, i) => <span key={i} style={grito} className="whitespace-nowrap px-6 text-[15px] tracking-[.04em]">{x} ✦</span>)}</div>)}
         </div>
       </div>
 
@@ -123,7 +126,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <div aria-hidden className="bz-mini grid aspect-square place-items-center rounded-full" style={{ background: i % 2 ? k.acento : k.tinta, color: i % 2 ? k.sobreAcento : k.fondo, ...duro(k.bloque) }}><span style={grito} className="text-[clamp(30px,4vw,56px)] leading-none">{String(i + 1).padStart(2, "0")}</span></div>
             <div>
               <p style={grito} className="text-[clamp(34px,5vw,72px)] leading-[.9]">{s}</p>
-              <p className="mt-2 max-w-[48ch] text-[16px] md:text-[18px]" style={{ color: k.texto }}>{c.detalles[i] || "Hecho al momento, como debe ser."}</p>
+              {c.detalles[i] ? <p className="mt-2 max-w-[48ch] text-[16px] md:text-[18px]" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </div>
             <button type="button" data-demo className={`${boton} col-span-2 md:col-span-1`} style={{ background: k.fondo, color: k.tinta, ...duro(k.bloque), borderColor: k.tinta }}>Pedir este</button>
           </div>
@@ -134,7 +137,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Antojo negocio={c.nombre} platos={c.servicios} titulo={bloqueDe(c, "antojo").titulo} grito={grito} boton={boton} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: grito, tituloClase: "text-[clamp(52px,8vw,120px)] leading-[.88]", nombre: grito, etiqueta: { fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em" }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { background: k.bloque, color: k.sobreBloque, border: `2px solid ${k.tinta}` }, ancho: "mx-auto max-w-[1400px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="frase" c={c}>{/* El texto que se enciende, sobre rojo. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque, color: k.sobreBloque }}>
@@ -188,6 +191,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <p className="mt-4 text-[16px] font-bold uppercase tracking-[.08em]" style={{ color: k.texto }}>{c.resenas} reseñas en Google</p>
         </section>
       ) : null}</Sec>
+
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1100px] px-5 py-16 md:px-8 md:py-24">

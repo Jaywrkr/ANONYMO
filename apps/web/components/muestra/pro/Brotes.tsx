@@ -11,10 +11,11 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
-import { CreceConmigo } from "./CreceConmigo";
+import { CreceConmigo, EdadesPortada } from "./CreceConmigo";
 import { bloqueDe } from "./bloques";
 import { grupoDe as grupoBrotes } from "./textos";
 
@@ -40,6 +41,8 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const motivos = t.motivos.length ? t.motivos : c.servicios;
   const boton = "inline-flex min-h-[54px] items-center justify-center rounded-full px-7 text-[16px] font-extrabold transition-[transform,box-shadow] duration-150 active:translate-y-[4px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2";
   const sombra = (col: string) => ({ boxShadow: `0 5px 0 ${col}` });
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: redonda, nombre: redonda, etiqueta: { fontWeight: 800 }, radio: 28, tarjeta: { fondo: "#FFFFFF", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta }} className="br min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -80,13 +83,13 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: la promesa rebota palabra por palabra en colores; la foto es una tarjeta inclinada con stickers. */}
-      <section id="inicio" className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-16 pt-12 md:px-8 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
+      <Sec id="portada" c={c}>{/* Portada: la promesa rebota palabra por palabra; debajo, la edad del hijo a un toque; la foto es una tarjeta inclinada con stickers. */}
+      <section id="inicio" className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-16 pt-10 md:px-8 md:pt-14 lg:grid-cols-[1.15fr_1fr]">
         <Forma tipo={1} color={k.acento} arrastra={0} className="absolute left-[2%] top-6 z-10 h-10 w-10 md:h-14 md:w-14" />
         <Forma tipo={2} color={k.cielo[0]} arrastra={0} className="absolute right-[6%] top-2 z-10 h-12 w-16 md:h-16 md:w-24" style={{ animationDelay: "-2s" }} />
         <div className="relative">
           <p className="br-entra inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-extrabold" style={{ background: k.suave, animationDelay: tras(0.1) }}>{c.rubro} en {c.ciudad}</p>
-          <h1 style={redonda} className="mt-6 text-[clamp(46px,9vw,108px)] leading-[.95] tracking-[-0.02em]">
+          <h1 style={redonda} className="mt-6 text-[clamp(44px,7.4vw,84px)] leading-[.95] tracking-[-0.02em]">
             {t.promesa.split(" ").map((p, i) => <span key={i} className="br-pal mr-[.22em]" style={{ animationDelay: tras(0.2 + i * 0.09), color: i % 3 === 1 ? k.bloque : undefined }}>{p}</span>)}
           </h1>
           <p className="br-entra mt-6 max-w-[36ch] text-[19px] font-semibold leading-relaxed md:text-[21px]" style={{ color: k.texto, animationDelay: tras(0.9) }}>{c.bajada}</p>
@@ -95,6 +98,8 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             <button type="button" data-demo data-iman className={boton} style={{ background: k.bloque, color: k.sobreBloque, ...sombra(k.tinta) }}>Agendar por WhatsApp</button>
             {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={{ background: "#fff", color: k.tinta, ...sombra(k.tinta), outline: `2px solid ${k.tinta}`, outlineOffset: "-2px" }}>Cómo llegar</a> : null}
           </div>
+          {/* La idea de la portada (sistema/205): la edad del hijo a un toque, que baja a lo que le toca. */}
+          {c.secciones?.ocultas?.includes("crece") ? null : <div className="br-entra" style={{ animationDelay: tras(1.15) }}><EdadesPortada color={k.cielo[0] ?? k.acento} fondo={k.suave} tinta={k.tinta} titulo={redonda} /></div>}
         </div>
         <div className="relative mx-auto w-full max-w-[520px]">
           <div className="br-entra relative aspect-[4/5] overflow-hidden rounded-[36px] border-[10px] border-white" style={{ ["--g" as string]: "3deg", boxShadow: "0 30px 60px rgba(30,27,75,.16)", animationDelay: tras(0.4) } as CSSProperties}>
@@ -140,21 +145,20 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Lo que hacemos: tarjetas grandes que se deslizan de lado. */}
+      <Sec id="servicios" c={c}>{/* Lo que hacemos: tarjetas de colores, de tamaños e inclinaciones distintas, que se deslizan de lado (sin foto de banco: sistema/206). */}
       <section id="que-hacemos" className="py-10 md:py-16">
         <div className="mx-auto flex max-w-[1240px] items-end justify-between gap-6 px-5 md:px-8">
           <h2 data-rev style={redonda} className="text-[clamp(42px,6vw,84px)] leading-[.95]">Qué hacemos</h2>
           <p className="hidden text-[15px] font-bold md:block" style={{ color: k.texto }}>Desliza para ver más</p>
         </div>
-        <div className="br-gal mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 md:px-8">
+        <div className="br-gal mt-10 flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-5 pb-10 pt-4 md:px-8">
           {c.servicios.map((s, i) => (
-            <article key={s} data-rev className="br-tarjeta relative flex min-h-[420px] w-[82vw] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[36px] p-7 sm:w-[420px]" style={v({ background: colores[i % 5], "--g": "0deg", "--d": `${i * 0.08}s` })}>
+            <article key={s} data-rev className={`br-tarjeta relative flex shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[36px] p-7 ${i % 2 ? "min-h-[320px] w-[70vw] self-end sm:w-[320px]" : "min-h-[380px] w-[80vw] sm:w-[440px]"}`} style={v({ background: colores[i % 5], "--g": `${i % 2 ? 2 : -1.5}deg`, "--d": `${i * 0.08}s` })}>
               <Forma tipo={i} color="rgba(255,255,255,.55)" className="absolute -right-6 -top-6 h-40 w-40" style={{ animationDelay: `${-i}s` }} />
               <span style={redonda} className="relative grid h-14 w-14 place-items-center rounded-full bg-white text-[24px]">{i + 1}</span>
               <div className="relative">
-                <div className="mb-6 aspect-[16/10] overflow-hidden rounded-[24px] border-[6px] border-white"><Img src={f(i + 1)} alt={s} /></div>
-                <h3 style={redonda} className="text-[32px] leading-tight">{s}</h3>
-                <p className="mt-2 text-[17px] font-semibold leading-relaxed opacity-85">{c.detalles[i] || "Con paciencia, juego y mucho cariño."}</p>
+                <h3 style={redonda} className={`${i % 2 ? "text-[30px]" : "text-[clamp(34px,3.4vw,44px)]"} leading-[1.05]`}>{s}</h3>
+                {c.detalles[i] ? <p className="mt-2 text-[17px] font-semibold leading-relaxed opacity-85">{c.detalles[i]}</p> : null}
               </div>
             </article>
           ))}
@@ -165,7 +169,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <CreceConmigo negocio={c.nombre} guarderia={grupoBrotes(c.rubro) === "guarderia"} bloque={bloqueDe(c, "crece")} titulo={redonda} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: redonda, nombre: redonda, etiqueta: { fontWeight: 800 }, radio: 28, tarjeta: { fondo: "#FFFFFF", texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento, boxShadow: `0 5px 0 ${k.tinta}` }, ancho: "mx-auto max-w-[1240px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo empezar: un caminito punteado que se dibuja al bajar. */}
       <section id="como" className="mx-auto max-w-[1240px] px-5 py-20 md:px-8 md:py-28">
@@ -197,16 +201,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </section>
       )}</Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién los cuida. */}
-      <section className="mx-auto max-w-[1240px] px-5 py-16 md:px-8 md:py-24">
-        <div className="relative overflow-hidden rounded-[40px] p-8 md:p-14" style={{ background: k.suave }}>
-          <Forma tipo={4} color={k.acento} className="absolute -right-4 bottom-6 h-24 w-24" />
-          <Forma tipo={0} color={k.cielo[0]} className="absolute right-24 top-8 h-12 w-12" style={{ animationDelay: "-3s" }} />
-          <p className="text-[15px] font-extrabold" style={{ color: k.bloque }}>{t.equipo.titulo}</p>
-          <p data-rev style={redonda} className="mt-4 max-w-[22ch] text-[clamp(32px,4.4vw,58px)] leading-[1.02]">{t.equipo.frase}</p>
-          <p data-rev className="mt-5 max-w-[46ch] text-[18px] font-semibold leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="resenas" c={c}>{/* La nota de Google dentro de una estrella que gira. */}
       {c.estrellas ? (

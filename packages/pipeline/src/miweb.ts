@@ -204,6 +204,8 @@ export function deshacerMiWeb(id: string, quien: QuienMiWeb): EstadoMiWeb {
 export interface CambiosPlantilla {
   nombre?: string;
   bajada?: string;
+  /** El titular de la portada; "" vuelve al de su rubro (sistema/205). */
+  titular?: string;
   telefono?: string;
   direccion?: string;
   horario?: [string, string][];
@@ -244,6 +246,7 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   paso(e, quien, "", true);
   if (c.nombre !== undefined) { const n = corto(c.nombre, 60, "El nombre"); if (!n) throw new Error("El nombre no puede quedar vacío."); if (n !== k.nombre) { k.nombre = n; e.negocio = n; que.push("el nombre"); } }
   if (c.bajada !== undefined) { const b = corto(c.bajada, 160, "La frase principal"); if (b && b !== k.bajada) { k.bajada = b; que.push("la frase principal"); } }
+  if (c.titular !== undefined) { const t = corto(c.titular, 70, "El titular"); if (t !== (k.titular ?? "")) { k.titular = t || undefined; que.push(t ? "el titular" : "el titular (volvió el de ejemplo)"); } }
   if (c.telefono !== undefined) { const t = corto(c.telefono, 20, "El teléfono"); if (t && !/^[+\d][\d\s-]{6,}$/.test(t)) throw new Error("El teléfono solo lleva números (por ejemplo 099 123 4567)."); if (t !== (k.telefono ?? "")) { k.telefono = t || undefined; que.push("el WhatsApp"); } }
   if (c.direccion !== undefined) { const d = corto(c.direccion, 120, "La dirección"); if (d !== k.direccion) { k.direccion = d; que.push("la dirección"); } }
   if (c.horario !== undefined) {
@@ -311,6 +314,9 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   if (c.bloques !== undefined) {
     // Cada sección de listas se guarda entera; null la devuelve a la de ejemplo. Lo puede hacer el cliente (sistema/194).
     const limpios = limpiarBloques(c.bloques);
+    // «Quién atiende» lleva una foto por persona (sistema/204): solo una subida a su propia web, nunca un enlace de afuera.
+    const fotoSuya = (x: string) => !x || (/^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x) && x.startsWith(`/w/${id}/`));
+    for (const f of limpios.equipo?.filas ?? []) if (!fotoSuya(f[3] ?? "")) throw new Error("La foto de cada persona se sube desde el editor.");
     const nuevos: Record<string, Bloque> = { ...(k.bloques ?? {}) };
     const cambiadas: string[] = [];
     for (const [id, b] of Object.entries(limpios)) {

@@ -166,6 +166,8 @@ export interface ContenidoMuestra {
   direccion: string;
   tono: Tono;
   bajada: string;
+  /** El titular grande de la portada, escrito por el cliente (sistema/205). Sin esto va el de su rubro. */
+  titular?: string;
   /** Lo que dicen de sí mismos en su web, si Sonda lo encontró. */
   propia: boolean;
   servicios: string[];

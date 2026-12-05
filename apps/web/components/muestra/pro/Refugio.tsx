@@ -14,7 +14,8 @@ import { textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Respira } from "./Respira";
 import { PrimerMensaje } from "./PrimerMensaje";
 import { bloqueDe } from "./bloques";
@@ -47,6 +48,8 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const enlace = "text-[16px] font-medium underline decoration-1 underline-offset-[7px] transition-[text-underline-offset] hover:underline-offset-[4px]";
   const fondos = [k.suave, k.bloque, k.acento, k.fondo];
   const tintas = [k.tinta, k.sobreBloque, k.sobreAcento, k.tinta];
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: { ...libro, letterSpacing: "-0.03em" }, nombre: libro, etiqueta: cursiva, radio: 28, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1280px] px-5 md:px-10" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Newsreader Variable', Georgia, serif", ["--m-peso-titulo" as string]: 300, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="rf min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -153,7 +156,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
                 <span style={cursiva} className="text-[28px] opacity-70">{["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"][i] ?? i + 1}</span>
                 <div>
                   <h3 style={libro} className="text-[clamp(34px,4.4vw,64px)] leading-[1] tracking-[-0.03em]">{s}</h3>
-                  <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed opacity-80">{c.detalles[i] || "Te escuchamos y buscamos juntos la mejor forma de avanzar."}</p>
+                  {c.detalles[i] ? <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed opacity-80">{c.detalles[i]}</p> : null}
                 </div>
               </div>
               {/* En el celular también va su forma con foto (sistema/191): sin ella la tarjeta quedaba vacía. */}
@@ -167,7 +170,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <PrimerMensaje negocio={c.nombre} bloque={bloqueDe(c, "empezar")} titulo={libro} cursiva={cursiva} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...libro, letterSpacing: "-0.03em" }, nombre: libro, etiqueta: cursiva, radio: 28, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1280px] px-5 md:px-10" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="frase" c={c}>{/* La frase que se enciende al leerla, sobre el color oscuro. */}
       <div style={{ color: k.bloque }}><Onda color={k.bloque} /></div>
@@ -202,17 +205,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </ol>
       </section></Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién te va a escuchar. */}
-      <section className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-24">
-        <div className="grid items-center gap-10 rounded-[32px] p-7 md:grid-cols-[auto_1fr] md:gap-16 md:rounded-[48px] md:p-14" style={{ background: k.suave }}>
-          <div data-rev className="mx-auto aspect-square w-[220px] overflow-hidden rounded-full md:w-[300px]"><Img src={f(5)} alt="Quién te atiende" /></div>
-          <div>
-            <p className="text-[15px]" style={{ color: k.texto }}>{t.equipo.titulo}</p>
-            <p data-rev style={libro} className="mt-4 text-[clamp(32px,3.8vw,54px)] leading-[1.05] tracking-[-0.025em]">{t.equipo.frase}</p>
-            <p data-rev className="mt-5 max-w-[46ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-          </div>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section id="preguntas" className="mx-auto max-w-[920px] px-5 py-14 md:px-10 md:py-24">

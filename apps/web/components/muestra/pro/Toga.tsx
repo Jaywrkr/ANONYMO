@@ -14,7 +14,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { PrimeraReunion } from "./PrimeraReunion";
@@ -31,6 +32,8 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
   const etiqueta = "text-[12px] font-semibold uppercase tracking-[.2em]";
   const boton = "inline-flex min-h-[52px] items-center justify-center px-7 text-[14px] font-semibold tracking-[.02em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
   const [capital, ...resto] = t.promesa;
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" };
   return (
     <div style={{ ...cuerpo, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Libre Caslon Text', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="tg min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -85,9 +88,24 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
             </div>
             <div className="tg-aparece mt-5" style={{ animationDelay: tras(0.6) }}><Vivo c={c} abierto={k.acento} className="text-[13px] font-semibold uppercase tracking-[.14em]" style={{ color: k.texto }} /></div>
           </div>
-          <div className="relative">
-            <div data-rev="foto" className="tg-aparece relative aspect-[4/5] overflow-hidden" style={{ animationDelay: tras(0.25) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
-            <div data-arrastra="0" className="tg-timbre absolute -bottom-10 -left-8 z-10 grid h-36 w-36 place-items-center rounded-full md:-left-14 md:h-44 md:w-44" style={{ background: k.fondo }}>
+          {/* El índice del estudio (sistema/205): sus áreas como párrafos numerados. Antes, una foto de banco de manos escribiendo. */}
+          <div className="relative self-start">
+            <div className="tg-aparece relative px-6 pb-14 pt-8 md:px-10 md:pt-10" style={{ background: k.suave, boxShadow: `inset 0 0 0 1px ${k.linea}`, animationDelay: tras(0.25) }}>
+              <p className="text-[12px] font-semibold uppercase tracking-[.2em]" style={{ color: k.texto }}>Índice · en qué le ayudamos</p>
+              <ol className="mt-5">
+                {c.servicios.slice(0, 6).map((s, i) => (
+                  <li key={s} className="tg-aparece" style={{ animationDelay: tras(0.4 + i * 0.08), borderTop: `1px solid ${k.linea}` }}>
+                    <a href="#areas" className="group flex items-baseline gap-4 py-4">
+                      <span style={{ ...caslon, color: k.acento }} className="w-10 shrink-0 text-[18px]">§ {i + 1}</span>
+                      <span style={caslon} className="min-w-0 text-[clamp(20px,1.9vw,26px)] leading-tight transition-transform duration-300 group-hover:translate-x-1">{s}</span>
+                      <span aria-hidden className="mb-1.5 hidden flex-1 border-b border-dotted sm:block" style={{ borderColor: k.texto, opacity: 0.4 }} />
+                      <span aria-hidden className="shrink-0 text-[13px] font-semibold" style={{ color: k.texto }}>{String(i + 1).padStart(2, "0")}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div data-arrastra="0" className="tg-timbre absolute -bottom-12 -right-4 z-10 grid h-32 w-32 place-items-center rounded-full md:-right-10 md:h-40 md:w-40" style={{ background: k.fondo }}>
               <svg aria-hidden viewBox="0 0 200 200" className="tg-gira absolute inset-2">
                 <defs><path id="tg-c" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" /></defs>
                 <circle cx="100" cy="100" r="94" fill="none" stroke={k.tinta} strokeWidth="1" /><circle cx="100" cy="100" r="54" fill="none" stroke={k.tinta} strokeWidth="1" />
@@ -100,12 +118,13 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
       </section></Sec>
 
       <Sec id="presentacion" c={c}>{/* Tres compromisos. */}
-      <section className="mx-auto mt-24 grid max-w-[1320px] gap-px px-5 md:mt-32 md:grid-cols-3 md:px-10" style={{ background: k.linea }}>
+      {/* Tres compromisos (sistema/206): uno debajo del otro, como cláusulas, en vez de tres columnas iguales. */}
+      <section className="mx-auto mt-24 max-w-[1100px] px-5 md:mt-32 md:px-10">
         {razones.map(([a, b], i) => (
-          <div key={a} data-rev className="p-8 md:p-10" style={v({ background: k.fondo, "--d": `${i * 0.1}s` })}>
-            <p style={{ ...cursiva, color: k.acento }} className="text-[22px]">{["Primero", "Segundo", "Tercero"][i]}</p>
-            <p style={caslon} className="mt-4 text-[28px] leading-tight">{a}</p>
-            <p className="mt-3 text-[16px] leading-[1.7]" style={{ color: k.texto }}>{b}</p>
+          <div key={a} data-rev className="grid gap-3 py-8 md:grid-cols-[180px_minmax(0,1fr)_minmax(0,1fr)] md:gap-10 md:py-10" style={v({ borderTop: `1px solid ${k.linea}`, "--d": `${i * 0.1}s` })}>
+            <p style={{ ...cursiva, color: k.acento }} className="text-[24px] md:text-[28px]">{["Primero", "Segundo", "Tercero"][i]}</p>
+            <p style={caslon} className="text-[28px] leading-tight md:text-[32px]">{a}</p>
+            <p className="text-[16px] leading-[1.7] md:pt-1.5" style={{ color: k.texto }}>{b}</p>
           </div>
         ))}
       </section></Sec>
@@ -127,7 +146,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
                   <span className="tg-mas text-[24px] font-light">+</span>
                 </summary>
                 <div className="grid gap-6 pb-8 pl-0 md:grid-cols-[1fr_200px] md:pl-20">
-                  <p className="text-[17px] leading-[1.7]" style={{ color: k.texto }}>{c.detalles[i] || "Le explicamos sus opciones con claridad."} Le decimos plazos y costos antes de empezar.</p>
+                  <p className="text-[17px] leading-[1.7]" style={{ color: k.texto }}>{c.detalles[i] || "Plazos y costos claros antes de empezar."}</p>
                   <div className="relative aspect-[4/3] overflow-hidden"><Img src={f(i + 1)} alt={s} /></div>
                 </div>
               </details>
@@ -140,7 +159,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
       <PrimeraReunion negocio={c.nombre} bloque={bloqueDe(c, "reunion")} titulo={caslon} cursiva={cursiva} etiqueta={etiqueta} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: caslon, tituloClase: "text-[clamp(40px,4.8vw,72px)] leading-[1.02]", nombre: caslon, etiqueta: { fontWeight: 600, textTransform: "uppercase", letterSpacing: ".16em", fontSize: 12 }, radio: 0, tarjeta: { fondo: k.fondo, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="frase" c={c}>{/* Cita grande. */}
       <section className="px-5 py-24 md:px-10 md:py-36" style={{ background: k.bloque, color: k.sobreBloque }}>
@@ -180,17 +199,7 @@ export function Toga({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fot
         </section>
       )}</Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién le atiende. */}
-      <section className="mx-auto max-w-[1320px] px-5 py-24 md:px-10 md:py-36">
-        <div className="grid gap-10 border-y py-14 md:grid-cols-[1fr_1.4fr] md:gap-20" style={{ borderColor: k.tinta }}>
-          <p style={caslon} className="text-[clamp(34px,3.8vw,56px)] leading-[1.05]">{t.equipo.titulo}</p>
-          <div>
-            <p data-rev style={cursiva} className="text-[clamp(24px,2.4vw,34px)] leading-[1.3]">{t.equipo.frase}</p>
-            <p data-rev className="mt-5 text-[17px] leading-[1.7]" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-            {c.estrellas ? <p className="mt-8 text-[15px]" style={{ color: k.texto }}><span style={caslon} className="text-[40px]" ><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></span> de 5 · {c.resenas} opiniones en Google</p> : null}
-          </div>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section id="preguntas" className="mx-auto max-w-[1320px] px-5 md:px-10">

@@ -169,3 +169,18 @@ test("las secciones de listas se guardan como bloques: el cliente pone sus preci
   e = deshacerMiWeb(id, "cliente");
   assert.equal(e.plantilla?.contenido.bloques?.["rubro-1"]?.filas[0]?.[1], "USD 40", "y se deshace");
 });
+
+test("«Quién atiende» solo acepta fotos subidas a su propia web (sistema/204)", async () => {
+  const { guardarPlantilla } = await import("../src/index.ts");
+  const pedido = { id: "web-plantilla-equipo", cliente: "Consultorio Prueba", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
+  crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
+  const id = pedido.id;
+  crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
+  activarMiWeb(id, "jay", "autonomo");
+  const foto = `/w/${id}/img/mw-0123456789abcdef.webp`;
+  const e = guardarPlantilla(id, { bloques: { equipo: { titulo: "Quién te atiende", filas: [["Dra. Ana Pérez", "Odontóloga", "Doce años", foto], ["Dr. Luis Mora", "Ortodoncista", "", ""]] } } }, "cliente");
+  assert.equal(e.plantilla?.contenido.bloques?.equipo?.filas[0]?.[3], foto);
+  for (const mala of ["https://otro.com/a.jpg", "/w/otro-cliente/img/mw-0123456789abcdef.webp", "javascript:alert(1)"]) {
+    assert.throws(() => guardarPlantilla(id, { bloques: { equipo: { titulo: "Quién", filas: [["Ana", "", "", mala]] } } }, "cliente"), /se sube desde el editor/, mala);
+  }
+});

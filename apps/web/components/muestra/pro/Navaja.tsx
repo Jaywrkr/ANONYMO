@@ -11,7 +11,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { TicketCorte } from "./TicketCorte";
@@ -36,6 +37,8 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const motivos = t.motivos.length ? t.motivos : c.servicios;
   const lineas = t.promesa.replace(/\.$/, "").split(/\.\s*/).filter(Boolean);
   const boton = "inline-flex min-h-14 items-center justify-center px-8 text-[13px] uppercase tracking-[.2em] transition-colors duration-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: oswald, tituloClase: "text-[clamp(48px,7vw,104px)] leading-[.9]", nombre: oswald, etiqueta: mono, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" };
   return (
     <div style={{ ...mono, background: k.fondo, color: k.tinta }} className="nv relative min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -117,7 +120,7 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           {c.servicios.map((s, i) => (
             <li key={s} data-rev className="py-6" style={v({ borderBottom: `1px solid ${k.linea}`, "--d": `${i * 0.08}s` })}>
               <div className="flex items-baseline"><span style={oswald} className="text-[clamp(26px,3.4vw,44px)] leading-none">{s}</span><span className="nv-puntos" /><button type="button" data-demo className="text-[13px] uppercase tracking-[.14em] underline underline-offset-4" style={{ color: k.acento }}>Reservar</button></div>
-              <p className="mt-2 text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Hecho con calma y buen pulso."}</p>
+              {c.detalles[i] ? <p className="mt-2 text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </li>
           ))}
         </ul>
@@ -127,7 +130,7 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <TicketCorte negocio={c.nombre} estilos={estilosDe(c) ?? c.servicios} bloque={bloqueDe(c, "proximo")} titulo={oswald} mono={mono} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: oswald, tituloClase: "text-[clamp(48px,7vw,104px)] leading-[.9]", nombre: oswald, etiqueta: mono, radio: 0, tarjeta: { fondo: k.bloque, texto: k.tinta, borde: k.linea }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton: boton, botonEstilo: { boxShadow: `inset 0 0 0 1px ${k.tinta}` }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="frase" c={c}>{/* El texto que se enciende. */}
       <section className="px-5 py-20 md:px-8 md:py-32" style={{ background: k.bloque }}>
@@ -167,6 +170,8 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <p className="mt-6 text-[13px] uppercase tracking-[.24em]" style={{ color: k.texto }}>{c.resenas} clientes en Google</p>
         </section>
       ) : null}</Sec>
+
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1000px] px-5 py-16 md:px-8">

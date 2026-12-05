@@ -119,7 +119,7 @@ export function Revista({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <article key={s} data-rev className="rounded-[40px] p-6 text-center" style={v({ background: [k.suave, k.acento, k.cielo[0], k.suave][i % 4], color: i % 4 === 2 ? "#FFF3E2" : k.tinta, "--d": `${i * 0.08}s` })}>
               <div className="relative mx-auto aspect-square w-[70%] overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 6px ${k.fondo}` }}><Img src={f(i + 2)} alt={s} /></div>
               <h3 style={setenta} className="mt-6 text-[28px] leading-tight">{s}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed opacity-80">{c.detalles[i] || "Hecho en casa, cada día."}</p>
+              {c.detalles[i] ? <p className="mt-2 text-[15px] leading-relaxed opacity-80">{c.detalles[i]}</p> : null}
             </article>
           ))}
         </div>

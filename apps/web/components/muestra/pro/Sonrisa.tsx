@@ -14,7 +14,8 @@ import { textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { HorasLibres } from "./HorasLibres";
 import { AntesDespues } from "./AntesDespues";
 import { grupoDe } from "./textos";
@@ -37,6 +38,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const palabras = t.intro.split(" ");
   const motivos = t.motivos.length ? t.motivos : c.servicios;
   const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" };
   return (
     <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-peso-titulo" as string]: 600, ["--m-fuente-titulo" as string]: "'Manrope Variable', sans-serif" } as CSSProperties} className="so min-h-screen overflow-x-clip pb-40 antialiased">
       <Movimiento />
@@ -97,45 +100,43 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: la foto llena el marco; la promesa sube palabra por palabra. */}
+      <Sec id="portada" c={c}>{/* Portada (sistema/205): sin velo oscuro. A la izquierda, lo que decide: su nota en Google y sus próximas horas
+           libres; a la derecha, la foto limpia en su marco con el arco de luz. */}
       <section id="inicio" className="px-3 md:px-5">
-        <div data-toque className="relative mx-auto min-h-[min(88svh,860px)] max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.bloque }}>
-          <div data-paralaje="0.1" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
-          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(4,14,22,.38) 0%, rgba(4,14,22,0) 30%, rgba(4,14,22,.12) 52%, rgba(4,14,22,.78) 100%)" }} />
-          {/* Una sombra suave desde la izquierda: el titular se lee aunque la foto sea muy clara. */}
-          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(4,14,22,.74) 0%, rgba(4,14,22,.5) 40%, rgba(4,14,22,.1) 72%, rgba(4,14,22,0) 100%)" }} />
-          <div aria-hidden className="so-brillo pointer-events-none absolute inset-0" />
-          <svg aria-hidden viewBox="0 0 1000 220" preserveAspectRatio="none" className="so-arco pointer-events-none absolute inset-x-[6%] top-[20%] h-[18%] w-[88%] md:top-[16%]">
-            <defs><linearGradient id="so-luz" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" /><stop offset="1" stopColor={k.acento} stopOpacity="0" /></linearGradient></defs>
-            <path d="M20 30 Q 500 300 980 30" pathLength={1} fill="none" stroke="url(#so-luz)" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-          </svg>
-          {c.estrellas ? (
-            <p className="so-entra absolute left-4 top-4 flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-white md:left-8 md:top-8" style={{ background: "rgba(255,255,255,.16)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", animationDelay: "calc(var(--entrada, 0s) + .6s)" }}>
-              <Estrella className="h-3.5 w-3.5" color="#FFD66B" /> {nota(c.estrellas)} · {c.resenas} reseñas en Google
-            </p>
-          ) : null}
-          <div className="relative flex min-h-[min(88svh,860px)] flex-col justify-end p-6 text-white md:p-12 lg:p-16">
-            <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-10 lg:grid-cols-[1.5fr_1fr]">
-              <div>
-                <h1 className="max-w-[15ch] text-balance text-[clamp(40px,9.5vw,104px)] font-semibold leading-[.98] tracking-[-0.045em]"><Palabras texto={t.promesa} retraso={0.15} /></h1>
-                <p style={{ ...serif, animationDelay: "calc(var(--entrada, 0s) + .75s)" }} className="so-entra mt-5 text-[22px] opacity-90 md:text-[28px]">{c.nombre}</p>
-                <div className="so-entra mt-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .85s)" }}><Vivo c={c} abierto="#5BE49B" className="text-[14px] font-medium text-white/90 md:text-[15px]" /></div>
-                <div className="so-entra mt-7 flex flex-wrap gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>
-                  <button type="button" data-demo data-iman className={pill} style={{ background: k.acento, color: k.sobreAcento, outlineColor: "#fff" }}>Agendar por WhatsApp</button>
-                  {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.35)" }}>Cómo llegar</a> : null}
-                </div>
-                {c.modulos?.turnos ? <HorasLibres c={c} forma="fila" className="so-entra mt-7 lg:hidden" /> : null}
-              </div>
-              <div className="so-entra hidden rounded-[24px] p-6 lg:block" style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.25)", animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
-                <p className="text-[13px] font-medium opacity-80">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
-                <p className="mt-1 text-[28px] font-semibold tracking-[-0.03em]">{c.hoy}</p>
-                <div className="my-5 h-px bg-white/25" />
-                {/* Con turnos, lo útil aquí son las horas libres: se toca una y queda elegida abajo. */}
-                {c.modulos?.turnos ? <HorasLibres c={c} forma="tarjeta" /> : <>
-                  <p className="text-[13px] font-medium opacity-80">Dirección</p>
-                  <p className="mt-1 text-[17px] font-medium leading-snug">{c.direccion || c.ciudad}</p>
-                </>}
-              </div>
+        <div className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-3 md:gap-5 lg:min-h-[min(86svh,840px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+          <div className="flex flex-col justify-between rounded-[28px] p-6 md:rounded-[40px] md:p-12" style={{ background: k.suave }}>
+            <div>
+              {c.estrellas ? (
+                <p className="so-entra flex items-end gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .1s)" }}>
+                  <span className="text-[clamp(64px,8vw,112px)] font-semibold leading-[.8] tracking-[-0.06em]" style={{ color: k.bloque }}>{nota(c.estrellas)}</span>
+                  <span className="pb-1 text-[14px] font-medium leading-snug" style={{ color: k.texto }}><span className="flex gap-0.5">{[0, 1, 2, 3, 4].map((i) => <Estrella key={i} className="h-3.5 w-3.5" color={i < Math.round(c.estrellas!) ? k.acento : k.linea} />)}</span>{c.resenas} reseñas en Google</span>
+                </p>
+              ) : null}
+              <h1 className="mt-8 max-w-[15ch] text-balance text-[clamp(38px,5.6vw,80px)] font-semibold leading-[.98] tracking-[-0.045em]"><Palabras texto={t.promesa} retraso={0.15} /></h1>
+              <p style={{ ...serif, animationDelay: "calc(var(--entrada, 0s) + .75s)" }} className="so-entra mt-5 text-[22px] md:text-[26px]">{c.nombre}</p>
+              <div className="so-entra mt-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .85s)" }}><Vivo c={c} abierto="#1E9E62" className="text-[14px] font-medium md:text-[15px]" style={{ color: k.texto }} /></div>
+            </div>
+            <div className="so-entra mt-8 flex flex-wrap gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>
+              <button type="button" data-demo data-iman className={pill} style={{ background: k.acento, color: k.sobreAcento, outlineColor: k.tinta }}>Agendar por WhatsApp</button>
+              {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ boxShadow: `inset 0 0 0 1px ${k.linea}`, background: k.fondo }}>Cómo llegar</a> : null}
+            </div>
+          </div>
+          <div data-toque className="relative min-h-[64svh] overflow-hidden rounded-[28px] md:rounded-[40px] lg:min-h-0" style={{ background: k.bloque }}>
+            <div data-paralaje="0.1" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
+            <div aria-hidden className="so-brillo pointer-events-none absolute inset-0" />
+            <svg aria-hidden viewBox="0 0 1000 220" preserveAspectRatio="none" className="so-arco pointer-events-none absolute inset-x-[6%] top-[14%] h-[18%] w-[88%]">
+              <defs><linearGradient id="so-luz" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" /><stop offset="1" stopColor={k.acento} stopOpacity="0" /></linearGradient></defs>
+              <path d="M20 30 Q 500 300 980 30" pathLength={1} fill="none" stroke="url(#so-luz)" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+            </svg>
+            {/* Con turnos, sus horas libres flotan sobre la foto: se toca una y queda elegida abajo. Sin turnos, hoy y dónde. */}
+            <div className="so-entra absolute inset-x-4 bottom-4 rounded-[24px] p-5 text-white md:inset-x-auto md:bottom-8 md:right-8 md:w-[340px] md:p-6" style={{ background: "rgba(8,20,30,.42)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.22)", animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
+              <p className="text-[13px] font-medium opacity-80">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
+              <p className="mt-1 text-[24px] font-semibold tracking-[-0.03em]">{c.hoy}</p>
+              <div className="my-4 h-px bg-white/25" />
+              {c.modulos?.turnos ? <HorasLibres c={c} forma="tarjeta" /> : <>
+                <p className="text-[13px] font-medium opacity-80">Dirección</p>
+                <p className="mt-1 text-[17px] font-medium leading-snug">{c.direccion || c.ciudad}</p>
+              </>}
             </div>
           </div>
         </div>
@@ -192,7 +193,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
                   <span className="hidden md:block" />
                   <div className="aspect-[16/10] overflow-hidden rounded-[20px]"><Img src={f(i + 1)} alt={s} /></div>
                   <div className="flex flex-col justify-between gap-6">
-                    <p className="text-[18px] leading-relaxed opacity-85 md:text-[20px]">{c.detalles[i] || "Te explicamos cada paso antes de empezar."}</p>
+                    {c.detalles[i] ? <p className="text-[18px] leading-relaxed opacity-85 md:text-[20px]">{c.detalles[i]}</p> : null}
                     <button type="button" data-demo className={`${pill} self-start`} style={{ background: k.sobreBloque, color: k.bloque }}>Agendar este tratamiento</button>
                   </div>
                 </div>
@@ -206,7 +207,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       {(grupoDe(c.rubro) === "odontologia" || c.antesDespues?.length) ? <AntesDespues casos={c.antesDespues} titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /> : null}</Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="pasos" c={c}>{/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}
       <section id="visita" className="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
@@ -235,22 +236,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </section></Sec>
 
-      <Sec id="equipo" c={c}>{/* Quién te atiende: aquí va el equipo de verdad. */}
-      <section className="px-3 md:px-5">
-        <div className="mx-auto grid max-w-[1400px] overflow-hidden rounded-[28px] md:rounded-[40px] lg:grid-cols-2" style={{ background: k.suave }}>
-          <div data-rev="foto" className="aspect-[4/5] lg:aspect-auto lg:min-h-[640px]"><Img src={f(3)} alt="Equipo" /></div>
-          <div className="flex flex-col justify-between gap-10 p-7 md:p-14">
-            <p style={{ ...serif, color: k.texto }} className="text-[24px]">{t.equipo.titulo}</p>
-            <div>
-              <h2 data-rev className="text-[clamp(36px,4.6vw,68px)] font-semibold leading-[.98] tracking-[-0.05em]">{t.equipo.frase}</h2>
-              <p data-rev className="mt-6 max-w-[42ch] text-[18px] leading-relaxed" style={{ color: k.texto }}>{t.equipo.detalle}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {["Especialidad", "Años de experiencia", "Dónde estudiaste", "Por qué lo haces"].map((x) => <span key={x} className="rounded-full px-4 py-2 text-[13px] font-semibold" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>{x}</span>)}
-            </div>
-          </div>
-        </div>
-      </section></Sec>
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="resenas" c={c}>{/* Su nota de Google, enorme. */}
       {c.estrellas ? (

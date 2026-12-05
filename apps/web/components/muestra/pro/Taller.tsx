@@ -11,7 +11,8 @@ import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
-import { Extras } from "./Extras";
+import { Extras, type EstiloExtras } from "./Extras";
+import { Equipo } from "./Equipo";
 import { Comparar } from "./Comparar";
 import { Img, Mapa, estiloBase, tras, v } from "./comun";
 import { Orden, Sec } from "./Sec";
@@ -36,6 +37,8 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
   const f = (i: number) => (fotos.length ? fotos[i % fotos.length] : undefined);
   const franja = `repeating-linear-gradient(-45deg, ${k.acento} 0 14px, ${k.tinta} 14px 28px)`;
   const boton = "inline-flex min-h-14 items-center justify-center gap-3 px-7 text-[15px] font-bold transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
+  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
+  const ex: EstiloExtras = { titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" };
   return (
     <div style={{ ...grotesca, background: k.fondo, color: k.tinta }} className="tl min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -101,33 +104,29 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Servicios en fichas. */}
+      <Sec id="servicios" c={c}>{/* Servicios en hoja de taller. */}
       <section id="servicios" className="mx-auto max-w-[1360px] px-5 py-24 md:px-8 md:py-32">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 data-rev className="text-[clamp(44px,6.4vw,100px)] font-bold leading-[.92] tracking-[-0.045em]">Servicios</h2>
           <p className="text-[12px] uppercase" style={{ ...mono, color: k.texto }}>{String(c.servicios.length).padStart(2, "0")} servicios / todos con garantía</p>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
+        {/* Hoja de servicios (sistema/206): filas con código, como una orden de taller; antes, fichas iguales con foto de banco. */}
+        <ol data-hoja className="mt-12" style={{ borderTop: `2px solid ${k.tinta}` }}>
           {c.servicios.map((s, i) => (
-            <article key={s} data-rev className="tl-tarjeta grid grid-cols-[1fr_120px] gap-5 p-6 md:grid-cols-[1fr_180px] md:p-8" style={v({ background: k.suave, "--d": `${(i % 2) * 0.08}s` })}>
-              <div className="flex flex-col justify-between gap-8">
-                <span className="text-[12px]" style={{ ...mono, color: k.acento === k.tinta ? k.texto : k.acento }}>S-{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="text-[clamp(24px,2.4vw,34px)] font-bold leading-tight tracking-[-0.03em]">{s}</h3>
-                  <p className="mt-2 text-[16px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i] || "Bien hecho y a tiempo."}</p>
-                </div>
-              </div>
-              <div className="relative aspect-square overflow-hidden"><Img src={f(i + 1)} alt={s} /></div>
-            </article>
+            <li key={s} data-rev className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-6 md:grid-cols-[6rem_minmax(0,1.1fr)_minmax(0,1fr)] md:items-baseline md:gap-x-10 md:py-8" style={v({ borderBottom: `1px solid ${k.linea}`, "--d": `${(i % 4) * 0.06}s` })}>
+              <span className="text-[12px]" style={{ ...mono, color: k.acento === k.tinta ? k.texto : k.acento }}>S-{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="text-[clamp(24px,2.6vw,38px)] font-bold leading-tight tracking-[-0.03em]">{s}</h3>
+              {c.detalles[i] ? <p className="col-start-2 text-[16px] leading-relaxed md:col-start-3" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
+            </li>
           ))}
-        </div>
+        </ol>
       </section></Sec>
 
       <Sec id="orden" c={c}>{/* Orden de trabajo con sello (sistema/193). */}
       <OrdenTrabajo negocio={c.nombre} trabajos={c.servicios} bloque={bloqueDe(c, "orden")} titulo={grotesca} mono={mono} boton={{ className: boton, style: { background: k.acento, color: k.sobreAcento } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
-      <Extras c={c} k={k} fotos={fotos} e={{ titulo: { fontWeight: 700, letterSpacing: "-0.045em" }, tituloClase: "text-[clamp(40px,5.6vw,88px)] leading-[.92]", nombre: { fontWeight: 700, letterSpacing: "-0.03em" }, etiqueta: mono, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: boton, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1360px] px-5 md:px-8" }} /></Sec>
+      <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
       <Sec id="antesdespues" c={c}>{/* Antes y después. */}
       <section id="trabajos" className="mx-auto max-w-[1360px] px-5 md:px-8">
@@ -169,21 +168,18 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </section>
       )}</Sec>
 
-      <Sec id="resenas" c={c}>{/* Nota de Google y equipo. */}
-      <section className="mx-auto grid max-w-[1360px] gap-4 px-5 py-24 md:grid-cols-2 md:px-8 md:py-32">
-        <div className={`p-8 md:p-12 ${c.estrellas ? "" : "md:col-span-2"}`} style={{ background: k.tinta, color: k.fondo }}>
-          <p className="text-[12px] uppercase" style={{ ...mono, color: k.acento }}>{t.equipo.titulo}</p>
-          <p data-rev className="mt-6 text-[clamp(30px,3.4vw,48px)] font-bold leading-[1.02] tracking-[-0.03em]">{t.equipo.frase}</p>
-          <p data-rev className="mt-5 max-w-[42ch] text-[17px] leading-relaxed opacity-75">{t.equipo.detalle}</p>
-        </div>
-        {c.estrellas ? (
+      <Sec id="resenas" c={c}>{/* Nota de Google. La persona va en «Quién atiende» (sistema/204). */}
+      {c.estrellas ? (<section className="mx-auto max-w-[1360px] px-5 py-24 md:px-8 md:py-32">
+        {(
           <div className="flex flex-col justify-between p-8 md:p-12" style={{ boxShadow: `inset 0 0 0 2px ${k.tinta}` }}>
             <div className="flex gap-1">{[0, 1, 2, 3, 4].map((i) => <Estrella key={i} className="h-6 w-6" color={i < Math.round(c.estrellas!) ? k.acento : k.linea} />)}</div>
             <p className="mt-8 text-[clamp(100px,14vw,200px)] font-bold leading-[.8] tracking-[-0.06em]"><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></p>
             <p className="mt-4 text-[13px] uppercase" style={{ ...mono, color: k.texto }}>{c.resenas} clientes en Google</p>
           </div>
-        ) : null}
-      </section></Sec>
+        )}
+      </section>) : null}</Sec>
+
+      <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section className="mx-auto max-w-[1000px] px-5 md:px-8">
