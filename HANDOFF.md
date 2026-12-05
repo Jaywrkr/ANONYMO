@@ -6,6 +6,8 @@ Primero lee [README.md](README.md) (qué hay y cómo correrlo) y [AGENTS.md](AGE
 
 **Antes de seguir, lee [PENDIENTES.md](PENDIENTES.md)**: lo de mañana (26 nov) y el orden acordado por voz (calidad adentro de la fase 2, los tres primeros clientes de la casa, pantallas a rehacer empezando por Video).
 
+**Trabajo 2.04 (sistema/203-plantillas-oficio):** Primera fase tras el Jurado (notas 6.0–7.0). `Movimiento.tsx`: `marcarCabecera` corre antes del `return` de «reducir movimiento» (antes la cabecera nunca recibía `data-bajo`). `cuadrosDe` sin `reducedMotion` y esperando todas las `<img>` (10 s máx.). Extras «semana»: en celular, tarjetas por día. Atelier: el titular móvil va envuelto en un `lg:hidden` (`.at-sube` es inline-block y le ganaba). Brasa: números en la carta. Ejemplo de Taller: «Taller Norte · Metalmecánica». **Fase 2 pendiente:** bloque «Equipo» editable con persona de ejemplo (hoy es un aviso «Aquí va tu foto…» en todas), portadas con idea propia, menos grillas de tarjetas iguales, tratamiento común de fotos y textos sin relleno.
+
 **Trabajo 2.03 (web/202-infinito):** Caso «Infinito» (slug `infinito`, 05) en `unmake.html` (obras + `CASES` + `WORKP`), `lib/casos.ts` y `web-en.py`. Imágenes en `public/trabajo/infinito.webp` (tablero de show) e `infinito-marca.webp`, capturadas de `docs/marca/sistema.html` del repo TDAI2026. Por pedido de Jay se llama solo «Infinito» (sin «Jay»).
 
 **Trabajo 2.02 (sistema/201-jurado-copiar):** Botón «Copiar todo» en `JuradoPlantillas.tsx`. Primera vuelta real del Jurado (4 dic): Sonrisa 6.3, Refugio 7.4, Brotes 6.5, Brasa 6.5, Mantel 6.0, Atelier 6.0, Navaja 6.2, Pulso 6.5, Toga 6.5, Taller 6.4.

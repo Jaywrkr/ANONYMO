@@ -119,7 +119,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
         {c.servicios.map((s, i) => (
           <div key={s} data-rev className="bz-fila-menu grid grid-cols-[88px_1fr] items-center gap-5 py-6 md:grid-cols-[150px_1fr_auto] md:gap-10 md:py-8" style={{ borderBottom: `2px solid ${k.linea}` }}>
-            <div className="bz-mini aspect-square overflow-hidden rounded-full" style={{ border: `2px solid ${k.acento}` }}><Img src={f(i + 2)} alt={s} /></div>
+            {/* Número en vez de foto (sistema/203): con fotos de banco la de «Papas» salía con una hamburguesa. */}
+            <div aria-hidden className="bz-mini grid aspect-square place-items-center rounded-full" style={{ background: i % 2 ? k.acento : k.tinta, color: i % 2 ? k.sobreAcento : k.fondo, ...duro(k.bloque) }}><span style={grito} className="text-[clamp(30px,4vw,56px)] leading-none">{String(i + 1).padStart(2, "0")}</span></div>
             <div>
               <p style={grito} className="text-[clamp(34px,5vw,72px)] leading-[.9]">{s}</p>
               <p className="mt-2 max-w-[48ch] text-[16px] md:text-[18px]" style={{ color: k.texto }}>{c.detalles[i] || "Hecho al momento, como debe ser."}</p>
