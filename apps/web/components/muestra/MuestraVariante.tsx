@@ -7,6 +7,11 @@ import { Sonrisa } from "./pro/Sonrisa";
 import { Refugio } from "./pro/Refugio";
 import { Rocio } from "./pro/Rocio";
 import { Pausa } from "./pro/Pausa";
+import { Ocaso } from "./pro/Ocaso";
+import { Esmalte } from "./pro/Esmalte";
+import { Piedra } from "./pro/Piedra";
+import { Arcilla } from "./pro/Arcilla";
+import { Bruma } from "./pro/Bruma";
 import { Brotes } from "./pro/Brotes";
 import { Brasa } from "./pro/Brasa";
 import { Mantel } from "./pro/Mantel";
@@ -27,7 +32,7 @@ import { Opiniones } from "./Opiniones";
 /** Quién hizo las fotos de ejemplo y dónde están. */
 export interface Credito { fuente: string; autores: string[]; enlace: string }
 
-const VARIANTE = { sonrisa: Sonrisa, refugio: Refugio, rocio: Rocio, pausa: Pausa, brotes: Brotes, brasa: Brasa, mantel: Mantel, atelier: Atelier, navaja: Navaja, pulso: Pulso, toga: Toga, taller: Taller, nitido: Suiza, grafico: Color, sereno: Sereno, mosaico: Mosaico, revista: Revista, noche: Noche } as const;
+const VARIANTE = { sonrisa: Sonrisa, refugio: Refugio, rocio: Rocio, pausa: Pausa, ocaso: Ocaso, esmalte: Esmalte, piedra: Piedra, arcilla: Arcilla, bruma: Bruma, brotes: Brotes, brasa: Brasa, mantel: Mantel, atelier: Atelier, navaja: Navaja, pulso: Pulso, toga: Toga, taller: Taller, nitido: Suiza, grafico: Color, sereno: Sereno, mosaico: Mosaico, revista: Revista, noche: Noche } as const;
 
 /** `fotos`: las direcciones de las fotos que subió el negocio (sistema/82). Sin fotos, un cielo de color hace de imagen. */
 /** `saludo`: la cortina de entrada con su nombre (sistema/87). Solo en la muestra de verdad, no en los ejemplos del estudio. */

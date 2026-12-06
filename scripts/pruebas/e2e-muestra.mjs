@@ -326,7 +326,7 @@ try {
   exigir(await m2.evaluate(() => document.documentElement.scrollWidth) <= 1300, "y no se desborda");
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
-  exigir(await p.locator("iframe").count() === 18, "la página de plantillas muestra las 18 (las 12 pro, «Nítida» y las 5 de antes)");
+  exigir(await p.locator("iframe").count() === 23, "la página de plantillas muestra las 23 (las 17 pro, «Nítida» y las 5 de antes)");
   exigir(await p.locator("[data-retirada]").count() === 14, "y marca las 14 retiradas, que ya no se reparten (sistema/192 y 212)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();

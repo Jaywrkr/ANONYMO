@@ -175,6 +175,13 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
 
       <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
+      <Sec id="galeria" c={c}>{/* Galería (sistema/214): tres fotos del lugar, la primera más ancha; aquí van las que sube el negocio. */}
+      {fotos.length > 7 && (
+        <section className="mx-5 grid gap-3 py-10 md:mx-10 md:grid-cols-[1.4fr_1fr_1fr]">
+          {[6, 7, 8].map((n, i) => <div key={n} data-rev className="rounded-[6px] relative aspect-[4/3] overflow-hidden md:aspect-auto md:h-[360px]" style={{ background: k.suave, ["--d" as string]: `${i * 0.08}s` } as CSSProperties}><Img src={f(n)} alt={c.nombre} /></div>)}
+        </section>
+      )}</Sec>
+
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section id="preguntas" className="mx-5 grid gap-8 py-12 md:mx-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-16" style={{ borderBottom: linea }}>
         <h2 data-rev style={titulo} className="text-[clamp(36px,4.4vw,60px)] leading-[1]">Preguntas</h2>

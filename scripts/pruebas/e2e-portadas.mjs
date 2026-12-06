@@ -11,8 +11,8 @@ const capturas = process.argv[2] ?? "/tmp/anonymo-pruebas/capturas-portadas";
 mkdirSync(capturas, { recursive: true });
 const fallas = [];
 const exigir = (ok, texto) => { console.log(`${ok ? "✓" : "✗"} ${texto}`); if (!ok) fallas.push(texto); };
-const RUBRO = { sonrisa: "odontologia", refugio: "psicologia", rocio: "spa", pausa: "yoga", brotes: "pediatria", brasa: "comida", mantel: "restaurante", atelier: "belleza", navaja: "barberia", pulso: "gimnasio", toga: "legal", taller: "taller", nitido: "medicina", grafico: "belleza", sereno: "dermatologia", mosaico: "guarderia", revista: "restaurante", noche: "restaurante" };
-const TONO = { sonrisa: "salud", refugio: "salud", rocio: "belleza", pausa: "belleza", brotes: "salud", nitido: "salud", sereno: "salud", toga: "legal", atelier: "belleza", grafico: "belleza", navaja: "belleza" };
+const RUBRO = { sonrisa: "odontologia", refugio: "psicologia", rocio: "spa", pausa: "yoga", ocaso: "psicologia", esmalte: "odontologia", piedra: "spa", arcilla: "yoga", bruma: "dermatologia", brotes: "pediatria", brasa: "comida", mantel: "restaurante", atelier: "belleza", navaja: "barberia", pulso: "gimnasio", toga: "legal", taller: "taller", nitido: "medicina", grafico: "belleza", sereno: "dermatologia", mosaico: "guarderia", revista: "restaurante", noche: "restaurante" };
+const TONO = { sonrisa: "salud", refugio: "salud", rocio: "belleza", pausa: "belleza", ocaso: "salud", esmalte: "salud", piedra: "belleza", arcilla: "belleza", bruma: "salud", brotes: "salud", nitido: "salud", sereno: "salud", toga: "legal", atelier: "belleza", grafico: "belleza", navaja: "belleza" };
 const url = (v, extra = "") => `${B}/m/ejemplo/${TONO[v] ?? "otro"}/${v}?fotos=${RUBRO[v]}&previa=1${extra}`;
 
 const nav = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});

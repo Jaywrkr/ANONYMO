@@ -128,6 +128,16 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   pulso: conMarca(() => NEUTRAS.pulso, "acento", 0.6),
   toga: conMarca(() => NEUTRAS.toga, "acento", 0.32),
   taller: conMarca(() => NEUTRAS.taller, "acento", 0.36),
+  // Ocaso (sistema/214): la noche de Haumind: gris azulado, casi negro y un verde agua para la acción.
+  ocaso: conMarca(() => NEUTRAS.ocaso, "acento", 0.34),
+  // Esmalte (sistema/214): blanco puro y negro; el color está en las fotos.
+  esmalte: () => NEUTRAS.esmalte,
+  // Piedra (sistema/214): gris piedra y negro, como Mineral.
+  piedra: () => NEUTRAS.piedra,
+  // Arcilla (sistema/214): arena y arcilla, como OOMA; el color del negocio entra en el acento.
+  arcilla: conMarca(() => NEUTRAS.arcilla, "acento", 0.34),
+  // Bruma (sistema/214): blanco con bruma pastel (menta y durazno); el color del negocio tiñe la bruma.
+  bruma: (h) => { const b = NEUTRAS.bruma; return Number.isFinite(h) ? { ...b, cielo: [hsl(h, 0.55, 0.84), hsl((h + 40) % 360, 0.6, 0.86), b.cielo[2]!] } : b; },
   // Pausa (sistema/213): gris muy claro, casi negro y un color vivo en la tarjeta que invita (lima, como Momentus); con marca, su color claro.
   pausa: conMarca(() => NEUTRAS.pausa, "acento", 0.74),
   // Rocío (sistema/210): monocroma, como Deon Libra u OOMA: todo en el color de la marca, del más claro al más hondo.
@@ -181,6 +191,11 @@ export const NEUTRAS: Record<PlantillaMuestra, Paleta> = {
   toga: { fondo: "#F5F1E8", tinta: "#14213D", bloque: "#14213D", sobreBloque: "#F5F1E8", acento: "#7A1F2B", sobreAcento: "#F5F1E8", suave: "#EAE3D3", texto: "#575D6B", linea: "#14213D24", cielo: ["#D8D2C2", "#8A93A8", "#F5F1E8"] },
   taller: { fondo: "#E8E6E1", tinta: "#151515", bloque: "#1E1E1E", sobreBloque: "#E8E6E1", acento: "#FF5A1F", sobreAcento: "#151515", suave: "#DAD7D0", texto: "#55534F", linea: "#15151526", cielo: ["#C9C6BF", "#7A7770", "#FF5A1F"] },
   // Las plantillas pro (sistema/132) traen sus colores pensados para su rubro, no blanco y negro.
+  ocaso: { fondo: "#EEF0F0", tinta: "#121417", bloque: "#121417", sobreBloque: "#EDEFF0", acento: "#2C6E63", sobreAcento: "#FFFFFF", suave: "#DCE3E6", texto: "#5B6469", linea: "#12141722", cielo: ["#C9D6DD", "#8FA6B2", "#EEF0F0"] },
+  esmalte: { fondo: "#FFFFFF", tinta: "#2B2B2B", bloque: "#2B2B2B", sobreBloque: "#FFFFFF", acento: "#2B2B2B", sobreAcento: "#FFFFFF", suave: "#ECECEC", texto: "#666666", linea: "#2B2B2B22", cielo: ["#EFEFEF", "#D8D8D8", "#FFFFFF"] },
+  piedra: { fondo: "#FFFFFF", tinta: "#161616", bloque: "#161616", sobreBloque: "#F3F3F1", acento: "#161616", sobreAcento: "#FFFFFF", suave: "#ECECEA", texto: "#6B6B69", linea: "#16161624", cielo: ["#E4E4E1", "#C9C9C5", "#F3F3F1"] },
+  arcilla: { fondo: "#F1E8DC", tinta: "#2B1D16", bloque: "#C9775A", sobreBloque: "#2B1D16", acento: "#A4502F", sobreAcento: "#FFFFFF", suave: "#E8D9C8", texto: "#6B574B", linea: "#2B1D1624", cielo: ["#E6C7B0", "#C9775A", "#F1E8DC"] },
+  bruma: { fondo: "#FFFFFF", tinta: "#141218", bloque: "#3A3550", sobreBloque: "#FFFFFF", acento: "#141218", sobreAcento: "#FFFFFF", suave: "#F2EFF4", texto: "#625D6B", linea: "#14121820", cielo: ["#BFE3D8", "#F3C9B8", "#FFFFFF"] },
   pausa: { fondo: "#F0F1EF", tinta: "#141414", bloque: "#141414", sobreBloque: "#F0F1EF", acento: "#E3F36B", sobreAcento: "#141414", suave: "#DCE4EC", texto: "#686B6E", linea: "#14141420", cielo: ["#DCE4EC", "#B9C6D3", "#F0F1EF"] },
   rocio: { fondo: "#F1E9E3", tinta: "#2A1712", bloque: "#6E3A2C", sobreBloque: "#F6EEE9", acento: "#A0563F", sobreAcento: "#FFFFFF", suave: "#E7D6CC", texto: "#6A5149", linea: "#2A171224", cielo: ["#E2C6B8", "#C08A74", "#F6EEE9"] },
   sonrisa: { fondo: "#FFFFFF", tinta: "#0F1840", bloque: "#16206B", sobreBloque: "#FFFFFF", acento: "#7FB1EA", sobreAcento: "#0F1840", suave: "#EDF4FC", texto: "#5A6482", linea: "#0F18401C", cielo: ["#D9E8F8", "#9FC2EC", "#FFFFFF"] },

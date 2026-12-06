@@ -157,6 +157,13 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
+      <Sec id="galeria" c={c}>{/* Galería (sistema/214): tres fotos del lugar, la primera más ancha; aquí van las que sube el negocio. */}
+      {fotos.length > 7 && (
+        <section className="mx-auto grid max-w-[1200px] gap-3 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr] md:gap-4 md:px-10">
+          {[6, 7, 8].map((n, i) => <div key={n} data-rev className="rounded-[20px] relative aspect-[4/3] overflow-hidden md:aspect-auto md:h-[360px]" style={{ background: k.suave, ["--d" as string]: `${i * 0.08}s` } as CSSProperties}><Img src={f(n)} alt={c.nombre} /></div>)}
+        </section>
+      )}</Sec>
+
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
       <section id="preguntas" className="mx-auto max-w-[860px] px-5 py-12 md:px-10 md:py-20">
         <h2 data-rev style={titulo} className="text-center text-[clamp(36px,4vw,56px)] leading-[1]">Preguntas</h2>

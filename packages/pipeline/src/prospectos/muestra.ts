@@ -105,7 +105,7 @@ export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = {
   guarderia: "brotes", pediatria: "brotes",
   comida: "brasa",
   restaurante: "mantel",
-  dermatologia: "rocio", belleza: "atelier", spa: "rocio", yoga: "pausa",
+  dermatologia: "bruma", belleza: "atelier", spa: "rocio", yoga: "pausa",
   barberia: "navaja",
   fisioterapia: "pausa", gimnasio: "pulso",
   legal: "toga",
@@ -113,17 +113,13 @@ export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = {
 };
 
 /** La segunda opción de cada rubro (sistema/136): las dos se reparten mitad y mitad para saber cuál responde mejor. */
+// La segunda opción de cada rubro de wellness (sistema/214): Imán reparte mitad y mitad y «Cuál funciona mejor» compara.
 export const PLANTILLA_ALTERNA: Partial<Record<string, PlantillaMuestra>> = {
-  odontologia: "nitido", medicina: "nitido",
-  psicologia: "sereno",
-  guarderia: "grafico", pediatria: "grafico",
-  comida: "revista",
-  restaurante: "mosaico",
-  dermatologia: "sereno", belleza: "grafico",
-  barberia: "noche",
-  fisioterapia: "sereno", gimnasio: "noche",
-  legal: "nitido",
-  taller: "nitido",
+  psicologia: "ocaso",
+  odontologia: "esmalte",
+  spa: "piedra",
+  yoga: "arcilla",
+  dermatologia: "rocio",
 };
 
 const mitad = (id: string, n: number) => parseInt(createHash("sha256").update(`plantilla:${id}`).digest("hex").slice(0, 4), 16) % n;
