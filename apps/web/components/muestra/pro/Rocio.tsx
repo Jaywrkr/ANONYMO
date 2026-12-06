@@ -4,6 +4,7 @@
 // chicas (como Mineral). Jost para leer. Lo que la hace memorable: «¿Cómo está tu piel hoy?» propone el tratamiento.
 import "@fontsource/italiana/400.css";
 import "@fontsource-variable/jost/wght.css";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { Orden, Sec } from "./Sec";
@@ -19,6 +20,7 @@ import { PielHoy } from "./PielHoy";
 import { bloqueDe } from "./bloques";
 
 const jost: CSSProperties = { fontFamily: "'Jost Variable', 'Helvetica Neue', Arial, sans-serif" };
+const cursiva: CSSProperties = { fontFamily: "'Cormorant Garamond Variable', Georgia, serif", fontStyle: "italic", fontWeight: 400 };
 const fina: CSSProperties = { fontFamily: "'Italiana', 'Didot', Georgia, serif", fontWeight: 400, letterSpacing: "-0.01em" };
 
 function Img({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
@@ -35,7 +37,9 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const boton = "inline-flex min-h-12 items-center justify-center px-7 text-[14px] font-medium tracking-[.02em] transition-[opacity,transform] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const linea = `1px solid ${k.linea}`;
   const ex: EstiloExtras = { titulo: fina, nombre: fina, etiqueta: { ...jost, fontWeight: 500 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-12" };
-  const servicios = c.servicios;
+  // Cuadrícula de tratamientos: texto y foto alternados como Retreat (T T F / F T F), completando filas de tres con fotos.
+  const celdas: ({ tipo: "texto"; s: string; d?: string } | { tipo: "foto"; foto: number })[] = [];
+  { let n = 0, fo = 1; const patron = "TTFFTF"; for (let i = 0; n < c.servicios.length || celdas.length % 3; i++) { if (patron[i % 6] === "T" && n < c.servicios.length) { celdas.push({ tipo: "texto", s: c.servicios[n]!, d: c.detalles[n] }); n++; } else celdas.push({ tipo: "foto", foto: fo++ }); if (i > 40) break; } }
   return (
     <div style={{ ...jost, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Italiana', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="ro min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -91,17 +95,18 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Tratamientos: cuatro fotos en fila, como una franja de revista, con su nombre y su detalle. */}
+      <Sec id="servicios" c={c}>{/* Tratamientos en una cuadrícula de texto y fotos con líneas finas, como Retreat: el nombre en cursiva
+           y su detalle centrado; las fotos, de la misma sesión. Tocar un tratamiento arma el mensaje (sistema/213). */}
       <section id="tratamientos" className="px-3 md:px-6">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4" style={{ borderLeft: linea }}>
-          {servicios.map((s, i) => (
-            <button key={s} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${s}.`} data-rev className="ro-celda group relative block aspect-[3/4] overflow-hidden text-left text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4" style={{ borderRight: linea, borderBottom: linea, ["--d" as string]: `${i * 0.08}s` } as CSSProperties}>
-              <Img src={f(i + 1)} alt={s} />
-              <span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.28), transparent 26%, transparent 55%, rgba(0,0,0,.5))" }} />
-              <span className="absolute left-4 top-4 text-[13px] md:left-5 md:top-5">{s}</span>
-              <span className="absolute right-4 top-4 hidden text-[13px] opacity-80 transition-opacity group-hover:opacity-100 md:right-5 md:top-5 lg:block">Reservar</span>
-              {c.detalles[i] ? <span className="absolute inset-x-4 bottom-4 text-[14px] leading-snug md:inset-x-5 md:bottom-5 md:text-[15px]">{c.detalles[i]}</span> : null}
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 md:grid-cols-3" style={{ borderLeft: linea, borderTop: linea }}>
+          {celdas.map((x, i) => x.tipo === "texto" ? (
+            <button key={`t${i}`} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${x.s}.`} data-rev className="flex aspect-square flex-col items-center justify-center gap-4 p-5 text-center transition-colors duration-500 hover:bg-[color-mix(in_srgb,var(--m-suave)_60%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 md:p-10" style={{ borderRight: linea, borderBottom: linea, background: k.fondo }}>
+              <span style={cursiva} className="text-[clamp(30px,3.6vw,56px)] leading-[1]">{x.s}</span>
+              {x.d ? <span className="max-w-[26ch] text-[13px] leading-relaxed md:text-[14px]" style={{ color: k.texto }}>{x.d}</span> : null}
+              <span className="text-[12px] tracking-[.04em]" style={{ color: k.acento }}>Reservar</span>
             </button>
+          ) : (
+            <div key={`f${i}`} data-rev className="ro-celda relative aspect-square overflow-hidden" style={{ borderRight: linea, borderBottom: linea, background: k.suave }}><Img src={f(x.foto)} alt={c.nombre} /></div>
           ))}
         </div>
       </section></Sec>
@@ -122,19 +127,22 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
-      <Sec id="pasos" c={c}>{/* Tu visita, en tres: columnas con líneas finas. */}
+      <Sec id="pasos" c={c}>{/* Tu visita como un programa, sobre el color hondo de la marca: el título en cursiva y una tabla con líneas finas. */}
       <section className="px-3 md:px-6">
-        <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24" style={{ borderTop: linea }}>
-          <h2 data-rev style={fina} className="text-[clamp(40px,5vw,76px)] leading-[1]">Tu visita</h2>
-          <ol className={`mt-12 grid ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`} style={{ borderTop: linea }}>
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 py-16 md:grid-cols-[1fr_1.3fr] md:px-14 md:py-24" style={{ background: k.bloque, color: k.sobreBloque }}>
+          <h2 data-rev style={cursiva} className="text-center text-[clamp(52px,6vw,96px)] leading-[1]">Tu visita</h2>
+          <div data-rev style={{ border: "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" }}>
+            <p className="py-5 text-center text-[18px] tracking-[.06em]" style={{ borderBottom: "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" }}>Tu primera vez</p>
             {t.proceso.map(([a, b], i) => (
-              <li key={a} data-rev className="py-8 md:px-8 md:first:pl-0" style={{ borderBottom: linea, ["--d" as string]: `${i * 0.1}s` } as CSSProperties}>
-                <span className="text-[13px]" style={{ color: k.acento }}>Paso {i + 1}</span>
-                <p style={fina} className="mt-4 text-[30px] leading-tight">{a}</p>
-                <p className="mt-2 max-w-[30ch] text-[16px] leading-relaxed" style={{ color: k.texto }}>{b}</p>
-              </li>
+              <div key={a} className="grid grid-cols-[88px_1fr] md:grid-cols-[120px_1fr]" style={{ borderBottom: i < t.proceso.length - 1 ? "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" : undefined }}>
+                <p style={fina} className="grid place-items-center py-5 text-[22px]" >{["Uno", "Dos", "Tres", "Cuatro"][i] ?? i + 1}</p>
+                <div className="px-5 py-5" style={{ borderLeft: "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" }}>
+                  <p className="text-[16px] font-medium">{a}</p>
+                  <p className="mt-1 text-[14px] leading-relaxed opacity-80">{b}</p>
+                </div>
+              </div>
             ))}
-          </ol>
+          </div>
         </div>
       </section></Sec>
 

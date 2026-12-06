@@ -1,10 +1,8 @@
-// Plantilla «Pausa» (sistema/211), para yoga, pilates y estudios de movimiento. Cálida y quieta, como OOMA: la portada es el
-// estudio a todo el marco con una persona dentro de un arco, y el titular en una serif de alto contraste (Gloock) cruzando el
-// arco. Arena y arcilla, tarjetas redondeadas y etiquetas en IBM Plex Mono; DM Sans para leer. Todas las fotos con el mismo
-// tono cálido. Lo que la hace memorable: «Encuentra tu clase» propone la clase según lo que se busca.
-import "@fontsource/gloock/400.css";
-import "@fontsource-variable/dm-sans/wght.css";
-import "@fontsource/ibm-plex-mono/400.css";
+// Plantilla «Pausa» (sistema/213), para yoga, pilates y estudios de movimiento. Fresca y ordenada como Momentus: fondo gris
+// muy claro, titular centrado, tarjetas redondeadas y un solo color vivo (lima) en la tarjeta que invita a probar; un momento
+// grande como Tenista: el titular enorme detrás de una foto inclinada. Albert Sans. Fotos de una misma sesión de pilates
+// (Roxana Popovici). Lo propio: «Encuentra tu clase» propone la clase según lo que se busca.
+import "@fontsource-variable/albert-sans/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { Orden, Sec } from "./Sec";
@@ -19,124 +17,138 @@ import { Equipo } from "./Equipo";
 import { TuClase } from "./TuClase";
 import { bloqueDe } from "./bloques";
 
-const sans: CSSProperties = { fontFamily: "'DM Sans Variable', 'Helvetica Neue', Arial, sans-serif" };
-const serif: CSSProperties = { fontFamily: "'Gloock', Georgia, serif", fontWeight: 400, letterSpacing: "-0.01em" };
-const mono: CSSProperties = { fontFamily: "'IBM Plex Mono', ui-monospace, monospace", letterSpacing: ".02em" };
+const sans: CSSProperties = { fontFamily: "'Albert Sans Variable', 'Helvetica Neue', Arial, sans-serif" };
+const titulo: CSSProperties = { ...sans, fontWeight: 450, letterSpacing: "-0.035em" };
+const grande: CSSProperties = { ...sans, fontWeight: 500, letterSpacing: "-0.06em" };
 
 function Img({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return src ? <img src={src} alt={alt} data-foto loading="lazy" className={`h-full w-full object-cover ${className}`} /> : <div className={`h-full w-full ${className}`} style={{ background: "linear-gradient(160deg, var(--m-cielo-0), var(--m-cielo-1))" }} />;
 }
 
+/** La flor de cuatro pétalos de la marca (como la de Momentus): en el logo y, grande y blanca, en la tarjeta de color. */
+function Flor({ className = "", color = "currentColor" }: { className?: string; color?: string }) {
+  return <svg aria-hidden viewBox="0 0 100 100" className={className}><g fill={color}><ellipse cx="50" cy="26" rx="15" ry="24" /><ellipse cx="50" cy="74" rx="15" ry="24" /><ellipse cx="26" cy="50" rx="24" ry="15" /><ellipse cx="74" cy="50" rx="24" ry="15" /></g></svg>;
+}
+
 export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
-  const boton = "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-[14px] transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
-  const ex: EstiloExtras = { titulo: serif, nombre: serif, etiqueta: mono, radio: 22, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { ...mono, background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-12" };
+  const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
+  const [m1, m2] = (() => { const p = t.promesa.split(/(?<=\.)\s+/); return p.length > 1 ? [p[0]!, p.slice(1).join(" ")] : [t.promesa, ""]; })();
+  const boton = "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[14px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  const tarjeta = "overflow-hidden rounded-[20px] md:rounded-[24px]";
+  const ex: EstiloExtras = { titulo, nombre: { ...sans, fontWeight: 500, letterSpacing: "-0.03em" }, etiqueta: { ...sans, fontWeight: 500 }, radio: 20, tarjeta: { fondo: "#FFFFFF", texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1200px] px-5 md:px-10" };
   return (
-    <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Gloock', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="pa min-h-screen overflow-x-clip antialiased">
+    <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Albert Sans Variable', Arial, sans-serif", ["--m-peso-titulo" as string]: 450, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="pa min-h-screen overflow-x-clip antialiased">
       <Movimiento />
       <Magia />
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
-        /* Un solo tono cálido para todas las fotos, como OOMA: arcilla suave por encima. */
-        .pa img[data-foto] { filter: sepia(.22) saturate(.85) contrast(.97) brightness(1.02); }
-        .pa div:has(> img[data-foto]):not(.absolute) { position: relative; }
-        .pa div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: color-mix(in srgb, var(--m-bloque) 45%, transparent); }
-        @keyframes pa-sube { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
-        @keyframes pa-arco { from { clip-path: inset(100% 0 0 0 round 999px 999px 32px 32px); } to { clip-path: inset(0 0 0 0 round 999px 999px 32px 32px); } }
-        @keyframes pa-titulo { from { opacity: 0; letter-spacing: .06em; } to { opacity: 1; letter-spacing: -0.01em; } }
-        .pa-sube { animation: pa-sube 1.1s cubic-bezier(.16,1,.3,1) both; }
-        .pa-arco { clip-path: inset(0 0 0 0 round 999px 999px 32px 32px); animation: pa-arco 1.6s cubic-bezier(.7,0,.2,1) calc(var(--entrada, 0s) + .2s) both; }
-        .pa-titulo { animation: pa-titulo 1.6s cubic-bezier(.16,1,.3,1) calc(var(--entrada, 0s) + .7s) both; }
+        /* Una misma sesión: luz suave y fría, poco contraste, como Momentus. */
+        .pa img[data-foto] { filter: saturate(.82) contrast(.96) brightness(1.04); }
+        @keyframes pa-sube { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+        @keyframes pa-flor { to { rotate: 360deg; } }
+        .pa-sube { animation: pa-sube 1s cubic-bezier(.16,1,.3,1) both; }
+        .pa-flor { animation: pa-flor 40s linear infinite; }
         [data-mov] .pa [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(24px); }
         .pa [data-rev] { transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
         .pa details summary { list-style: none; cursor: pointer; } .pa details summary::-webkit-details-marker { display: none; }
         .pa details .pa-mas { transition: transform .4s ease; } .pa details[open] .pa-mas { transform: rotate(45deg); }
-        .pa [data-cabecera] > div { transition: background .4s, box-shadow .4s; }
-        .pa [data-cabecera][data-bajo="1"] > div { background: color-mix(in srgb, var(--m-fondo) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px var(--m-linea); }
-        @media (prefers-reduced-motion: reduce) { .pa-sube, .pa-arco, .pa-titulo { animation: none; } }
+        .pa [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        @media (prefers-reduced-motion: reduce) { .pa-sube, .pa-flor { animation: none; } }
       `}</style>
 
-      {/* Cabecera en una cápsula, como la barra de OOMA: el nombre al centro y las acciones a los lados. */}
-      <header data-cabecera className="sticky top-0 z-30 px-3 pt-3 md:px-6">
-        <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full px-3 md:h-16 md:px-4" style={{ background: k.suave }}>
-          <nav className="hidden items-center gap-2 lg:flex">
-            {[["#clases", "Clases"], ["#clase", "Tu clase"], ["#visitanos", "Visítanos"]].map(([h, n]) => <a key={h} href={h} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.linea}` }} className="rounded-full px-3.5 py-1.5 text-[12px]">{n}</a>)}
-          </nav>
-          <a href="#inicio" style={serif} className="col-start-2 truncate text-center text-[22px] leading-none md:text-[26px]">{c.nombre}</a>
-          <div className="col-start-3 flex justify-end"><button type="button" data-demo style={{ ...mono, background: k.tinta, color: k.fondo }} className="rounded-full px-4 py-2 text-[12px]">Reservar</button></div>
+      <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-500">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
+          <a href="#inicio" className="flex min-w-0 items-center gap-2.5"><Flor className="h-6 w-6 shrink-0" /><span className="truncate text-[19px] font-medium tracking-[-0.03em]">{c.nombre}</span></a>
+          <nav className="hidden items-center gap-8 text-[14px] lg:flex" style={{ color: k.texto }}><a href="#clases">Clases</a><a href="#clase">Tu clase</a><a href="#preguntas">Preguntas</a><a href="#visitanos">Visítanos</a></nav>
+          <button type="button" data-demo className={`${boton} min-h-10 text-[13px]`} style={{ background: k.tinta, color: k.fondo }}>Reservar</button>
         </div>
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: el estudio llena el marco; una persona en un arco al centro; el titular cruza el arco. */}
-      <section id="inicio" className="px-3 pt-3 md:px-6">
-        <div data-toque className="relative mx-auto grid h-[86svh] min-h-[560px] max-w-[1440px] place-items-center overflow-hidden rounded-[28px] md:h-[min(88svh,860px)] md:rounded-[44px]" style={{ background: k.suave }}>
-          <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(1)} alt={`Estudio de ${c.nombre}`} /></div>
-          <div aria-hidden className="absolute inset-0" style={{ background: `color-mix(in srgb, ${k.fondo} 34%, transparent)` }} />
-          <div className="pa-arco relative h-[52%] w-[62%] max-w-[360px] overflow-hidden md:h-[64%] md:w-[30%]" style={{ boxShadow: `0 0 0 2px ${k.bloque}` }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
-          <h1 style={serif} className="pa-titulo pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 text-balance text-center text-[clamp(44px,8vw,124px)] leading-[.92] text-white [text-shadow:0_2px_30px_rgba(40,20,10,.28)]">{t.promesa}</h1>
-          <div className="pa-sube absolute inset-x-4 bottom-4 flex flex-col items-center gap-3 md:inset-x-8 md:bottom-8 md:flex-row md:items-end md:justify-between" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
-            <div className="max-w-[36ch] rounded-[18px] px-4 py-3 text-center text-[14px] leading-snug md:text-left" style={{ background: `color-mix(in srgb, ${k.fondo} 86%, transparent)`, backdropFilter: "blur(10px)" }}>
-              <p>{c.bajada}</p>
-              <div className="mt-1.5 flex justify-center md:justify-start"><Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} /></div>
+      <Sec id="portada" c={c}>{/* Portada centrada y, debajo, tres tarjetas: dos fotos y la de color que invita a probar. */}
+      <section id="inicio" className="mx-auto max-w-[1200px] px-4 pt-10 md:px-10 md:pt-16">
+        <div className="mx-auto max-w-[760px] text-center">
+          <h1 style={titulo} className="pa-sube text-balance text-[clamp(42px,6.2vw,80px)] leading-[1.02]">{t.promesa}</h1>
+          <p className="pa-sube mx-auto mt-5 max-w-[46ch] text-[16px] leading-relaxed" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .15s)" }}>{c.bajada}</p>
+          <div className="pa-sube mt-7 flex flex-wrap justify-center gap-2" style={{ animationDelay: "calc(var(--entrada, 0s) + .3s)" }}>
+            <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar clase de prueba</button>
+            <a href="#clase" className={boton} style={{ background: k.suave }}>Encuentra tu clase</a>
+          </div>
+          <div className="pa-sube mt-4 flex justify-center" style={{ animationDelay: "calc(var(--entrada, 0s) + .4s)" }}><Vivo c={c} abierto={k.tinta} className="text-[13px]" style={{ color: k.texto }} /></div>
+        </div>
+        <div className="mt-12 grid gap-3 md:mt-16 md:grid-cols-3 md:gap-4">
+          <div data-toque className={`pa-sube ${tarjeta} aspect-[4/5] md:aspect-[4/4.4]`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .45s)" }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} /></div>
+          <div className={`pa-sube ${tarjeta} hidden aspect-[4/4.4] md:block`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .55s)" }}><Img src={f(1)} alt={`Estudio de ${c.nombre}`} /></div>
+          <div className={`pa-sube ${tarjeta} relative flex min-h-[280px] flex-col justify-between p-6 md:aspect-[4/4.4] md:p-7`} style={{ background: k.acento, color: k.sobreAcento, animationDelay: "calc(var(--entrada, 0s) + .65s)" }}>
+            <div className="relative z-10">
+              <p style={titulo} className="text-[28px] leading-[1.05]">Tu primera clase</p>
+              <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed opacity-80">{t.proceso[0]?.[1] ?? "Vienes, conoces el estudio y a tu profe."}{c.estrellas ? ` ${nota(c.estrellas)} en Google, ${c.resenas} opiniones.` : ""}</p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {c.estrellas ? <span style={{ ...mono, background: `color-mix(in srgb, ${k.fondo} 86%, transparent)` }} className="rounded-full px-4 py-3 text-[12px]">{nota(c.estrellas)} · {c.resenas} reseñas</span> : null}
-              <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo, outlineColor: k.tinta }} className={`${boton} text-[13px]`}>Reservar clase de prueba</button>
-            </div>
+            <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar una clase de prueba.`} className={`${boton} relative z-10 self-start`} style={{ background: k.tinta, color: k.fondo }}>Reservar</button>
+            <Flor className="pa-flor pointer-events-none absolute -bottom-12 -right-10 h-48 w-48 opacity-90" color={k.fondo} />
           </div>
         </div>
       </section></Sec>
 
-      <Sec id="presentacion" c={c}>{/* La idea del estudio en una tarjeta grande de arcilla, con su foto. */}
-      <section className="px-3 pt-3 md:px-6 md:pt-6">
-        <div className="mx-auto grid max-w-[1440px] overflow-hidden rounded-[28px] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:rounded-[44px]" style={{ background: k.bloque, color: k.sobreBloque }}>
-          <div className="flex flex-col justify-between gap-10 p-7 md:p-14">
-            <p data-rev style={serif} className="max-w-[18ch] text-[clamp(34px,4.2vw,64px)] leading-[1.02]">{t.intro}</p>
-            <div>
-              {t.motivos.length ? <p style={mono} className=" max-w-[60ch] text-[12px] leading-relaxed opacity-85">{t.motivos.join(" · ")}</p> : null}
+      <Sec id="presentacion" c={c}>{/* El momento grande: el titular enorme detrás de una foto inclinada, con quien guía (como Tenista). */}
+      <section className="mx-auto max-w-[1200px] px-4 py-20 md:px-10 md:py-28">
+        <div className="relative">
+          <p aria-hidden style={grande} className="select-none text-center text-[clamp(52px,11vw,150px)] leading-[.92]">
+            <span className="block" style={{ color: k.texto, opacity: 0.4 }}>{m1.replace(/\.$/, "")}</span>
+            <span className="block">{(m2 || c.nombre).replace(/\.$/, "")}</span>
+          </p>
+          <div data-rev className="absolute inset-0 grid place-items-center">
+            <div className="relative aspect-[3/4] w-[38%] max-w-[300px] overflow-hidden shadow-[0_30px_60px_-20px_rgba(0,0,0,.35)]" style={{ rotate: "-7deg", background: k.suave, borderRadius: "28px 28px 28px 80px" }}>
+              <Img src={f(2)} alt={persona?.[0] ?? c.nombre} />
+              {persona ? <span className="absolute bottom-3 left-3 right-3 rounded-[10px] px-3 py-2 text-[11px] leading-tight text-white md:text-[12px]" style={{ background: "rgba(20,20,20,.32)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}><span className="block font-semibold">{persona[0]}</span>{persona[1]}</span> : null}
             </div>
           </div>
-          <div data-rev className="relative min-h-[320px] overflow-hidden md:min-h-[520px]"><Img src={f(2)} alt={c.nombre} /></div>
         </div>
+        <p className="mx-auto mt-14 max-w-[52ch] text-center text-[16px] leading-relaxed" style={{ color: k.texto }}>{t.intro}</p>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Las clases: tarjetas redondeadas con su foto, como los productos de OOMA, y un botón en mono. */}
-      <section id="clases" className="mx-auto max-w-[1440px] px-5 py-20 md:px-12 md:py-28">
-        <h2 data-rev style={serif} className="text-[clamp(44px,6vw,96px)] leading-[.95]">Clases</h2>
-        <div className="mt-10 grid gap-x-6 gap-y-12 md:grid-cols-2">
+      <Sec id="servicios" c={c}>{/* Las clases: tarjetas grandes, la primera teñida, con su ícono redondo y la flor de fondo. */}
+      <section id="clases" className="mx-auto max-w-[1200px] px-4 py-12 md:px-10 md:py-20">
+        <div className="text-center">
+          <h2 data-rev style={titulo} className="text-[clamp(36px,4vw,56px)] leading-[1]">Nuestras clases</h2>
+          <p className="mx-auto mt-3 max-w-[48ch] text-[15px]" style={{ color: k.texto }}>Para empezar desde cero o para ir más lejos. Grupos chicos.</p>
+        </div>
+        <div className="mt-10 grid gap-3 md:grid-cols-2 md:gap-4">
           {c.servicios.map((s, i) => (
-            <article key={s} data-rev style={{ ["--d" as string]: `${(i % 2) * 0.1}s` } as CSSProperties}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]"><Img src={f(i + 3)} alt={s} /></div>
-              <div className="mt-5 flex items-baseline justify-between gap-4 pb-3" style={{ borderBottom: `1px solid ${k.linea}` }}>
-                <h3 className="text-[20px] font-medium">{s}</h3>
-                <span style={mono} className="text-[12px]" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+            <article key={s} data-rev className={`${tarjeta} relative flex min-h-[260px] flex-col justify-between p-6 md:min-h-[300px] md:p-8`} style={{ background: i === 0 ? k.suave : "#FFFFFF", ["--d" as string]: `${(i % 2) * 0.08}s` } as CSSProperties}>
+              <Flor className="pointer-events-none absolute -right-6 -top-6 h-36 w-36" color={i === 0 ? "rgba(255,255,255,.55)" : k.fondo} />
+              <div className="relative">
+                <span className="grid h-10 w-10 place-items-center rounded-full" style={{ background: k.tinta }}><Flor className="h-4 w-4" color={k.acento} /></span>
+                <h3 className="mt-5 text-[22px] font-medium tracking-[-0.02em]">{s}</h3>
               </div>
-              {c.detalles[i] ? <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
-              <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${s}.`} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.tinta}` }} className={`${boton} mt-5 min-h-11 text-[12px]`}>Reservar {s.toLowerCase()}</button>
+              <div className="relative">
+                {c.detalles[i] ? <p className="max-w-[44ch] text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
+                <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${s}.`} className="mt-4 text-[14px] font-medium underline decoration-1 underline-offset-4">Reservar {s.toLowerCase()}</button>
+              </div>
             </article>
           ))}
         </div>
       </section></Sec>
 
       <Sec id="clase" c={c}>{/* Encuentra tu clase (sistema/211). */}
-      <TuClase negocio={c.nombre} bloque={bloqueDe(c, "clase")} titulo={serif} mono={mono} boton={{ className: boton, style: { ...mono, background: k.tinta, color: k.fondo } }} /></Sec>
+      <TuClase negocio={c.nombre} bloque={bloqueDe(c, "clase")} titulo={titulo} mono={{ ...sans, fontWeight: 500 }} boton={{ className: boton, style: { background: k.tinta, color: k.fondo } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro: horario de la semana y planes. */}
       <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
-      <Sec id="pasos" c={c}>{/* Cómo empezar, en tarjetas de arena. */}
-      <section className="mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24">
-        <h2 data-rev style={serif} className="text-[clamp(40px,5vw,80px)] leading-[.95]">Cómo empezar</h2>
-        <ol className={`mt-10 grid gap-3 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
+      <Sec id="pasos" c={c}>{/* Cómo empezar, en tres tarjetas; la primera, oscura. */}
+      <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-10 md:py-20">
+        <h2 data-rev style={titulo} className="text-center text-[clamp(36px,4vw,56px)] leading-[1]">Cómo empezar</h2>
+        <ol className={`mt-10 grid gap-3 md:gap-4 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
           {t.proceso.map(([a, b], i) => (
-            <li key={a} data-rev className="flex min-h-[220px] flex-col justify-between rounded-[22px] p-6 md:p-8" style={{ background: i === 0 ? k.bloque : k.suave, color: i === 0 ? k.sobreBloque : k.tinta, ["--d" as string]: `${i * 0.1}s` } as CSSProperties}>
-              <span style={mono} className="text-[12px]">Paso {i + 1}</span>
+            <li key={a} data-rev className={`${tarjeta} flex min-h-[220px] flex-col justify-between p-6 md:p-7`} style={{ background: i === 0 ? k.tinta : "#FFFFFF", color: i === 0 ? k.fondo : k.tinta, ["--d" as string]: `${i * 0.1}s` } as CSSProperties}>
+              <span className="text-[13px] opacity-70">Paso {i + 1}</span>
               <div>
-                <p style={serif} className="text-[30px] leading-tight">{a}</p>
-                <p className="mt-2 text-[15px] leading-relaxed opacity-80">{b}</p>
+                <p style={titulo} className="text-[26px] leading-tight">{a}</p>
+                <p className="mt-2 text-[14px] leading-relaxed opacity-75">{b}</p>
               </div>
             </li>
           ))}
@@ -146,52 +158,46 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
       <Sec id="preguntas" c={c}>{/* Preguntas. */}
-      <section id="preguntas" className="mx-auto max-w-[960px] px-5 py-16 md:px-10 md:py-24">
-        <h2 data-rev style={serif} className="text-[clamp(40px,5vw,76px)] leading-[.95]">Preguntas</h2>
-        <div className="mt-10" style={{ borderTop: `1px solid ${k.linea}` }}>
+      <section id="preguntas" className="mx-auto max-w-[860px] px-5 py-12 md:px-10 md:py-20">
+        <h2 data-rev style={titulo} className="text-center text-[clamp(36px,4vw,56px)] leading-[1]">Preguntas</h2>
+        <div className="mt-10 grid gap-2">
           {t.preguntas.map(([q, a]) => (
-            <details key={q} data-rev style={{ borderBottom: `1px solid ${k.linea}` }}>
-              <summary className="flex items-center justify-between gap-6 py-6">
-                <span className="text-[18px] font-medium md:text-[20px]">{q}</span>
-                <span className="pa-mas text-[24px] font-light" aria-hidden>+</span>
+            <details key={q} data-rev className="rounded-[16px] px-5" style={{ background: "#FFFFFF" }}>
+              <summary className="flex items-center justify-between gap-6 py-5">
+                <span className="text-[17px] font-medium">{q}</span>
+                <span className="pa-mas grid h-8 w-8 shrink-0 place-items-center rounded-full text-[18px]" style={{ background: k.fondo }} aria-hidden>+</span>
               </summary>
-              <p className="max-w-[56ch] pb-7 text-[16px] leading-relaxed" style={{ color: k.texto }}>{a}</p>
+              <p className="max-w-[56ch] pb-5 text-[15px] leading-relaxed" style={{ color: k.texto }}>{a}</p>
             </details>
           ))}
         </div>
       </section></Sec>
 
-      <Sec id="ubicacion" c={c}>{/* Visítanos: tarjeta con dirección y horario, y el mapa en otra tarjeta. */}
-      <section id="visitanos" className="px-3 md:px-6">
-        <div className="mx-auto grid max-w-[1440px] gap-3 lg:grid-cols-[1fr_1.3fr]">
-          <div className="flex flex-col justify-between gap-10 rounded-[28px] p-7 md:p-12" style={{ background: k.suave }}>
-            <div>
-              <p style={mono} className="text-[12px]">Visítanos</p>
-              <p style={serif} className="mt-4 text-[clamp(30px,3.2vw,48px)] leading-[1.05]">{c.direccion || c.ciudad}</p>
-            </div>
-            <dl>
-              {c.horario.map(([d, h]) => (
-                <div key={d} className="flex justify-between gap-4 py-3.5 text-[15px]" style={{ borderTop: `1px solid ${k.linea}` }}><dt style={{ color: k.texto }}>{d}</dt><dd className="text-right">{h}</dd></div>
-              ))}
-            </dl>
-            <div className="flex flex-wrap gap-3">
-              <button type="button" data-demo style={{ ...mono, background: k.tinta, color: k.fondo }} className={`${boton} text-[13px]`}>Escribir por WhatsApp</button>
-              {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.tinta}` }} className={`${boton} text-[13px]`}>Abrir en Maps</a> : null}
-            </div>
+      <Sec id="ubicacion" c={c}>{/* Visítanos: tarjeta blanca con dirección y horario, y el mapa en otra. */}
+      <section id="visitanos" className="mx-auto grid max-w-[1200px] gap-3 px-4 md:px-10 lg:grid-cols-[1fr_1.3fr] lg:gap-4">
+        <div className={`${tarjeta} flex flex-col justify-between gap-8 p-6 md:p-10`} style={{ background: "#FFFFFF" }}>
+          <div>
+            <p style={titulo} className="text-[30px] leading-tight">{c.direccion || c.ciudad}</p>
+            <div className="mt-3"><Vivo c={c} abierto={k.tinta} className="text-[14px]" style={{ color: k.texto }} /></div>
           </div>
-          <div className="relative min-h-[380px] overflow-hidden rounded-[28px]" style={{ background: k.suave }}>
-            <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) sepia(.35) contrast(.92)" }} />
+          <dl>{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 py-3 text-[14px]" style={{ borderTop: `1px solid ${k.linea}` }}><dt style={{ color: k.texto }}>{d}</dt><dd className="text-right">{h}</dd></div>)}</dl>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" data-demo className={boton} style={{ background: k.tinta, color: k.fondo }}>Escribir por WhatsApp</button>
+            {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={boton} style={{ background: k.fondo }}>Abrir en Maps</a> : null}
           </div>
+        </div>
+        <div className={`${tarjeta} relative min-h-[360px]`} style={{ background: k.suave }}>
+          <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) contrast(.92)" }} />
         </div>
       </section></Sec>
 
-      <Sec id="cierre" c={c}>{/* Cierre: el arco otra vez, chico, sobre la arcilla, con una sola acción. */}
-      <section className="px-3 pb-3 pt-16 md:px-6 md:pb-6 md:pt-24">
-        <div className="mx-auto grid max-w-[1440px] justify-items-center rounded-[28px] px-5 pb-40 pt-16 text-center md:rounded-[44px] md:pb-44 md:pt-20" style={{ background: k.bloque, color: k.sobreBloque }}>
-          <div data-rev className="h-[180px] w-[130px] overflow-hidden md:h-[240px] md:w-[170px]" style={{ borderRadius: "999px 999px 22px 22px" }}><Img src={f(5)} alt={c.nombre} /></div>
-          <p data-rev style={serif} className="mt-8 max-w-[14ch] text-balance text-[clamp(44px,7vw,110px)] leading-[.95]">{t.cierre}</p>
-          <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo }} className={`${boton} mt-10 text-[13px]`}>Reservar por WhatsApp</button>
-          <p style={mono} className="mt-14 text-[11px] opacity-75">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
+      <Sec id="cierre" c={c}>{/* Cierre: la tarjeta de color con la flor grande y una acción. */}
+      <section className="mx-auto max-w-[1200px] px-4 pb-36 pt-12 md:px-10 md:pb-40">
+        <div className={`${tarjeta} relative overflow-hidden px-6 py-16 text-center md:py-24`} style={{ background: k.acento, color: k.sobreAcento }}>
+          <Flor className="pa-flor pointer-events-none absolute -left-16 -top-16 h-64 w-64" color={k.fondo} />
+          <p data-rev style={titulo} className="relative mx-auto max-w-[16ch] text-[clamp(38px,5.4vw,72px)] leading-[1]">{t.cierre}</p>
+          <button type="button" data-demo data-iman className={`${boton} relative mt-8`} style={{ background: k.tinta, color: k.fondo }}>Reservar por WhatsApp</button>
+          <p className="relative mt-10 text-[12px] opacity-70">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
         </div>
       </section></Sec>
       </Orden>

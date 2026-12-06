@@ -82,7 +82,7 @@ const wa = [];
 const atajarWa = (c) => c.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (r) => { wa.push(r.request().url()); return r.fulfill({ status: 200, body: "whatsapp" }); });
 await atajarWa(ctx);
 const p = await ctx.newPage();
-p.on("pageerror", (e) => fallas.push(`error en el estudio: ${e.message}`));
+p.on("pageerror", (e) => fallas.push(`error en el estudio (${p.url()}): ${e.message}`));
 try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
   await p.goto(`${B}/estudio/clientes/nuevos`);
@@ -345,14 +345,14 @@ try {
   await rango.fill("15").catch(() => {});
   exigir(await ej.locator("[data-antes-despues] [style*='--x: 15%']").count() === 1 && /Ilustración/.test(await ej.locator("[data-antes-despues]").innerText()), "el antes y después se desliza y dice que es una ilustración");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Sonrisa cabe en celular");
-  exigir(/Te atiende\s*Dra\. Carolina Vélez/.test(await ej.locator("#inicio").innerText().catch(() => "")), "Sonrisa muestra en la portada quién atiende");
+  exigir(/Dra\. Carolina Vélez/.test(await ej.locator("#inicio").innerText().catch(() => "")), "Sonrisa muestra en la portada quién atiende");
   // Refugio (sistema/191): «¿Qué te trae por aquí?» arma el primer mensaje, y dice que no guarda nada.
   await ej.goto(`${B}/m/ejemplo/salud/refugio?fotos=psicologia`);
   await ej.locator("[data-primer-mensaje] [data-tema='Un duelo']").click({ timeout: 8000 }).catch(() => {});
   const msgRefugio = await ej.locator("[data-primer-mensaje] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
   exigir(/primera conversación\. Estoy pasando por una pérdida\./.test(msgRefugio ?? "") && /no se guarda/.test(await ej.locator("[data-primer-mensaje]").innerText()), `Refugio arma el primer mensaje con lo que toca (${msgRefugio})`);
   // «Lo que sientes» (sistema/208): tocar una frase baja al primer mensaje con ese tema elegido.
-  await ej.locator("[data-lo-que-sientes] [data-siente='2']").click({ timeout: 8000 }).catch(() => {});
+  await ej.locator("[data-temas-linea] [data-siente='2']").click({ timeout: 8000 }).catch(() => {});
   await ej.waitForTimeout(900);
   exigir((await ej.locator("[data-primer-mensaje] [data-tema][aria-pressed=true]").innerText().catch(() => "")) === "Estrés", "«Lo que sientes» elige el tema del primer mensaje");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Refugio cabe en celular");

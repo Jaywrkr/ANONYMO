@@ -2,7 +2,7 @@
 
 // «¿Qué te trae por aquí?» (sistema/191), la idea propia de Refugio: en psicología lo que más cuesta es escribir el primer
 // mensaje. Se toca lo que se siente y la web lo arma, con una línea que acompaña. Nada se guarda: solo arma el texto.
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Bloque } from "@anonymo/pipeline";
 
 
@@ -75,5 +75,28 @@ export function LoQueSientes({ bloque, titulo, cursiva }: { bloque: Bloque; titu
       </div>
       <style>{`.rf-orbita { animation: rf-gira 60s linear infinite; } @keyframes rf-gira { to { rotate: 360deg; } } @media (prefers-reduced-motion: reduce) { .rf-orbita { animation: none; } }`}</style>
     </section>
+  );
+}
+
+/** Los temas como lista de líneas finas con ícono (Refugio, sistema/213): tocar uno baja al primer mensaje con ese tema. */
+export function TemasEnLinea({ temas, linea, texto, iconos }: { temas: [string, string][]; linea: string; texto: string; iconos: ReactNode[] }) {
+  const ir = (n: number) => {
+    window.dispatchEvent(new CustomEvent("primer-tema", { detail: n }));
+    document.getElementById("empezar")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+  return (
+    <ul data-temas-linea className="grid sm:grid-cols-2 md:mr-12">
+      {temas.map(([a, b], i) => (
+        <li key={a} data-rev style={{ borderBottom: `1px solid ${linea}`, ...(i % 2 ? { borderLeft: `1px solid ${linea}` } : {}), ["--d" as string]: `${(i % 2) * 0.08}s` } as CSSProperties} className={i % 2 ? "sm:pl-6 max-sm:!border-l-0" : "sm:pr-6"}>
+          <button type="button" data-siente={i} onClick={() => ir(i)} className="rf-tema flex w-full gap-4 py-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2">
+            <span style={{ color: texto }}>{iconos[i % iconos.length]}</span>
+            <span>
+              <span className="block text-[20px] font-semibold leading-[1.1] tracking-[-0.025em]">{a}</span>
+              {b ? <span className="mt-2 block text-[13px] leading-relaxed" style={{ color: texto }}>{b}</span> : null}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -11,16 +11,17 @@ const ENLACE = "https://unsplash.com/?utm_source=unmake&utm_medium=referral";
 export const FOTOS_RUBRO: Record<string, [string, string][]> = {
   // Yoga, pilates y movimiento (sistema/211): estudios con luz natural y gente en movimiento; varias de una misma serie (eran design).
   yoga: [
+    // Pausa (sistema/213): primero una misma sesión de pilates reformer con la misma luz (Roxana Popovici).
+    ["1747239069226-55382c570116", "Roxana Popovici"],
+    ["1747238415033-b74eec07eb59", "Roxana Popovici"],
+    ["1747239685045-fcbcf98985db", "Roxana Popovici"],
+    ["1747239202356-764770773c9a", "Roxana Popovici"],
+    ["1747240549807-fc3962949818", "Roxana Popovici"],
+    ["1747237602396-20cb5331ee7b", "Roxana Popovici"],
+    ["1747240031720-dced770be260", "Roxana Popovici"],
     ["1552196563-55cd4e45efb3", "Dane Wetton"],
     ["1761971975724-31001b4de0bf", "eran design"],
     ["1506126613408-eca07ce68773", "Jared Rice"],
-    ["1788463127138-d17920230de9", "gabbiistudios"],
-    ["1761971975973-cbb3e59263de", "eran design"],
-    ["1552196527-bffef41ef674", "Dane Wetton"],
-    ["1783841193384-4269c68aa050", "Maverick Frame"],
-    ["1599901860904-17e6ed7083a0", "Ginny Rose Stewart"],
-    ["1761971975651-4fdd4abc200f", "eran design"],
-    ["1763403921315-f2ef8697199f", "Jan Suchánek"],
   ],
   // Estética, spa y faciales (sistema/210): tratamientos de piel con la misma luz suave; varias de una misma sesión (kimia kazemi).
   spa: [
@@ -36,16 +37,17 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1630595271375-5073a6c0638b", "Usen Parmanov"],
   ],
   odontologia: [
-    ["1629909613654-28e377c37b09", "Benyamin Bohlouli"],
+    // Sonrisa (sistema/213): primero una misma luz clínica y azulada: alineadores (Harold Hisona) y manos con guantes celestes (Katarzyna Zygnerska).
+    ["1777793636393-a0fec488f3fb", "Harold Hisona"],
+    ["1695275857301-19e5a9995108", "Katarzyna Zygnerska"],
+    ["1694675236489-d73651370688", "Katarzyna Zygnerska"],
+    ["1698749778813-ad5f2814e50f", "Katarzyna Zygnerska"],
     ["1777331903190-341a3dd0441b", "Harold Hisona"],
+    ["1695275884195-70381520643d", "Katarzyna Zygnerska"],
+    ["1629909613654-28e377c37b09", "Benyamin Bohlouli"],
+    ["1606811971618-4486d14f3f99", "Caroline LM"],
     ["1704455306251-b4634215d98f", "Kari Bjorn Photography"],
     ["1629909615184-74f495363b67", "Benyamin Bohlouli"],
-    ["1606811841689-23dfddce3e95", "Caroline LM"],
-    ["1606811842243-af7e16970c1f", "Caroline LM"],
-    ["1663755489920-5e09f66d011a", "D Dental Office"],
-    ["1489278353717-f64c6ee8a4d2", "Lesly Juarez"],
-    ["1777445826358-f95518f49b44", "Harold Hisona"],
-    ["1600170311833-c2cf5280ce49", "Quang Tri NGUYEN"],
   ],
   dermatologia: [
     ["1728727267814-792db55ce678", "Look Studio"],
@@ -72,6 +74,10 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1786667395574-8121327f52c8", "Far Chinberdiev"],
   ],
   psicologia: [
+    // Refugio (sistema/213): primero una misma persona en una misma sesión (Vitaly Gariev), para que se lea como quien atiende.
+    ["1758691737605-69a0e78bd193", "Vitaly Gariev"],
+    ["1758600587728-9bde755354ad", "Vitaly Gariev"],
+    ["1758599543111-36ce5c34fceb", "Vitaly Gariev"],
     ["1502672260266-1c1ef2d93688", "Patrick Perkins"],
     ["1487700160041-babef9c3cb55", "Sarah Dorweiler"],
     ["1533090161767-e6ffed986c88", "Samantha Gades"],
@@ -79,9 +85,6 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1493663284031-b7e3aefcae8e", "Nathan Fertig"],
     ["1464288550599-43d5a73451b8", "Lauren Mancke"],
     ["1780946101636-00004978f8c1", "The Ridge Ohio"],
-    ["1520605728164-b6a5c6814203", "MINDY JACOBS"],
-    ["1488901512066-cd403111aeb2", "Dan Gold"],
-    ["1776886099265-6366478b341b", "Amelia Lowell"],
   ],
   pediatria: [
     ["1632053002928-1919605ee6f7", "CDC"],
