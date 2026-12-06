@@ -32,7 +32,7 @@ export function elegirTurno(h: { clave: string; hora: string }) {
   document.getElementById("turnos")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 }
 
-export function HorasLibres({ c, forma, className = "" }: { c: ContenidoMuestra; forma: "tarjeta" | "fila"; className?: string }) {
+export function HorasLibres({ c, forma, className = "", claro = false }: { c: ContenidoMuestra; forma: "tarjeta" | "fila"; className?: string; claro?: boolean }) {
   const [horas, setHoras] = useState<Hora[]>([]);
   useEffect(() => {
     const poner = (o: Ocupados = {}) => setHoras(proximasHoras(c, 3, new Date(), o));
@@ -45,7 +45,7 @@ export function HorasLibres({ c, forma, className = "" }: { c: ContenidoMuestra;
   const chip = (h: Hora) => (
     <button key={h.clave + h.hora} type="button" data-hora-libre={`${h.clave} ${h.hora}`} onClick={() => elegirTurno(h)}
       className="group flex min-h-12 items-center justify-between gap-4 rounded-full px-5 text-left text-[15px] font-semibold text-white transition-[background,transform] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      style={{ background: "rgba(255,255,255,.16)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.3)" }}>
+      style={claro ? { color: "inherit", background: "color-mix(in srgb, var(--m-tinta) 4%, transparent)", boxShadow: "inset 0 0 0 1px var(--m-linea)" } : { background: "rgba(255,255,255,.16)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.3)" }}>
       <span><span className="font-medium opacity-80">{h.etiqueta}</span> {h.hora}</span>
       <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[15px] transition-transform duration-300 group-hover:translate-x-0.5" style={{ background: "var(--m-acento)", color: "var(--m-sobreAcento)" }}>+</span>
     </button>

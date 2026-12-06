@@ -128,10 +128,12 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   pulso: conMarca(() => NEUTRAS.pulso, "acento", 0.6),
   toga: conMarca(() => NEUTRAS.toga, "acento", 0.32),
   taller: conMarca(() => NEUTRAS.taller, "acento", 0.36),
+  // Sonrisa wellness (sistema/209): piedra cálida y casi negro, como una marca de cuidado; el color del negocio, apagado, en el acento.
   sonrisa: (h, s) => {
-    const tinta = hsl(h, 0.5, 0.09), acento = hsl(h, Math.min(0.85, Math.max(0.55, s)), 0.46);
-    return { fondo: hsl(h, 0.3, 0.955), tinta, bloque: hsl(h, 0.45, 0.13), sobreBloque: hsl(h, 0.35, 0.94), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(h, 0.3, 0.9), texto: hsl(h, 0.15, 0.35), linea: tinta + "1F", cielo: [hsl(h, 0.5, 0.85), hsl(h, 0.5, 0.55), hsl(h, 0.3, 0.95)] };
+    const tinta = hsl(h, 0.08, 0.09), acento = hsl(h, Math.min(0.42, Math.max(0.2, s * 0.55)), 0.34);
+    return { fondo: hsl(36, 0.14, 0.93), tinta, bloque: hsl(h, 0.08, 0.11), sobreBloque: hsl(36, 0.14, 0.93), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(36, 0.12, 0.88), texto: hsl(30, 0.04, 0.36), linea: tinta + "22", cielo: [hsl(36, 0.1, 0.84), hsl(h, 0.06, 0.6), hsl(36, 0.14, 0.95)] };
   },
+
   refugio: (h, s) => {
     const tinta = hsl(h, 0.12, 0.15), acento = hsl(h, Math.min(0.5, Math.max(0.25, s * 0.7)), 0.5);
     return { fondo: hsl(38, 0.3, 0.93), tinta, bloque: hsl(h, 0.18, 0.24), sobreBloque: hsl(38, 0.3, 0.93), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(38, 0.25, 0.87), texto: hsl(30, 0.08, 0.38), linea: tinta + "22", cielo: [hsl(h, 0.25, 0.8), hsl(h, 0.2, 0.55), hsl(38, 0.3, 0.9)] };
@@ -168,7 +170,7 @@ export const NEUTRAS: Record<PlantillaMuestra, Paleta> = {
   toga: { fondo: "#F5F1E8", tinta: "#14213D", bloque: "#14213D", sobreBloque: "#F5F1E8", acento: "#7A1F2B", sobreAcento: "#F5F1E8", suave: "#EAE3D3", texto: "#575D6B", linea: "#14213D24", cielo: ["#D8D2C2", "#8A93A8", "#F5F1E8"] },
   taller: { fondo: "#E8E6E1", tinta: "#151515", bloque: "#1E1E1E", sobreBloque: "#E8E6E1", acento: "#FF5A1F", sobreAcento: "#151515", suave: "#DAD7D0", texto: "#55534F", linea: "#15151526", cielo: ["#C9C6BF", "#7A7770", "#FF5A1F"] },
   // Las plantillas pro (sistema/132) traen sus colores pensados para su rubro, no blanco y negro.
-  sonrisa: { fondo: "#EEF3F6", tinta: "#0A1A26", bloque: "#0E2433", sobreBloque: "#E8F1F6", acento: "#2563EB", sobreAcento: "#FFFFFF", suave: "#DCE7EE", texto: "#4A5D6B", linea: "#0A1A261F", cielo: ["#CFE3EF", "#7FA9C4", "#F2F7FA"] },
+  sonrisa: { fondo: "#EFECE7", tinta: "#161514", bloque: "#1C1A18", sobreBloque: "#EFECE7", acento: "#3F5A63", sobreAcento: "#FFFFFF", suave: "#E3DFD8", texto: "#5B5752", linea: "#16151422", cielo: ["#DAD5CD", "#9A958C", "#F3F1ED"] },
   refugio: { fondo: "#F2ECE3", tinta: "#2A2520", bloque: "#3B4536", sobreBloque: "#F2ECE3", acento: "#8C9B7C", sobreAcento: "#1F1B17", suave: "#E6DDD0", texto: "#6B625A", linea: "#2A252022", cielo: ["#D9DFCF", "#9AA88A", "#F2ECE3"] },
   nitido: { fondo: "#F2F0EB", tinta: "#111111", bloque: "#D42D17", sobreBloque: "#FFFFFF", acento: "#D42D17", sobreAcento: "#FFFFFF", suave: "#E4E1DA", texto: "#55524C", linea: "#11111124", cielo: ["#E4E1DA", "#8A867E", "#F2F0EB"] },
   grafico: { fondo: "#F6F2FF", tinta: "#1A1033", bloque: "#6234F0", sobreBloque: "#FFFFFF", acento: "#FF4FA3", sobreAcento: "#1A1033", suave: "#ECE5FF", texto: "#585070", linea: "#1A103322", cielo: ["#FFB86B", "#6D3BFF", "#2EE6D6"] },
