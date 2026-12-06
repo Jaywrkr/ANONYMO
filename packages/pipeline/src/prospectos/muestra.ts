@@ -28,7 +28,7 @@ export function tonoDe(rubro: string): Tono {
   for (const g of GRUPOS_RUBRO) if (g.busquedas.some((b) => r.includes(b.toLowerCase()))) return g.id as Tono;
   if (/odont|dent|m[eé]dic|cl[ií]nica|fisio|psic|derma|pediat|veterin|[oó]ptica/.test(r)) return "salud";
   if (/abogad|notar|contab|legal|jur[ií]d/.test(r)) return "legal";
-  if (/spa|barber|est[eé]tic|belleza|sal[oó]n|gimnas|u[ñn]as|peluquer/.test(r)) return "belleza";
+  if (/spa|barber|est[eé]tic|belleza|sal[oó]n|gimnas|u[ñn]as|peluquer|yoga|pilates|facial|masaj/.test(r)) return "belleza";
   return "otro";
 }
 
@@ -105,9 +105,9 @@ export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = {
   guarderia: "brotes", pediatria: "brotes",
   comida: "brasa",
   restaurante: "mantel",
-  dermatologia: "atelier", belleza: "atelier", spa: "rocio", yoga: "pausa",
+  dermatologia: "rocio", belleza: "atelier", spa: "rocio", yoga: "pausa",
   barberia: "navaja",
-  fisioterapia: "pulso", gimnasio: "pulso",
+  fisioterapia: "pausa", gimnasio: "pulso",
   legal: "toga",
   taller: "taller",
 };
@@ -129,13 +129,16 @@ export const PLANTILLA_ALTERNA: Partial<Record<string, PlantillaMuestra>> = {
 const mitad = (id: string, n: number) => parseInt(createHash("sha256").update(`plantilla:${id}`).digest("hex").slice(0, 4), 16) % n;
 
 /** Sin plantilla de su rubro, la más cercana de su tono que llega a 8 (sistema/192). Conviene revisarla antes de mandar. */
-export const PLANTILLA_DE_TONO: Record<Tono, PlantillaMuestra> = { salud: "sonrisa", legal: "toga", belleza: "atelier", otro: "atelier" };
+export const PLANTILLA_DE_TONO: Record<Tono, PlantillaMuestra> = { salud: "sonrisa", legal: "toga", belleza: "rocio", otro: "rocio" };
 
 /** Las plantillas que le tocan a un rubro, la propia primero (sistema/136). Las retiradas no entran (sistema/192): mientras no
  *  haya una segunda opción que llegue a 8, a cada rubro le toca solo la suya. Sin rubro conocido, la de su tono. */
 export function opcionesDe(rubro: string): PlantillaMuestra[] {
   const g = grupoFotos(rubro);
-  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])].filter((x) => !plantillaRetirada(x));
+  const suyas = g && PLANTILLA_PRO[g] ? [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])].filter((x) => !plantillaRetirada(x)) : [];
+  // Si las de su rubro están retiradas (sistema/212), le toca la de su tono.
+  if (suyas.length) return suyas;
+  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_DE_TONO[tonoDe(rubro)]];
   const pro = Object.values(PLANTILLA_PRO);
   const propias = PLANTILLAS_DE_RUBRO[tonoDe(rubro)].filter((x) => !pro.includes(x) && !plantillaRetirada(x));
   return propias.length ? propias : [PLANTILLA_DE_TONO[tonoDe(rubro)]];

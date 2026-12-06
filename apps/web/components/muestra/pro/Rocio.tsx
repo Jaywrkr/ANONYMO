@@ -35,7 +35,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const boton = "inline-flex min-h-12 items-center justify-center px-7 text-[14px] font-medium tracking-[.02em] transition-[opacity,transform] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const linea = `1px solid ${k.linea}`;
   const ex: EstiloExtras = { titulo: fina, nombre: fina, etiqueta: { ...jost, fontWeight: 500 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-12" };
-  const servicios = c.servicios.slice(0, 4);
+  const servicios = c.servicios;
   return (
     <div style={{ ...jost, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Italiana', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="ro min-h-screen overflow-x-clip antialiased">
       <Movimiento />

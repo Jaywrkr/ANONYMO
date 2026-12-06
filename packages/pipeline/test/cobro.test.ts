@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { aplicarCambio, mensajePago, negocioDePrueba } from "../src/index.ts";
 
 test("cobro y pago quedan anotados, y el cobro se puede deshacer mientras no pague", () => {
-  const p = negocioDePrueba({ nombre: "Barbería Cobro", rubro: "barbería", telefono: "099 555 0001" }, "luna");
+  const p = negocioDePrueba({ nombre: "Barbería Cobro", rubro: "spa facial", telefono: "099 555 0001" }, "luna");
   aplicarCambio(p, { cobro: true }, "luna");
   assert.equal(p.cobro?.por, "luna");
   aplicarCambio(p, { cobro: false }, "luna");
@@ -27,7 +27,7 @@ test("mensajePago: precio, mitades, transferencia, propuesta y firma", () => {
 
 test("al escribirle se anota la versión del mensaje, y se cuenta por versión (sistema/145)", async () => {
   const { resultadosMensaje, VERSION_MENSAJE } = await import("../src/index.ts");
-  const a = { ...negocioDePrueba({ nombre: "Uno Real", rubro: "barbería", telefono: "099 555 0002" }, "jay"), prueba: false };
+  const a = { ...negocioDePrueba({ nombre: "Uno Real", rubro: "spa facial", telefono: "099 555 0002" }, "jay"), prueba: false };
   aplicarCambio(a, { estado: "contactado" }, "jay");
   assert.equal(a.versionMensaje, VERSION_MENSAJE);
   const r = Object.fromEntries(resultadosMensaje([a]));

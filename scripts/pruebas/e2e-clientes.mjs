@@ -58,15 +58,14 @@ try {
   exigir(await p.locator("h1", { hasText: "Negocios." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "el escritorio de Imán abre desde la barra");
   exigir(!(await p.locator("text=Falta la clave de Google Maps").count()), "con clave no avisa que falta");
   await p.waitForSelector("button:has-text('Que Imán busque')");
-  await p.click("button[aria-pressed=true]:has-text('Legal y contable')");
-  await p.click("button[aria-pressed=true]:has-text('Belleza y bienestar')");
+  await p.click("button[aria-pressed=true]:has-text('Estética, spa y movimiento')");
   await p.screenshot({ path: join(capturas, "1-buscar.png") });
   await p.click("button:has-text('Que Imán busque')");
   exigir(await p.locator("[role=alertdialog]").first().isVisible({ timeout: 3000 }).catch(() => false), "al buscar aparece la espera de inmediato");
   await p.locator("[role=status]:has-text('Listo:')").waitFor({ timeout: 60000 });
   const listo = await p.locator("[role=status]:has-text('Listo:')").innerText();
   exigir(/5 negocios nuevos y 4 webs revisadas/.test(listo), `dice qué encontró («${listo}»)`);
-  exigir(consultas === 6, `una consulta a Google por cada búsqueda de Salud (${consultas})`);
+  exigir(consultas === 2, `una consulta a Google por cada búsqueda de psicología y odontología (${consultas})`);
   exigir(!(await p.locator("text=Ya Cerró").count()), "los negocios cerrados no entran");
 
   const nombres = await p.locator("ul[aria-label=Negocios] > li p.truncate").allInnerTexts();

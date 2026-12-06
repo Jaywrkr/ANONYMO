@@ -103,7 +103,7 @@ try {
   exigir(await p.locator("text=Avisarme en este celular").count() > 0 || await p.locator("text=Este navegador no recibe avisos").count() > 0, "el escritorio ofrece activar los avisos");
 
   // 2 · Imán busca y cada negocio trae su muestra en el mensaje.
-  for (const g of ["Salud", "Legal y contable", "Belleza y bienestar"]) await p.click(`button[aria-pressed=true]:has-text('${g}')`);
+  for (const g of ["Psicología y odontología", "Estética, spa y movimiento"]) await p.click(`button[aria-pressed=true]:has-text('${g}')`);
   await p.fill("input[placeholder^='Otras búsquedas']", "barbería");
   await p.click("button:has-text('Que Imán busque')");
   exigir(await espera(p.locator("[role=status]:has-text('Listo: 2 negocios nuevos')"), 60000), "Imán encuentra las dos barberías");
@@ -327,7 +327,7 @@ try {
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
   exigir(await p.locator("iframe").count() === 18, "la página de plantillas muestra las 18 (las 12 pro, «Nítida» y las 5 de antes)");
-  exigir(await p.locator("[data-retirada]").count() === 6, "y marca las 6 retiradas, que ya no se reparten (sistema/192)");
+  exigir(await p.locator("[data-retirada]").count() === 14, "y marca las 14 retiradas, que ya no se reparten (sistema/192 y 212)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);

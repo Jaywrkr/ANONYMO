@@ -173,16 +173,14 @@ test("el pedido parte de la muestra que el cliente ya vio (sistema/85)", () => {
   assert.ok(sin.length < 1900, "cabe en la dirección del pedido");
 });
 
-test("a cada rubro le tocan solo las plantillas que le sirven (sistema/86 y 136)", () => {
-  const cuenta = new Set<string>();
+test("a cada rubro le tocan solo las plantillas que le sirven (sistema/86, 136 y 212)", () => {
+  // Solo wellness (sistema/212): cada rubro con la suya, y los de fuera con la de su tono.
   for (let i = 0; i < 60; i++) {
-    const pl = plantillaDe({ id: `lugar-${i}`, rubro: "pediatra" });
-    assert.ok(["brotes", "grafico"].includes(pl), `a un pediatra no le toca «${pl}»`);
-    cuenta.add(pl);
-    assert.ok(["toga", "nitido"].includes(plantillaDe({ id: `lugar-${i}`, rubro: "notaría" })));
-    assert.ok(["navaja", "noche"].includes(plantillaDe({ id: `lugar-${i}`, rubro: "barbería" })));
+    assert.equal(plantillaDe({ id: `lugar-${i}`, rubro: "psicóloga" }), "refugio");
+    assert.equal(plantillaDe({ id: `lugar-${i}`, rubro: "spa facial" }), "rocio");
+    assert.equal(plantillaDe({ id: `lugar-${i}`, rubro: "estudio de pilates" }), "pausa");
+    assert.equal(plantillaDe({ id: `lugar-${i}`, rubro: "pediatra" }), "sonrisa", "pediatría ya no tiene la suya: le toca la de salud");
   }
-  assert.equal(cuenta.size, 1, "a un pediatra le toca la suya: la segunda opción está retirada (sistema/192)");
   assert.equal(plantillaDe({ id: "x", rubro: "pediatra", plantilla: "noche" }), "noche", "lo que elige Jay manda, aunque no sea de su rubro");
 });
 

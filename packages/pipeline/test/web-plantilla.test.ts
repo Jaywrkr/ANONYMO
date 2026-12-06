@@ -119,13 +119,13 @@ test("su dominio propio: se limpia, es de una sola web y se puede soltar", async
 
 test("negocio de prueba: con el WhatsApp de Jay o Luna, marcado y con lo mínimo para recorrer todo", async () => {
   const { negocioDePrueba, contenidoMuestra: cm } = await import("../src/index.ts");
-  const x = negocioDePrueba({ nombre: "Barbería Prueba Unmake", rubro: "Barbería", telefono: "099 123 4567" }, "jay");
+  const x = negocioDePrueba({ nombre: "Barbería Prueba Unmake", rubro: "Spa facial", telefono: "099 123 4567" }, "jay");
   assert.equal(x.prueba, true);
   assert.match(x.id, /^prueba-/);
-  assert.equal(x.rubro, "barbería");
+  assert.equal(x.rubro, "spa facial");
   assert.ok(cm(x).horarioReal, "con horario, para probar el «abierto hoy»");
-  assert.throws(() => negocioDePrueba({ nombre: "Ba", rubro: "barbería", telefono: "099 123 4567" }, "jay"), /nombre/);
-  assert.throws(() => negocioDePrueba({ nombre: "Barbería X", rubro: "barbería", telefono: "123" }, "jay"), /WhatsApp/);
+  assert.throws(() => negocioDePrueba({ nombre: "Ba", rubro: "spa facial", telefono: "099 123 4567" }, "jay"), /nombre/);
+  assert.throws(() => negocioDePrueba({ nombre: "Barbería X", rubro: "spa facial", telefono: "123" }, "jay"), /WhatsApp/);
 });
 
 test("el consultorio sube sus casos de antes y después: solo fotos suyas y siempre en pares (sistema/190)", async () => {

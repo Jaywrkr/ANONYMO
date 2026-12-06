@@ -50,7 +50,7 @@ try {
   await p.waitForSelector("button:has-text('Que Imán busque')");
   const r = await p.evaluate(async (s) => (await fetch("/estudio/avisos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ suscripcion: s, equipo: "Android" }) })).status, suscripcion);
   exigir(r === 200 && await esperarAvisos(1), "el celular de Jay recibe avisos");
-  for (const g of ["Salud", "Legal y contable", "Belleza y bienestar"]) { const b = p.locator(`button[aria-pressed=true]:has-text('${g}')`); if (await b.count()) await b.click(); }
+  for (const g of ["Psicología y odontología", "Estética, spa y movimiento"]) { const b = p.locator(`button[aria-pressed=true]:has-text('${g}')`); if (await b.count()) await b.click(); }
   await p.fill("input[placeholder^='Otras búsquedas']", "odontólogo prueba");
   await p.click("button:has-text('Que Imán busque')");
   exigir(await espera(p.locator("[role=status]:has-text('Listo: 1 negocio nuevo')"), 60000), "Imán encuentra el consultorio");

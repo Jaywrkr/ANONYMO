@@ -29,7 +29,7 @@ test("abierto ahora, por cerrar, cerrado al mediodía, abre mañana y abre el lu
 });
 
 test("la muestra anota si pasó de la portada y si jugó con ella, una sola vez, y con qué portada la abrió", () => {
-  const p = negocioDePrueba({ nombre: "Barbería Portada", rubro: "barbería", telefono: "099 555 0002" }, "jay");
+  const p = negocioDePrueba({ nombre: "Barbería Portada", rubro: "spa facial", telefono: "099 555 0002" }, "jay");
   anotarVista(p);
   assert.equal(p.muestra?.portada, VERSION_PORTADA);
   assert.equal(anotarRecorrido(p, "bajo"), true);
@@ -39,7 +39,7 @@ test("la muestra anota si pasó de la portada y si jugó con ella, una sola vez,
 });
 
 test("resultados por versión de portada: solo muestras enviadas y abiertas, sin pruebas; las viejas van como v1", () => {
-  const base = (id: string, muestra: Prospecto["muestra"]) => ({ ...negocioDePrueba({ nombre: `Barbería ${id}`, rubro: "barbería", telefono: "099 555 0003" }, "jay"), id, prueba: false, historial: [{ cuando: "2026-11-20T10:00:00Z", que: "Pasó a «Contactado»" }], muestra }) as Prospecto;
+  const base = (id: string, muestra: Prospecto["muestra"]) => ({ ...negocioDePrueba({ nombre: `Barbería ${id}`, rubro: "spa facial", telefono: "099 555 0003" }, "jay"), id, prueba: false, historial: [{ cuando: "2026-11-20T10:00:00Z", que: "Pasó a «Contactado»" }], muestra }) as Prospecto;
   const lista = [
     base("a", { vistas: 2, bajo: "x", toco: "x", portada: "v2", quiere: "x" }),
     base("b", { vistas: 1, portada: "v2" }),

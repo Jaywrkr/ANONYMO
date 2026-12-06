@@ -126,7 +126,9 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
 export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "rocio", "pausa", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 /** Las que no llegan a 8 (docs/plantillas-nota.md, sistema/192): no se reparten solas ni se ofrecen; se rehacen o se retiran.
  *  Quien ya tiene una (por su enlace o porque la eligió Jay) la conserva. */
-export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+// Desde sistema/212 Unmake trabaja solo con wellness (psicología, odontología, estética y spa, yoga y pilates): las plantillas
+// de otros rubros quedan retiradas. No se borran: quien ya tiene una la conserva y se pueden volver a usar.
+export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 export const plantillaRetirada = (x: PlantillaMuestra) => PLANTILLAS_RETIRADAS.includes(x);
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 
@@ -142,9 +144,9 @@ export interface ListaProspectos {
 
 /** Los rubros con los que se empezó: salud, legal y contable, belleza y bienestar. */
 export const GRUPOS_RUBRO = [
-  { id: "salud", nombre: "Salud", busquedas: ["odontólogo", "médico especialista", "fisioterapia", "psicólogo", "dermatólogo", "pediatra"] },
-  { id: "legal", nombre: "Legal y contable", busquedas: ["abogado", "notaría", "estudio contable"] },
-  { id: "belleza", nombre: "Belleza y bienestar", busquedas: ["spa", "barbería", "centro de estética", "salón de belleza", "gimnasio"] },
+  // Solo wellness (sistema/212).
+  { id: "salud", nombre: "Psicología y odontología", busquedas: ["psicólogo", "odontólogo"] },
+  { id: "belleza", nombre: "Estética, spa y movimiento", busquedas: ["spa", "centro de estética", "estudio de pilates", "yoga"] },
 ] as const;
 
 /**
@@ -152,13 +154,16 @@ export const GRUPOS_RUBRO = [
  * Así nadie escribe «ropa» o «rropa» y su muestra sale con una plantilla pensada para su rubro.
  */
 export const SECTORES = [
+  // Primero los de wellness (sistema/212), cada uno con su plantilla. Los demás siguen para negocios de prueba y clientes que ya hay.
+  { rubro: "psicóloga", nombre: "Psicología" },
+  { rubro: "odontólogo", nombre: "Odontología" },
+  { rubro: "spa facial", nombre: "Estética, spa y faciales" },
+  { rubro: "estudio de pilates y yoga", nombre: "Yoga, pilates y movimiento" },
   { rubro: "barbería", nombre: "Barbería" },
   { rubro: "salón de belleza", nombre: "Salón de belleza" },
-  { rubro: "dermatóloga", nombre: "Dermatología y estética" },
-  { rubro: "odontólogo", nombre: "Odontología" },
+  { rubro: "dermatóloga", nombre: "Dermatología" },
   { rubro: "médico especialista", nombre: "Médico especialista" },
   { rubro: "pediatra", nombre: "Pediatría" },
-  { rubro: "psicóloga", nombre: "Psicología" },
   { rubro: "fisioterapia", nombre: "Fisioterapia" },
   { rubro: "gimnasio", nombre: "Gimnasio" },
   { rubro: "guardería", nombre: "Guardería" },
