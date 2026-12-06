@@ -32,7 +32,8 @@ export function Movimiento() {
       const fin = Number(el.dataset.cuenta);
       const dec = (el.dataset.cuenta ?? "").includes(".") ? 1 : 0;
       const fmt = (n: number) => n.toLocaleString("es-EC", { minimumFractionDigits: dec, maximumFractionDigits: dec });
-      if (quieto || !Number.isFinite(fin)) { el.textContent = fmt(fin); return; }
+      // Una nota de Google (4,9) no cuenta desde cero (sistema/207): a mitad de camino se leía «4,4» y parecía otra nota.
+      if (quieto || !Number.isFinite(fin) || (dec && fin <= 5)) { el.textContent = fmt(fin); return; }
       const t0 = performance.now();
       const paso = (t: number) => {
         const k = Math.min(1, (t - t0) / 1400);

@@ -49,3 +49,8 @@ export function Luz({ texto, className = "", style }: { texto: string; className
 }
 
 export const v = (x: Record<string, string | number>) => x as CSSProperties;
+
+/** Estrella de cuatro puntas en SVG (sistema/207): el carácter ✦ no existe en varias tipografías de las plantillas y salía como □. */
+export function Chispa({ className = "", color = "currentColor" }: { className?: string; color?: string }) {
+  return <svg aria-hidden viewBox="0 0 24 24" className={`inline-block h-[.6em] w-[.6em] align-[.08em] ${className}`}><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" fill={color} /></svg>;
+}

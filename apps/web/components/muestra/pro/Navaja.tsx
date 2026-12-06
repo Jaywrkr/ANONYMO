@@ -154,9 +154,10 @@ export function Navaja({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       {fotos.length > 2 && (
         <section id="galeria" aria-label="Trabajos" className="mx-auto max-w-[1360px] px-5 md:px-8">
           <h2 data-rev style={oswald} className="text-[clamp(52px,8vw,120px)] leading-[.9]">Trabajos</h2>
-          <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-            {[1, 2, 3, 4, 5, 0, 2, 4].slice(0, 8).map((i, j) => (
-              <div key={j} data-rev className={`nv-color relative overflow-hidden ${j === 0 || j === 5 ? "col-span-2 row-span-2 aspect-square" : "aspect-square"}`} style={v({ "--d": `${(j % 4) * 0.08}s` })}><Img src={f(i)} alt={c.nombre} /></div>
+          {/* Diez cuadros que cierran el rectángulo (sistema/207): con ocho, la segunda foto grande dejaba un hueco negro abajo. */}
+          <div className="mt-10 grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+            {[1, 2, 3, 4, 5, 0, 2, 4, 1, 3].map((i, j) => (
+              <div key={j} data-rev className={`nv-color relative overflow-hidden ${j === 0 ? "col-span-2 row-span-2 aspect-square" : j === 5 ? "col-span-2 row-span-2 aspect-square md:col-start-3" : "aspect-square"}`} style={v({ "--d": `${(j % 4) * 0.08}s` })}><Img src={f(i)} alt={c.nombre} /></div>
             ))}
           </div>
         </section>

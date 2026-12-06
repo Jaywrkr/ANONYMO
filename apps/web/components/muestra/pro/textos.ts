@@ -130,7 +130,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     equipo: { titulo: "Quién te entrena", frase: "Tus entrenadores y sus certificaciones.", detalle: "La gente se queda por el entrenador. Aquí van sus fotos, su especialidad y los resultados que han logrado." },
   },
   comida: {
-    promesa: "Carne a la plancha y pan de la casa, listo en diez minutos.",
+    promesa: "Carne a la plancha. Listo en diez minutos.",
     intro: "Carne fresca, pan de la casa y salsas que no vas a encontrar en otro lado. Nada se prepara antes de que lo pidas.",
     motivos: ["Smash burgers", "Papas crocantes", "Alitas", "Salsas de la casa", "Combos", "Para compartir", "A domicilio"],
     proceso: [["Pide", "Por WhatsApp o en el local."], ["Lo hacemos", "Al momento, a la plancha."], ["Disfruta", "Caliente, en la mesa o en tu casa."]],
