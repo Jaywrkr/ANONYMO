@@ -12,6 +12,7 @@ const EJEMPLO_RUBRO: Record<string, { nombre: string; rubro: string }> = {
   odontologia: { nombre: "Clínica Dental Sonrisa", rubro: "Odontólogo" },
   psicologia: { nombre: "Espacio Raíz Psicología", rubro: "Psicóloga" },
   dermatologia: { nombre: "Dermaclínica Lumen", rubro: "Dermatóloga" },
+  spa: { nombre: "Casa Alba", rubro: "Spa facial" },
   pediatria: { nombre: "Pediatría Brotes", rubro: "Pediatra" },
   fisioterapia: { nombre: "Fisio Movimiento", rubro: "Fisioterapia" },
   medicina: { nombre: "Consultorio Médico Andes", rubro: "Médico especialista" },

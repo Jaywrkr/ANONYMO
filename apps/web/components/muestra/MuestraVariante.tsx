@@ -5,6 +5,7 @@ import { kVars, varsDe } from "./colores";
 import { EstilosMuestra } from "./Cielo";
 import { Sonrisa } from "./pro/Sonrisa";
 import { Refugio } from "./pro/Refugio";
+import { Rocio } from "./pro/Rocio";
 import { Brotes } from "./pro/Brotes";
 import { Brasa } from "./pro/Brasa";
 import { Mantel } from "./pro/Mantel";
@@ -25,7 +26,7 @@ import { Opiniones } from "./Opiniones";
 /** Quién hizo las fotos de ejemplo y dónde están. */
 export interface Credito { fuente: string; autores: string[]; enlace: string }
 
-const VARIANTE = { sonrisa: Sonrisa, refugio: Refugio, brotes: Brotes, brasa: Brasa, mantel: Mantel, atelier: Atelier, navaja: Navaja, pulso: Pulso, toga: Toga, taller: Taller, nitido: Suiza, grafico: Color, sereno: Sereno, mosaico: Mosaico, revista: Revista, noche: Noche } as const;
+const VARIANTE = { sonrisa: Sonrisa, refugio: Refugio, rocio: Rocio, brotes: Brotes, brasa: Brasa, mantel: Mantel, atelier: Atelier, navaja: Navaja, pulso: Pulso, toga: Toga, taller: Taller, nitido: Suiza, grafico: Color, sereno: Sereno, mosaico: Mosaico, revista: Revista, noche: Noche } as const;
 
 /** `fotos`: las direcciones de las fotos que subió el negocio (sistema/82). Sin fotos, un cielo de color hace de imagen. */
 /** `saludo`: la cortina de entrada con su nombre (sistema/87). Solo en la muestra de verdad, no en los ejemplos del estudio. */

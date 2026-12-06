@@ -101,9 +101,10 @@ export interface Prospecto {
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */
-export type PlantillaMuestra = "sonrisa" | "refugio" | "brotes" | "brasa" | "mantel" | "atelier" | "navaja" | "pulso" | "toga" | "taller" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
+export type PlantillaMuestra = "sonrisa" | "refugio" | "rocio" | "brotes" | "brasa" | "mantel" | "atelier" | "navaja" | "pulso" | "toga" | "taller" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
 export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea: string }> = {
   sonrisa: { nombre: "Sonrisa", idea: "Para odontología. Azul hielo, la foto llena la portada, tratamientos que se abren con su foto, el proceso con una línea que se dibuja y la nota de Google enorme." },
+  rocio: { nombre: "Rocío", idea: "Para estética, spa y faciales. Una marca de cuidado: piel en primer plano, un solo color de la marca en toda la página, el nombre enorme sobre la foto y líneas finas como una revista de belleza." },
   refugio: { nombre: "Refugio", idea: "Para psicología. Arena y salvia, una serif de libro enorme, formas orgánicas, tarjetas que se apilan y un ejercicio de respiración." },
   brotes: { nombre: "Brotes", idea: "Para pediatría, guarderías y psicología infantil. Juguetona: colores primarios suaves, stickers que giran, fotos tipo polaroid y botones gorditos." },
   brasa: { nombre: "Brasa", idea: "Para hamburguesas, food trucks, pizzerías y cervecerías. Callejera: letra condensada gigante, negro, mostaza y rojo, fotos dentro del titular." },
@@ -121,7 +122,7 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
   noche: { nombre: "Noche", idea: "Vida nocturna: neón, luz que sigue al cursor, letra ancha que se enciende, líneas de pantalla. Para bares, discotecas, eventos y música." },
 };
 /** En qué orden se reparten solas. */
-export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "rocio", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 /** Las que no llegan a 8 (docs/plantillas-nota.md, sistema/192): no se reparten solas ni se ofrecen; se rehacen o se retiran.
  *  Quien ya tiene una (por su enlace o porque la eligió Jay) la conserva. */
 export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"];

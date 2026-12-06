@@ -5,7 +5,7 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 // Directo del archivo (sistema/147): así las plantillas se pueden dibujar también en el navegador, para la vista en vivo del editor.
 import { grupoFotos } from "@anonymo/pipeline/src/prospectos/fotos-rubro.ts";
 
-export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
+export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
 
 /** El grupo del rubro: el mismo que elige sus fotos (fotos-rubro.ts), para que fotos y textos nunca se contradigan. */
 export const grupoDe = (rubro: string): Grupo => (grupoFotos(rubro) as Grupo | undefined) ?? "general";
@@ -65,6 +65,16 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     ],
     cierre: "Da el primer paso",
     equipo: { titulo: "Quién te va a escuchar", frase: "Tu nombre, tu enfoque y por qué elegiste acompañar a otros.", detalle: "Quien busca terapia quiere saber con quién va a hablar antes de escribir. Aquí va tu historia, con tus palabras." },
+  },
+  // Estética, spa y faciales (sistema/210).
+  spa: {
+    promesa: "Tu piel, con tiempo y sin prisa.",
+    intro: "Cada tratamiento empieza mirando tu piel. Te decimos qué necesita, cuánto dura y qué vas a notar, antes de empezar.",
+    motivos: ["Limpieza facial", "Hidratación", "Manchas", "Acné", "Masajes", "Piel sensible", "Antes de un evento", "Rituales para dos"],
+    proceso: [["Diagnóstico de piel", "Miramos tu piel y te preguntamos cómo la cuidas."], ["Tu tratamiento", "Con productos elegidos para tu tipo de piel."], ["Para casa", "Te llevas por escrito qué usar y cuándo volver."]],
+    preguntas: [["¿Cuánto dura un facial?", "Entre 60 y 90 minutos, con tiempo para relajarte."], ["¿Sirve si tengo la piel sensible?", "Sí. Lo vemos en el diagnóstico y elegimos productos suaves."], ["¿Puedo regalar un tratamiento?", "Sí, con una tarjeta de regalo para la fecha que elijan."], ["¿Cada cuánto debo venir?", "Depende de tu piel; te lo decimos en la primera visita."]],
+    cierre: "Reserva tu momento",
+    equipo: { titulo: "Quién cuida tu piel", frase: "Las manos que te atienden, con su formación.", detalle: "Aquí va su foto, su formación y los tratamientos que más hace." },
   },
   dermatologia: {
     promesa: "Piel sana, con criterio médico.",

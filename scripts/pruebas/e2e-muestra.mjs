@@ -326,7 +326,7 @@ try {
   exigir(await m2.evaluate(() => document.documentElement.scrollWidth) <= 1300, "y no se desborda");
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
-  exigir(await p.locator("iframe").count() === 16, "la página de plantillas muestra las 16 (las 10 pro, «Nítida» y las 5 de antes)");
+  exigir(await p.locator("iframe").count() === 17, "la página de plantillas muestra las 17 (las 11 pro, «Nítida» y las 5 de antes)");
   exigir(await p.locator("[data-retirada]").count() === 6, "y marca las 6 retiradas, que ya no se reparten (sistema/192)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -356,6 +356,12 @@ try {
   await ej.waitForTimeout(900);
   exigir((await ej.locator("[data-primer-mensaje] [data-tema][aria-pressed=true]").innerText().catch(() => "")) === "Estrés", "«Lo que sientes» elige el tema del primer mensaje");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Refugio cabe en celular");
+  // Rocío (sistema/210): «¿Cómo está tu piel hoy?» propone un tratamiento y arma el mensaje.
+  await ej.goto(`${B}/m/ejemplo/belleza/rocio?fotos=spa`);
+  await ej.locator("[data-piel-hoy] [data-siente-piel='Con manchas']").click({ timeout: 8000 }).catch(() => {});
+  const msgRocio = await ej.locator("[data-piel-hoy] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/siento la piel con manchas\. Quisiera reservar: Plan para manchas\./.test(msgRocio ?? ""), `Rocío propone el tratamiento según la piel (${msgRocio})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Rocío cabe en celular");
   // Atelier (sistema/191): «Arma tu visita» compone la tarjeta y la reserva.
   await ej.goto(`${B}/m/ejemplo/belleza/atelier?fotos=belleza`);
   const reservar = ej.locator("[data-arma-visita] [data-mensaje]");

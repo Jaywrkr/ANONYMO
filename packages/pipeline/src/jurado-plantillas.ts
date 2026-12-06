@@ -14,6 +14,7 @@ import type { Tono } from "./prospectos/paleta.ts";
 /** Con qué negocio de ejemplo se ve cada plantilla: su tono y el grupo de fotos y textos de su rubro. */
 export const EJEMPLO_JURADO: Record<PlantillaMuestra, { tono: Tono; fotos: string; rubro: string }> = {
   sonrisa: { tono: "salud", fotos: "odontologia", rubro: "odontología" },
+  rocio: { tono: "belleza", fotos: "spa", rubro: "spa facial" },
   refugio: { tono: "salud", fotos: "psicologia", rubro: "psicología" },
   brotes: { tono: "salud", fotos: "pediatria", rubro: "pediatría" },
   mantel: { tono: "otro", fotos: "restaurante", rubro: "restaurante" },

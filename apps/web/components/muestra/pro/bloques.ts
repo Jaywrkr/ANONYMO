@@ -92,6 +92,7 @@ type Idea = { esquema: Esquema; porDefecto: (c: Pick<ContenidoMuestra, "rubro" |
 const EQUIPO_EJEMPLO: Record<Grupo, string[][]> = {
   odontologia: [["Dra. Carolina Vélez", "Odontóloga · Ortodoncia", "Doce años cuidando sonrisas de familias enteras. Explica cada paso antes de empezar y no apura a nadie."]],
   psicologia: [["Ps. María José Andrade", "Psicóloga clínica", "Máster en terapia cognitivo-conductual. Acompaña ansiedad, duelos y temas de pareja, a tu ritmo y sin juicios."]],
+  spa: [["Valeria Andrade", "Cosmetóloga · Faciales", "Diez años leyendo pieles. Te explica qué usa y por qué."], ["Sofía Peña", "Masajista", "Manos firmes y mucha calma. Ajusta la presión a lo que pidas."]],
   dermatologia: [["Dra. Elena Palacios", "Dermatóloga", "Especialista en piel sensible, acné y manchas. Te dice qué funciona y qué no hace falta comprar."]],
   pediatria: [["Dr. Andrés Cordero", "Pediatra", "Les explica a los papás con calma y a los niños con juegos. Conoce a cada familia por su nombre."]],
   fisioterapia: [["Lcda. Paula Ortiz", "Fisioterapeuta deportiva", "Diez años recuperando espaldas, rodillas y lesiones de deportistas, con ejercicios que puedes hacer en casa."]],
@@ -143,6 +144,17 @@ export const IDEAS: Record<string, Idea> = {
   equipo: {
     esquema: { fila: "Persona", max: 6, intro: true, ayuda: "Quién atiende: con nombre, qué hace y su formación. Una foto de frente da confianza; sin foto va su inicial.", campos: [{ etiqueta: "Nombre", max: 40, ejemplo: "Dra. Ana Pérez" }, { etiqueta: "Qué hace", max: 60, ejemplo: "Odontóloga · Ortodoncia" }, { etiqueta: "Formación y experiencia", max: 160, largo: true }, { etiqueta: "Foto", max: 160, foto: true }] },
     porDefecto: (c) => ({ titulo: TEXTOS[grupoDe(c.rubro)].equipo.titulo, nota: "Equipo de ejemplo", filas: EQUIPO_EJEMPLO[grupoDe(c.rubro)].map((f) => [...f, ""]) }),
+  },
+  // «¿Cómo está tu piel?» de Rocío (sistema/210): se toca cómo se siente la piel y la web propone un tratamiento.
+  piel: {
+    esquema: { fila: "Cómo se siente", max: 6, ayuda: "Lo que la persona toca, el tratamiento que le propones y por qué.", campos: [{ etiqueta: "Cómo se siente la piel", max: 32 }, { etiqueta: "Tratamiento que propones", max: 48 }, { etiqueta: "Por qué", max: 140, largo: true }] },
+    porDefecto: () => ({ titulo: "¿Cómo está tu piel hoy?", filas: [
+      ["Tirante y seca", "Facial de hidratación profunda", "Le devolvemos el agua que perdió y sales con la piel suave al tacto."],
+      ["Brillosa", "Limpieza facial profunda", "Abrimos y limpiamos los poros sin resecar, para que el brillo no vuelva en dos horas."],
+      ["Sensible o roja", "Facial calmante", "Productos suaves, sin perfume, y frío para bajar la rojez."],
+      ["Con manchas", "Plan para manchas", "Varias sesiones cortas y protector diario. Te decimos cuánto tarda antes de empezar."],
+      ["Cansada", "Ritual de luz", "Masaje facial, exfoliación suave y una mascarilla que se nota al salir."],
+    ] }),
   },
   antojo: { esquema: { fila: "", max: 0, ayuda: "Los platos salen de tus servicios." , campos: [] }, porDefecto: () => ({ titulo: "¿No sabes qué pedir?", filas: [] }) },
 };

@@ -9,6 +9,19 @@ const ENLACE = "https://unsplash.com/?utm_source=unmake&utm_medium=referral";
 
 /** Por rubro: [id de la foto en images.unsplash.com, fotógrafo]. */
 export const FOTOS_RUBRO: Record<string, [string, string][]> = {
+  // Estética, spa y faciales (sistema/210): tratamientos de piel con la misma luz suave; varias de una misma sesión (kimia kazemi).
+  spa: [
+    ["1570172619644-dfd03ed5d881", "Rosa Rafael"],
+    ["1761718210089-ba3bb5ccb54f", "kimia kazemi"],
+    ["1643684391140-c5056cfd3436", "Dominique Rivas"],
+    ["1731514771613-991a02407132", "kimia kazemi"],
+    ["1552693673-1bf958298935", "karelys Ruiz"],
+    ["1761718209835-c8586b7dcac0", "kimia kazemi"],
+    ["1706795033728-9232ef548a16", "Anna Keibalo"],
+    ["1761718209708-9ab9ba1c7252", "kimia kazemi"],
+    ["1683408640631-2c99fff964d7", "Masum Rahimi"],
+    ["1630595271375-5073a6c0638b", "Usen Parmanov"],
+  ],
   odontologia: [
     ["1629909613654-28e377c37b09", "Benyamin Bohlouli"],
     ["1777331903190-341a3dd0441b", "Harold Hisona"],
@@ -191,6 +204,7 @@ const RUBROS: [RegExp, string][] = [
   [/hamburgues|burger|pizz|food ?truck|comida rapida|sanduch|alitas|hot ?dog|cervecer|tacos/, "comida"],
   [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|hotel|catering/, "restaurante"],
   [/barber|tatu/, "barberia"],
+  [/\bspa\b|facial|estetic|cosmet|masaj|skin ?care|cuidado de la piel/, "spa"],
   [/salon|belleza|peluquer|estetic|cosmet|spa|unas|manicur|maquill|ceja|pestan|estilis/, "belleza"],
   [/abogad|jurid|legal|bufete|notar|contad|contab|tribut|auditor|consultor|seguros/, "legal"],
   [/mecanic|automotr|taller|carpinter|muebl|ebanist|construc|remodel|arquitect|electric|plomer|gasfit|pint|cerrajer|soldad|vidrier|limpieza/, "taller"],
