@@ -110,7 +110,9 @@ export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
               className="es-duo group relative aspect-square overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:aspect-[4/3]"
               style={{ background: DUO[i % DUO.length], ["--d" as string]: `${(i % 3) * 0.08}s` } as CSSProperties}>
               <Img src={f(i + 3)} alt={s} className="transition-transform duration-700 group-hover:scale-105" />
-              <span style={grueso} className="absolute inset-x-4 top-4 text-[clamp(22px,2.6vw,38px)] leading-[.95] text-white mix-blend-difference">{s}</span>
+              {/* El nombre y el detalle van sobre su color, no sobre la foto: se leen con cualquier foto (sistema/215). */}
+              <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(to bottom, ${DUO[i % DUO.length]} 0%, ${DUO[i % DUO.length]}00 42%, ${DUO[i % DUO.length]}00 70%, ${DUO[i % DUO.length]} 100%)` }} />
+              <span style={{ ...grueso, color: "#111" }} className="absolute inset-x-4 top-4 text-[clamp(22px,2.6vw,38px)] leading-[.95]">{s}</span>
               {c.detalles[i] ? <span className="absolute inset-x-4 bottom-4 text-[13px] leading-snug" style={{ color: "#111" }}>{c.detalles[i]}</span> : null}
             </button>
           ))}

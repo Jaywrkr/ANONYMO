@@ -119,6 +119,13 @@ const conMarca = (base: () => Paleta, clave: "acento" | "bloque", l: number) => 
   return clave === "acento" ? { ...b, acento: col, sobreAcento: sobre(col, "#FFFFFF", "#111111") } : { ...b, bloque: col, sobreBloque: sobre(col, "#FFFFFF", "#111111") };
 };
 
+/** Para las monocromas (Esmalte, Piedra): el color del negocio entra apenas, en los fondos suaves y el acento (sistema/215). */
+function conTinte(b: Paleta, h: number, s: number): Paleta {
+  if (!Number.isFinite(h)) return b;
+  const sat = Math.min(0.45, Math.max(0.18, (s || 0.4) * 0.6));
+  return { ...b, suave: hsl(h, sat, 0.93), acento: hsl(h, sat + 0.15, 0.34) };
+}
+
 const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   brotes: conMarca(() => NEUTRAS.brotes, "bloque", 0.6),
   brasa: conMarca(() => NEUTRAS.brasa, "bloque", 0.5),
@@ -130,10 +137,10 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   taller: conMarca(() => NEUTRAS.taller, "acento", 0.36),
   // Ocaso (sistema/214): la noche de Haumind: gris azulado, casi negro y un verde agua para la acción.
   ocaso: conMarca(() => NEUTRAS.ocaso, "acento", 0.34),
-  // Esmalte (sistema/214): blanco puro y negro; el color está en las fotos.
-  esmalte: () => NEUTRAS.esmalte,
-  // Piedra (sistema/214): gris piedra y negro, como Mineral.
-  piedra: () => NEUTRAS.piedra,
+  // Esmalte (sistema/214): blanco puro y negro; el color está en las fotos. Con marca, su color tiñe apenas los fondos suaves y el punto de «abierto» (sistema/215).
+  esmalte: (h, s) => conTinte(NEUTRAS.esmalte, h, s),
+  // Piedra (sistema/214): gris piedra y negro, como Mineral. Con marca, su color tiñe apenas los fondos suaves y el punto de «abierto» (sistema/215).
+  piedra: (h, s) => conTinte(NEUTRAS.piedra, h, s),
   // Arcilla (sistema/214): arena y arcilla, como OOMA; el color del negocio entra en el acento.
   arcilla: conMarca(() => NEUTRAS.arcilla, "acento", 0.34),
   // Bruma (sistema/214): blanco con bruma pastel (menta y durazno); el color del negocio tiñe la bruma.
@@ -148,7 +155,7 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   // Sonrisa wellness (sistema/209): piedra cálida y casi negro, como una marca de cuidado; el color del negocio, apagado, en el acento.
   // Sonrisa (sistema/213): blanco, celeste muy suave y azul marino, como Orthosense; el color del negocio tiñe el celeste.
   sonrisa: (h) => {
-    const tono = Number.isFinite(h) && h > 170 && h < 260 ? h : 222, tinta = hsl(tono + 6, 0.55, 0.13), acento = hsl(tono - 14, 0.62, 0.7);
+    const tono = Number.isFinite(h) ? h : 222, tinta = hsl(tono + 6, 0.55, 0.13), acento = hsl(tono - 14, 0.62, 0.7);
     return { fondo: "#FFFFFF", tinta, bloque: hsl(tono + 10, 0.66, 0.24), sobreBloque: "#FFFFFF", acento, sobreAcento: tinta, suave: hsl(tono - 14, 0.62, 0.95), texto: hsl(tono, 0.14, 0.42), linea: tinta + "1C", cielo: [hsl(tono - 14, 0.5, 0.9), hsl(tono - 14, 0.4, 0.72), "#FFFFFF"] };
   },
 

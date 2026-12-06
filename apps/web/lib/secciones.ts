@@ -41,7 +41,7 @@ export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "p
   rubro: "bloque", empezar: "bloque", piel: "bloque", clase: "bloque", proximo: "bloque", semana: "bloque", crece: "bloque", reunion: "bloque", arma: "bloque", reservar: "bloque", orden: "bloque", antojo: "bloque", equipo: "bloque",
 };
 /** Plantillas cuyo «Antes y después» sale de los casos que sube el cliente (sistema/190). En las demás, lo arma la plantilla. */
-export const CON_CASOS = new Set(["sonrisa"]);
+export const CON_CASOS = new Set(["sonrisa", "esmalte"]);
 
 /** Lo que se manda a la vista previa y lo que ella responde. */
 export type MensajeVista =

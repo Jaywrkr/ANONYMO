@@ -35,7 +35,8 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
-  const [m1, m2] = (() => { const p = t.promesa.split(/(?<=\.)\s+/); return p.length > 1 ? [p[0]!, p.slice(1).join(" ")] : [t.promesa, ""]; })();
+  // El texto grande detrás de la foto es su nombre y su ciudad, no otra vez el titular (sistema/215).
+  const [m1, m2] = [c.ciudad ? `En ${c.ciudad}` : "Bienvenida", c.nombre];
   const boton = "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[14px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const tarjeta = "overflow-hidden rounded-[20px] md:rounded-[24px]";
   const ex: EstiloExtras = { titulo, nombre: { ...sans, fontWeight: 500, letterSpacing: "-0.03em" }, etiqueta: { ...sans, fontWeight: 500 }, radio: 20, tarjeta: { fondo: "#FFFFFF", texto: k.tinta }, destacada: { fondo: k.acento, texto: k.sobreAcento }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1200px] px-5 md:px-10" };
@@ -98,7 +99,7 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         <div className="relative">
           <p aria-hidden style={grande} className="select-none text-center text-[clamp(52px,11vw,150px)] leading-[.92]">
             <span className="block" style={{ color: k.texto, opacity: 0.4 }}>{m1.replace(/\.$/, "")}</span>
-            <span className="block">{(m2 || c.nombre).replace(/\.$/, "")}</span>
+            <span className="block">{m2.replace(/\.$/, "")}</span>
           </p>
           <div data-rev className="absolute inset-0 grid place-items-center">
             <div className="relative aspect-[3/4] w-[38%] max-w-[300px] overflow-hidden shadow-[0_30px_60px_-20px_rgba(0,0,0,.35)]" style={{ rotate: "-7deg", background: k.suave, borderRadius: "28px 28px 28px 80px" }}>

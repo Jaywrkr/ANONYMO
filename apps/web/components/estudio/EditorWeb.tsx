@@ -577,7 +577,8 @@ function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
       const j = (await r.json().catch(() => ({}))) as { nombre?: string; error?: string };
       if (!r.ok || !j.nombre) throw new Error(j.error ?? "No se pudo subir la foto.");
       const nombre = j.nombre;
-      cambiar((x) => { x.fotos.unshift(`/w/${id}/img/${nombre}`); });
+      // Con 12 fotos, la suya entra en lugar de la última de ejemplo (sistema/215).
+      cambiar((x) => { x.fotos.unshift(`/w/${id}/img/${nombre}`); if (x.fotos.length > 12) { const i = x.fotos.findLastIndex(deEjemplo); x.fotos.splice(i >= 0 ? i : 12, 1); } });
     } catch (e) { setError((e as Error).message); }
     finally { setSubiendo(false); if (entrada.current) entrada.current.value = ""; }
   }
@@ -600,16 +601,19 @@ function Fotos({ id, t, b, cambiar }: Prop & { id: string; t?: string }) {
         ))}
       </div>
       <input ref={entrada} type="file" accept="image/*" hidden onChange={(e) => void subir(e.target.files)} />
-      <button type="button" disabled={subiendo || b.fotos.length >= 12} onClick={() => entrada.current?.click()} className={chico}>{subiendo ? "Subiendo…" : "+ Subir una foto"}</button>
+      <button type="button" disabled={subiendo || (b.fotos.length >= 12 && !b.fotos.some(deEjemplo))} onClick={() => entrada.current?.click()} className={chico}>{subiendo ? "Subiendo…" : "+ Subir una foto"}</button>
+      {b.fotos.length >= 12 && !b.fotos.some(deEjemplo) && <p className="text-[13px] text-medio">Ya tienes 12 fotos: quita una para subir otra.</p>}
       {error && <p className="text-[13px] text-[#a33a0b]">{error}</p>}
     </div>
   );
 }
 
+/** Si la foto es de ejemplo (no la subió el negocio). */
+const deEjemplo = (f: string) => !/\/img\/mw-|\/fotos\//.test(f);
+
 /** Lo que tiene cada parte, para la lista (sistema/190): una línea, unas fotos y si algo sigue de ejemplo. */
 function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador, sid = ""): { texto?: string; falta?: string; fotos?: string[] } {
   const c = b.c, n = (x: number, uno: string, varios: string) => `${x} ${x === 1 ? uno : varios}`;
-  const deEjemplo = (f: string) => !/\/img\/mw-|\/fotos\//.test(f);
   switch (tipo) {
     case "portada": return { texto: c.bajada || c.nombre, fotos: b.fotos.slice(0, 1) };
     case "servicios": return { texto: c.servicios.slice(0, 3).join(" · "), falta: c.propia ? undefined : "De ejemplo" };

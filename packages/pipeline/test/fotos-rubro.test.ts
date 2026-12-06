@@ -1,7 +1,7 @@
 // Las fotos elegidas por rubro (sistema/131): cada rubro de la tanda tiene diez, se enlazan a Unsplash y llevan crédito.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FOTOS_RUBRO, fotosDeRubro, grupoFotos } from "../src/prospectos/fotos-rubro.ts";
+import { FOTOS_PLANTILLA, FOTOS_RUBRO, fotosDePlantilla, fotosDeRubro, grupoFotos } from "../src/prospectos/fotos-rubro.ts";
 import { aplicarCambio, contenidoMuestra, opcionesDe, plantillaDe, type Prospecto } from "../src/index.ts";
 
 test("cada rubro de la tanda cae en su grupo de fotos", () => {
@@ -30,6 +30,17 @@ test("diez fotos por rubro, sin repetir, enlazadas a Unsplash y con crédito", (
   }
   const f = fotosDeRubro("odontólogo");
   assert.ok(f.length === 10 && f.every((x) => x.url.startsWith("https://images.unsplash.com/photo-") && x.autor && x.fuente === "Unsplash"));
+});
+
+test("las plantillas con serie propia no repiten fotos entre sí ni con las del rubro (sistema/215)", () => {
+  const todas = Object.values(FOTOS_RUBRO).flat().map(([id]) => id);
+  const vistas = new Set(todas);
+  for (const [pl, xs] of Object.entries(FOTOS_PLANTILLA)) {
+    assert.equal(xs!.length, 10, pl);
+    for (const [id] of xs!) { assert.ok(!vistas.has(id), `${pl} repite ${id}`); vistas.add(id); }
+  }
+  assert.equal(fotosDePlantilla("esmalte").length, 10);
+  assert.equal(fotosDePlantilla("sonrisa").length, 0);
 });
 
 test("cada rubro tiene su plantilla; las retiradas ya no se reparten (sistema/136 y 192); a quien ya se le escribió le queda la suya", () => {
