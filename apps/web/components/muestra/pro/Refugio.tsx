@@ -17,7 +17,7 @@ import { Vivo } from "./Vivo";
 import { Extras, type EstiloExtras } from "./Extras";
 import { Equipo } from "./Equipo";
 import { Respira } from "./Respira";
-import { PrimerMensaje } from "./PrimerMensaje";
+import { PrimerMensaje, LoQueSientes } from "./PrimerMensaje";
 import { bloqueDe } from "./bloques";
 
 const cuerpo: CSSProperties = { fontFamily: "'Figtree Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -43,8 +43,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const frase = FRASE.split(" ");
-  const motivos = t.motivos.length ? t.motivos : c.servicios;
-  const boton = "inline-flex min-h-[52px] items-center justify-center rounded-[14px] px-6 text-[15px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+    const boton = "inline-flex min-h-[52px] items-center justify-center rounded-[14px] px-6 text-[15px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const enlace = "text-[16px] font-medium underline decoration-1 underline-offset-[7px] transition-[text-underline-offset] hover:underline-offset-[4px]";
   const fondos = [k.suave, k.bloque, k.acento, k.fondo];
   const tintas = [k.tinta, k.sobreBloque, k.sobreAcento, k.tinta];
@@ -57,7 +56,8 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Todas las fotos con el mismo tono (sistema/132): cálidas, suaves, como de una misma sesión en película. */
-        .rf img[data-foto] { filter: sepia(.2) saturate(.78) contrast(.94) brightness(1.03); }
+        .rf img[data-foto] { filter: sepia(.16) saturate(.74) contrast(.96) brightness(1.02); }
+        .rf .rf-retrato img[data-foto] { filter: saturate(.8) contrast(1.02) brightness(.98); }
         .rf div:has(> img[data-foto]):not(.absolute) { position: relative; }
         .rf div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(214,180,140,.18), rgba(150,120,90,.22)); }
         @keyframes rf-aparece { from { opacity: 0; filter: blur(10px); transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }
@@ -92,42 +92,34 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: la frase grande aparece despacio; la foto vive dentro de una forma que se mueve. */}
-      <section id="inicio" data-toque className="relative isolate mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-16 pt-8 md:px-10 md:pb-28 md:pt-16 lg:grid-cols-[1.25fr_1fr]">
-        <div aria-hidden className="rf-calma pointer-events-none absolute inset-0 -z-10" />
-        <div>
-          {/* Sin el «Psicóloga en Cuenca» de arriba (sistema/203): la bajada ya lo dice y el Jurado lo veía repetido. */}
-          <h1 style={libro} className="mt-6 text-balance text-[clamp(52px,9vw,112px)] leading-[.95] tracking-[-0.035em]">
-            {t.promesa.split(" ").map((p, i) => <span key={i} className="rf-pal inline-block" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.12}s)` }}>{p}&nbsp;</span>)}
-          </h1>
-          <p className="rf-pal mt-8 max-w-[38ch] text-[18px] leading-relaxed md:text-[20px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>{c.bajada}</p>
-          <div className="rf-pal mt-5" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}><Vivo c={c} abierto={k.acento} className="text-[15px]" style={{ color: k.texto }} /></div>
-          <div className="rf-pal mt-9 flex flex-wrap items-center gap-x-7 gap-y-4" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
-            <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Agendar una primera conversación</button>
-            <button type="button" data-demo className={enlace}>o escríbenos por WhatsApp</button>
-          </div>
-        </div>
-        <div className="rf-pal relative mx-auto w-full max-w-[520px]" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}>
-          <div className="rf-respira"><div className="rf-forma relative aspect-[4/5] overflow-hidden"><div data-paralaje="0.08" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div></div></div>
-          <p aria-hidden style={libro} className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[clamp(30px,5vw,44px)] italic text-white [text-shadow:0_2px_24px_rgba(0,0,0,.35)]"><span className="rf-in absolute inset-x-0">inhala</span><span className="rf-ex absolute inset-x-0">exhala</span></p>
+      <Sec id="portada" c={c}>{/* Portada (sistema/208, wellness): un retrato grande en su marco que se funde en la noche de la marca;
+           la promesa abajo a la izquierda y la acción a la derecha. Sigue en «Lo que sientes». */}
+      <section id="inicio" data-toque className="relative isolate px-3 pt-1 md:px-6">
+        <div className="relative mx-auto flex min-h-[calc(100svh-5.5rem)] max-w-[1440px] flex-col justify-end overflow-hidden rounded-[28px] md:min-h-[min(92svh,900px)] md:rounded-[40px]" style={{ background: k.bloque }}>
+          <div data-paralaje="0.08" className="rf-retrato absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_25%]" /></div>
+          <div aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 0%, transparent 38%, color-mix(in srgb, ${k.bloque} 70%, transparent) 66%, ${k.bloque} 100%)` }} />
+          <p aria-hidden style={libro} className="pointer-events-none absolute inset-x-0 top-[30%] text-center text-[clamp(26px,3.4vw,40px)] italic text-white [text-shadow:0_2px_24px_rgba(0,0,0,.3)]"><span className="rf-in absolute inset-x-0">inhala</span><span className="rf-ex absolute inset-x-0">exhala</span></p>
           {c.estrellas ? (
-            <p className="absolute -bottom-4 left-0 rounded-[18px] px-5 py-4 md:-left-8" style={{ background: k.fondo, boxShadow: "0 20px 50px rgba(40,30,20,.12)" }}>
-              <span style={libro} className="text-[34px] leading-none">{nota(c.estrellas)}</span>
-              <span className="ml-2 text-[14px]" style={{ color: k.texto }}>de 5 · {c.resenas} opiniones en Google</span>
+            <p className="rf-pal absolute right-4 top-4 rounded-full px-4 py-2 text-[13px] text-white md:right-8 md:top-8" style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", animationDelay: "calc(var(--entrada, 0s) + 1.3s)" }}>
+              <span style={libro} className="text-[18px]">{nota(c.estrellas)}</span> · {c.resenas} opiniones en Google
             </p>
           ) : null}
+          <div className="relative grid gap-8 px-6 pb-8 pt-40 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-16 md:px-12 md:pb-14" style={{ color: k.sobreBloque }}>
+            <h1 style={libro} className="text-balance text-[clamp(46px,7vw,104px)] leading-[.96] tracking-[-0.035em]">
+              {t.promesa.split(" ").map((p, i) => <span key={i} className="rf-pal inline-block" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.12}s)` }}>{p}&nbsp;</span>)}
+            </h1>
+            <div className="rf-pal md:pb-3" style={{ animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>
+              <p className="max-w-[36ch] text-[17px] leading-relaxed opacity-85 md:text-[18px]">{c.bajada}</p>
+              <div className="mt-4"><Vivo c={c} abierto={k.acento} className="text-[14px] opacity-85" /></div>
+              <button type="button" data-demo data-iman className={`${boton} mt-6`} style={{ background: k.acento, color: k.sobreAcento, outlineColor: k.sobreBloque }}>Agendar una primera conversación</button>
+            </div>
+          </div>
         </div>
-      </section></Sec>
-
-      <Sec id="presentacion" c={c}>{/* Lo que nos traen: palabras sueltas, como se dicen. */}
-      <section className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-24">
-        <p className="text-[15px]" style={{ color: k.texto }}>Lo que nos traen</p>
-        <ul className="mt-8 flex flex-wrap gap-x-3 gap-y-4 md:gap-x-4 md:gap-y-5">
-          {motivos.map((m, i) => (
-            <li key={m} data-rev style={{ ...cursiva, boxShadow: `inset 0 0 0 1px ${k.linea}`, ["--d" as string]: `${i * 0.07}s` } as CSSProperties} className="rounded-full px-6 py-2.5 text-[clamp(24px,3.4vw,46px)] leading-tight">{m}</li>
-          ))}
-        </ul>
       </section>
+      {/* La noche sigue: lo que se siente, con sus palabras. Cada frase lleva al primer mensaje. */}
+      {c.secciones?.ocultas?.includes("empezar") ? null : <div className="mt-3 px-3 md:mt-6 md:px-6"><div className="mx-auto max-w-[1440px] overflow-hidden rounded-[28px] md:rounded-[40px]"><LoQueSientes bloque={bloqueDe(c, "empezar")} titulo={libro} cursiva={cursiva} /></div></div>}</Sec>
+
+      <Sec id="presentacion" c={c}>{/* Cómo trabajamos (los motivos ahora están en «Lo que sientes», sistema/208). */}
 
       {/* Cómo trabajamos: un texto con aire y una foto vertical. */}
       <section className="mx-auto grid max-w-[1280px] gap-12 px-5 py-14 md:px-10 md:py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-24">

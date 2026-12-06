@@ -350,6 +350,10 @@ try {
   await ej.locator("[data-primer-mensaje] [data-tema='Un duelo']").click({ timeout: 8000 }).catch(() => {});
   const msgRefugio = await ej.locator("[data-primer-mensaje] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
   exigir(/primera conversación\. Estoy pasando por una pérdida\./.test(msgRefugio ?? "") && /no se guarda/.test(await ej.locator("[data-primer-mensaje]").innerText()), `Refugio arma el primer mensaje con lo que toca (${msgRefugio})`);
+  // «Lo que sientes» (sistema/208): tocar una frase baja al primer mensaje con ese tema elegido.
+  await ej.locator("[data-lo-que-sientes] [data-siente='2']").click({ timeout: 8000 }).catch(() => {});
+  await ej.waitForTimeout(900);
+  exigir((await ej.locator("[data-primer-mensaje] [data-tema][aria-pressed=true]").innerText().catch(() => "")) === "Estrés", "«Lo que sientes» elige el tema del primer mensaje");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Refugio cabe en celular");
   // Atelier (sistema/191): «Arma tu visita» compone la tarjeta y la reserva.
   await ej.goto(`${B}/m/ejemplo/belleza/atelier?fotos=belleza`);
