@@ -72,7 +72,7 @@ test("el cobro pide la mitad y la tabla de plantillas cuenta solo lo enviado (si
   const r = resultadosPlantillas([a, b, c]);
   assert.deepEqual(r.sereno, { enviadas: 1, abiertas: 1, bajaron: 0, quieren: 1, aceptaron: 1 });
   assert.deepEqual(r.grafico, { enviadas: 1, abiertas: 1, bajaron: 0, quieren: 0, aceptaron: 0 });
-  assert.deepEqual(Object.keys(r).sort(), ["atelier", "brasa", "brotes", "grafico", "mantel", "mosaico", "navaja", "nitido", "noche", "pulso", "refugio", "revista", "rocio", "sereno", "sonrisa", "taller", "toga"]);
+  assert.deepEqual(Object.keys(r).sort(), ["atelier", "brasa", "brotes", "grafico", "mantel", "mosaico", "navaja", "nitido", "noche", "pausa", "pulso", "refugio", "revista", "rocio", "sereno", "sonrisa", "taller", "toga"]);
 });
 
 test("el precio a mano manda en la propuesta y el cobro; fuera de rango no entra (sistema/82)", () => {

@@ -9,6 +9,19 @@ const ENLACE = "https://unsplash.com/?utm_source=unmake&utm_medium=referral";
 
 /** Por rubro: [id de la foto en images.unsplash.com, fotógrafo]. */
 export const FOTOS_RUBRO: Record<string, [string, string][]> = {
+  // Yoga, pilates y movimiento (sistema/211): estudios con luz natural y gente en movimiento; varias de una misma serie (eran design).
+  yoga: [
+    ["1552196563-55cd4e45efb3", "Dane Wetton"],
+    ["1761971975724-31001b4de0bf", "eran design"],
+    ["1506126613408-eca07ce68773", "Jared Rice"],
+    ["1788463127138-d17920230de9", "gabbiistudios"],
+    ["1761971975973-cbb3e59263de", "eran design"],
+    ["1552196527-bffef41ef674", "Dane Wetton"],
+    ["1783841193384-4269c68aa050", "Maverick Frame"],
+    ["1599901860904-17e6ed7083a0", "Ginny Rose Stewart"],
+    ["1761971975651-4fdd4abc200f", "eran design"],
+    ["1763403921315-f2ef8697199f", "Jan Suchánek"],
+  ],
   // Estética, spa y faciales (sistema/210): tratamientos de piel con la misma luz suave; varias de una misma sesión (kimia kazemi).
   spa: [
     ["1570172619644-dfd03ed5d881", "Rosa Rafael"],
@@ -204,6 +217,7 @@ const RUBROS: [RegExp, string][] = [
   [/hamburgues|burger|pizz|food ?truck|comida rapida|sanduch|alitas|hot ?dog|cervecer|tacos/, "comida"],
   [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|hotel|catering/, "restaurante"],
   [/barber|tatu/, "barberia"],
+  [/yoga|pilates|meditaci|mindful|barre|stretch/, "yoga"],
   [/\bspa\b|facial|estetic|cosmet|masaj|skin ?care|cuidado de la piel/, "spa"],
   [/salon|belleza|peluquer|estetic|cosmet|spa|unas|manicur|maquill|ceja|pestan|estilis/, "belleza"],
   [/abogad|jurid|legal|bufete|notar|contad|contab|tribut|auditor|consultor|seguros/, "legal"],

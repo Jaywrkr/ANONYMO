@@ -128,6 +128,8 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   pulso: conMarca(() => NEUTRAS.pulso, "acento", 0.6),
   toga: conMarca(() => NEUTRAS.toga, "acento", 0.32),
   taller: conMarca(() => NEUTRAS.taller, "acento", 0.36),
+  // Pausa (sistema/211): arena y arcilla, como OOMA; el color del negocio entra en el acento.
+  pausa: conMarca(() => NEUTRAS.pausa, "acento", 0.34),
   // Rocío (sistema/210): monocroma, como Deon Libra u OOMA: todo en el color de la marca, del más claro al más hondo.
   rocio: (h, s) => {
     const sat = Math.min(0.5, Math.max(0.22, s * 0.7)), tinta = hsl(h, sat * 0.6, 0.12), acento = hsl(h, sat, 0.36);
@@ -175,6 +177,7 @@ export const NEUTRAS: Record<PlantillaMuestra, Paleta> = {
   toga: { fondo: "#F5F1E8", tinta: "#14213D", bloque: "#14213D", sobreBloque: "#F5F1E8", acento: "#7A1F2B", sobreAcento: "#F5F1E8", suave: "#EAE3D3", texto: "#575D6B", linea: "#14213D24", cielo: ["#D8D2C2", "#8A93A8", "#F5F1E8"] },
   taller: { fondo: "#E8E6E1", tinta: "#151515", bloque: "#1E1E1E", sobreBloque: "#E8E6E1", acento: "#FF5A1F", sobreAcento: "#151515", suave: "#DAD7D0", texto: "#55534F", linea: "#15151526", cielo: ["#C9C6BF", "#7A7770", "#FF5A1F"] },
   // Las plantillas pro (sistema/132) traen sus colores pensados para su rubro, no blanco y negro.
+  pausa: { fondo: "#F1E8DC", tinta: "#2B1D16", bloque: "#C9775A", sobreBloque: "#2B1D16", acento: "#A4502F", sobreAcento: "#FFFFFF", suave: "#E8D9C8", texto: "#6B574B", linea: "#2B1D1624", cielo: ["#E6C7B0", "#C9775A", "#F1E8DC"] },
   rocio: { fondo: "#F1E9E3", tinta: "#2A1712", bloque: "#6E3A2C", sobreBloque: "#F6EEE9", acento: "#A0563F", sobreAcento: "#FFFFFF", suave: "#E7D6CC", texto: "#6A5149", linea: "#2A171224", cielo: ["#E2C6B8", "#C08A74", "#F6EEE9"] },
   sonrisa: { fondo: "#EFECE7", tinta: "#161514", bloque: "#1C1A18", sobreBloque: "#EFECE7", acento: "#3F5A63", sobreAcento: "#FFFFFF", suave: "#E3DFD8", texto: "#5B5752", linea: "#16151422", cielo: ["#DAD5CD", "#9A958C", "#F3F1ED"] },
   refugio: { fondo: "#F2ECE3", tinta: "#2A2520", bloque: "#3B4536", sobreBloque: "#F2ECE3", acento: "#8C9B7C", sobreAcento: "#1F1B17", suave: "#E6DDD0", texto: "#6B625A", linea: "#2A252022", cielo: ["#D9DFCF", "#9AA88A", "#F2ECE3"] },

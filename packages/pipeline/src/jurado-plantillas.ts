@@ -15,6 +15,7 @@ import type { Tono } from "./prospectos/paleta.ts";
 export const EJEMPLO_JURADO: Record<PlantillaMuestra, { tono: Tono; fotos: string; rubro: string }> = {
   sonrisa: { tono: "salud", fotos: "odontologia", rubro: "odontología" },
   rocio: { tono: "belleza", fotos: "spa", rubro: "spa facial" },
+  pausa: { tono: "belleza", fotos: "yoga", rubro: "estudio de pilates y yoga" },
   refugio: { tono: "salud", fotos: "psicologia", rubro: "psicología" },
   brotes: { tono: "salud", fotos: "pediatria", rubro: "pediatría" },
   mantel: { tono: "otro", fotos: "restaurante", rubro: "restaurante" },

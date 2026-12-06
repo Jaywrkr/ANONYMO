@@ -326,7 +326,7 @@ try {
   exigir(await m2.evaluate(() => document.documentElement.scrollWidth) <= 1300, "y no se desborda");
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
-  exigir(await p.locator("iframe").count() === 17, "la página de plantillas muestra las 17 (las 11 pro, «Nítida» y las 5 de antes)");
+  exigir(await p.locator("iframe").count() === 18, "la página de plantillas muestra las 18 (las 12 pro, «Nítida» y las 5 de antes)");
   exigir(await p.locator("[data-retirada]").count() === 6, "y marca las 6 retiradas, que ya no se reparten (sistema/192)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -362,6 +362,12 @@ try {
   const msgRocio = await ej.locator("[data-piel-hoy] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
   exigir(/siento la piel con manchas\. Quisiera reservar: Plan para manchas\./.test(msgRocio ?? ""), `Rocío propone el tratamiento según la piel (${msgRocio})`);
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Rocío cabe en celular");
+  // Pausa (sistema/211): «Encuentra tu clase» propone la clase según lo que se busca.
+  await ej.goto(`${B}/m/ejemplo/belleza/pausa?fotos=yoga`);
+  await ej.locator("[data-tu-clase] [data-busca='Calma']").click({ timeout: 8000 }).catch(() => {});
+  const msgPausa = await ej.locator("[data-tu-clase] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/busco calma\. Quisiera reservar Yoga suave y meditación/.test(msgPausa ?? ""), `Pausa propone la clase según lo que busca (${msgPausa})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Pausa cabe en celular");
   // Atelier (sistema/191): «Arma tu visita» compone la tarjeta y la reserva.
   await ej.goto(`${B}/m/ejemplo/belleza/atelier?fotos=belleza`);
   const reservar = ej.locator("[data-arma-visita] [data-mensaje]");

@@ -18,6 +18,7 @@ export const NOMBRE_SECCION: Record<string, string> = {
   orden: "Orden de trabajo",
   crece: "Crece con nosotros",
   piel: "¿Cómo está tu piel?",
+  clase: "Encuentra tu clase",
   semana: "Arma tu semana",
   reservar: "Reserva tu mesa",
   equipo: "Quién atiende",
@@ -37,7 +38,7 @@ export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "p
   portada: "portada", servicios: "servicios", carta: "servicios", ubicacion: "ubicacion", preguntas: "preguntas", galeria: "galeria",
   turnos: "turnos", "catalogo-pedido": "catalogo", cotizador: "cotizador", antesdespues: "antesdespues",
   // Las secciones de listas (sistema/194): las del rubro (rubro-0, rubro-1…) y las propias de cada plantilla. Un solo panel.
-  rubro: "bloque", empezar: "bloque", piel: "bloque", proximo: "bloque", semana: "bloque", crece: "bloque", reunion: "bloque", arma: "bloque", reservar: "bloque", orden: "bloque", antojo: "bloque", equipo: "bloque",
+  rubro: "bloque", empezar: "bloque", piel: "bloque", clase: "bloque", proximo: "bloque", semana: "bloque", crece: "bloque", reunion: "bloque", arma: "bloque", reservar: "bloque", orden: "bloque", antojo: "bloque", equipo: "bloque",
 };
 /** Plantillas cuyo «Antes y después» sale de los casos que sube el cliente (sistema/190). En las demás, lo arma la plantilla. */
 export const CON_CASOS = new Set(["sonrisa"]);
