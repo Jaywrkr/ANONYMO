@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
+import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -42,8 +43,8 @@ function Icono({ i }: { i: number }) {
 }
 
 export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
-  // Su color de acento (sistema/216): el elegido o una variación del principal.
-  const ac = acentoDe(k, c.color2);
+  // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
+  const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
@@ -123,7 +124,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       {/* Conóceme: otra foto de la misma sesión y quién es, con su formación. */}
       <section className="mx-5 grid gap-8 py-12 md:mx-10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:gap-0 md:py-14" style={{ borderBottom: linea }}>
         <div data-rev className="relative aspect-[16/10] overflow-hidden rounded-[6px] md:mr-12" style={{ background: k.suave }}><Img src={f(1)} alt={nombre} className="object-[50%_30%]" /></div>
-        <div className="flex flex-col justify-between gap-8 md:pl-10" style={{ borderLeft: linea }}>
+        <div className="flex flex-col gap-8 md:pl-10" style={{ borderLeft: linea }}>
           <div>
             <p className="text-[22px] font-semibold leading-tight tracking-[-0.03em]">Conóceme<br />un poco más</p>
             <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed" style={{ color: k.texto }}>{persona?.[2] || c.bajada}</p>
@@ -135,7 +136,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Sec id="servicios" c={c}>{/* Qué trabajo: lo que se siente, con su ícono de línea (tocarlo arma el mensaje), y a la derecha lo que hace. */}
       <section id="que-trabajo" className="mx-5 grid gap-10 py-12 md:mx-10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:gap-0 md:py-14" style={{ borderBottom: linea }}>
         <TemasEnLinea temas={temas.length ? temas.map((x) => [x[1] || x[0]!, x[2] || ""] as [string, string]) : c.servicios.map((s, i) => [s, c.detalles[i] ?? ""] as [string, string])} linea={k.linea} texto={k.texto} iconos={[0, 1, 2, 3, 4, 5].map((i) => <Icono key={i} i={i} />)} />
-        <div className="flex flex-col justify-between gap-8 md:pl-10" style={{ borderLeft: linea }}>
+        <div className="flex flex-col gap-8 md:pl-10" style={{ borderLeft: linea }}>
           <div>
             <p className="text-[22px] font-semibold tracking-[-0.03em]">Lo que hago</p>
             <ul className="mt-4 space-y-3 text-[15px] leading-relaxed" style={{ color: k.texto }}>
@@ -217,6 +218,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         </div>
         <div className="relative min-h-[340px] overflow-hidden rounded-[6px] md:ml-0" style={{ background: k.suave }}>
+          <MapaFondo c={c} k={k} />
           <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) sepia(.2) contrast(.92)" }} />
         </div>
       </section></Sec>

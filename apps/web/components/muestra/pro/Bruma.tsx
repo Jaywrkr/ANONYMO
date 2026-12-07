@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
+import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -28,8 +29,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
-  // Su color de acento (sistema/216): el elegido o una variación del principal.
-  const ac = acentoDe(k, c.color2);
+  // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
+  const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[13px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -81,7 +82,7 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
                 <div className="br-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}><Vivo c={c} abierto="#fff" className="text-[13px] text-white" /></div>
               </div>
               {c.estrellas ? (
-                <dl className="br-sube flex gap-8 text-white md:flex-col md:items-end md:gap-6 md:pt-24 md:text-right" style={{ animationDelay: "calc(var(--entrada, 0s) + .6s)" }}>
+                <dl className="br-sube flex gap-8 self-start rounded-[22px] px-5 py-4 text-white backdrop-blur-md md:flex-col md:items-end md:gap-6 md:text-right" style={{ animationDelay: "calc(var(--entrada, 0s) + .6s)", background: "rgba(20,18,24,.28)", textShadow: "0 1px 12px rgba(0,0,0,.35)" }}>
                   <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{nota(c.estrellas)}/5</dd><dt className="mt-1 text-[11px] opacity-85">nota en Google</dt></div>
                   <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{c.resenas}</dd><dt className="mt-1 text-[11px] opacity-85">pacientes opinaron</dt></div>
                 </dl>
@@ -98,9 +99,9 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <h2 data-rev style={titulo} className="max-w-[18ch] text-[clamp(32px,3.6vw,50px)] leading-[1.02]">Todo lo que tu piel necesita, en un solo lugar.</h2>
           <p className="mt-3 max-w-[56ch] text-[14px] leading-relaxed" style={{ color: k.texto }}>{t.intro}</p>
         </div>
-        <div className="br-carril mt-10 flex snap-x gap-3 overflow-x-auto px-5 pb-4 md:px-10">
+        <div className="br-carril mt-10 flex snap-x gap-3 overflow-x-auto px-5 pb-4 md:px-10 lg:grid lg:overflow-visible" style={{ gridTemplateColumns: `repeat(${Math.min(c.servicios.length, 4)}, minmax(0, 1fr))` }}>
           {c.servicios.map((s, i) => (
-            <button key={s} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} data-rev className={`${tarjeta} group relative block h-[420px] w-[74vw] shrink-0 snap-start text-left sm:w-[280px] md:h-[460px]`} style={{ background: k.suave, ["--d" as string]: `${i * 0.06}s` } as CSSProperties}>
+            <button key={s} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} data-rev className={`${tarjeta} group relative block h-[420px] w-[74vw] shrink-0 snap-start text-left sm:w-[280px] md:h-[460px] lg:w-auto`} style={{ background: k.suave, ["--d" as string]: `${i * 0.06}s` } as CSSProperties}>
               <Img src={f(i + 1)} alt={s} className="transition-transform duration-700 group-hover:scale-105" />
               <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 45%, color-mix(in srgb, ${k.bloque} 88%, transparent))` }} />
               <span className="absolute inset-x-5 bottom-5 text-white">
@@ -156,6 +157,7 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="ubicacion" c={c}>{/* Dónde: el mapa en su marco con la dirección encima, en una tarjeta de vidrio. */}
       <section id="visitanos" className="px-3 md:px-6">
         <div className={`${tarjeta} relative mx-auto min-h-[480px] max-w-[1440px]`} style={{ background: k.suave }}>
+          <MapaFondo c={c} k={k} />
           <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(.7) contrast(.92)" }} />
           <div className="absolute bottom-4 left-4 right-4 rounded-[18px] p-5 md:right-auto md:w-[360px] md:p-6" style={{ background: "rgba(255,255,255,.82)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)" }}>
             <p style={titulo} className="text-[22px] leading-tight">{c.direccion || c.ciudad}</p>

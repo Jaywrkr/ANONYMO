@@ -9,6 +9,7 @@ import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
+import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe, mapaInsertado, grupoDe } from "./textos";
@@ -31,8 +32,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
-  // Su color de acento (sistema/216): el elegido o una variación del principal.
-  const ac = acentoDe(k, c.color2);
+  // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
+  const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   // La frase de la derecha en tres líneas, la del medio en cursiva (como «Clinical Formulations / with / Integrity.»).
@@ -167,6 +168,7 @@ export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Sec id="ubicacion" c={c}>{/* Visítanos: el mapa ancho y, debajo, columnas como el pie de una marca. */}
       <section id="visitanos" className="mx-auto max-w-[1180px] px-5 md:px-10">
         <div className="relative h-[320px] overflow-hidden md:h-[400px]" style={{ background: k.suave }}>
+          <MapaFondo c={c} k={k} />
           <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) contrast(.95)" }} />
         </div>
         <div className="mt-10 grid gap-10 pt-10 md:grid-cols-3" style={{ borderTop: `1px solid ${k.linea}` }}>

@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
+import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -33,8 +34,8 @@ function Flor({ className = "", color = "currentColor" }: { className?: string; 
 }
 
 export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
-  // Su color de acento (sistema/216): el elegido o una variación del principal.
-  const ac = acentoDe(k, c.color2);
+  // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
+  const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
@@ -72,27 +73,31 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada centrada y, debajo, tres tarjetas: dos fotos y la de color que invita a probar. */}
-      <section id="inicio" className="mx-auto max-w-[1200px] px-4 pt-10 md:px-10 md:pt-16">
-        <div className="mx-auto max-w-[760px] text-center">
-          <h1 style={titulo} className="pa-sube text-balance text-[clamp(42px,6.2vw,80px)] leading-[1.02]">{t.promesa}</h1>
-          <p className="pa-sube mx-auto mt-5 max-w-[46ch] text-[16px] leading-relaxed" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .15s)" }}>{c.bajada}</p>
-          <div className="pa-sube mt-7 flex flex-wrap justify-center gap-2" style={{ animationDelay: "calc(var(--entrada, 0s) + .3s)" }}>
-            <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar clase de prueba</button>
-            <a href="#clase" className={boton} style={{ background: k.suave }}>Encuentra tu clase</a>
-          </div>
-          <div className="pa-sube mt-4 flex justify-center" style={{ animationDelay: "calc(var(--entrada, 0s) + .4s)" }}><Vivo c={c} abierto={k.tinta} className="text-[13px]" style={{ color: k.texto }} /></div>
-        </div>
-        <div className="mt-12 grid gap-3 md:mt-16 md:grid-cols-3 md:gap-4">
-          <div data-toque className={`pa-sube ${tarjeta} aspect-[4/5] md:aspect-[4/4.4]`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .45s)" }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} /></div>
-          <div className={`pa-sube ${tarjeta} hidden aspect-[4/4.4] md:block`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .55s)" }}><Img src={f(1)} alt={`Estudio de ${c.nombre}`} /></div>
-          <div className={`pa-sube ${tarjeta} relative flex min-h-[280px] flex-col justify-between p-6 md:aspect-[4/4.4] md:p-7`} style={{ background: k.acento, color: k.sobreAcento, animationDelay: "calc(var(--entrada, 0s) + .65s)" }}>
-            <div className="relative z-10">
-              <p style={titulo} className="text-[28px] leading-[1.05]">Tu primera clase</p>
-              <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed opacity-80">{t.proceso[0]?.[1] ?? "Vienes, conoces el estudio y a tu profe."}{c.estrellas ? ` ${nota(c.estrellas)} en Google, ${c.resenas} opiniones.` : ""}</p>
+      <Sec id="portada" c={c}>{/* Portada (sistema/217): el titular grande a la izquierda con la reserva; a la derecha, la clase en una foto alta con quien la guía; la tarjeta de color invita a probar. */}
+      <section id="inicio" className="mx-auto max-w-[1200px] px-4 pt-6 md:px-10 md:pt-10">
+        <div className="grid gap-3 md:grid-cols-[1.05fr_1fr] md:gap-4">
+          <div className="flex flex-col justify-between gap-10 py-4 md:py-8 md:pr-6">
+            <div>
+              <h1 style={titulo} className="pa-sube text-balance text-[clamp(46px,6.8vw,96px)] leading-[.98]">{t.promesa}</h1>
+              <p className="pa-sube mt-6 max-w-[42ch] text-[16px] leading-relaxed" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .15s)" }}>{c.bajada}</p>
+              <div className="pa-sube mt-7 flex flex-wrap gap-2" style={{ animationDelay: "calc(var(--entrada, 0s) + .3s)" }}>
+                <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar clase de prueba</button>
+                <a href="#clase" className={boton} style={{ background: k.suave }}>Encuentra tu clase</a>
+              </div>
+              <div className="pa-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .4s)" }}><Vivo c={c} abierto={k.tinta} className="text-[13px]" style={{ color: k.texto }} /></div>
             </div>
-            <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar una clase de prueba.`} className={`${boton} relative z-10 self-start`} style={{ background: k.tinta, color: k.fondo }}>Reservar</button>
-            <Flor className="pa-flor pointer-events-none absolute -bottom-12 -right-10 h-48 w-48 opacity-90" color={k.fondo} />
+            <div className={`pa-sube ${tarjeta} relative flex flex-col gap-5 overflow-hidden p-6 md:flex-row md:items-end md:justify-between md:p-7`} style={{ background: k.acento, color: k.sobreAcento, animationDelay: "calc(var(--entrada, 0s) + .55s)" }}>
+              <div className="relative z-10">
+                <p style={titulo} className="text-[26px] leading-[1.05]">Tu primera clase</p>
+                <p className="mt-2 max-w-[34ch] text-[14px] leading-relaxed opacity-80">{t.proceso[0]?.[1] ?? "Vienes, conoces el estudio y a tu profe."}{c.estrellas ? ` ${nota(c.estrellas)} en Google, ${c.resenas} opiniones.` : ""}</p>
+              </div>
+              <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar una clase de prueba.`} className={`${boton} relative z-10 shrink-0 self-start md:self-auto`} style={{ background: k.tinta, color: k.fondo }}>Reservar</button>
+              <Flor className="pa-flor pointer-events-none absolute -bottom-14 -right-12 h-44 w-44 opacity-80" color={k.fondo} />
+            </div>
+          </div>
+          <div data-toque className={`pa-sube ${tarjeta} relative aspect-[4/5] md:aspect-auto md:min-h-[640px]`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .25s)" }}>
+            <Img src={f(0)} alt={`Clase en ${c.nombre}`} />
+            {persona ? <span className="absolute bottom-4 left-4 flex items-center gap-3 rounded-full py-2 pl-2 pr-4 text-[12px] leading-tight text-white" style={{ background: "rgba(20,20,20,.34)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}><span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: ac.vivo }}><Flor className="h-4 w-4" color={ac.sobreVivo} /></span><span><span className="block font-semibold">{persona[0]}</span>{persona[1]}</span></span> : null}
           </div>
         </div>
       </section></Sec>
@@ -123,10 +128,10 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         <div className="mt-10 grid gap-3 md:grid-cols-2 md:gap-4">
           {c.servicios.map((s, i) => (
             <article key={s} data-rev className={`${tarjeta} relative flex min-h-[260px] flex-col justify-between p-6 md:min-h-[300px] md:p-8`} style={{ background: i === 0 ? k.suave : "#FFFFFF", ["--d" as string]: `${(i % 2) * 0.08}s` } as CSSProperties}>
-              <Flor className="pointer-events-none absolute -right-6 -top-6 h-36 w-36" color={i === 0 ? "rgba(255,255,255,.55)" : k.fondo} />
               <div className="relative">
-                <span className="grid h-10 w-10 place-items-center rounded-full" style={{ background: k.tinta }}><Flor className="h-4 w-4" color={ac.vivo} /></span>
-                <h3 className="mt-5 text-[22px] font-medium tracking-[-0.02em]">{s}</h3>
+                {/* Cada clase con su foto (sistema/217: el Jurado veía cuatro tarjetas iguales con el mismo ícono). */}
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[16px]" style={{ background: k.suave }}><Img src={f(i + 3)} alt={s} /></div>
+                <h3 className="mt-5 flex items-center gap-2.5 text-[22px] font-medium tracking-[-0.02em]"><Flor className="h-4 w-4 shrink-0" color={i === 0 ? k.tinta : ac.vivoTexto} />{s}</h3>
               </div>
               <div className="relative">
                 {c.detalles[i] ? <p className="max-w-[44ch] text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
@@ -198,6 +203,7 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           </div>
         </div>
         <div className={`${tarjeta} relative min-h-[360px]`} style={{ background: k.suave }}>
+          <MapaFondo c={c} k={k} />
           <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) contrast(.92)" }} />
         </div>
       </section></Sec>

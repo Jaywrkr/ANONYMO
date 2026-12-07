@@ -51,15 +51,15 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
   ],
   dermatologia: [
     ["1728727267814-792db55ce678", "Look Studio"],
-    ["1629732047356-30c7e14e712b", "Poko Skincare"],
-    ["1786020631235-d2cf3e80400d", "Madalozzo"],
-    ["1654969038161-ebd30ff4f73d", "CRYSTALWEED cannabis"],
     ["1761819920857-7edc5e808fd3", "Patient Perfect"],
-    ["1787145124769-d89bd840bfcc", "mehak mehla"],
-    ["1618479955358-5f8e5ab7d630", "Angelina"],
-    ["1618480066690-8457ab2b766e", "Angelina"],
-    ["1629380150561-5fe77dab7fc6", "Poko Skincare"],
-    ["1789135840250-dd3b69ffaa2e", "Nico Wagemans"],
+    ["1637851496668-9310c745c3dc", "Reece van der Merwe"],
+    ["1713207524097-596f3c17afc3", "Look Studio"],
+    ["1674932668403-33398b81c92f", "Yoad Shejtman"],
+    ["1643932919088-53349a7c3385", "see plus"],
+    ["1765607476376-9574ea76b2ee", "Eze Joseph"],
+    ["1695990190064-e8ca2ca16af6", "Mohamed hamdi"],
+    ["1675773051474-55c4b7d2cf53", "omid armin"],
+    ["1581182815808-b6eb627a8798", "Fleur Kaan"],
   ],
   guarderia: [
     ["1588075592446-265fd1e6e76f", "CDC"],
@@ -233,7 +233,7 @@ export const grupoFotos = (rubro: string) => RUBROS.find(([re]) => re.test(norma
 
 /** Las fotos de un grupo por su nombre («comida», «legal»…), para los ejemplos del estudio. */
 /** La serie propia de las plantillas que comparten rubro con otra (sistema/215): así dos negocios vecinos no ven las mismas
- *  fotos. Cada serie tiene una misma luz: Ocaso, hora dorada; Esmalte, cepillos sobre colores; Piedra, piedra y blanco;
+ *  fotos. Cada serie tiene una misma luz: Ocaso, hora dorada; Esmalte, cepillos sobre colores; Piedra, masaje y piedras calientes;
  *  Arcilla, yoga en la arena. */
 export const FOTOS_PLANTILLA: Partial<Record<string, [string, string][]>> = {
   ocaso: [
@@ -243,16 +243,22 @@ export const FOTOS_PLANTILLA: Partial<Record<string, [string, string][]>> = {
     ["1788882681094-49f78dda4ed8", "Yegor Makarenko"],
   ],
   esmalte: [
-    ["1763048819607-ea55217cff34", "Tosan Dudun"], ["1655355331964-d4adf94fdfa8", "BINGYEN STUDIO"], ["1532120308961-b163b7ae0791", "Pawel Czerwinski"],
-    ["1520013573795-38516d2661e4", "Alex Padurariu"], ["1588473659682-911dca65e676", "amirhosein esmaeili"], ["1559592892-19db4235d786", "Goby"],
-    ["1574269909489-99666f1fefdc", "Marcos Ramírez"], ["1680382091603-46e766b5b129", "Mery Khachatryan"], ["1625834319124-345137437603", "Towfiqu barbhuiya"],
+    ["1763048819607-ea55217cff34", "Tosan Dudun"],
+    ["1667133295308-9ef24f71952e", "Filip Rankovic Grobgaard"],
+    ["1532120308961-b163b7ae0791", "Pawel Czerwinski"],
+    ["1650803075918-efbee311735d", "Amir Seilsepour"],
+    ["1588473659682-911dca65e676", "amirhosein esmaeili"],
+    ["1683349370055-7eba66a404c6", "SoyBreno"],
+    ["1559592892-19db4235d786", "Goby"],
+    ["1704455306925-1401c3012117", "Kari Bjorn Photography"],
+    ["1777793389944-f7165259a05c", "Harold Hisona"],
     ["1575325342632-92615b50d3e2", "Goby"],
   ],
   piedra: [
-    ["1422190441165-ec2956dc9ecc", "elizabeth lies"], ["1712730324756-e4879e9c9b11", "Annie Spratt"], ["1610733867869-bd60674ca8b5", "Mariana Beltrán"],
-    ["1712730324696-f95697a14f97", "Annie Spratt"], ["1762539682321-fc672e907ffd", "Anya Chernykh"], ["1710179380559-d6bad3299327", "Nikolett Emmert"],
-    ["1602481786904-f0c4b046b9f5", "H&CO"], ["1637589468511-d3313f6ba76d", "Mary Skrynnikova"], ["1590681418147-c73ba6ff4acc", "Alireza Ahmadi"],
-    ["1627435602551-b6e78f6cb123", "Laårk Boshoff"],
+    ["1712638932314-e2b185ca0930", "Mat Kilkeary"], ["1600334089648-b0d9d3028eb2", "engin akyurt"], ["1578413142862-c10be6467b8b", "360floralflaves"],
+    ["1639162906614-0603b0ae95fd", "Simon HUMLER"], ["1696841212541-449ca29397cc", "Taylor Heery"], ["1611073615830-9f76902c10fe", "THLT LCX"],
+    ["1591343395082-e120087004b4", "Ale Romo"], ["1741522509438-a120c0bb5e88", "Massage a Domicile"], ["1745327883348-8d78cb4661b0", "Jakub Klucký"],
+    ["1745327883508-b6cd32e5dde5", "Jakub Klucký"],
   ],
   arcilla: [
     ["1557334953-2c52f44a850a", "Mor Shani"], ["1645148284392-e2b0fae3262d", "Samantha Sheppard"], ["1556970039-c5014e29792d", "Mor Shani"],
