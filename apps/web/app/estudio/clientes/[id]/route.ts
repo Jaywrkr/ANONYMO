@@ -47,6 +47,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (c.color !== null && !esColorDeMarca(c.color)) return mal("Ese color no sirve de marca: elige uno con color (ni blanco, ni negro, ni gris).");
     cambio.color = c.color;
   }
+  if (c.color2 === null || typeof c.color2 === "string") {
+    if (c.color2 !== null && !/^#[0-9a-f]{6}$/i.test(c.color2)) return mal("Ese color de acento no es válido.");
+    cambio.color2 = c.color2;
+  }
   if (typeof c.aprobar === "boolean") cambio.aprobar = c.aprobar;
   // Cobro directo (sistema/144): «Le escribí para el pago» y deshacerlo. «Ya pagó» va por /venta, que crea su web.
   if (typeof c.cobro === "boolean") cambio.cobro = c.cobro;

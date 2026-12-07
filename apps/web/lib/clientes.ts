@@ -1,5 +1,5 @@
 // Ayudas del escritorio de Imán, clientes nuevos (sistema/66).
-import { cuentaWeb, datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, plantillaRetirada, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
+import { acentoDe, contenidoMuestra, variacionesDe, cuentaWeb, datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, plantillaRetirada, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 
 export const mal = (error: string, status = 400) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -77,6 +77,8 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     /** El color de su muestra y de dónde salió (sistema/85): a mano, de su web o de su rubro. */
     color: colorDe(p, tonoDe(p.rubro)).color,
     colorOrigen: colorDe(p, tonoDe(p.rubro)).origen,
+    /** Su color de acento (sistema/216): el elegido, el que se ve y las variaciones que se ofrecen. */
+    ...(() => { const k = contenidoMuestra(p).paleta; return { color2: p.color2, acento: acentoDe(k, p.color2).vivo, variaciones: variacionesDe(k) }; })(),
     /** Cómo se le llama en su muestra y en los mensajes (sistema/83). */
     nombreMuestra: nombreDe(p),
     alias: p.alias ?? "",

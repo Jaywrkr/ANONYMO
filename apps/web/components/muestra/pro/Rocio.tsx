@@ -7,6 +7,7 @@ import "@fontsource-variable/jost/wght.css";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
@@ -29,6 +30,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   // La promesa en dos tonos: la primera parte recta y el resto en cursiva, como «Actually, you can / have it all».
@@ -67,7 +70,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       `}</style>
 
       {/* Una cinta fina con lo de hoy, como el aviso de una marca. */}
-      <p className="px-4 py-2 text-center text-[12px] tracking-[.04em]" style={{ background: k.bloque, color: k.sobreBloque }}>{c.horarioReal ? `${c.hoy === "Cerrado" ? "Hoy cerrado" : `Hoy ${c.hoy}`} · ` : ""}{c.direccion || c.ciudad}</p>
+      <p className="px-4 py-2 text-center text-[12px] tracking-[.04em]" style={c.color2 ? { background: ac.vivo, color: ac.sobreVivo } : { background: k.bloque, color: k.sobreBloque }}>{c.horarioReal ? `${c.hoy === "Cerrado" ? "Hoy cerrado" : `Hoy ${c.hoy}`} · ` : ""}{c.direccion || c.ciudad}</p>
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-500">
         <div className="mx-auto grid h-16 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:h-20 md:px-12">
           <nav className="hidden items-center gap-7 text-[14px] lg:flex" style={{ color: k.texto }}><a href="#tratamientos">Tratamientos</a><a href="#piel">Tu piel</a><a href="#visitanos">Visítanos</a></nav>
@@ -86,7 +89,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           {c.estrellas ? <p className="ro-sube absolute bottom-5 left-5 text-[13px] text-white md:bottom-8 md:left-8" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}><span style={fina} className="text-[22px]">{nota(c.estrellas)}</span> · {c.resenas} reseñas en Google</p> : null}
         </div>
         <div className="mx-auto max-w-[1440px] px-5 py-14 text-center md:py-20" style={{ borderBottom: linea }}>
-          <h1 style={fina} className="ro-sube mx-auto max-w-[18ch] text-balance text-[clamp(40px,5vw,76px)] leading-[1.02]" >{p1}{p2 ? <> <span className="italic" style={{ color: k.acento }}>{p2}</span></> : null}</h1>
+          <h1 style={fina} className="ro-sube mx-auto max-w-[18ch] text-balance text-[clamp(40px,5vw,76px)] leading-[1.02]" >{p1}{p2 ? <> <span className="italic" style={{ color: ac.vivoTexto }}>{p2}</span></> : null}</h1>
           <p className="ro-sube mx-auto mt-5 max-w-[46ch] text-[17px] leading-relaxed" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>{c.bajada}</p>
           <div className="ro-sube mt-8 flex flex-col items-center gap-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .55s)" }}>
             <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar por WhatsApp</button>
@@ -103,7 +106,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <button key={`t${i}`} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${x.s}.`} data-rev className="flex aspect-square flex-col items-center justify-center gap-4 p-5 text-center transition-colors duration-500 hover:bg-[color-mix(in_srgb,var(--m-suave)_60%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 md:p-10" style={{ borderRight: linea, borderBottom: linea, background: k.fondo }}>
               <span style={cursiva} className="text-[clamp(30px,3.6vw,56px)] leading-[1]">{x.s}</span>
               {x.d ? <span className="max-w-[26ch] text-[13px] leading-relaxed md:text-[14px]" style={{ color: k.texto }}>{x.d}</span> : null}
-              <span className="text-[12px] tracking-[.04em]" style={{ color: k.acento }}>Reservar</span>
+              <span className="text-[12px] tracking-[.04em]" style={{ color: ac.vivoTexto }}>Reservar</span>
             </button>
           ) : (
             <div key={`f${i}`} data-rev className="ro-celda relative aspect-square overflow-hidden" style={{ borderRight: linea, borderBottom: linea, background: k.suave }}><Img src={f(x.foto)} alt={c.nombre} /></div>

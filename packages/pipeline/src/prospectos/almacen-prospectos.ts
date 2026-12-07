@@ -6,7 +6,7 @@ import { carpeta } from "../almacen.ts";
 import { leerSuelto, nubeActiva, subirSuelto } from "../nube.ts";
 import { esSector, ESTADOS_PROSPECTO, FIRMA_INICIAL, PLANTILLAS_MUESTRA, type EstadoProspecto, type ListaProspectos, type PlantillaMuestra, type Prospecto } from "./tipos.ts";
 import type { Lugar } from "./buscar-lugares.ts";
-import { esColorDeMarca } from "./paleta.ts";
+import { colorValido, esColorDeMarca } from "./paleta.ts";
 import { plantillaDe } from "./muestra.ts";
 import { VERSION_MENSAJE } from "./puntaje.ts";
 
@@ -98,7 +98,7 @@ export function sumarLugares(l: ListaProspectos, lugares: Lugar[], rubro: string
 /** Los que tienen web y todavía no se revisaron. */
 export const porRevisar = (l: ListaProspectos) => Object.values(l.prospectos).filter((p) => p.web && !p.revision);
 
-export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean; quitarComprobante?: boolean; quiereAMano?: boolean }
+export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; color2?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean; quitarComprobante?: boolean; quiereAMano?: boolean }
 
 /** Un precio a mano: dólares enteros, dentro de lo razonable para no mandar un cero de más. */
 export const PRECIO_MIN = 100;
@@ -131,11 +131,17 @@ export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
     delete p.colorCliente;
     anotar(p.color ? `El color de su muestra pasó a ${p.color}` : "Su muestra volvió al color que sale solo");
   }
+  // Su color de acento (sistema/216): cualquier color, también gris; null vuelve al que sale solo.
+  if (c.color2 !== undefined && (c.color2 ?? undefined)?.toUpperCase() !== p.color2) {
+    if (c.color2 !== null && !colorValido(c.color2)) throw new Error("Ese color de acento no es válido.");
+    p.color2 = c.color2?.toUpperCase() ?? undefined;
+    anotar(p.color2 ? `El color de acento de su muestra pasó a ${p.color2}` : "Su muestra volvió al color de acento que sale solo");
+  }
   if (c.quitarFotos && p.fotos) { p.fotos = undefined; delete p.fotosEstudio; anotar("Se quitaron las fotos de su muestra"); }
   if (c.seguimiento && !p.seguimiento) { p.seguimiento = ahora; anotar("Se le mandó el seguimiento"); }
   if (c.plantilla && c.plantilla !== p.plantilla) { p.plantilla = c.plantilla; anotar(`Su muestra pasó a «${PLANTILLAS_MUESTRA[c.plantilla].nombre}»`); }
   // La revisión de la muestra (sistema/136): si después cambia lo que ve el negocio, vuelve a revisión.
-  const cambiaMuestra = (c.plantilla && c.plantilla !== antes.plantilla) || p.color !== antes.color || p.alias !== antes.alias || p.mensaje !== antes.mensaje || p.fotos !== antes.fotos;
+  const cambiaMuestra = (c.plantilla && c.plantilla !== antes.plantilla) || p.color !== antes.color || p.color2 !== antes.color2 || p.alias !== antes.alias || p.mensaje !== antes.mensaje || p.fotos !== antes.fotos;
   if (c.aprobar === true && p.estado === "nuevo") { p.aprobada = { cuando: ahora, por }; anotar("Su muestra quedó aprobada para mandar"); }
   else if (c.aprobar === false && p.aprobada) { delete p.aprobada; anotar("Su muestra volvió a revisión"); }
   else if (cambiaMuestra && p.aprobada && p.estado === "nuevo") { delete p.aprobada; anotar("Su muestra cambió: vuelve a revisión"); }

@@ -6,6 +6,7 @@ import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
@@ -28,6 +29,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const boton = "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-[14px] transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -74,7 +77,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div data-toque className="relative mx-auto grid h-[86svh] min-h-[560px] max-w-[1440px] place-items-center overflow-hidden rounded-[28px] md:h-[min(88svh,860px)] md:rounded-[44px]" style={{ background: k.suave }}>
           <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(1)} alt={`Estudio de ${c.nombre}`} /></div>
           <div aria-hidden className="absolute inset-0" style={{ background: `color-mix(in srgb, ${k.fondo} 34%, transparent)` }} />
-          <div className="ar-arco relative h-[52%] w-[62%] max-w-[360px] overflow-hidden md:h-[64%] md:w-[30%]" style={{ boxShadow: `0 0 0 2px ${k.bloque}` }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
+          <div className="ar-arco relative h-[52%] w-[62%] max-w-[360px] overflow-hidden md:h-[64%] md:w-[30%]" style={{ boxShadow: `0 0 0 2px ${ac.vivo}` }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
           <h1 style={serif} className="ar-titulo pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 text-balance text-center text-[clamp(44px,8vw,124px)] leading-[.92] text-white [text-shadow:0_2px_30px_rgba(40,20,10,.28)]">{t.promesa}</h1>
           <div className="ar-sube absolute inset-x-4 bottom-4 flex flex-col items-center gap-3 md:inset-x-8 md:bottom-8 md:flex-row md:items-end md:justify-between" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
             <div className="max-w-[36ch] rounded-[18px] px-4 py-3 text-center text-[14px] leading-snug md:text-left" style={{ background: `color-mix(in srgb, ${k.fondo} 86%, transparent)`, backdropFilter: "blur(10px)" }}>

@@ -212,6 +212,8 @@ export interface CambiosPlantilla {
   servicios?: { nombre: string; detalle: string }[];
   /** #RRGGBB, o null para volver a los colores de su plantilla. */
   color?: string | null;
+  /** Su color de acento (sistema/216): #RRGGBB, o null para que salga solo del principal. */
+  color2?: string | null;
   /** Las fotos en orden: las que ya tenía o las que subió (img/mw-…). */
   fotos?: string[];
   aviso?: string;
@@ -267,6 +269,11 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     k.paleta = paletaMuestra(k.plantilla, k.tono, k.color);
     k.colorOrigen = k.color ? "cliente" : "rubro";
     que.push("el color");
+  }
+  if (c.color2 !== undefined && (c.color2 ?? undefined)?.toUpperCase() !== k.color2) {
+    if (c.color2 !== null && !/^#[0-9a-f]{6}$/i.test(c.color2)) throw new Error("Ese color de acento no es válido.");
+    k.color2 = c.color2 ? c.color2.toUpperCase() : undefined;
+    que.push(k.color2 ? "el color de acento" : "el color de acento (volvió el que sale solo)");
   }
   if (c.fotos !== undefined) {
     if (!Array.isArray(c.fotos) || c.fotos.length > 12) throw new Error("Hasta 12 fotos.");

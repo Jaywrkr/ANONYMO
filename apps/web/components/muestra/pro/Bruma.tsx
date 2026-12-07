@@ -5,6 +5,7 @@
 import "@fontsource-variable/archivo/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
@@ -27,11 +28,13 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[13px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const tarjeta = "overflow-hidden rounded-[18px] md:rounded-[22px]";
-  const bruma = `radial-gradient(70% 90% at 12% 40%, color-mix(in srgb, ${k.cielo[0]} 92%, transparent), transparent 70%), radial-gradient(60% 80% at 90% 10%, color-mix(in srgb, ${k.cielo[1]} 70%, transparent), transparent 70%), linear-gradient(180deg, transparent 55%, rgba(30,24,40,.45))`;
+  const bruma = `radial-gradient(70% 90% at 12% 40%, color-mix(in srgb, ${k.cielo[0]} 92%, transparent), transparent 70%), radial-gradient(60% 80% at 90% 10%, color-mix(in srgb, ${c.color2 ? ac.vivo : k.cielo[1]} 70%, transparent), transparent 70%), linear-gradient(180deg, transparent 55%, rgba(30,24,40,.45))`;
   const ex: EstiloExtras = { titulo, nombre: titulo, etiqueta: { ...sans, fontWeight: 500 }, radio: 18, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: pill, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" };
   return (
     <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Archivo Variable', Arial, sans-serif", ["--m-peso-titulo" as string]: 600, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="br min-h-screen overflow-x-clip antialiased">
@@ -73,7 +76,7 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
                 <h1 style={enorme} className="br-sube mt-3 max-w-[11ch] text-balance text-[clamp(48px,7vw,104px)] uppercase leading-[.9] text-white [text-shadow:0_2px_30px_rgba(40,30,60,.18)]" >{t.promesa.replace(/\.$/, "")}</h1>
                 <div className="br-sube mt-7 flex flex-wrap gap-2" style={{ animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>
                   <button type="button" data-demo data-iman className={pill} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Agendar una cita</button>
-                  <a href="#equipo" className={pill} style={{ background: "#FFFFFF", color: k.tinta }}>Conoce a tu especialista</a>
+                  <a href="#equipo" className={pill} style={c.color2 ? { background: ac.vivo, color: ac.sobreVivo } : { background: "#FFFFFF", color: k.tinta }}>Conoce a tu especialista</a>
                 </div>
                 <div className="br-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}><Vivo c={c} abierto="#fff" className="text-[13px] text-white" /></div>
               </div>
