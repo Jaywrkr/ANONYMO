@@ -143,8 +143,9 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   piedra: (h, s) => conTinte(NEUTRAS.piedra, h, s),
   // Arcilla (sistema/214): arena y arcilla, como OOMA; el color del negocio entra en el acento.
   arcilla: conMarca(() => NEUTRAS.arcilla, "acento", 0.34),
-  // Bruma (sistema/214): blanco con bruma pastel (menta y durazno); el color del negocio tiñe la bruma.
-  bruma: (h) => { const b = NEUTRAS.bruma; return Number.isFinite(h) ? { ...b, cielo: [hsl(h, 0.55, 0.84), hsl((h + 40) % 360, 0.6, 0.86), b.cielo[2]!] } : b; },
+  // Bruma (sistema/214): blanco y casi negro; el color del negocio tiñe la franja honda y los fondos suaves.
+  // Sin la bruma pastel (sistema/222), el color del negocio va en la franja honda («¿Cómo está tu piel hoy?») y en los fondos suaves.
+  bruma: (h) => { const b = NEUTRAS.bruma; return Number.isFinite(h) ? { ...b, bloque: hsl(h, 0.32, 0.27), suave: hsl(h, 0.22, 0.95), cielo: [hsl(h, 0.55, 0.84), hsl((h + 40) % 360, 0.6, 0.86), b.cielo[2]!] } : b; },
   // Pausa (sistema/213): gris muy claro, casi negro y un color vivo en la tarjeta que invita (lima, como Momentus); con marca, su color claro.
   pausa: conMarca(() => NEUTRAS.pausa, "acento", 0.74),
   // Rocío (sistema/210): monocroma, como Deon Libra u OOMA: todo en el color de la marca, del más claro al más hondo.
@@ -154,8 +155,10 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   },
   // Sonrisa wellness (sistema/209): piedra cálida y casi negro, como una marca de cuidado; el color del negocio, apagado, en el acento.
   // Sonrisa (sistema/213): blanco, celeste muy suave y azul marino, como Orthosense; el color del negocio tiñe el celeste.
+  // Sin color del negocio (sistema/222): pino hondo, papel cálido y durazno; el Jurado veía el marino con celeste como el azul de clínica de siempre.
   sonrisa: (h) => {
-    const tono = Number.isFinite(h) ? h : 222, tinta = hsl(tono + 6, 0.55, 0.13), acento = hsl(tono - 14, 0.62, 0.7);
+    if (!Number.isFinite(h)) return NEUTRAS.sonrisa;
+    const tono = h, tinta = hsl(tono + 6, 0.55, 0.13), acento = hsl(tono - 14, 0.62, 0.7);
     return { fondo: "#FFFFFF", tinta, bloque: hsl(tono + 10, 0.66, 0.24), sobreBloque: "#FFFFFF", acento, sobreAcento: tinta, suave: hsl(tono - 14, 0.62, 0.95), texto: hsl(tono, 0.14, 0.42), linea: tinta + "1C", cielo: [hsl(tono - 14, 0.5, 0.9), hsl(tono - 14, 0.4, 0.72), "#FFFFFF"] };
   },
 
@@ -205,7 +208,7 @@ export const NEUTRAS: Record<PlantillaMuestra, Paleta> = {
   bruma: { fondo: "#FFFFFF", tinta: "#141218", bloque: "#3A3550", sobreBloque: "#FFFFFF", acento: "#141218", sobreAcento: "#FFFFFF", suave: "#F2EFF4", texto: "#625D6B", linea: "#14121820", cielo: ["#BFE3D8", "#F3C9B8", "#FFFFFF"] },
   pausa: { fondo: "#F0F1EF", tinta: "#141414", bloque: "#141414", sobreBloque: "#F0F1EF", acento: "#E3F36B", sobreAcento: "#141414", suave: "#DCE4EC", texto: "#686B6E", linea: "#14141420", cielo: ["#DCE4EC", "#B9C6D3", "#F0F1EF"] },
   rocio: { fondo: "#F1E9E3", tinta: "#2A1712", bloque: "#6E3A2C", sobreBloque: "#F6EEE9", acento: "#A0563F", sobreAcento: "#FFFFFF", suave: "#E7D6CC", texto: "#6A5149", linea: "#2A171224", cielo: ["#E2C6B8", "#C08A74", "#F6EEE9"] },
-  sonrisa: { fondo: "#FFFFFF", tinta: "#0F1840", bloque: "#16206B", sobreBloque: "#FFFFFF", acento: "#7FB1EA", sobreAcento: "#0F1840", suave: "#EDF4FC", texto: "#5A6482", linea: "#0F18401C", cielo: ["#D9E8F8", "#9FC2EC", "#FFFFFF"] },
+  sonrisa: { fondo: "#FBF8F4", tinta: "#16201B", bloque: "#1F3A31", sobreBloque: "#FBF8F4", acento: "#E7A287", sobreAcento: "#16201B", suave: "#F1EAE1", texto: "#58615B", linea: "#16201B1E", cielo: ["#EFE2D4", "#E7A287", "#FBF8F4"] },
   refugio: { fondo: "#F6F4F0", tinta: "#181715", bloque: "#5B6640", sobreBloque: "#F6F4F0", acento: "#5E6E3E", sobreAcento: "#FFFFFF", suave: "#E7E3DB", texto: "#6A6863", linea: "#1817152A", cielo: ["#DAD5CC", "#9AA47E", "#F6F4F0"] },
   nitido: { fondo: "#F2F0EB", tinta: "#111111", bloque: "#D42D17", sobreBloque: "#FFFFFF", acento: "#D42D17", sobreAcento: "#FFFFFF", suave: "#E4E1DA", texto: "#55524C", linea: "#11111124", cielo: ["#E4E1DA", "#8A867E", "#F2F0EB"] },
   grafico: { fondo: "#F6F2FF", tinta: "#1A1033", bloque: "#6234F0", sobreBloque: "#FFFFFF", acento: "#FF4FA3", sobreAcento: "#1A1033", suave: "#ECE5FF", texto: "#585070", linea: "#1A103322", cielo: ["#FFB86B", "#6D3BFF", "#2EE6D6"] },

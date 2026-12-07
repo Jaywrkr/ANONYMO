@@ -1,5 +1,5 @@
-// Plantilla «Sonrisa» (sistema/213), para odontología y ortodoncia. Clínica moderna y luminosa, como Orthosense: blanco,
-// celeste muy suave y azul marino; el titular en mayúsculas que mezcla pesos (fino y grueso) de Outfit; todo en tarjetas
+// Plantilla «Sonrisa» (sistema/213), para odontología y ortodoncia. Clínica moderna y luminosa, como Orthosense. Sin color del
+// negocio, papel cálido, pino hondo y durazno (sistema/222); con su color, ese color del claro al hondo; el titular en mayúsculas que mezcla pesos (fino y grueso) de Outfit; todo en tarjetas
 // redondeadas que se acomodan como un mosaico (fotos, una tarjeta marino con quien atiende, una celeste con la acción).
 // Las fotos son de una misma luz clínica, azulada. Lo propio: el recorrido paso a paso y el antes y después que se desliza.
 import "@fontsource-variable/outfit/wght.css";
@@ -67,8 +67,10 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .so-sello { animation: so-sello .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--entrada, 0s) + 1.4s); }
         @media (prefers-reduced-motion: reduce) { .so-linea, .so-sello { animation: none; } }
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
-        /* Una misma luz clínica: fría, limpia, con un velo celeste muy leve. */
-        .so img[data-foto] { filter: saturate(.85) contrast(1.02) brightness(1.04) hue-rotate(-4deg); }
+        /* Una misma luz para todas las fotos (sistema/222): cálida y suave, con un velo del color del bloque, como una sola sesión. */
+        .so img[data-foto] { filter: sepia(.16) saturate(.78) contrast(.98) brightness(1.03); }
+        .so div:has(> img[data-foto]):not(.absolute) { position: relative; }
+        .so div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: color-mix(in srgb, var(--m-bloque) 30%, transparent); }
         @keyframes so-sube { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
         @keyframes so-entra { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
         .so-sube { animation: so-sube .9s cubic-bezier(.16,1,.3,1) both; }
@@ -127,7 +129,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div data-toque className={`so-entra ${tarjeta} relative min-h-[60svh] lg:min-h-0`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .2s)" }}>
           <div data-paralaje="0.06" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_35%]" /></div>
           {c.modulos?.turnos ? (
-            <div className="absolute right-4 top-4 w-[220px] rounded-[18px] p-4 text-white" style={{ background: "rgba(12,18,48,.34)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
+            <div className="absolute right-4 top-4 w-[220px] rounded-[18px] p-4 text-white" style={{ background: `color-mix(in srgb, ${k.bloque} 42%, transparent)`, backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
               <HorasLibres c={c} forma="tarjeta" />
             </div>
           ) : null}
@@ -165,25 +167,33 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Tratamientos: un carril de tarjetas altas; una con foto y las demás celestes, con su detalle abajo. */}
-      <section id="tratamientos" className="py-6 md:py-10">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-end justify-between gap-6 px-5 md:px-10">
-          <h2 data-rev style={grueso} className="text-[clamp(34px,3.6vw,52px)] leading-[1.02]">Tratamientos</h2>
-          <button type="button" data-demo className={pill} style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>Consulta {flecha}</button>
+      <Sec id="servicios" c={c}>{/* Tratamientos (sistema/222): ya no un carril de tarjetas iguales. A la izquierda una foto grande que se queda
+           quieta y cambia según el tratamiento que señalas; a la derecha la lista, con su detalle y su botón. En el celular,
+           cada fila lleva su foto chica. */}
+      <section id="tratamientos" className="so-trat mx-auto max-w-[1360px] px-5 py-16 md:px-10 md:py-24">
+        <style>{c.servicios.map((_, i) => `.so-trat:has([data-i="${i}"]:hover) [data-f="${i}"] { opacity: 1; }`).join(" ") + ` .so-trat:has([data-i]:hover) [data-f="0"]:not(:hover) { opacity: 0; } .so-trat:has([data-i="0"]:hover) [data-f="0"] { opacity: 1; }`}</style>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <h2 data-rev style={grueso} className="text-[clamp(34px,3.6vw,52px)] uppercase leading-[1.02]"><span style={fino}>Nuestros </span>tratamientos</h2>
+          <button type="button" data-demo className={pill} style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>Consulta de valoración {flecha}</button>
         </div>
-        <div className="so-carril mt-8 flex snap-x gap-3 overflow-x-auto px-5 pb-4 md:gap-4 md:px-10">
-          {c.servicios.map((s, i) => (
-            <article key={s} data-rev className={`${tarjeta} relative flex min-h-[380px] w-[78vw] shrink-0 snap-start flex-col justify-between sm:w-[320px] md:min-h-[440px]`} style={{ background: i % 3 === 1 ? k.bloque : k.suave, color: i % 3 === 1 ? k.sobreBloque : k.tinta, ["--d" as string]: `${i * 0.06}s` } as CSSProperties}>
-              {i % 3 === 1 ? <div className="absolute inset-0"><Img src={f(i + 3)} alt={s} /><span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 55%, rgba(0,0,0,.55))" }} /></div> : null}
-              <p className="relative p-6 text-[17px] font-semibold" style={i % 3 === 1 ? { color: "#fff" } : undefined}>{s}</p>
-              {/* Las celestes también llevan su foto, enmarcada (sistema/217: el Jurado las veía vacías). */}
-              {i % 3 === 1 ? null : <div className="relative mx-6 aspect-[4/3] overflow-hidden rounded-[22px]" style={{ background: k.fondo }}><Img src={f(i + 3)} alt={s} /></div>}
-              <div className="relative p-6" style={i % 3 === 1 ? { color: "#fff" } : { borderTop: `1px solid ${k.linea}` }}>
-                {c.detalles[i] ? <p className="text-[13px] leading-relaxed opacity-85">{c.detalles[i]}</p> : null}
-                <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} className="mt-4 text-[12px] font-medium underline decoration-1 underline-offset-4">Agendar este tratamiento <Diagonal className="ml-0.5 h-3 w-3" /></button>
-              </div>
-            </article>
-          ))}
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
+          <div className="hidden lg:block">
+            <div className={`${tarjeta} sticky top-28 aspect-[4/5]`} style={{ background: k.suave }}>
+              {c.servicios.map((s, i) => <div key={s} data-f={i} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: i === 0 ? 1 : 0 }}><Img src={f(i + 3)} alt={s} /></div>)}
+            </div>
+          </div>
+          <div style={{ borderTop: `1px solid ${k.linea}` }}>
+            {c.servicios.map((s, i) => (
+              <article key={s} data-i={i} data-rev className="group grid grid-cols-[64px_minmax(0,1fr)] gap-x-5 gap-y-3 py-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-9" style={{ borderBottom: `1px solid ${k.linea}`, ["--d" as string]: `${i * 0.05}s` } as CSSProperties}>
+                <div className="row-span-2 h-16 w-16 overflow-hidden rounded-[16px] lg:hidden" style={{ background: k.suave }}><Img src={f(i + 3)} alt="" /></div>
+                <h3 style={grueso} className="text-[clamp(22px,2.2vw,32px)] leading-[1.05] transition-transform duration-500 lg:group-hover:translate-x-2">{s}</h3>
+                <div className="flex flex-col gap-4 lg:col-span-2 lg:flex-row lg:items-end lg:justify-between">
+                  {c.detalles[i] ? <p className="max-w-[48ch] text-[15px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : <span />}
+                  <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} className={`${pill} min-h-10 shrink-0 self-start text-[13px]`} style={{ background: k.suave, color: k.tinta }}>Agendar {flecha}</button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section></Sec>
 

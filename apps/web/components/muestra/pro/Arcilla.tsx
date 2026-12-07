@@ -1,5 +1,6 @@
-// Plantilla «Arcilla» (sistema/214), para yoga y pilates: la segunda opción, como OOMA. Arena y arcilla; el estudio a todo el
-// marco con una persona dentro de un arco y el titular en Gloock cruzándolo; tarjetas redondeadas y etiquetas en IBM Plex Mono.
+// Plantilla «Arcilla» (sistema/214), para yoga y pilates: la segunda opción, como OOMA. Arena y arcilla; un
+// marco de arena con el titular espaciado a la izquierda y la clase en un arco a la derecha, que se dibuja al entrar (sistema/222);
+// tarjetas redondeadas y etiquetas en IBM Plex Mono.
 // Lo propio: «Encuentra tu clase». Nació como Pausa en sistema/211.
 import "@fontsource/gloock/400.css";
 import "@fontsource-variable/dm-sans/wght.css";
@@ -52,13 +53,15 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .ar-sube { animation: ar-sube 1.1s cubic-bezier(.16,1,.3,1) both; }
         .ar-arco { clip-path: inset(0 0 0 0 round 999px 999px 32px 32px); animation: ar-arco 1.6s cubic-bezier(.7,0,.2,1) calc(var(--entrada, 0s) + .2s) both; }
         .ar-titulo { animation: ar-titulo 1.6s cubic-bezier(.16,1,.3,1) calc(var(--entrada, 0s) + .7s) both; }
+        @keyframes ar-traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        .ar-traza { stroke-dasharray: 1; animation: ar-traza 2.4s cubic-bezier(.6,0,.2,1) calc(var(--entrada, 0s) + 1s) both; }
         [data-mov] .ar [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(24px); }
         .ar [data-rev] { transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
         .ar details summary { list-style: none; cursor: pointer; } .ar details summary::-webkit-details-marker { display: none; }
         .ar details .ar-mas { transition: transform .4s ease; } .ar details[open] .ar-mas { transform: rotate(45deg); }
         .ar [data-cabecera] > div { transition: background .4s, box-shadow .4s; }
         .ar [data-cabecera][data-bajo="1"] > div { background: color-mix(in srgb, var(--m-fondo) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px var(--m-linea); }
-        @media (prefers-reduced-motion: reduce) { .ar-sube, .ar-arco, .ar-titulo { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .ar-sube, .ar-arco, .ar-titulo, .ar-traza { animation: none; } }
       `}</style>
 
       {/* Cabecera en una cápsula, como la barra de OOMA: el nombre al centro y las acciones a los lados. */}
@@ -73,33 +76,29 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada como OOMA (sistema/221): la pared de arcilla llena el marco; un arco chico con la clase y el titular espaciado que lo cruza. */}
+      <Sec id="portada" c={c}>{/* Portada (sistema/222): ya no un hero centrado con el titular encima del arco. A la izquierda el titular en
+           mayúsculas espaciadas, la segunda frase, la acción y la nota; a la derecha el arco grande con la clase, un arco chico
+           que se le monta abajo y una línea fina que dibuja el contorno del arco al entrar. */}
       <section id="inicio" className="px-3 pt-3 md:px-6">
-        <div data-toque className="relative mx-auto grid h-[86svh] min-h-[560px] max-w-[1440px] place-items-center overflow-hidden rounded-[28px] md:h-[min(88svh,860px)] md:rounded-[44px]" style={{ background: k.suave }}>
-          <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(1)} alt={`Estudio de ${c.nombre}`} /></div>
-          <div aria-hidden className="absolute inset-0" style={{ background: `color-mix(in srgb, ${k.fondo} 34%, transparent)` }} />
-          {/* Como OOMA (sistema/221): un arco chico con borde fino, un poco arriba del centro, y el titular en mayúsculas espaciadas
-              que lo cruza en una sola línea por la mitad; la segunda frase, chica, debajo del arco. */}
-          <div className="absolute left-1/2 top-[44%] w-[min(62vw,340px)] -translate-x-1/2 -translate-y-1/2 md:top-[42%] md:w-[min(24vw,340px)]">
-            <div className="ar-arco relative aspect-[3/4] overflow-hidden" style={{ boxShadow: `0 0 0 2px ${ac.vivo}` }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
-          </div>
-          {(() => { const [a, ...b] = t.promesa.split(/(?<=\.)\s+/); return (
-            <>
-              <h1 style={serif} className="ar-titulo pointer-events-none absolute inset-x-2 top-[44%] -translate-y-1/2 whitespace-nowrap text-center text-[clamp(26px,5.4vw,92px)] uppercase leading-none tracking-[.12em] text-white [text-shadow:0_2px_24px_rgba(40,20,10,.35)] md:top-[42%]">{a.replace(/\.$/, "")}</h1>
-              {b.length ? <p className="ar-sube pointer-events-none absolute inset-x-4 top-[calc(44%+min(42vw,236px)+18px)] text-center text-[12px] uppercase tracking-[.22em] text-white [text-shadow:0_1px_12px_rgba(40,20,10,.4)] md:top-[calc(42%+min(16vw,227px)+22px)]" style={{ ...mono, animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>{b.join(" ")}</p> : null}
-            </>
-          ); })()}
-          <div className="ar-sube absolute inset-x-4 bottom-4 flex flex-col items-center gap-3 md:inset-x-8 md:bottom-8 md:flex-row md:items-end md:justify-between" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
-            <div className="max-w-[36ch] rounded-[18px] px-4 py-3 text-center text-[14px] leading-snug md:text-left" style={{ background: `color-mix(in srgb, ${k.fondo} 86%, transparent)`, backdropFilter: "blur(10px)" }}>
-              <p>{c.bajada}</p>
-              <div className="mt-1.5 flex justify-center md:justify-start"><Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} /></div>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {c.estrellas ? <span style={{ ...mono, background: `color-mix(in srgb, ${k.fondo} 86%, transparent)` }} className="rounded-full px-4 py-3 text-[12px]">{nota(c.estrellas)} · {c.resenas} reseñas</span> : null}
+        {(() => { const [a, ...b] = t.promesa.split(/(?<=\.)\s+/); return (
+        <div data-toque className="relative mx-auto grid max-w-[1440px] gap-10 overflow-hidden rounded-[28px] px-5 pb-8 pt-10 md:rounded-[44px] md:px-12 md:pb-12 md:pt-16 lg:min-h-[min(88svh,860px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:items-center lg:gap-16" style={{ background: k.suave }}>
+          <div className="relative z-10 flex flex-col">
+            <h1 style={serif} className="ar-titulo text-balance text-[clamp(36px,5.6vw,92px)] uppercase leading-[1.02] tracking-[.12em]">{a.replace(/\.$/, "")}</h1>
+            {b.length ? <p className="ar-sube mt-6 max-w-[34ch] text-[13px] uppercase leading-relaxed tracking-[.18em]" style={{ ...mono, color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>{b.join(" ")}</p> : null}
+            <p className="ar-sube mt-8 max-w-[40ch] text-[16px] leading-relaxed" style={{ animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>{c.bajada}</p>
+            <div className="ar-sube mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
               <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo, outlineColor: k.tinta }} className={`${boton} text-[13px]`}>Reservar clase de prueba</button>
+              {c.estrellas ? <span style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.linea}` }} className="rounded-full px-4 py-3 text-[12px]">{nota(c.estrellas)} en Google, {c.resenas} reseñas</span> : null}
             </div>
+            <div className="ar-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}><Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} /></div>
+          </div>
+          <div className="relative mx-auto w-[min(78vw,420px)] pb-10 pl-6 lg:mx-0 lg:ml-auto lg:w-[min(36vw,480px)] lg:pb-16 lg:pl-0">
+            <svg aria-hidden viewBox="0 0 300 400" preserveAspectRatio="none" className="absolute -right-3 -top-3 h-[calc(100%-2.5rem+24px)] w-[calc(100%-1.5rem+24px)] overflow-visible lg:h-[calc(100%-4rem+24px)] lg:w-[calc(100%+24px)]"><path d="M2 398 V150 A148 148 0 0 1 298 150 V398 Z" fill="none" stroke={ac.vivo} strokeWidth="1.5" vectorEffect="non-scaling-stroke" pathLength={1} className="ar-traza" /></svg>
+            <div data-paralaje="0.04" className="ar-arco relative aspect-[3/4] overflow-hidden" style={{ background: k.fondo }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
+            <div className="ar-sube absolute bottom-0 left-0 w-[42%] overflow-hidden lg:-left-10" style={{ borderRadius: "999px 999px 18px 18px", boxShadow: `0 0 0 6px ${k.suave}`, animationDelay: "calc(var(--entrada, 0s) + 1.3s)" }}><div className="aspect-[3/4]"><Img src={f(9)} alt={`Estudio de ${c.nombre}`} /></div></div>
           </div>
         </div>
+        ); })()}
       </section></Sec>
 
       <Sec id="presentacion" c={c}>{/* La idea del estudio en una tarjeta grande de arcilla, con su foto. */}
@@ -139,16 +138,18 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro: horario de la semana y planes. */}
       <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
-      <Sec id="pasos" c={c}>{/* Cómo empezar, en tarjetas de arena. */}
+      <Sec id="pasos" c={c}>{/* Cómo empezar (sistema/222): una escalera, no tres tarjetas iguales. Cada paso baja y se corre a la derecha,
+           unidos por una línea fina; el número grande en la serif. */}
       <section className="mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-24">
         <h2 data-rev style={serif} className="text-[clamp(40px,5vw,80px)] leading-[.95]">Cómo empezar</h2>
-        <ol className={`mt-10 grid gap-3 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
+        <ol className="mt-12">
           {t.proceso.map(([a, b], i) => (
-            <li key={a} data-rev className="flex min-h-[220px] flex-col justify-between rounded-[22px] p-6 md:p-8" style={{ background: i === 0 ? k.bloque : k.suave, color: i === 0 ? k.sobreBloque : k.tinta, ["--d" as string]: `${i * 0.1}s` } as CSSProperties}>
-              <span style={mono} className="text-[12px]">Paso {i + 1}</span>
-              <div>
-                <p style={serif} className="text-[30px] leading-tight">{a}</p>
-                <p className="mt-2 text-[15px] leading-relaxed opacity-80">{b}</p>
+            <li key={a} data-rev className="relative grid grid-cols-[56px_minmax(0,1fr)] gap-5 pb-10 md:grid-cols-[96px_minmax(0,1fr)] md:gap-8 md:pb-14" style={{ marginLeft: `min(${i * 12}vw, ${i * 180}px)`, ["--d" as string]: `${i * 0.12}s` } as CSSProperties}>
+              {i < t.proceso.length - 1 ? <span aria-hidden className="absolute left-[27px] top-[64px] h-[calc(100%-56px)] w-px md:left-[47px] md:top-[104px] md:h-[calc(100%-96px)]" style={{ background: k.linea }} /> : null}
+              <span style={{ ...serif, background: i === 0 ? k.bloque : k.suave, color: i === 0 ? k.sobreBloque : k.tinta }} className="grid h-14 w-14 place-items-center rounded-full text-[26px] md:h-24 md:w-24 md:text-[44px]">{i + 1}</span>
+              <div className="max-w-[44ch] pt-2 md:pt-5">
+                <p style={serif} className="text-[clamp(26px,2.6vw,38px)] leading-tight">{a}</p>
+                <p className="mt-2 text-[15px] leading-relaxed" style={{ color: k.texto }}>{b}</p>
               </div>
             </li>
           ))}

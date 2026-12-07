@@ -60,6 +60,10 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .ro-sube { animation: ro-sube 1.1s cubic-bezier(.16,1,.3,1) both; }
         .ro-nombre { animation: ro-nombre 1.8s cubic-bezier(.16,1,.3,1) calc(var(--entrada, 0s) + .2s) both; }
         .ro-acerca { animation: ro-acerca 2.6s cubic-bezier(.16,1,.3,1) var(--entrada, 0s) both; }
+        @keyframes ro-onda { 0% { transform: scale(.04); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+        @keyframes ro-gota { 0% { transform: translateY(-60px); opacity: 0; } 30% { opacity: 1; } 45%, 100% { transform: none; opacity: .9; } }
+        .ro-onda { transform-origin: 200px 200px; transform-box: view-box; animation: ro-onda 4.8s cubic-bezier(.2,.6,.3,1) infinite both; }
+        .ro-gota { transform-box: view-box; animation: ro-gota 1.4s cubic-bezier(.5,0,.3,1) calc(var(--entrada, 0s) + .1s) both; }
         [data-mov] .ro [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(22px); }
         .ro [data-rev] { transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
         .ro-celda img[data-foto] { transition: transform 1.4s cubic-bezier(.16,1,.3,1); }
@@ -67,7 +71,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .ro details summary { list-style: none; cursor: pointer; } .ro details summary::-webkit-details-marker { display: none; }
         .ro details .ro-mas { transition: transform .4s ease; } .ro details[open] .ro-mas { transform: rotate(45deg); }
         .ro [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-        @media (prefers-reduced-motion: reduce) { .ro-sube, .ro-nombre, .ro-acerca { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .ro-sube, .ro-nombre, .ro-acerca, .ro-gota { animation: none; } .ro-onda { animation: none; transform: scale(.55); opacity: .5; } }
       `}</style>
 
       {/* Una cinta fina con lo de hoy, como el aviso de una marca. */}
@@ -85,9 +89,17 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
            partido en dos líneas sobre las uniones (no sobre una cara); debajo, la promesa en una banda blanca con una palabra en
            cursiva y «Reservar cita» subrayado; después, cuatro fotos de borde a borde. */}
       <section id="inicio">
-        <div data-toque className="relative grid h-[72svh] min-h-[440px] grid-cols-3 overflow-hidden md:h-[min(84svh,760px)]" style={{ background: k.suave }}>
-          {[0, 1, 2].map((n) => <div key={n} className="relative overflow-hidden"><Img src={f(n)} alt={n ? "" : `${c.nombre}, ${c.ciudad}`} className={n === 0 ? "ro-acerca" : ""} /></div>)}
-          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,12,8,.18), rgba(20,12,8,.05) 40%, rgba(20,12,8,.25))" }} />
+        {/* El gesto propio de Rocío (sistema/222): las tres fotos escalonadas como cortinas, con aire entre ellas, y una gota que
+            cae en el centro y abre ondas finas detrás del nombre. */}
+        <div data-toque className="relative grid h-[72svh] min-h-[440px] grid-cols-3 gap-2 px-2 md:h-[min(84svh,760px)] md:gap-3 md:px-3" style={{ background: k.fondo }}>
+          {[0, 1, 2].map((n) => <div key={n} className={`relative overflow-hidden ${["mt-[14%] mb-0", "mb-[14%]", "my-[7%]"][n]}`} style={{ background: k.suave }}><Img src={f(n)} alt={n ? "" : `${c.nombre}, ${c.ciudad}`} className={n === 1 ? "ro-acerca" : ""} /><span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,12,8,.16), rgba(20,12,8,.04) 40%, rgba(20,12,8,.22))" }} /></div>)}
+          <svg aria-hidden viewBox="0 0 400 400" className="pointer-events-none absolute left-1/2 top-1/2 h-[min(92vw,640px)] w-[min(92vw,640px)] -translate-x-1/2 -translate-y-1/2 overflow-visible">
+            {[0, 1, 2].map((i) => <circle key={i} cx="200" cy="200" r="190" fill="none" stroke="#fff" strokeWidth="1" vectorEffect="non-scaling-stroke" className="ro-onda" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.6 + i * 1.6}s)` }} />)}
+            <circle cx="200" cy="200" r="70" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <circle cx="200" cy="200" r="130" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <circle cx="200" cy="200" r="190" fill="none" stroke="#fff" strokeOpacity=".2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <circle cx="200" cy="200" r="5" fill="#fff" className="ro-gota" />
+          </svg>
           <p aria-hidden style={fina} className="ro-sube pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-[clamp(64px,13vw,200px)] leading-[.82] text-white [text-shadow:0_2px_40px_rgba(30,15,10,.25)]">
             {(() => { const ps = c.nombre.split(" "); const m = Math.ceil(ps.length / 2); return <><span>{ps.slice(0, m).join(" ")}</span>{ps.length > 1 ? <span className="italic">{ps.slice(m).join(" ")}</span> : null}</>; })()}
           </p>
