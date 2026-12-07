@@ -13,7 +13,7 @@ for (const [nombre, vista] of [["escritorio", { width: 1440, height: 900 }], ["c
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
   await p.goto(`${B}/estudio/clientes/plantillas`);
   const filas = await p.locator("[data-fila-jurado]").count();
-  ok(filas === 9, `${nombre}: el Jurado muestra las 9 activas de wellness (${filas})`);
+  ok(filas === 6, `${nombre}: el Jurado muestra las 6 que se reparten (${filas})`);
   ok(await p.locator('[data-fila-jurado="nitido"]').count() === 0, `${nombre}: las retiradas no se califican`);
   const ancho = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
   ok(ancho, `${nombre}: sin scroll de lado`);

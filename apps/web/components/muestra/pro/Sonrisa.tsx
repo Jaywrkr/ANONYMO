@@ -9,6 +9,7 @@ import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import { MapaFondo } from "./MapaFondo";
 import { Diagonal } from "./comun";
+import { Diente } from "./Diente";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe, mapaInsertado, grupoDe } from "./textos";
@@ -57,6 +58,9 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Movimiento />
       <Magia />
       <style>{`
+        @keyframes so-diente { 0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); } 50% { transform: translate(-50%, -54%) rotate(3deg); } }
+        .so-diente { animation: so-diente 7s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .so-diente { animation: none; } }
         @keyframes so-linea { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
         @keyframes so-sello { 0% { opacity: 0; transform: rotate(12deg) scale(1.6); } 70% { opacity: 1; transform: rotate(12deg) scale(.94); } 100% { opacity: 1; transform: rotate(12deg) scale(1); } }
         .so-linea { animation: so-linea .6s cubic-bezier(.2,.7,.2,1) both; }
@@ -100,8 +104,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <div className={`so-entra ${tarjeta} aspect-[4/3]`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .3s)" }}><Img src={f(1)} alt={c.nombre} /></div>
             {/* Quien atiende, en la tarjeta marino (sistema/209: el Jurado pedía un rostro y un nombre). */}
             <a href="#equipo" className={`so-entra ${tarjeta} flex flex-col justify-between p-5 md:p-6`} style={{ background: k.bloque, color: k.sobreBloque, animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>
-              {/* La nota de Google en vez de la frase del plan, que ya está en la hoja de la derecha (sistema/220: el Jurado veía el texto repetido). */}
-              {c.estrellas ? <p className="leading-none"><span className="block text-[clamp(40px,4vw,56px)] font-semibold tracking-[-0.04em]">{nota(c.estrellas)}</span><span className="mt-2 block text-[13px] opacity-85">en Google · {c.resenas} opiniones</span></p> : <p className="text-[15px] leading-snug md:text-[17px]">{frase1}</p>}
+              <p className="text-[15px] leading-snug md:text-[17px]">{frase1}</p>
               {persona ? (
                 <span className="mt-4 flex items-center gap-3">
                   <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full" style={{ background: ac.vivo }}>{fotoValida(persona[3]) ? <Img src={persona[3]} alt={persona[0]!} /> : <span className="grid h-full w-full place-items-center text-[14px] font-semibold" style={{ color: k.sobreAcento }}>{iniciales(persona[0]!)}</span>}</span>
@@ -119,62 +122,46 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <button type="button" data-demo data-iman className={pill} style={{ background: k.fondo, color: k.tinta, outlineColor: k.tinta }}>Agendar por WhatsApp {flecha}</button>
           </div>
         </div>
-        {/* La idea de Sonrisa en la portada (sistema/218): «alguien que te explica todo». Arriba la foto; encima, tu plan por
-            escrito, con los pasos y el sello «sin sorpresas». Ya no es solo una foto grande. */}
-        <div data-toque className={`so-entra ${tarjeta} relative flex min-h-[640px] flex-col lg:min-h-0`} style={{ background: k.bloque, animationDelay: "calc(var(--entrada, 0s) + .2s)" }}>
-          <div className="relative h-[46%] min-h-[260px] overflow-hidden">
-            <div data-paralaje="0.06" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_35%]" /></div>
-            <div aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 55%, ${k.bloque} 100%)` }} />
-            {c.modulos?.turnos ? (
-              <div className="absolute right-4 top-4 w-[220px] rounded-[18px] p-4 text-white" style={{ background: "rgba(12,18,48,.38)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
-                {/* HorasLibres ya trae su título (sistema/218: salía dos veces). */}
-                <HorasLibres c={c} forma="tarjeta" />
-              </div>
-            ) : null}
-          </div>
-          <div className="relative -mt-16 flex-1 px-4 pb-5 md:px-8 md:pb-8">
-            <a href="#recorrido" className="so-plan relative block rounded-[18px] bg-white p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,.45)] md:p-7" style={{ color: "#0f1630" }}>
-              <div className="flex items-start justify-between gap-4 border-b pb-4" style={{ borderColor: "#0f16301f" }}>
-                <div>
-                  <p className="text-[11px] uppercase tracking-[.14em] opacity-60">Tu plan, por escrito</p>
-                  <p className="mt-1 text-[18px] font-semibold leading-tight">{c.nombre}</p>
-                </div>
-                <span className="shrink-0 text-[12px] opacity-60">{c.ciudad}</span>
-              </div>
-              <ol className="divide-y" style={{ borderColor: "#0f16301f" }}>
-                {t.proceso.slice(0, 4).map(([a, b], i) => (
-                  <li key={a} className="so-linea grid grid-cols-[26px_1fr] gap-3 py-3" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.7 + i * 0.15}s)` }}>
-                    <span className="grid h-[22px] w-[22px] place-items-center rounded-full text-[11px] font-semibold" style={{ background: ac.vivo, color: ac.sobreVivo }}>{i + 1}</span>
-                    <span><span className="block text-[14px] font-semibold leading-snug">{a}</span><span className="block text-[12px] leading-snug opacity-65">{b}</span></span>
-                  </li>
-                ))}
-              </ol>
-              <span aria-hidden className="so-sello absolute -right-2 -top-5 grid h-[86px] w-[86px] rotate-[12deg] place-items-center rounded-full text-center text-[11px] font-semibold uppercase leading-tight tracking-[.08em]" style={{ border: `2px solid ${k.bloque}`, color: k.bloque, background: "#fff" }}>Sin<br />sorpresas</span>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium" style={{ color: k.bloque }}>Ver cómo funciona <Diagonal className="h-3 w-3" /></span>
-            </a>
-          </div>
+        {/* La foto grande, como en Orthosense (sistema/221): limpia, con las horas libres arriba y «Cómo funciona» abajo.
+            La hoja del plan cargaba demasiado la portada; el plan pasa a la frase central con el diente. */}
+        <div data-toque className={`so-entra ${tarjeta} relative min-h-[60svh] lg:min-h-0`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .2s)" }}>
+          <div data-paralaje="0.06" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_35%]" /></div>
+          {c.modulos?.turnos ? (
+            <div className="absolute right-4 top-4 w-[220px] rounded-[18px] p-4 text-white" style={{ background: "rgba(12,18,48,.34)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
+              <HorasLibres c={c} forma="tarjeta" />
+            </div>
+          ) : null}
+          <a href="#recorrido" className="absolute bottom-5 right-5 text-right text-white [text-shadow:0_1px_14px_rgba(0,0,0,.35)] md:bottom-7 md:right-7">
+            <span className="block text-[10px] uppercase tracking-[.2em] opacity-85">El proceso</span>
+            <span className="mt-1 block text-[clamp(16px,1.4vw,20px)] font-medium uppercase leading-tight">Cómo<br />funciona</span>
+            <span className="mt-1.5 inline-flex items-center gap-1 text-[10px] uppercase tracking-[.2em] opacity-85">Ver los pasos <Diagonal className="h-2.5 w-2.5" /></span>
+          </a>
         </div>
       </section></Sec>
 
-      <Sec id="presentacion" c={c}>{/* La frase grande en el centro con pesos mezclados, una foto en píldora y la nota de Google al costado. */}
-      <section className="mx-auto max-w-[1360px] px-5 py-20 md:px-10 md:py-32">
+      <Sec id="presentacion" c={c}>{/* La frase central como en Orthosense (sistema/221): un diente que flota entre dos titulares de pesos mezclados,
+           los números de Google a la izquierda y dos notas chicas. La idea de Sonrisa: te explicamos todo y tu plan va por escrito. */}
+      <section className="mx-auto max-w-[1360px] px-5 py-20 md:px-10 md:py-28">
         <div className="flex justify-between gap-8 text-[12px] leading-snug" style={{ color: k.texto }}>
-          <p className="max-w-[24ch]">{c.nombre} · {c.ciudad}</p>
+          <p className="max-w-[26ch]">{c.rubro.charAt(0).toUpperCase() + c.rubro.slice(1)} en {c.ciudad}, con todo explicado antes de empezar</p>
           <p className="max-w-[26ch] text-right">{c.servicios.slice(0, 3).join(" · ")}</p>
         </div>
-        <div className="relative mt-10 grid items-center gap-8 lg:grid-cols-[160px_minmax(0,1fr)]">
+        <div className="relative mt-10 grid gap-10 lg:grid-cols-[140px_minmax(0,1fr)] lg:items-center">
           {c.estrellas ? (
             <div className="flex gap-8 lg:flex-col">
-              <div><p style={grueso} className="text-[32px] leading-none">{nota(c.estrellas)}</p><p className="mt-1 flex items-center gap-1 text-[11px]" style={{ color: k.texto }}><Estrella className="h-3 w-3" color={k.acento} /> en Google</p></div>
-              <div><p style={grueso} className="text-[32px] leading-none">{c.resenas}+</p><p className="mt-1 text-[11px]" style={{ color: k.texto }}>pacientes opinaron</p></div>
+              <div><p style={grueso} className="text-[30px] leading-none">{nota(c.estrellas)}</p><p className="mt-1 flex items-center gap-1 text-[11px]" style={{ color: k.texto }}><Estrella className="h-3 w-3" color={k.acento} /> en Google</p><div className="mt-2 h-8 w-20 overflow-hidden rounded-full" style={{ background: k.suave }}><Img src={f(3)} alt="" /></div></div>
+              <div><p style={grueso} className="text-[30px] leading-none">{c.resenas}+</p><p className="mt-1 text-[11px]" style={{ color: k.texto }}>pacientes opinaron</p><div className="mt-2 h-8 w-20 overflow-hidden rounded-full" style={{ background: k.suave }}><Img src={f(4)} alt="" /></div></div>
             </div>
           ) : <span />}
-          <p data-rev className="relative text-center text-[clamp(34px,5.6vw,84px)] uppercase leading-[1]">
-            <span style={fino}>Hacemos </span>
-            <span className="relative mx-2 inline-block h-[.9em] w-[1.9em] translate-y-[.12em] overflow-hidden rounded-full align-baseline" style={{ background: k.suave }}>{/* eslint-disable-next-line @next/next/no-img-element */}{f(2) ? <img src={f(2)} alt="" data-foto loading="lazy" className="h-full w-full object-cover" /> : null}</span>
-            <span style={grueso}> {c.servicios[0] ?? ""}</span>
-            {c.servicios[1] ? <><br /><span style={grueso}>{c.servicios[1]}</span> {c.servicios[2] ? <span style={fino}>y {c.servicios[2].toLowerCase()}</span> : null}</> : null}
-          </p>
+          <div data-rev className="relative min-h-[360px] md:min-h-[440px]">
+            <Diente className="so-diente pointer-events-none absolute left-1/2 top-1/2 h-[min(78vw,420px)] w-auto -translate-x-1/2 -translate-y-1/2" tono={k.bloque} />
+            <p className="relative text-[clamp(30px,4.4vw,64px)] uppercase leading-[1]"><span style={fino}>Te explicamos </span><span style={grueso}>todo</span><br /><span style={grueso}>antes de empezar</span></p>
+            <p className="relative mt-[clamp(120px,16vw,200px)] text-right text-[clamp(30px,4.4vw,64px)] uppercase leading-[1]"><span style={fino}>Tu plan </span><span style={grueso}>por escrito</span><br /><span style={grueso}>sin sorpresas +</span></p>
+            <div className="relative mt-8 flex flex-wrap justify-between gap-6 text-[12px] leading-snug" style={{ color: k.texto }}>
+              <p className="max-w-[34ch]">{t.proceso[1]?.[1] ?? c.bajada}</p>
+              <p className="max-w-[24ch] text-right uppercase tracking-[.08em]">{c.nombre}</p>
+            </div>
+          </div>
         </div>
       </section></Sec>
 

@@ -262,10 +262,17 @@ export const FOTOS_PLANTILLA: Partial<Record<string, [string, string][]>> = {
     ["1745327883508-b6cd32e5dde5", "Jakub Klucký"],
   ],
   arcilla: [
-    ["1557334953-2c52f44a850a", "Mor Shani"], ["1645148284392-e2b0fae3262d", "Samantha Sheppard"], ["1556970039-c5014e29792d", "Mor Shani"],
-    ["1645378704753-6fce1ae98080", "Samantha Sheppard"], ["1557334970-29a29855a804", "Mor Shani"], ["1563428628876-00d1b691915b", "Mick Haupt"],
-    ["1557334957-3c7f70e466f9", "Mor Shani"], ["1662961154170-d2421e29f94b", "Yoav Aziz"], ["1589882892004-d8196727851b", "Mor Shani"],
-    ["1543603925-edec5ba406fc", "Stephanie Greene"],
+    // sistema/221: estudio con luz cálida y gente en clase (sin la playa ni la ropa de baño); la 1, la pared de arcilla del fondo.
+    ["1761034114091-6d30447e25aa", "Christian Harb"],
+    ["1645148284392-e2b0fae3262d", "Samantha Sheppard"],
+    ["1599447421430-976c0f776d43", "Alex Shaw"],
+    ["1599447421382-437e6fb32fb8", "Alex Shaw"],
+    ["1636990628724-cb59f83326d7", "Julia"],
+    ["1763403921315-f2ef8697199f", "Jan Suchánek"],
+    ["1761971975973-cbb3e59263de", "eran design"],
+    ["1651077920873-ac1be1b82290", "David Whipple"],
+    ["1761034114072-9ec9c3d2fbb2", "Christian Harb"],
+    ["1761971975962-9cc397e2ba2a", "eran design"],
   ],
 };
 

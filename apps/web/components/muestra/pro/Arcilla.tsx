@@ -48,7 +48,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         .ar div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: color-mix(in srgb, var(--m-bloque) 45%, transparent); }
         @keyframes ar-sube { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
         @keyframes ar-arco { from { clip-path: inset(100% 0 0 0 round 999px 999px 32px 32px); } to { clip-path: inset(0 0 0 0 round 999px 999px 32px 32px); } }
-        @keyframes ar-titulo { from { opacity: 0; letter-spacing: .06em; } to { opacity: 1; letter-spacing: -0.01em; } }
+        @keyframes ar-titulo { from { opacity: 0; letter-spacing: .3em; } to { opacity: 1; letter-spacing: .12em; } }
         .ar-sube { animation: ar-sube 1.1s cubic-bezier(.16,1,.3,1) both; }
         .ar-arco { clip-path: inset(0 0 0 0 round 999px 999px 32px 32px); animation: ar-arco 1.6s cubic-bezier(.7,0,.2,1) calc(var(--entrada, 0s) + .2s) both; }
         .ar-titulo { animation: ar-titulo 1.6s cubic-bezier(.16,1,.3,1) calc(var(--entrada, 0s) + .7s) both; }
@@ -73,13 +73,22 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: el estudio llena el marco; una persona en un arco al centro; el titular al lado, tocando solo el borde del arco: cruzarlo tapaba a la persona (sistema/220). */}
+      <Sec id="portada" c={c}>{/* Portada como OOMA (sistema/221): la pared de arcilla llena el marco; un arco chico con la clase y el titular espaciado que lo cruza. */}
       <section id="inicio" className="px-3 pt-3 md:px-6">
         <div data-toque className="relative mx-auto grid h-[86svh] min-h-[560px] max-w-[1440px] place-items-center overflow-hidden rounded-[28px] md:h-[min(88svh,860px)] md:rounded-[44px]" style={{ background: k.suave }}>
           <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(1)} alt={`Estudio de ${c.nombre}`} /></div>
           <div aria-hidden className="absolute inset-0" style={{ background: `color-mix(in srgb, ${k.fondo} 34%, transparent)` }} />
-          <div className="ar-arco relative h-[40%] w-[56%] max-w-[360px] translate-y-[2%] overflow-hidden md:h-[64%] md:w-[30%] md:translate-y-0" style={{ boxShadow: `0 0 0 2px ${ac.vivo}` }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
-          <h1 style={serif} className="ar-titulo pointer-events-none absolute inset-x-4 top-[6%] text-balance text-center text-[clamp(40px,10vw,124px)] leading-[.92] text-white [text-shadow:0_2px_30px_rgba(40,20,10,.28)] md:inset-x-auto md:left-10 md:top-[60%] md:max-w-[38%] md:-translate-y-1/2 md:text-left md:text-[clamp(56px,6.4vw,108px)]">{t.promesa}</h1>
+          {/* Como OOMA (sistema/221): un arco chico con borde fino, un poco arriba del centro, y el titular en mayúsculas espaciadas
+              que lo cruza en una sola línea por la mitad; la segunda frase, chica, debajo del arco. */}
+          <div className="absolute left-1/2 top-[44%] w-[min(62vw,340px)] -translate-x-1/2 -translate-y-1/2 md:top-[42%] md:w-[min(24vw,340px)]">
+            <div className="ar-arco relative aspect-[3/4] overflow-hidden" style={{ boxShadow: `0 0 0 2px ${ac.vivo}` }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
+          </div>
+          {(() => { const [a, ...b] = t.promesa.split(/(?<=\.)\s+/); return (
+            <>
+              <h1 style={serif} className="ar-titulo pointer-events-none absolute inset-x-2 top-[44%] -translate-y-1/2 whitespace-nowrap text-center text-[clamp(26px,5.4vw,92px)] uppercase leading-none tracking-[.12em] text-white [text-shadow:0_2px_24px_rgba(40,20,10,.35)] md:top-[42%]">{a.replace(/\.$/, "")}</h1>
+              {b.length ? <p className="ar-sube pointer-events-none absolute inset-x-4 top-[calc(44%+min(42vw,236px)+18px)] text-center text-[12px] uppercase tracking-[.22em] text-white [text-shadow:0_1px_12px_rgba(40,20,10,.4)] md:top-[calc(42%+min(16vw,227px)+22px)]" style={{ ...mono, animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>{b.join(" ")}</p> : null}
+            </>
+          ); })()}
           <div className="ar-sube absolute inset-x-4 bottom-4 flex flex-col items-center gap-3 md:inset-x-8 md:bottom-8 md:flex-row md:items-end md:justify-between" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
             <div className="max-w-[36ch] rounded-[18px] px-4 py-3 text-center text-[14px] leading-snug md:text-left" style={{ background: `color-mix(in srgb, ${k.fondo} 86%, transparent)`, backdropFilter: "blur(10px)" }}>
               <p>{c.bajada}</p>

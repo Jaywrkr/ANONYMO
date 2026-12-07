@@ -8,7 +8,7 @@ import { FOTOS_RUBRO } from "../src/prospectos/fotos-rubro.ts";
 import { plantillaRetirada } from "../src/prospectos/tipos.ts";
 
 test("califica solo las que se reparten, cada una con fotos de su rubro", () => {
-  assert.deepEqual(PLANTILLAS_JURADO, ["sonrisa", "refugio", "rocio", "pausa", "ocaso", "esmalte", "piedra", "arcilla", "bruma"], "solo las de wellness (sistema/212 y 214)");
+  assert.deepEqual(PLANTILLAS_JURADO, ["sonrisa", "refugio", "rocio", "ocaso", "arcilla", "bruma"], "solo las que se reparten (sistema/221)");
   assert.ok(PLANTILLAS_JURADO.every((x) => !plantillaRetirada(x)));
   for (const e of Object.values(EJEMPLO_JURADO)) assert.ok(e.fotos in FOTOS_RUBRO, e.fotos);
   assert.equal(urlEjemplo("https://x.studio/", "toga"), "https://x.studio/m/ejemplo/legal/toga?fotos=legal");
