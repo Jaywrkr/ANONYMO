@@ -61,7 +61,7 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="portada" c={c}>{/* Portada: la foto en su marco con la bruma de color, la barra flotante arriba, el titular enorme y los números. */}
       <section id="inicio" className="px-3 pt-3 md:px-6 md:pt-5">
         <div data-toque className={`${tarjeta} relative mx-auto min-h-[92svh] max-w-[1440px] md:min-h-[min(92svh,860px)]`} style={{ background: k.suave }}>
-          <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[70%_30%]" /></div>
+          <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[70%_30%] md:object-[8%_30%]" /></div>
           <div aria-hidden className="br-bruma absolute inset-0" style={{ background: bruma }} />
           <header data-cabecera className="absolute inset-x-3 top-3 z-20 md:inset-x-6 md:top-5">
             <div className="flex h-12 items-center justify-between gap-4 rounded-full px-5" style={{ background: "rgba(255,255,255,.55)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.6)" }}>

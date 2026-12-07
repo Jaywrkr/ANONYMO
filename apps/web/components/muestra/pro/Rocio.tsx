@@ -81,20 +81,32 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: la piel en primer plano en su marco, el nombre enorme encima; debajo, la promesa en dos tonos. */}
+      <Sec id="portada" c={c}>{/* Portada (sistema/218): «con tiempo y sin prisa» hecho página. A la izquierda la promesa en dos tonos y la
+           reserva; a la derecha tu visita en tres fotos escalonadas, unidas por una línea fina, cada una con su paso. Ya no es el
+           nombre enorme sobre la cara. */}
       <section id="inicio" className="px-3 md:px-6">
-        <div data-toque className="relative mx-auto h-[68svh] min-h-[420px] max-w-[1440px] overflow-hidden md:h-[min(78svh,760px)]" style={{ background: k.suave }}>
-          <div data-paralaje="0.08" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="ro-acerca" /></div>
-          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.12), transparent 30%, transparent 60%, rgba(0,0,0,.22))" }} />
-          <p style={fina} className="ro-nombre absolute inset-x-4 top-1/2 -translate-y-1/2 text-balance text-center text-[clamp(64px,13vw,210px)] leading-[.86] text-white [text-shadow:0_2px_40px_rgba(0,0,0,.18)]">{c.nombre}</p>
-          {c.estrellas ? <p className="ro-sube absolute bottom-5 left-5 text-[13px] text-white md:bottom-8 md:left-8" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}><span style={fina} className="text-[22px]">{nota(c.estrellas)}</span> · {c.resenas} reseñas en Google</p> : null}
-        </div>
-        <div className="mx-auto max-w-[1440px] px-5 py-14 text-center md:py-20" style={{ borderBottom: linea }}>
-          <h1 style={fina} className="ro-sube mx-auto max-w-[18ch] text-balance text-[clamp(40px,5vw,76px)] leading-[1.02]" >{p1}{p2 ? <> <span className="italic" style={{ color: ac.vivoTexto }}>{p2}</span></> : null}</h1>
-          <p className="ro-sube mx-auto mt-5 max-w-[46ch] text-[17px] leading-relaxed" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>{c.bajada}</p>
-          <div className="ro-sube mt-8 flex flex-col items-center gap-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .55s)" }}>
-            <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar por WhatsApp</button>
-            <Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} />
+        <div className="mx-auto grid max-w-[1440px] gap-10 px-2 pb-12 pt-8 md:px-6 md:pb-20 md:pt-12 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-16" style={{ borderBottom: linea }}>
+          <div className="flex flex-col justify-center">
+            <p style={fina} className="ro-sube text-[clamp(22px,2vw,30px)] italic" >{c.nombre}</p>
+            <h1 style={fina} className="ro-sube mt-5 text-balance text-[clamp(44px,5.6vw,92px)] leading-[.98]" >{p1}{p2 ? <> <span className="italic" style={{ color: ac.vivoTexto }}>{p2}</span></> : null}</h1>
+            <p className="ro-sube mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>{c.bajada}</p>
+            <div className="ro-sube mt-8 flex flex-wrap items-center gap-5" style={{ animationDelay: "calc(var(--entrada, 0s) + .55s)" }}>
+              <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar por WhatsApp</button>
+              <Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} />
+            </div>
+            {c.estrellas ? <p className="ro-sube mt-8 text-[13px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .7s)" }}><span style={fina} className="text-[22px]" >{nota(c.estrellas)}</span> · {c.resenas} reseñas en Google</p> : null}
+          </div>
+          <div data-toque className="relative grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 md:gap-5">
+            <svg aria-hidden className="ro-hilo pointer-events-none absolute inset-0 z-10 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M28 8 C 30 40, 74 30, 72 52 S 30 72, 34 94" fill="none" stroke={k.tinta} strokeOpacity=".35" strokeWidth=".25" vectorEffect="non-scaling-stroke" strokeDasharray="2 3" /></svg>
+            {t.proceso.slice(0, 3).map(([a], i) => {
+              const marco = i === 0 ? "row-span-2 min-h-[320px]" : "aspect-[4/5]";
+              return (
+                <figure key={a} className={`ro-sube relative ${marco} ${i === 2 ? "col-start-2" : ""}`} style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.18}s)` }}>
+                  <div className="absolute inset-0 overflow-hidden" style={{ background: k.suave }}><Img src={f(i === 0 ? 0 : i + 1)} alt={a} className={i === 0 ? "ro-acerca" : ""} /></div>
+                  <figcaption className="absolute -bottom-3 left-3 z-20 flex items-baseline gap-2 px-3 py-1.5 text-[13px]" style={{ background: k.fondo, color: k.tinta }}><span style={fina} className="text-[18px] italic">{String(i + 1).padStart(2, "0")}</span>{a}</figcaption>
+                </figure>
+              );
+            })}
           </div>
         </div>
       </section></Sec>

@@ -8,6 +8,7 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import { MapaFondo } from "./MapaFondo";
+import { Diagonal } from "./comun";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -41,7 +42,7 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
     <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${s}.`} data-rev className={`pi-celda group relative block w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 ${alto}`} style={{ background: oscura ? "#111" : k.suave }}>
       <Img src={f(i)} alt={s} className="transition-transform duration-[1.4s] group-hover:scale-[1.03]" />
       <span className="absolute left-4 top-4 text-[12px] md:left-5 md:top-5" style={{ color: oscura ? "#fff" : k.tinta }}>{s}</span>
-      <span aria-hidden className="absolute right-4 top-4 text-[12px] md:right-5 md:top-5" style={{ color: oscura ? "#fff" : k.tinta }}>↗</span>
+      <span aria-hidden className="absolute right-4 top-4 text-[12px] md:right-5 md:top-5" style={{ color: oscura ? "#fff" : k.tinta }}><Diagonal className="h-3 w-3" /></span>
     </button>
   );
   return (
@@ -97,6 +98,9 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         </div>
       </section></Sec>
 
+      <Sec id="piel" c={c}>{/* ¿Cómo está tu piel hoy? (sistema/210), justo después de la portada: es su idea propia (sistema/218). */}
+      <PielHoy negocio={c.nombre} bloque={bloqueDe(c, "piel")} titulo={titulo} boton={{ className: boton, style: { background: k.fondo, color: k.tinta } }} /></Sec>
+
       <Sec id="servicios" c={c}>{/* Tratamientos: una foto alta y oscura con «Cómo es tu visita» y, al lado, dos celdas; debajo, el resto en pares. */}
       <section id="tratamientos">
         <div className="grid md:grid-cols-[2fr_1fr]" style={{ borderBottom: linea }}>
@@ -129,9 +133,6 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         <p className="px-4 py-6 text-[12px] md:px-5" style={{ color: k.texto }}>{c.nombre}</p>
         <p data-rev style={titulo} className="px-4 pb-12 text-[clamp(26px,3vw,40px)] leading-[1.15] md:px-5 md:py-16 md:pr-16">{t.intro}</p>
       </section></Sec>
-
-      <Sec id="piel" c={c}>{/* ¿Cómo está tu piel hoy? (sistema/210). */}
-      <PielHoy negocio={c.nombre} bloque={bloqueDe(c, "piel")} titulo={titulo} boton={{ className: boton, style: { background: k.fondo, color: k.tinta } }} /></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
@@ -185,7 +186,7 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         <div className="px-4 py-6 text-[11px] leading-relaxed md:px-5" style={{ color: k.texto }}>© {new Date().getFullYear()} {c.nombre}.<br />{c.ciudad}.</div>
         <div className="px-4 py-6 md:px-5 md:[border-left:1px_solid_var(--m-linea)]">
           <p className="text-[12px]">{t.cierre}.</p>
-          <button type="button" data-demo data-iman className={`${boton} mt-4 w-full justify-between`} style={{ background: k.tinta, color: k.fondo }}>Reservar por WhatsApp <span aria-hidden>↗</span></button>
+          <button type="button" data-demo data-iman className={`${boton} mt-4 w-full justify-between`} style={{ background: k.tinta, color: k.fondo }}>Reservar por WhatsApp <Diagonal className="h-3.5 w-3.5" /></button>
         </div>
         <nav className="grid grid-cols-2 gap-2 px-4 py-6 text-[12px] md:px-5 md:[border-left:1px_solid_var(--m-linea)]">
           <a href="#tratamientos">Tratamientos</a><a href="#piel">Tu piel</a><a href="#preguntas">Preguntas</a><a href="#visitanos">Visítanos</a>

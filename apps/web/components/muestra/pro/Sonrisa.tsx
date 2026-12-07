@@ -8,6 +8,7 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import { MapaFondo } from "./MapaFondo";
+import { Diagonal } from "./comun";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe, mapaInsertado, grupoDe } from "./textos";
@@ -48,7 +49,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
   const [frase1, ...resto] = t.intro.split(/(?<=\.)\s+/);
   const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
-  const flecha = <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full text-[12px]" style={{ background: ac.vivo, color: ac.sobreVivo }}>↗</span>;
+  const flecha = <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full text-[12px]" style={{ background: ac.vivo, color: ac.sobreVivo }}><Diagonal className="h-3 w-3" /></span>;
   const tarjeta = "overflow-hidden rounded-[24px] md:rounded-[28px]";
   const ex: EstiloExtras = { titulo: grueso, nombre: grueso, etiqueta: { ...outfit, fontWeight: 500 }, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.bloque, color: k.sobreBloque }, ancho: "mx-auto max-w-[1360px] px-5 md:px-10" };
   return (
@@ -56,6 +57,11 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Movimiento />
       <Magia />
       <style>{`
+        @keyframes so-linea { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+        @keyframes so-sello { 0% { opacity: 0; transform: rotate(12deg) scale(1.6); } 70% { opacity: 1; transform: rotate(12deg) scale(.94); } 100% { opacity: 1; transform: rotate(12deg) scale(1); } }
+        .so-linea { animation: so-linea .6s cubic-bezier(.2,.7,.2,1) both; }
+        .so-sello { animation: so-sello .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--entrada, 0s) + 1.4s); }
+        @media (prefers-reduced-motion: reduce) { .so-linea, .so-sello { animation: none; } }
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Una misma luz clínica: fría, limpia, con un velo celeste muy leve. */
         .so img[data-foto] { filter: saturate(.85) contrast(1.02) brightness(1.04) hue-rotate(-4deg); }
@@ -112,16 +118,39 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <button type="button" data-demo data-iman className={pill} style={{ background: k.fondo, color: k.tinta, outlineColor: k.tinta }}>Agendar por WhatsApp {flecha}</button>
           </div>
         </div>
-        <div data-toque className={`so-entra ${tarjeta} relative min-h-[60svh] lg:min-h-0`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .2s)" }}>
-          <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_35%]" /></div>
-          <div className="absolute bottom-4 right-4 w-[230px] rounded-[18px] p-4 text-white md:bottom-6 md:right-6" style={{ background: "rgba(12,18,48,.38)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
-            {c.modulos?.turnos ? <>
-              <p className="text-[11px] opacity-80">Próximas horas libres</p>
-              <div className="mt-2"><HorasLibres c={c} forma="tarjeta" /></div>
-            </> : <a href="#recorrido" className="block">
-              <p className="text-[11px] opacity-80">Tu primera visita</p>
-              <p className="mt-1 text-[17px] font-medium leading-tight">Así funciona, paso a paso ↗</p>
-            </a>}
+        {/* La idea de Sonrisa en la portada (sistema/218): «alguien que te explica todo». Arriba la foto; encima, tu plan por
+            escrito, con los pasos y el sello «sin sorpresas». Ya no es solo una foto grande. */}
+        <div data-toque className={`so-entra ${tarjeta} relative flex min-h-[640px] flex-col lg:min-h-0`} style={{ background: k.bloque, animationDelay: "calc(var(--entrada, 0s) + .2s)" }}>
+          <div className="relative h-[46%] min-h-[260px] overflow-hidden">
+            <div data-paralaje="0.06" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_35%]" /></div>
+            <div aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 55%, ${k.bloque} 100%)` }} />
+            {c.modulos?.turnos ? (
+              <div className="absolute right-4 top-4 w-[220px] rounded-[18px] p-4 text-white" style={{ background: "rgba(12,18,48,.38)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
+                {/* HorasLibres ya trae su título (sistema/218: salía dos veces). */}
+                <HorasLibres c={c} forma="tarjeta" />
+              </div>
+            ) : null}
+          </div>
+          <div className="relative -mt-16 flex-1 px-4 pb-5 md:px-8 md:pb-8">
+            <a href="#recorrido" className="so-plan relative block rounded-[18px] bg-white p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,.45)] md:p-7" style={{ color: "#0f1630" }}>
+              <div className="flex items-start justify-between gap-4 border-b pb-4" style={{ borderColor: "#0f16301f" }}>
+                <div>
+                  <p className="text-[11px] uppercase tracking-[.14em] opacity-60">Tu plan, por escrito</p>
+                  <p className="mt-1 text-[18px] font-semibold leading-tight">{c.nombre}</p>
+                </div>
+                <span className="shrink-0 text-[12px] opacity-60">{c.ciudad}</span>
+              </div>
+              <ol className="divide-y" style={{ borderColor: "#0f16301f" }}>
+                {t.proceso.slice(0, 4).map(([a, b], i) => (
+                  <li key={a} className="so-linea grid grid-cols-[26px_1fr] gap-3 py-3" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.7 + i * 0.15}s)` }}>
+                    <span className="grid h-[22px] w-[22px] place-items-center rounded-full text-[11px] font-semibold" style={{ background: ac.vivo, color: ac.sobreVivo }}>{i + 1}</span>
+                    <span><span className="block text-[14px] font-semibold leading-snug">{a}</span><span className="block text-[12px] leading-snug opacity-65">{b}</span></span>
+                  </li>
+                ))}
+              </ol>
+              <span aria-hidden className="so-sello absolute -right-2 -top-5 grid h-[86px] w-[86px] rotate-[12deg] place-items-center rounded-full text-center text-[11px] font-semibold uppercase leading-tight tracking-[.08em]" style={{ border: `2px solid ${k.bloque}`, color: k.bloque, background: "#fff" }}>Sin<br />sorpresas</span>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium" style={{ color: k.bloque }}>Ver cómo funciona <Diagonal className="h-3 w-3" /></span>
+            </a>
           </div>
         </div>
       </section></Sec>
@@ -163,7 +192,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
               {i % 3 === 1 ? null : <div className="relative mx-6 aspect-[4/3] overflow-hidden rounded-[22px]" style={{ background: k.fondo }}><Img src={f(i + 3)} alt={s} /></div>}
               <div className="relative p-6" style={i % 3 === 1 ? { color: "#fff" } : { borderTop: `1px solid ${k.linea}` }}>
                 {c.detalles[i] ? <p className="text-[13px] leading-relaxed opacity-85">{c.detalles[i]}</p> : null}
-                <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} className="mt-4 text-[12px] font-medium underline decoration-1 underline-offset-4">Agendar este tratamiento ↗</button>
+                <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} className="mt-4 text-[12px] font-medium underline decoration-1 underline-offset-4">Agendar este tratamiento <Diagonal className="ml-0.5 h-3 w-3" /></button>
               </div>
             </article>
           ))}
