@@ -105,9 +105,9 @@ export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = {
   guarderia: "brotes", pediatria: "brotes",
   comida: "brasa",
   restaurante: "mantel",
-  dermatologia: "bruma", belleza: "atelier", spa: "rocio", yoga: "pausa",
+  dermatologia: "bruma", belleza: "atelier", spa: "rocio", yoga: "arcilla",
   barberia: "navaja",
-  fisioterapia: "pausa", gimnasio: "pulso",
+  fisioterapia: "arcilla", gimnasio: "pulso",
   legal: "toga",
   taller: "taller",
 };
@@ -115,10 +115,8 @@ export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = {
 /** La segunda opción de cada rubro (sistema/136): las dos se reparten mitad y mitad para saber cuál responde mejor. */
 // La segunda opción de cada rubro de wellness (sistema/214): Imán reparte mitad y mitad y «Cuál funciona mejor» compara.
 export const PLANTILLA_ALTERNA: Partial<Record<string, PlantillaMuestra>> = {
+  // sistema/221: solo psicología y dermatología tienen segunda opción; Esmalte, Piedra y Pausa están ocultas.
   psicologia: "ocaso",
-  odontologia: "esmalte",
-  spa: "piedra",
-  yoga: "arcilla",
   dermatologia: "rocio",
 };
 

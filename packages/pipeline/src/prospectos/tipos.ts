@@ -130,12 +130,13 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
   noche: { nombre: "Noche", idea: "Vida nocturna: neón, luz que sigue al cursor, letra ancha que se enciende, líneas de pantalla. Para bares, discotecas, eventos y música." },
 };
 /** En qué orden se reparten solas. */
-export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "rocio", "pausa", "ocaso", "esmalte", "piedra", "arcilla", "bruma", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "rocio", "ocaso", "arcilla", "bruma", "pausa", "esmalte", "piedra", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 /** Las que no llegan a 8 (docs/plantillas-nota.md, sistema/192): no se reparten solas ni se ofrecen; se rehacen o se retiran.
  *  Quien ya tiene una (por su enlace o porque la eligió Jay) la conserva. */
 // Desde sistema/212 Unmake trabaja solo con wellness (psicología, odontología, estética y spa, yoga y pilates): las plantillas
 // de otros rubros quedan retiradas. No se borran: quien ya tiene una la conserva y se pueden volver a usar.
-export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+// sistema/221: Pausa, Esmalte y Piedra se ocultan; queda una por rubro (y Ocaso como segunda de psicología).
+export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["pausa", "esmalte", "piedra", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 export const plantillaRetirada = (x: PlantillaMuestra) => PLANTILLAS_RETIRADAS.includes(x);
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 

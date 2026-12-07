@@ -41,7 +41,10 @@ export const EJEMPLO_JURADO: Record<PlantillaMuestra, { tono: Tono; fotos: strin
 /** Las que se califican: las que se reparten (las retiradas no van a clientes). */
 export const PLANTILLAS_JURADO = ORDEN_PLANTILLAS.filter((x) => !plantillaRetirada(x));
 
-export interface NotaPlantilla { nota: number; resumen: string; arreglos: string[]; fecha: string; usd?: number }
+export interface NotaPlantilla { nota: number; resumen: string; arreglos: string[]; fecha: string; usd?: number; /** Las tres notas que se promediaron (sistema/221). */ notas?: number[] }
+
+/** Veces que el juez mira las mismas capturas: su nota varía casi un punto entre rondas, el promedio de tres es más estable. */
+export const VECES_JURADO = 3;
 
 const ruta = () => join(carpeta(), "_plantillas", "jurado.json");
 export function leerJuradoPlantillas(): Partial<Record<PlantillaMuestra, NotaPlantilla>> {
@@ -110,8 +113,14 @@ export async function calificarPlantilla(pl: PlantillaMuestra, base: string, o: 
   const url = urlEjemplo(base, pl);
   const capturas = [...await conNavegador(o.navegador, (nav) => cuadrosDe(nav, url, 1440, 6)), ...await conNavegador(o.navegador, (nav) => cuadrosDe(nav, url, 390, 4))];
   const e = EJEMPLO_JURADO[pl];
-  const r = await calificarPagina({ capturas, descripcion: `Plantilla «${PLANTILLAS_MUESTRA[pl].nombre}» para ${e.rubro}. ${PLANTILLAS_MUESTRA[pl].idea}`.trim() }, o.juez ?? juezReal);
-  const n: NotaPlantilla = { nota: Math.round(r.nota * 10) / 10, resumen: r.resumen, arreglos: r.arreglos, fecha: new Date().toISOString(), ...(r.usd ? { usd: r.usd } : {}) };
+  const pedido = { capturas, descripcion: `Plantilla «${PLANTILLAS_MUESTRA[pl].nombre}» para ${e.rubro}. ${PLANTILLAS_MUESTRA[pl].idea}`.trim() };
+  // Tres miradas a las mismas capturas, a la vez (sistema/221): nota promedio; el resumen y los arreglos, los de la mirada más cercana al promedio.
+  const rs = await Promise.all(Array.from({ length: VECES_JURADO }, () => calificarPagina(pedido, o.juez ?? juezReal)));
+  const notas = rs.map((x) => Math.round(x.nota * 10) / 10);
+  const media = notas.reduce((a, b) => a + b, 0) / notas.length;
+  const r = rs.reduce((m, x) => (Math.abs(x.nota - media) < Math.abs(m.nota - media) ? x : m));
+  const usd = rs.reduce((a, x) => a + (x.usd ?? 0), 0);
+  const n: NotaPlantilla = { nota: Math.round(media * 10) / 10, notas, resumen: r.resumen, arreglos: r.arreglos, fecha: new Date().toISOString(), ...(usd ? { usd: Math.round(usd * 1000) / 1000 } : {}) };
   guardar(pl, n);
   return n;
 }

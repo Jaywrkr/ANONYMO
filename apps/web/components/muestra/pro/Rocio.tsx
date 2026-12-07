@@ -43,7 +43,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const ex: EstiloExtras = { titulo: fina, nombre: fina, etiqueta: { ...jost, fontWeight: 500 }, radio: 0, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-12" };
   // Cuadrícula de tratamientos: texto y foto alternados como Retreat (T T F / F T F), completando filas de tres con fotos.
   const celdas: ({ tipo: "texto"; s: string; d?: string } | { tipo: "foto"; foto: number })[] = [];
-  { let n = 0, fo = 1; const patron = "TTFFTF"; for (let i = 0; n < c.servicios.length || celdas.length % 3; i++) { if (patron[i % 6] === "T" && n < c.servicios.length) { celdas.push({ tipo: "texto", s: c.servicios[n]!, d: c.detalles[n] }); n++; } else celdas.push({ tipo: "foto", foto: fo++ }); if (i > 40) break; } }
+  { let n = 0, fo = 7; const patron = "TTFFTF"; for (let i = 0; n < c.servicios.length || celdas.length % 3; i++) { if (patron[i % 6] === "T" && n < c.servicios.length) { celdas.push({ tipo: "texto", s: c.servicios[n]!, d: c.detalles[n] }); n++; } else celdas.push({ tipo: "foto", foto: fo++ }); if (i > 40) break; } }
   return (
     <div style={{ ...jost, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Italiana', Georgia, serif", ["--m-peso-titulo" as string]: 400, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="ro min-h-screen overflow-x-clip antialiased">
       <Movimiento />
@@ -81,33 +81,27 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada (sistema/218): «con tiempo y sin prisa» hecho página. A la izquierda la promesa en dos tonos y la
-           reserva; a la derecha tu visita en tres fotos escalonadas, unidas por una línea fina, cada una con su paso. Ya no es el
-           nombre enorme sobre la cara. */}
-      <section id="inicio" className="px-3 md:px-6">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-2 pb-12 pt-8 md:px-6 md:pb-20 md:pt-12 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-16" style={{ borderBottom: linea }}>
-          <div className="flex flex-col justify-center">
-            <p style={fina} className="ro-sube text-[clamp(22px,2vw,30px)] italic" >{c.nombre}</p>
-            <h1 style={fina} className="ro-sube mt-5 text-balance text-[clamp(44px,5.6vw,92px)] leading-[.98]" >{p1}{p2 ? <> <span className="italic" style={{ color: ac.vivoTexto }}>{p2}</span></> : null}</h1>
-            <p className="ro-sube mt-6 max-w-[44ch] text-[17px] leading-relaxed" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>{c.bajada}</p>
-            <div className="ro-sube mt-8 flex flex-wrap items-center gap-5" style={{ animationDelay: "calc(var(--entrada, 0s) + .55s)" }}>
-              <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar por WhatsApp</button>
-              <Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} />
-            </div>
-            {c.estrellas ? <p className="ro-sube mt-8 text-[13px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .7s)" }}><span style={fina} className="text-[22px]" >{nota(c.estrellas)}</span> · {c.resenas} reseñas en Google</p> : null}
+      <Sec id="portada" c={c}>{/* Portada como Her Glow (sistema/221): tres fotos de piel lado a lado y el nombre enorme y fino al centro,
+           partido en dos líneas sobre las uniones (no sobre una cara); debajo, la promesa en una banda blanca con una palabra en
+           cursiva y «Reservar cita» subrayado; después, cuatro fotos de borde a borde. */}
+      <section id="inicio">
+        <div data-toque className="relative grid h-[72svh] min-h-[440px] grid-cols-3 overflow-hidden md:h-[min(84svh,760px)]" style={{ background: k.suave }}>
+          {[0, 1, 2].map((n) => <div key={n} className="relative overflow-hidden"><Img src={f(n)} alt={n ? "" : `${c.nombre}, ${c.ciudad}`} className={n === 0 ? "ro-acerca" : ""} /></div>)}
+          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,12,8,.18), rgba(20,12,8,.05) 40%, rgba(20,12,8,.25))" }} />
+          <p aria-hidden style={fina} className="ro-sube pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-[clamp(64px,13vw,200px)] leading-[.82] text-white [text-shadow:0_2px_40px_rgba(30,15,10,.25)]">
+            {(() => { const ps = c.nombre.split(" "); const m = Math.ceil(ps.length / 2); return <><span>{ps.slice(0, m).join(" ")}</span>{ps.length > 1 ? <span className="italic">{ps.slice(m).join(" ")}</span> : null}</>; })()}
+          </p>
+        </div>
+        <div className="px-5 py-14 text-center md:py-20">
+          <h1 style={fina} className="ro-sube mx-auto max-w-[18ch] text-balance text-[clamp(34px,4.2vw,60px)] leading-[1.04]" >{p1}{p2 ? <> <span className="italic" style={{ color: ac.vivoTexto }}>{p2}</span></> : null}</h1>
+          <button type="button" data-demo data-iman className="ro-sube mt-7 inline-block pb-1 text-[12px] uppercase tracking-[.18em] underline decoration-1 underline-offset-[6px]" style={{ animationDelay: "calc(var(--entrada, 0s) + .35s)" }}>Reservar cita</button>
+          <div className="ro-sube mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .45s)" }}>
+            <Vivo c={c} abierto={k.acento} />
+            {c.estrellas ? <span><span style={fina} className="text-[20px]">{nota(c.estrellas)}</span> · {c.resenas} reseñas en Google</span> : null}
           </div>
-          <div data-toque className="relative grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 md:gap-5">
-            <svg aria-hidden className="ro-hilo pointer-events-none absolute inset-0 z-10 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M28 8 C 30 40, 74 30, 72 52 S 30 72, 34 94" fill="none" stroke={k.tinta} strokeOpacity=".35" strokeWidth=".25" vectorEffect="non-scaling-stroke" strokeDasharray="2 3" /></svg>
-            {t.proceso.slice(0, 3).map(([a], i) => {
-              const marco = i === 0 ? "row-span-2 min-h-[320px]" : "aspect-[4/5]";
-              return (
-                <figure key={a} className={`ro-sube relative ${marco} ${i === 2 ? "col-start-2" : ""}`} style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.18}s)` }}>
-                  <div className="absolute inset-0 overflow-hidden" style={{ background: k.suave }}><Img src={f(i === 0 ? 0 : i + 1)} alt={a} className={i === 0 ? "ro-acerca" : ""} /></div>
-                  <figcaption className="absolute bottom-3 left-3 z-20 flex max-w-[calc(100%-24px)] items-baseline gap-2 px-3 py-1.5 text-[13px] leading-tight" style={{ background: k.fondo, color: k.tinta }}><span style={fina} className="text-[18px] italic">{String(i + 1).padStart(2, "0")}</span>{a}</figcaption>
-                </figure>
-              );
-            })}
-          </div>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4">
+          {[3, 4, 5, 6].map((n, i) => <div key={n} data-rev className="relative aspect-[4/5] overflow-hidden" style={{ background: k.suave, ["--rev-delay" as string]: `${i * 0.08}s` }}><Img src={f(n)} alt="" /></div>)}
         </div>
       </section></Sec>
 
@@ -168,10 +162,10 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       {fotos.length > 5 && (
         <section className="px-3 md:px-6">
           <div className="mx-auto grid max-w-[1440px] gap-3 md:grid-cols-[1.4fr_1fr] md:gap-4">
-            <div data-rev className="aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-[640px]"><Img src={f(5)} alt={c.nombre} /></div>
+            <div data-rev className="aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-[640px]"><Img src={f(9)} alt={c.nombre} /></div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:gap-4">
-              <div data-rev className="aspect-square overflow-hidden md:aspect-auto"><Img src={f(6)} alt={c.nombre} /></div>
-              <div data-rev className="aspect-square overflow-hidden md:aspect-auto"><Img src={f(7)} alt={c.nombre} /></div>
+              <div data-rev className="aspect-square overflow-hidden md:aspect-auto"><Img src={f(1)} alt={c.nombre} /></div>
+              <div data-rev className="aspect-square overflow-hidden md:aspect-auto"><Img src={f(2)} alt={c.nombre} /></div>
             </div>
           </div>
         </section>

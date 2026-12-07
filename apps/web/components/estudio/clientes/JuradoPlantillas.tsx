@@ -10,7 +10,7 @@ function diaCorto(iso: string) {
   return Number.isNaN(d.getTime()) ? "" : `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`;
 }
 
-export interface FilaJurado { id: string; nombre: string; nota?: number; resumen?: string; arreglos?: string[]; fecha?: string }
+export interface FilaJurado { id: string; nombre: string; nota?: number; notas?: number[]; resumen?: string; arreglos?: string[]; fecha?: string }
 
 const color = (n: number) => (n >= 8 ? "#1f7a4d" : n >= 7 ? "#8a6a06" : "#a03a2a");
 
@@ -23,7 +23,7 @@ export function JuradoPlantillas({ filas: inicio }: { filas: FilaJurado[] }) {
 
   // Todo en un texto para pegarlo en el chat con Claude (sistema/201).
   async function copiar() {
-    const t = filas.filter((f) => f.nota !== undefined).map((f) => [`## ${f.nombre} · ${f.nota!.toFixed(1)}`, f.resumen ?? "", ...(f.arreglos ?? []).map((a) => `- ${a}`)].join("\n")).join("\n\n");
+    const t = filas.filter((f) => f.nota !== undefined).map((f) => [`## ${f.nombre} · ${f.nota!.toFixed(1)}${f.notas?.length ? ` (${f.notas.map((x) => x.toFixed(1)).join(" · ")})` : ""}`, f.resumen ?? "", ...(f.arreglos ?? []).map((a) => `- ${a}`)].join("\n")).join("\n\n");
     try { await navigator.clipboard.writeText(`Jurado de plantillas\n\n${t}`); setCopiado(true); setTimeout(() => setCopiado(false), 2500); }
     catch { setError("No se pudo copiar. Abre cada fila y cópiala a mano."); }
   }
@@ -35,7 +35,7 @@ export function JuradoPlantillas({ filas: inicio }: { filas: FilaJurado[] }) {
       const r = await fetch("/trabajo/plantillas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plantilla: id }) });
       const d = await r.json().catch(() => ({ error: "El servidor no respondió bien." }));
       if (!r.ok) throw new Error(d.error ?? "No se pudo calificar.");
-      setFilas((f) => f.map((x) => (x.id === id ? { ...x, nota: d.nota, resumen: d.resumen, arreglos: d.arreglos, fecha: d.fecha } : x)));
+      setFilas((f) => f.map((x) => (x.id === id ? { ...x, nota: d.nota, notas: d.notas, resumen: d.resumen, arreglos: d.arreglos, fecha: d.fecha } : x)));
       return true;
     } catch (e) {
       setError(`${filas.find((x) => x.id === id)?.nombre}: ${(e as Error).message}`);

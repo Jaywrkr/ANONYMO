@@ -8,9 +8,9 @@ import { chromium } from "playwright";
 
 const B = "http://127.0.0.1:3100";
 const capturas = process.argv[2] ?? "/tmp/anonymo-pruebas/capturas-nueve";
-const TODAS = ["sonrisa", "esmalte", "refugio", "ocaso", "rocio", "bruma", "piedra", "pausa", "arcilla"];
+const TODAS = ["sonrisa", "refugio", "ocaso", "rocio", "arcilla", "bruma"]; // sistema/221: las que se reparten
 const elegidas = process.argv.slice(3).length ? process.argv.slice(3) : TODAS;
-const CON_CASOS = new Set(["sonrisa", "esmalte"]);
+const CON_CASOS = new Set(["sonrisa"]);
 mkdirSync(capturas, { recursive: true });
 const fallas = [];
 const exigir = (ok, texto) => { console.log(`${ok ? "✓" : "✗"} ${texto}`); if (!ok) fallas.push(texto); };

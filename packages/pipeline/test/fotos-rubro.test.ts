@@ -44,7 +44,7 @@ test("las plantillas con serie propia no repiten fotos entre sí ni con las del 
 });
 
 test("cada rubro tiene su plantilla; las retiradas ya no se reparten (sistema/136 y 192); a quien ya se le escribió le queda la suya", () => {
-  const esperado: [string, string[]][] = [["odontólogo", ["sonrisa", "esmalte"]], ["psicóloga", ["refugio", "ocaso"]], ["spa facial", ["rocio", "piedra"]], ["centro de estética", ["rocio", "piedra"]], ["dermatóloga", ["bruma", "rocio"]], ["estudio de pilates", ["pausa", "arcilla"]], ["yoga", ["pausa", "arcilla"]], ["fisioterapia", ["pausa"]]];
+  const esperado: [string, string[]][] = [["odontólogo", ["sonrisa"]], ["psicóloga", ["refugio", "ocaso"]], ["spa facial", ["rocio"]], ["centro de estética", ["rocio"]], ["dermatóloga", ["bruma", "rocio"]], ["estudio de pilates", ["arcilla"]], ["yoga", ["arcilla"]], ["fisioterapia", ["arcilla"]]];
   for (const [rubro, a] of esperado) {
     assert.deepEqual(opcionesDe(rubro), a, rubro);
     // Con dos opciones (sistema/214), mitad y mitad: en 40 negocios salen las dos.
@@ -52,7 +52,7 @@ test("cada rubro tiene su plantilla; las retiradas ya no se reparten (sistema/13
     assert.deepEqual([...salen].sort(), [...a].sort(), `a ${rubro} le tocan las suyas`);
     assert.equal(plantillaDe({ id: "y", rubro, estado: "contactado" }), a[0], "su enlace ya mandado no cambia de cara");
   }
-  for (const r of ["brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"]) assert.ok(!esperado.some(([rubro]) => opcionesDe(rubro).includes(r as never)), `${r} ya no se reparte`);
+  for (const r of ["pausa", "esmalte", "piedra", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"]) assert.ok(!esperado.some(([rubro]) => opcionesDe(rubro).includes(r as never)), `${r} ya no se reparte`);
   assert.equal(plantillaDe({ id: "z", rubro: "floristería" }), "rocio", "sin rubro conocido, la de su tono");
   assert.equal(plantillaDe({ id: "z", rubro: "barbería" }), "rocio", "fuera de wellness, la de su tono");
   assert.equal(plantillaDe({ id: "c", rubro: "Odontólogo", plantilla: "noche" }), "noche", "lo que elige Jay manda");

@@ -327,7 +327,7 @@ try {
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
   exigir(await p.locator("iframe").count() === 23, "la página de plantillas muestra las 23 (las 17 pro, «Nítida» y las 5 de antes)");
-  exigir(await p.locator("[data-retirada]").count() === 14, "y marca las 14 retiradas, que ya no se reparten (sistema/192 y 212)");
+  exigir(await p.locator("[data-retirada]").count() === 17, "y marca las 17 retiradas, que ya no se reparten (sistema/192, 212 y 221)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);
