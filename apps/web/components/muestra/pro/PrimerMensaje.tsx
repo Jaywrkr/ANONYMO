@@ -100,3 +100,21 @@ export function TemasEnLinea({ temas, linea, texto, iconos }: { temas: [string, 
     </ul>
   );
 }
+
+/** Los temas en la portada (sistema/218): cada uno elige su tema y baja a «¿Qué te trae por aquí?» con el mensaje armado. */
+export function TemasPortada({ bloque, color, fondo }: { bloque: Bloque; color: string; fondo: string }) {
+  const temas = bloque.filas.filter((f) => f[0]).slice(0, 6).map((f) => f[0]!);
+  const ir = (n: number) => {
+    window.dispatchEvent(new CustomEvent("primer-tema", { detail: n }));
+    document.getElementById("empezar")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+  if (!temas.length) return null;
+  return (
+    <div data-temas-portada className="flex flex-wrap gap-2">
+      {temas.map((t, n) => (
+        <button key={t} type="button" onClick={() => ir(n)} className="rounded-full px-4 py-2 text-[14px] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ color, background: fondo, outlineColor: color }}>{t}</button>
+      ))}
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ import "@fontsource/libre-caslon-text/400.css";
 import "@fontsource/libre-caslon-text/400-italic.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
-import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
+import { acentoDe, aHsl, hsl } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
@@ -25,6 +25,14 @@ const sans: CSSProperties = { fontFamily: "'Figtree Variable', 'Helvetica Neue',
 const grueso: CSSProperties = { ...sans, fontWeight: 700, letterSpacing: "-0.045em" };
 const serif: CSSProperties = { fontFamily: "'Libre Caslon Text', Georgia, serif", fontWeight: 400, letterSpacing: "-0.01em" };
 const DUO = ["#F2E85C", "#B9A6F2", "#9DB87A", "#F2B8C6", "#8FC1E8"];
+/** Cuatro tonos claros del color de la marca y su acento, o los pasteles de siempre si la marca es gris. */
+function tonosMosaico(p: { bloque: string; acento: string }, vivo: string): string[] {
+  const conColor = [p.acento, p.bloque].find((x) => /^#[0-9a-f]{6}$/i.test(x) && aHsl(x)[1] > 0.15);
+  if (!conColor) return DUO;
+  const [h, sat] = aHsl(conColor);
+  const s2 = Math.min(0.7, Math.max(0.35, sat));
+  return [hsl(h, s2, 0.8), aHsl(vivo)[1] > 0.15 ? vivo : hsl((h + 30) % 360, s2, 0.78), hsl(h, s2 * 0.6, 0.86), hsl((h + 330) % 360, s2, 0.82)];
+}
 
 function Img({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -34,6 +42,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
   // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
   const ac = acentoDe(c.paleta, c.color2);
+  // El duotono del mosaico (sistema/218): con color de marca, cuatro tonos de ese color; sin marca, los pasteles de siempre.
+  const duo = tonosMosaico(c.paleta, ac.vivo);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   // La frase de la derecha en tres líneas, la del medio en cursiva (como «Clinical Formulations / with / Integrity.»).
@@ -112,10 +122,10 @@ export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           {c.servicios.map((s, i) => (
             <button key={s} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} data-rev
               className="es-duo group relative aspect-square overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:aspect-[4/3]"
-              style={{ background: DUO[i % DUO.length], ["--d" as string]: `${(i % 3) * 0.08}s` } as CSSProperties}>
+              style={{ background: duo[i % duo.length], ["--d" as string]: `${(i % 3) * 0.08}s` } as CSSProperties}>
               <Img src={f(i + 3)} alt={s} className="transition-transform duration-700 group-hover:scale-105" />
               {/* El nombre y el detalle van sobre su color, no sobre la foto: se leen con cualquier foto (sistema/215). */}
-              <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(to bottom, ${DUO[i % DUO.length]} 0%, ${DUO[i % DUO.length]}00 42%, ${DUO[i % DUO.length]}00 70%, ${DUO[i % DUO.length]} 100%)` }} />
+              <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `linear-gradient(to bottom, ${duo[i % duo.length]} 0%, ${duo[i % duo.length]}00 42%, ${duo[i % duo.length]}00 70%, ${duo[i % duo.length]} 100%)` }} />
               <span style={{ ...grueso, color: "#111" }} className="absolute inset-x-4 top-4 text-[clamp(22px,2.6vw,38px)] leading-[.95]">{s}</span>
               {c.detalles[i] ? <span className="absolute inset-x-4 bottom-4 text-[13px] leading-snug" style={{ color: "#111" }}>{c.detalles[i]}</span> : null}
             </button>

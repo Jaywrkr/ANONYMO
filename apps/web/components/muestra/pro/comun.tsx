@@ -54,3 +54,12 @@ export const v = (x: Record<string, string | number>) => x as CSSProperties;
 export function Chispa({ className = "", color = "currentColor" }: { className?: string; color?: string }) {
   return <svg aria-hidden viewBox="0 0 24 24" className={`inline-block h-[.6em] w-[.6em] align-[.08em] ${className}`}><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z" fill={color} /></svg>;
 }
+
+/** Flecha en diagonal dibujada (sistema/218): el carácter «↗» no está en todas las fuentes y salía como un cuadro roto. */
+export function Diagonal({ className = "h-[0.8em] w-[0.8em]", color = "currentColor" }: { className?: string; color?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 12 12" className={`inline-block shrink-0 ${className}`} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 9 9 3M4.2 3H9v4.8" />
+    </svg>
+  );
+}

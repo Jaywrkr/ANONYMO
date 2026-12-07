@@ -18,7 +18,7 @@ import { Vivo } from "./Vivo";
 import { Extras, type EstiloExtras } from "./Extras";
 import { Equipo } from "./Equipo";
 import { Respira } from "./Respira";
-import { PrimerMensaje, LoQueSientes } from "./PrimerMensaje";
+import { PrimerMensaje, TemasPortada } from "./PrimerMensaje";
 import { bloqueDe } from "./bloques";
 
 const cuerpo: CSSProperties = { fontFamily: "'Figtree Variable', 'Helvetica Neue', Arial, sans-serif" };
@@ -95,38 +95,40 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada (sistema/208, wellness): un retrato grande en su marco que se funde en la noche de la marca;
-           la promesa abajo a la izquierda y la acción a la derecha. Sigue en «Lo que sientes». */}
-      <section id="inicio" data-toque className="relative isolate px-3 pt-1 md:px-6">
-        <div className="relative mx-auto flex min-h-[calc(100svh-5.5rem)] max-w-[1440px] flex-col justify-end overflow-hidden rounded-[28px] md:min-h-[min(92svh,900px)] md:rounded-[40px]" style={{ background: k.bloque }}>
-          <div data-paralaje="0.08" className="oc-retrato absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_25%]" /></div>
-          <div aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 0%, transparent 38%, color-mix(in srgb, ${k.bloque} 70%, transparent) 66%, ${k.bloque} 100%)` }} />
-          <p aria-hidden style={libro} className="pointer-events-none absolute inset-x-0 top-[30%] text-center text-[clamp(26px,3.4vw,40px)] italic text-white [text-shadow:0_2px_24px_rgba(0,0,0,.3)]"><span className="oc-in absolute inset-x-0">inhala</span><span className="oc-ex absolute inset-x-0">exhala</span></p>
-          {c.estrellas ? (
-            <p className="oc-pal absolute right-4 top-4 rounded-full px-4 py-2 text-[13px] text-white md:right-8 md:top-8" style={{ background: "rgba(255,255,255,.14)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", animationDelay: "calc(var(--entrada, 0s) + 1.3s)" }}>
-              <span style={libro} className="text-[18px]">{nota(c.estrellas)}</span> · {c.resenas} opiniones en Google
-            </p>
-          ) : null}
-          <div className="relative grid gap-8 px-6 pb-8 pt-40 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-16 md:px-12 md:pb-14" style={{ color: k.sobreBloque }}>
-            <h1 style={libro} className="text-balance text-[clamp(46px,7vw,104px)] leading-[.96] tracking-[-0.035em]">
-              {t.promesa.split(" ").map((p, i) => <span key={i} className="oc-pal inline-block" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.12}s)` }}>{p}&nbsp;</span>)}
+      <Sec id="portada" c={c}>{/* Portada (sistema/218): la noche de la marca con el retrato en una ventana que respira y, al lado, lo que
+           te trae aquí. Cada tema baja a «¿Qué te trae por aquí?» con el primer mensaje armado. Ya no es foto a sangre + titular. */}
+      <section id="inicio" className="relative isolate px-3 pt-1 md:px-6">
+        <div className="relative mx-auto grid max-w-[1440px] gap-8 overflow-hidden rounded-[28px] p-5 pb-8 md:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] md:items-center md:gap-14 md:rounded-[40px] md:p-10 lg:p-14" style={{ background: k.bloque, color: k.sobreBloque }}>
+          <div data-toque className="relative mx-auto aspect-[3/4] w-[72%] max-w-[440px] overflow-hidden rounded-t-full md:w-full">
+            <div data-paralaje="0.06" className="oc-retrato absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_25%]" /></div>
+            <div aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 45%, ${k.bloque} 100%)` }} />
+            <p aria-hidden style={libro} className="pointer-events-none absolute inset-x-0 bottom-[12%] text-center text-[clamp(22px,2.6vw,32px)] italic text-white"><span className="oc-in absolute inset-x-0">inhala</span><span className="oc-ex absolute inset-x-0">exhala</span></p>
+          </div>
+          <div className="relative">
+            {c.estrellas ? <p className="oc-pal text-[13px] opacity-80" style={{ animationDelay: "calc(var(--entrada, 0s) + .1s)" }}><span style={libro} className="text-[18px]">{nota(c.estrellas)}</span> · {c.resenas} opiniones en Google</p> : null}
+            <h1 style={libro} className="mt-4 text-balance text-[clamp(40px,5.4vw,84px)] leading-[.98] tracking-[-0.035em]">
+              {t.promesa.split(" ").map((p, i) => <span key={i} className="oc-pal inline-block" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.1}s)` }}>{p}&nbsp;</span>)}
             </h1>
-            <div className="oc-pal md:pb-3" style={{ animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>
-              <p className="max-w-[36ch] text-[17px] leading-relaxed opacity-85 md:text-[18px]">{c.bajada}</p>
-              <div className="mt-4"><Vivo c={c} abierto={k.acento} className="text-[14px] opacity-85" /></div>
-              <button type="button" data-demo data-iman className={`${boton} mt-6`} style={{ background: k.acento, color: k.sobreAcento, outlineColor: k.sobreBloque }}>Agendar una primera conversación</button>
+            <p className="oc-pal mt-5 max-w-[40ch] text-[17px] leading-relaxed opacity-85" style={{ animationDelay: "calc(var(--entrada, 0s) + .8s)" }}>{c.bajada}</p>
+            {c.secciones?.ocultas?.includes("empezar") ? null : (
+              <div className="oc-pal mt-8" style={{ animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>
+                <p style={libro} className="text-[22px] italic">¿Qué te trae por aquí?</p>
+                <div className="mt-3"><TemasPortada bloque={bloqueDe(c, "empezar")} color={k.sobreBloque} fondo="rgba(255,255,255,.1)" /></div>
+              </div>
+            )}
+            <div className="oc-pal mt-8 flex flex-wrap items-center gap-4" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.15s)" }}>
+              <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento, outlineColor: k.sobreBloque }}>Agendar una primera conversación</button>
+              <Vivo c={c} abierto={k.acento} className="text-[14px] opacity-85" />
             </div>
           </div>
         </div>
-      </section>
-      {/* La noche sigue: lo que se siente, con sus palabras. Cada frase lleva al primer mensaje. */}
-      {c.secciones?.ocultas?.includes("empezar") ? null : <div className="mt-3 px-3 md:mt-6 md:px-6"><div className="mx-auto max-w-[1440px] overflow-hidden rounded-[28px] md:rounded-[40px]"><LoQueSientes bloque={bloqueDe(c, "empezar")} titulo={libro} cursiva={cursiva} /></div></div>}</Sec>
+      </section></Sec>
 
       <Sec id="presentacion" c={c}>{/* Cómo trabajamos (los motivos ahora están en «Lo que sientes», sistema/208). */}
 
       {/* Cómo trabajamos: un texto con aire y una foto vertical. */}
       <section className="mx-auto grid max-w-[1280px] gap-12 px-5 py-14 md:px-10 md:py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
-        <div data-rev className="relative aspect-[3/4] overflow-hidden rounded-t-full"><div data-paralaje="0.12" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(1)} alt={c.nombre} /></div></div>
+        <div data-rev className="relative mx-auto aspect-[3/4] w-[62%] overflow-hidden rounded-t-full lg:w-full"><div data-paralaje="0.12" className="absolute -inset-y-[10%] inset-x-0"><Img src={f(1)} alt={c.nombre} /></div></div>
         <div className="flex flex-col justify-center">
           <p className="text-[15px]" style={{ color: k.texto }}>Cómo trabajamos</p>
           <p data-rev style={libro} className="mt-6 text-[clamp(32px,4vw,56px)] leading-[1.1] tracking-[-0.025em]">{t.intro}</p>
@@ -146,16 +148,16 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         <h2 data-rev style={libro} className="px-2 text-[clamp(44px,7vw,104px)] leading-[.95] tracking-[-0.035em]">En qué podemos <span style={{ fontStyle: "italic" }}>acompañarte</span></h2>
         <div className="mt-10 md:mt-16">
           {c.servicios.map((s, i) => (
-            <article key={s} className="sticky mb-4 grid min-h-[320px] gap-6 overflow-hidden rounded-[28px] p-7 md:min-h-[380px] md:grid-cols-[1.2fr_1fr] md:rounded-[40px] md:p-10" style={{ top: `${84 + i * 18}px`, background: fondos[i % 4], color: tintas[i % 4], boxShadow: i ? "0 -20px 40px rgba(40,30,20,.08)" : undefined }}>
-              <div className="flex flex-col justify-between gap-10">
-                <span style={cursiva} className="text-[28px] opacity-70">{["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"][i] ?? i + 1}</span>
+            <article key={s} className="sticky mb-4 grid min-h-[220px] grid-cols-[minmax(0,1fr)_auto] gap-4 overflow-hidden rounded-[28px] p-6 md:min-h-[380px] md:grid-cols-[1.2fr_1fr] md:gap-5 md:p-7 md:rounded-[40px] md:p-10" style={{ top: `${84 + i * 18}px`, background: fondos[i % 4], color: tintas[i % 4], boxShadow: i ? "0 -20px 40px rgba(40,30,20,.08)" : undefined }}>
+              <div className="flex flex-col justify-between gap-6 md:gap-10">
+                <span style={cursiva} className="text-[22px] opacity-70 md:text-[28px]">{["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"][i] ?? i + 1}</span>
                 <div>
-                  <h3 style={libro} className="text-[clamp(34px,4.4vw,64px)] leading-[1] tracking-[-0.03em]">{s}</h3>
-                  {c.detalles[i] ? <p className="mt-4 max-w-[40ch] text-[17px] leading-relaxed opacity-80">{c.detalles[i]}</p> : null}
+                  <h3 style={libro} className="text-[clamp(30px,4.4vw,64px)] leading-[1] tracking-[-0.03em]">{s}</h3>
+                  {c.detalles[i] ? <p className="mt-3 max-w-[40ch] text-[16px] md:mt-4 md:text-[17px] leading-relaxed opacity-80">{c.detalles[i]}</p> : null}
                 </div>
               </div>
               {/* En el celular también va su forma con foto (sistema/191): sin ella la tarjeta quedaba vacía. */}
-              <div className="oc-forma relative aspect-square w-32 self-end justify-self-end overflow-hidden md:w-full md:max-w-[300px] md:self-center md:justify-self-end" style={{ animationDelay: `${-i * 3}s` }}><Img src={f(i + 2)} alt={s} /></div>
+              <div className="oc-forma relative aspect-square w-20 self-start justify-self-end overflow-hidden md:w-full md:max-w-[300px] md:self-center md:justify-self-end" style={{ animationDelay: `${-i * 3}s` }}><Img src={f(i + 2)} alt={s} /></div>
             </article>
           ))}
         </div>
@@ -204,8 +206,8 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <Sec id="galeria" c={c}>{/* Galería (sistema/214): tres fotos del lugar, la primera más ancha; aquí van las que sube el negocio. */}
       {fotos.length > 7 && (
-        <section className="mx-auto grid max-w-[1280px] gap-3 px-5 py-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-10">
-          {[6, 7, 8].map((n, i) => <div key={n} data-rev className="rounded-[28px] relative aspect-[4/3] overflow-hidden md:aspect-auto md:h-[360px]" style={{ background: k.suave, ["--d" as string]: `${i * 0.08}s` } as CSSProperties}><Img src={f(n)} alt={c.nombre} /></div>)}
+        <section className="mx-auto grid max-w-[1280px] grid-cols-2 gap-3 px-5 py-10 md:grid-cols-[1.4fr_1fr_1fr] md:px-10">
+          {[6, 7, 8].map((n, i) => <div key={n} data-rev className={`rounded-[28px] relative aspect-[4/3] overflow-hidden md:aspect-auto md:h-[360px] ${i === 0 ? "col-span-2 md:col-span-1" : "aspect-square"}`} style={{ background: k.suave, ["--d" as string]: `${i * 0.08}s` } as CSSProperties}><Img src={f(n)} alt={c.nombre} /></div>)}
         </section>
       )}</Sec>
 
