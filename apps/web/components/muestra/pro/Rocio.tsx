@@ -103,7 +103,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
               return (
                 <figure key={a} className={`ro-sube relative ${marco} ${i === 2 ? "col-start-2" : ""}`} style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.2 + i * 0.18}s)` }}>
                   <div className="absolute inset-0 overflow-hidden" style={{ background: k.suave }}><Img src={f(i === 0 ? 0 : i + 1)} alt={a} className={i === 0 ? "ro-acerca" : ""} /></div>
-                  <figcaption className="absolute -bottom-3 left-3 z-20 flex items-baseline gap-2 px-3 py-1.5 text-[13px]" style={{ background: k.fondo, color: k.tinta }}><span style={fina} className="text-[18px] italic">{String(i + 1).padStart(2, "0")}</span>{a}</figcaption>
+                  <figcaption className="absolute bottom-3 left-3 z-20 flex max-w-[calc(100%-24px)] items-baseline gap-2 px-3 py-1.5 text-[13px] leading-tight" style={{ background: k.fondo, color: k.tinta }}><span style={fina} className="text-[18px] italic">{String(i + 1).padStart(2, "0")}</span>{a}</figcaption>
                 </figure>
               );
             })}

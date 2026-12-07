@@ -43,7 +43,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Un solo tono cálido para todas las fotos, como OOMA: arcilla suave por encima. */
-        .ar img[data-foto] { filter: sepia(.22) saturate(.85) contrast(.97) brightness(1.02); }
+        .ar img[data-foto] { filter: sepia(.38) saturate(.76) contrast(.96) brightness(1.03) hue-rotate(-4deg); }
         .ar div:has(> img[data-foto]):not(.absolute) { position: relative; }
         .ar div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: color-mix(in srgb, var(--m-bloque) 45%, transparent); }
         @keyframes ar-sube { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
@@ -73,13 +73,13 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: el estudio llena el marco; una persona en un arco al centro; el titular entra desde la izquierda y cruza la parte baja del arco, sin tapar la cara (sistema/218). */}
+      <Sec id="portada" c={c}>{/* Portada: el estudio llena el marco; una persona en un arco al centro; el titular al lado, tocando solo el borde del arco: cruzarlo tapaba a la persona (sistema/220). */}
       <section id="inicio" className="px-3 pt-3 md:px-6">
         <div data-toque className="relative mx-auto grid h-[86svh] min-h-[560px] max-w-[1440px] place-items-center overflow-hidden rounded-[28px] md:h-[min(88svh,860px)] md:rounded-[44px]" style={{ background: k.suave }}>
           <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(1)} alt={`Estudio de ${c.nombre}`} /></div>
           <div aria-hidden className="absolute inset-0" style={{ background: `color-mix(in srgb, ${k.fondo} 34%, transparent)` }} />
           <div className="ar-arco relative h-[40%] w-[56%] max-w-[360px] translate-y-[2%] overflow-hidden md:h-[64%] md:w-[30%] md:translate-y-0" style={{ boxShadow: `0 0 0 2px ${ac.vivo}` }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
-          <h1 style={serif} className="ar-titulo pointer-events-none absolute inset-x-4 top-[6%] text-balance text-center text-[clamp(40px,10vw,124px)] leading-[.92] text-white [text-shadow:0_2px_30px_rgba(40,20,10,.28)] md:inset-x-auto md:left-10 md:top-[58%] md:max-w-[46%] md:-translate-y-1/2 md:text-left md:text-[clamp(56px,6.4vw,108px)]">{t.promesa}</h1>
+          <h1 style={serif} className="ar-titulo pointer-events-none absolute inset-x-4 top-[6%] text-balance text-center text-[clamp(40px,10vw,124px)] leading-[.92] text-white [text-shadow:0_2px_30px_rgba(40,20,10,.28)] md:inset-x-auto md:left-10 md:top-[60%] md:max-w-[38%] md:-translate-y-1/2 md:text-left md:text-[clamp(56px,6.4vw,108px)]">{t.promesa}</h1>
           <div className="ar-sube absolute inset-x-4 bottom-4 flex flex-col items-center gap-3 md:inset-x-8 md:bottom-8 md:flex-row md:items-end md:justify-between" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}>
             <div className="max-w-[36ch] rounded-[18px] px-4 py-3 text-center text-[14px] leading-snug md:text-left" style={{ background: `color-mix(in srgb, ${k.fondo} 86%, transparent)`, backdropFilter: "blur(10px)" }}>
               <p>{c.bajada}</p>
