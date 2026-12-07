@@ -89,7 +89,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         <Forma tipo={2} color={k.cielo[0]} arrastra={0} className="absolute right-[6%] top-2 z-10 h-12 w-16 md:h-16 md:w-24" style={{ animationDelay: "-2s" }} />
         <div className="relative">
           <p className="br-entra inline-flex items-center gap-2 rounded-full px-4 py-2 text-[14px] font-extrabold" style={{ background: k.suave, animationDelay: tras(0.1) }}>{c.rubro} en {c.ciudad}</p>
-          <h1 style={redonda} className="mt-6 text-[clamp(44px,7.4vw,84px)] leading-[.95] tracking-[-0.02em]">
+          <h1 style={redonda} className="mt-6 text-balance text-[clamp(44px,7vw,80px)] leading-[.95] tracking-[-0.02em]">
             {t.promesa.split(" ").map((p, i) => <span key={i} className="br-pal mr-[.22em]" style={{ animationDelay: tras(0.2 + i * 0.09), color: i % 3 === 1 ? k.bloque : undefined }}>{p}</span>)}
           </h1>
           <p className="br-entra mt-6 max-w-[36ch] text-[19px] font-semibold leading-relaxed md:text-[21px]" style={{ color: k.texto, animationDelay: tras(0.9) }}>{c.bajada}</p>
@@ -116,7 +116,7 @@ export function Brotes({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
               <p style={redonda} className="relative text-center leading-none" ><span className="block text-[30px] md:text-[38px]">{nota(c.estrellas)}</span><span className="text-[11px] font-extrabold md:text-[13px]">en Google</span></p>
             </div>
           ) : null}
-          <p className="br-entra absolute -bottom-5 right-2 rounded-2xl px-5 py-3 text-[15px] font-extrabold md:-right-6" style={{ ["--g" as string]: "-5deg", background: k.cielo[0], color: k.tinta, animationDelay: tras(1), boxShadow: `0 5px 0 ${k.tinta}` } as CSSProperties}>
+          <p className="br-entra absolute -bottom-5 left-2 rounded-2xl px-5 py-3 text-[15px] font-extrabold md:-left-6" style={{ ["--g" as string]: "-5deg", background: k.cielo[0], color: k.tinta, animationDelay: tras(1), boxShadow: `0 5px 0 ${k.tinta}` } as CSSProperties}>
             {!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}: {c.hoy}
           </p>
         </div>

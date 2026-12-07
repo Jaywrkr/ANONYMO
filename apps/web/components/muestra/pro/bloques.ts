@@ -92,6 +92,8 @@ type Idea = { esquema: Esquema; porDefecto: (c: Pick<ContenidoMuestra, "rubro" |
 const EQUIPO_EJEMPLO: Record<Grupo, string[][]> = {
   odontologia: [["Dra. Carolina Vélez", "Odontóloga · Ortodoncia", "Doce años cuidando sonrisas de familias enteras. Explica cada paso antes de empezar y no apura a nadie."]],
   psicologia: [["Ps. María José Andrade", "Psicóloga clínica", "Máster en terapia cognitivo-conductual. Acompaña ansiedad, duelos y temas de pareja, a tu ritmo y sin juicios."]],
+  yoga: [["Daniela Ordóñez", "Profesora · Pilates reformer", "Certificada en pilates clínico. Corrige con paciencia y lleva la cuenta de tu avance."], ["Mateo Crespo", "Yoga y movilidad", "Diez años enseñando yoga. Sus clases de la tarde son las más pedidas."]],
+  spa: [["Valeria Andrade", "Cosmetóloga · Faciales", "Diez años leyendo pieles. Te explica qué usa y por qué."], ["Sofía Peña", "Masajista", "Manos firmes y mucha calma. Ajusta la presión a lo que pidas."]],
   dermatologia: [["Dra. Elena Palacios", "Dermatóloga", "Especialista en piel sensible, acné y manchas. Te dice qué funciona y qué no hace falta comprar."]],
   pediatria: [["Dr. Andrés Cordero", "Pediatra", "Les explica a los papás con calma y a los niños con juegos. Conoce a cada familia por su nombre."]],
   fisioterapia: [["Lcda. Paula Ortiz", "Fisioterapeuta deportiva", "Diez años recuperando espaldas, rodillas y lesiones de deportistas, con ejercicios que puedes hacer en casa."]],
@@ -143,6 +145,28 @@ export const IDEAS: Record<string, Idea> = {
   equipo: {
     esquema: { fila: "Persona", max: 6, intro: true, ayuda: "Quién atiende: con nombre, qué hace y su formación. Una foto de frente da confianza; sin foto va su inicial.", campos: [{ etiqueta: "Nombre", max: 40, ejemplo: "Dra. Ana Pérez" }, { etiqueta: "Qué hace", max: 60, ejemplo: "Odontóloga · Ortodoncia" }, { etiqueta: "Formación y experiencia", max: 160, largo: true }, { etiqueta: "Foto", max: 160, foto: true }] },
     porDefecto: (c) => ({ titulo: TEXTOS[grupoDe(c.rubro)].equipo.titulo, nota: "Equipo de ejemplo", filas: EQUIPO_EJEMPLO[grupoDe(c.rubro)].map((f) => [...f, ""]) }),
+  },
+  // «¿Cómo está tu piel?» de Rocío (sistema/210): se toca cómo se siente la piel y la web propone un tratamiento.
+  piel: {
+    esquema: { fila: "Cómo se siente", max: 6, ayuda: "Lo que la persona toca, el tratamiento que le propones y por qué.", campos: [{ etiqueta: "Cómo se siente la piel", max: 32 }, { etiqueta: "Tratamiento que propones", max: 48 }, { etiqueta: "Por qué", max: 140, largo: true }] },
+    porDefecto: () => ({ titulo: "¿Cómo está tu piel hoy?", filas: [
+      ["Tirante y seca", "Facial de hidratación profunda", "Le devolvemos el agua que perdió y sales con la piel suave al tacto."],
+      ["Brillosa", "Limpieza facial profunda", "Abrimos y limpiamos los poros sin resecar, para que el brillo no vuelva en dos horas."],
+      ["Sensible o roja", "Facial calmante", "Productos suaves, sin perfume, y frío para bajar la rojez."],
+      ["Con manchas", "Plan para manchas", "Varias sesiones cortas y protector diario. Te decimos cuánto tarda antes de empezar."],
+      ["Cansada", "Ritual de luz", "Masaje facial, exfoliación suave y una mascarilla que se nota al salir."],
+    ] }),
+  },
+  // «Encuentra tu clase» de Pausa (sistema/211): se toca lo que se busca y la web propone la clase y su horario.
+  clase: {
+    esquema: { fila: "Lo que busca", max: 6, ayuda: "Lo que la persona toca, la clase que le propones, cuándo es y por qué.", campos: [{ etiqueta: "Lo que busca", max: 28 }, { etiqueta: "Clase", max: 40 }, { etiqueta: "Cuándo", max: 48 }, { etiqueta: "Por qué", max: 140, largo: true }] },
+    porDefecto: () => ({ titulo: "Encuentra tu clase.", filas: [
+      ["Fuerza", "Pilates reformer", "Lunes, miércoles y viernes · 7:00 y 18:00", "Trabaja todo el cuerpo con resistencia, sin impacto en las rodillas."],
+      ["Flexibilidad", "Yoga flow", "Martes y jueves · 7:00 y 19:00", "Movimiento con la respiración; cada semana llegas un poco más lejos."],
+      ["Calma", "Yoga suave y meditación", "Miércoles · 19:30", "Una hora lenta para bajar el ritmo del día."],
+      ["Postura", "Mat pilates", "Martes y jueves · 12:30", "Fortalece el centro y la espalda; ideal si pasas el día sentada."],
+      ["Empezar desde cero", "Clase de prueba", "Sábado · 9:00", "Grupo de principiantes: conoces el estudio y te decimos por dónde seguir."],
+    ] }),
   },
   antojo: { esquema: { fila: "", max: 0, ayuda: "Los platos salen de tus servicios." , campos: [] }, porDefecto: () => ({ titulo: "¿No sabes qué pedir?", filas: [] }) },
 };

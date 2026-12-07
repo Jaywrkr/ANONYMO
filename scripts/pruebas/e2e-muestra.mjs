@@ -82,7 +82,7 @@ const wa = [];
 const atajarWa = (c) => c.route(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//, (r) => { wa.push(r.request().url()); return r.fulfill({ status: 200, body: "whatsapp" }); });
 await atajarWa(ctx);
 const p = await ctx.newPage();
-p.on("pageerror", (e) => fallas.push(`error en el estudio: ${e.message}`));
+p.on("pageerror", (e) => fallas.push(`error en el estudio (${p.url()}): ${e.message}`));
 try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
   await p.goto(`${B}/estudio/clientes/nuevos`);
@@ -103,7 +103,7 @@ try {
   exigir(await p.locator("text=Avisarme en este celular").count() > 0 || await p.locator("text=Este navegador no recibe avisos").count() > 0, "el escritorio ofrece activar los avisos");
 
   // 2 · Imán busca y cada negocio trae su muestra en el mensaje.
-  for (const g of ["Salud", "Legal y contable", "Belleza y bienestar"]) await p.click(`button[aria-pressed=true]:has-text('${g}')`);
+  for (const g of ["Psicología y odontología", "Estética, spa y movimiento"]) await p.click(`button[aria-pressed=true]:has-text('${g}')`);
   await p.fill("input[placeholder^='Otras búsquedas']", "barbería");
   await p.click("button:has-text('Que Imán busque')");
   exigir(await espera(p.locator("[role=status]:has-text('Listo: 2 negocios nuevos')"), 60000), "Imán encuentra las dos barberías");
@@ -326,8 +326,8 @@ try {
   exigir(await m2.evaluate(() => document.documentElement.scrollWidth) <= 1300, "y no se desborda");
   await m2.context().close();
   await p.goto(`${B}/estudio/clientes/plantillas`);
-  exigir(await p.locator("iframe").count() === 16, "la página de plantillas muestra las 16 (las 10 pro, «Nítida» y las 5 de antes)");
-  exigir(await p.locator("[data-retirada]").count() === 6, "y marca las 6 retiradas, que ya no se reparten (sistema/192)");
+  exigir(await p.locator("iframe").count() === 23, "la página de plantillas muestra las 23 (las 17 pro, «Nítida» y las 5 de antes)");
+  exigir(await p.locator("[data-retirada]").count() === 14, "y marca las 14 retiradas, que ya no se reparten (sistema/192 y 212)");
   exigir(/Todavía no hay muestras enviadas/.test(await p.locator("section[aria-label='Cuál funciona mejor']").innerText()), "y dice que aún no hay con qué comparar");
   const ej = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const rEj = await ej.goto(`${B}/m/ejemplo/salud/grafico`);
@@ -345,12 +345,29 @@ try {
   await rango.fill("15").catch(() => {});
   exigir(await ej.locator("[data-antes-despues] [style*='--x: 15%']").count() === 1 && /Ilustración/.test(await ej.locator("[data-antes-despues]").innerText()), "el antes y después se desliza y dice que es una ilustración");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Sonrisa cabe en celular");
+  exigir(/Dra\. Carolina Vélez/.test(await ej.locator("#inicio").innerText().catch(() => "")), "Sonrisa muestra en la portada quién atiende");
   // Refugio (sistema/191): «¿Qué te trae por aquí?» arma el primer mensaje, y dice que no guarda nada.
   await ej.goto(`${B}/m/ejemplo/salud/refugio?fotos=psicologia`);
   await ej.locator("[data-primer-mensaje] [data-tema='Un duelo']").click({ timeout: 8000 }).catch(() => {});
   const msgRefugio = await ej.locator("[data-primer-mensaje] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
   exigir(/primera conversación\. Estoy pasando por una pérdida\./.test(msgRefugio ?? "") && /no se guarda/.test(await ej.locator("[data-primer-mensaje]").innerText()), `Refugio arma el primer mensaje con lo que toca (${msgRefugio})`);
+  // «Lo que sientes» (sistema/208): tocar una frase baja al primer mensaje con ese tema elegido.
+  await ej.locator("[data-temas-linea] [data-siente='2']").click({ timeout: 8000 }).catch(() => {});
+  await ej.waitForTimeout(900);
+  exigir((await ej.locator("[data-primer-mensaje] [data-tema][aria-pressed=true]").innerText().catch(() => "")) === "Estrés", "«Lo que sientes» elige el tema del primer mensaje");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Refugio cabe en celular");
+  // Rocío (sistema/210): «¿Cómo está tu piel hoy?» propone un tratamiento y arma el mensaje.
+  await ej.goto(`${B}/m/ejemplo/belleza/rocio?fotos=spa`);
+  await ej.locator("[data-piel-hoy] [data-siente-piel='Con manchas']").click({ timeout: 8000 }).catch(() => {});
+  const msgRocio = await ej.locator("[data-piel-hoy] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/siento la piel con manchas\. Quisiera reservar: Plan para manchas\./.test(msgRocio ?? ""), `Rocío propone el tratamiento según la piel (${msgRocio})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Rocío cabe en celular");
+  // Pausa (sistema/211): «Encuentra tu clase» propone la clase según lo que se busca.
+  await ej.goto(`${B}/m/ejemplo/belleza/pausa?fotos=yoga`);
+  await ej.locator("[data-tu-clase] [data-busca='Calma']").click({ timeout: 8000 }).catch(() => {});
+  const msgPausa = await ej.locator("[data-tu-clase] [data-mensaje]").getAttribute("data-mensaje").catch(() => "");
+  exigir(/busco calma\. Quisiera reservar Yoga suave y meditación/.test(msgPausa ?? ""), `Pausa propone la clase según lo que busca (${msgPausa})`);
+  exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Pausa cabe en celular");
   // Atelier (sistema/191): «Arma tu visita» compone la tarjeta y la reserva.
   await ej.goto(`${B}/m/ejemplo/belleza/atelier?fotos=belleza`);
   const reservar = ej.locator("[data-arma-visita] [data-mensaje]");

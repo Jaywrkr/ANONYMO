@@ -101,9 +101,16 @@ export interface Prospecto {
 }
 
 /** Las dos variantes de la muestra (sistema/79): calma premium o grilla gráfica. */
-export type PlantillaMuestra = "sonrisa" | "refugio" | "brotes" | "brasa" | "mantel" | "atelier" | "navaja" | "pulso" | "toga" | "taller" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
+export type PlantillaMuestra = "sonrisa" | "refugio" | "rocio" | "pausa" | "ocaso" | "esmalte" | "piedra" | "arcilla" | "bruma" | "brotes" | "brasa" | "mantel" | "atelier" | "navaja" | "pulso" | "toga" | "taller" | "nitido" | "sereno" | "grafico" | "mosaico" | "revista" | "noche";
 export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea: string }> = {
   sonrisa: { nombre: "Sonrisa", idea: "Para odontología. Azul hielo, la foto llena la portada, tratamientos que se abren con su foto, el proceso con una línea que se dibuja y la nota de Google enorme." },
+  ocaso: { nombre: "Ocaso", idea: "Para psicología, la segunda opción. Un retrato grande que se funde en la noche de la marca, el titular en una serif liviana y «Lo que sientes»: frases como las dice la gente que arman el primer mensaje." },
+  esmalte: { nombre: "Esmalte", idea: "Para odontología con cara de marca (ortodoncia invisible, estética dental). Blanco puro, el nombre grueso al lado de una frase en serif, y un mosaico de fotos en colores atrevidos." },
+  piedra: { nombre: "Piedra", idea: "Para spa, masajes y cosmética de lujo. Casi todo es foto, en una cuadrícula con líneas finas y texto chico en las esquinas; gris piedra y negro." },
+  arcilla: { nombre: "Arcilla", idea: "Para yoga y pilates, la segunda opción. Arena y arcilla; la persona dentro de un arco sobre el estudio y el titular cruzándolo; tarjetas redondeadas." },
+  bruma: { nombre: "Bruma", idea: "Para dermatología y medicina estética. Una foto grande con una bruma de color pastel, el titular enorme en mayúsculas, los números de Google y un carril de tarjetas con foto." },
+  pausa: { nombre: "Pausa", idea: "Para yoga, pilates y estudios de movimiento. Cálida y quieta: la foto dentro de un arco sobre el estudio, una serif de alto contraste, tarjetas redondeadas y «Encuentra tu clase»." },
+  rocio: { nombre: "Rocío", idea: "Para estética, spa y faciales. Una marca de cuidado: piel en primer plano, un solo color de la marca en toda la página, el nombre enorme sobre la foto y líneas finas como una revista de belleza." },
   refugio: { nombre: "Refugio", idea: "Para psicología. Arena y salvia, una serif de libro enorme, formas orgánicas, tarjetas que se apilan y un ejercicio de respiración." },
   brotes: { nombre: "Brotes", idea: "Para pediatría, guarderías y psicología infantil. Juguetona: colores primarios suaves, stickers que giran, fotos tipo polaroid y botones gorditos." },
   brasa: { nombre: "Brasa", idea: "Para hamburguesas, food trucks, pizzerías y cervecerías. Callejera: letra condensada gigante, negro, mostaza y rojo, fotos dentro del titular." },
@@ -121,10 +128,12 @@ export const PLANTILLAS_MUESTRA: Record<PlantillaMuestra, { nombre: string; idea
   noche: { nombre: "Noche", idea: "Vida nocturna: neón, luz que sigue al cursor, letra ancha que se enciende, líneas de pantalla. Para bares, discotecas, eventos y música." },
 };
 /** En qué orden se reparten solas. */
-export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+export const ORDEN_PLANTILLAS: PlantillaMuestra[] = ["sonrisa", "refugio", "rocio", "pausa", "ocaso", "esmalte", "piedra", "arcilla", "bruma", "brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 /** Las que no llegan a 8 (docs/plantillas-nota.md, sistema/192): no se reparten solas ni se ofrecen; se rehacen o se retiran.
  *  Quien ya tiene una (por su enlace o porque la eligió Jay) la conserva. */
-export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
+// Desde sistema/212 Unmake trabaja solo con wellness (psicología, odontología, estética y spa, yoga y pilates): las plantillas
+// de otros rubros quedan retiradas. No se borran: quien ya tiene una la conserva y se pueden volver a usar.
+export const PLANTILLAS_RETIRADAS: PlantillaMuestra[] = ["brotes", "brasa", "mantel", "atelier", "navaja", "pulso", "toga", "taller", "nitido", "grafico", "sereno", "mosaico", "revista", "noche"];
 export const plantillaRetirada = (x: PlantillaMuestra) => PLANTILLAS_RETIRADAS.includes(x);
 export const esPlantilla = (x: unknown): x is PlantillaMuestra => typeof x === "string" && x in PLANTILLAS_MUESTRA;
 
@@ -140,9 +149,9 @@ export interface ListaProspectos {
 
 /** Los rubros con los que se empezó: salud, legal y contable, belleza y bienestar. */
 export const GRUPOS_RUBRO = [
-  { id: "salud", nombre: "Salud", busquedas: ["odontólogo", "médico especialista", "fisioterapia", "psicólogo", "dermatólogo", "pediatra"] },
-  { id: "legal", nombre: "Legal y contable", busquedas: ["abogado", "notaría", "estudio contable"] },
-  { id: "belleza", nombre: "Belleza y bienestar", busquedas: ["spa", "barbería", "centro de estética", "salón de belleza", "gimnasio"] },
+  // Solo wellness (sistema/212).
+  { id: "salud", nombre: "Psicología y odontología", busquedas: ["psicólogo", "odontólogo"] },
+  { id: "belleza", nombre: "Estética, spa y movimiento", busquedas: ["spa", "centro de estética", "estudio de pilates", "yoga"] },
 ] as const;
 
 /**
@@ -150,13 +159,16 @@ export const GRUPOS_RUBRO = [
  * Así nadie escribe «ropa» o «rropa» y su muestra sale con una plantilla pensada para su rubro.
  */
 export const SECTORES = [
+  // Primero los de wellness (sistema/212), cada uno con su plantilla. Los demás siguen para negocios de prueba y clientes que ya hay.
+  { rubro: "psicóloga", nombre: "Psicología" },
+  { rubro: "odontólogo", nombre: "Odontología" },
+  { rubro: "spa facial", nombre: "Estética, spa y faciales" },
+  { rubro: "estudio de pilates y yoga", nombre: "Yoga, pilates y movimiento" },
   { rubro: "barbería", nombre: "Barbería" },
   { rubro: "salón de belleza", nombre: "Salón de belleza" },
-  { rubro: "dermatóloga", nombre: "Dermatología y estética" },
-  { rubro: "odontólogo", nombre: "Odontología" },
+  { rubro: "dermatóloga", nombre: "Dermatología" },
   { rubro: "médico especialista", nombre: "Médico especialista" },
   { rubro: "pediatra", nombre: "Pediatría" },
-  { rubro: "psicóloga", nombre: "Psicología" },
   { rubro: "fisioterapia", nombre: "Fisioterapia" },
   { rubro: "gimnasio", nombre: "Gimnasio" },
   { rubro: "guardería", nombre: "Guardería" },

@@ -90,7 +90,7 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           </div>
           <figure className="relative">
             <div className="tl-traza relative aspect-[4/5] overflow-hidden" style={{ animationDelay: tras(0.35), boxShadow: `14px 14px 0 ${k.acento}` }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /></div>
-            <figcaption className="mt-6 flex justify-between text-[11px] uppercase" style={{ ...mono, color: k.texto }}><span>Fig. 01 — {c.ciudad}</span>{c.estrellas ? <span>★ {nota(c.estrellas)} · {c.resenas} reseñas</span> : null}</figcaption>
+            <figcaption className="mt-6 flex justify-between text-[11px] uppercase" style={{ ...mono, color: k.texto }}><span>Fig. 01 — {c.ciudad}</span>{c.estrellas ? <span className="inline-flex items-center gap-1.5"><Estrella className="h-3 w-3" color={k.acento} />{nota(c.estrellas)} · {c.resenas} reseñas</span> : null}</figcaption>
           </figure>
         </div>
       </section></Sec>
@@ -208,8 +208,9 @@ export function Taller({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <Sec id="cierre" c={c}>{/* Cierre con franjas de seguridad. */}
       <section className="mt-24 md:mt-32">
         <div aria-hidden className="tl-franja h-4" style={{ backgroundImage: franja, backgroundSize: "56px 100%" }} />
-        <div className="px-5 pb-44 pt-20 md:px-8 md:pt-28" style={{ background: k.acento, color: k.sobreAcento }}>
-          <div className="mx-auto max-w-[1360px]">
+        <div className="px-5 pb-44 pt-20 md:px-0 md:pt-28" style={{ background: k.acento, color: k.sobreAcento }}>
+          {/* Mismo margen que el resto de la página (sistema/207): el botón quedaba 32 px más a la izquierda. */}
+          <div className="mx-auto max-w-[1360px] md:px-8">
             <p data-rev className="max-w-[12ch] text-[clamp(56px,10vw,170px)] font-bold leading-[.86] tracking-[-0.055em]">{t.cierre}</p>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
               <button type="button" data-demo data-iman className={`${boton} min-h-16 px-9`} style={{ background: k.tinta, color: k.fondo }}>Escribir por WhatsApp</button>

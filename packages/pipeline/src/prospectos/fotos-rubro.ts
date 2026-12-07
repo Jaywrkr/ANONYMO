@@ -9,17 +9,45 @@ const ENLACE = "https://unsplash.com/?utm_source=unmake&utm_medium=referral";
 
 /** Por rubro: [id de la foto en images.unsplash.com, fotógrafo]. */
 export const FOTOS_RUBRO: Record<string, [string, string][]> = {
+  // Yoga, pilates y movimiento (sistema/211): estudios con luz natural y gente en movimiento; varias de una misma serie (eran design).
+  yoga: [
+    // Pausa (sistema/213): primero una misma sesión de pilates reformer con la misma luz (Roxana Popovici).
+    ["1747239069226-55382c570116", "Roxana Popovici"],
+    ["1747238415033-b74eec07eb59", "Roxana Popovici"],
+    ["1747239685045-fcbcf98985db", "Roxana Popovici"],
+    ["1747239202356-764770773c9a", "Roxana Popovici"],
+    ["1747240549807-fc3962949818", "Roxana Popovici"],
+    ["1747237602396-20cb5331ee7b", "Roxana Popovici"],
+    ["1747240031720-dced770be260", "Roxana Popovici"],
+    ["1552196563-55cd4e45efb3", "Dane Wetton"],
+    ["1761971975724-31001b4de0bf", "eran design"],
+    ["1506126613408-eca07ce68773", "Jared Rice"],
+  ],
+  // Estética, spa y faciales (sistema/210): tratamientos de piel con la misma luz suave; varias de una misma sesión (kimia kazemi).
+  spa: [
+    ["1570172619644-dfd03ed5d881", "Rosa Rafael"],
+    ["1761718210089-ba3bb5ccb54f", "kimia kazemi"],
+    ["1643684391140-c5056cfd3436", "Dominique Rivas"],
+    ["1731514771613-991a02407132", "kimia kazemi"],
+    ["1552693673-1bf958298935", "karelys Ruiz"],
+    ["1761718209835-c8586b7dcac0", "kimia kazemi"],
+    ["1706795033728-9232ef548a16", "Anna Keibalo"],
+    ["1761718209708-9ab9ba1c7252", "kimia kazemi"],
+    ["1683408640631-2c99fff964d7", "Masum Rahimi"],
+    ["1630595271375-5073a6c0638b", "Usen Parmanov"],
+  ],
   odontologia: [
-    ["1629909613654-28e377c37b09", "Benyamin Bohlouli"],
+    // Sonrisa (sistema/213): primero una misma luz clínica y azulada: alineadores (Harold Hisona) y manos con guantes celestes (Katarzyna Zygnerska).
+    ["1777793636393-a0fec488f3fb", "Harold Hisona"],
+    ["1695275857301-19e5a9995108", "Katarzyna Zygnerska"],
+    ["1694675236489-d73651370688", "Katarzyna Zygnerska"],
+    ["1698749778813-ad5f2814e50f", "Katarzyna Zygnerska"],
     ["1777331903190-341a3dd0441b", "Harold Hisona"],
+    ["1695275884195-70381520643d", "Katarzyna Zygnerska"],
+    ["1629909613654-28e377c37b09", "Benyamin Bohlouli"],
+    ["1606811971618-4486d14f3f99", "Caroline LM"],
     ["1704455306251-b4634215d98f", "Kari Bjorn Photography"],
     ["1629909615184-74f495363b67", "Benyamin Bohlouli"],
-    ["1606811841689-23dfddce3e95", "Caroline LM"],
-    ["1606811842243-af7e16970c1f", "Caroline LM"],
-    ["1663755489920-5e09f66d011a", "D Dental Office"],
-    ["1489278353717-f64c6ee8a4d2", "Lesly Juarez"],
-    ["1777445826358-f95518f49b44", "Harold Hisona"],
-    ["1600170311833-c2cf5280ce49", "Quang Tri NGUYEN"],
   ],
   dermatologia: [
     ["1728727267814-792db55ce678", "Look Studio"],
@@ -46,6 +74,10 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1786667395574-8121327f52c8", "Far Chinberdiev"],
   ],
   psicologia: [
+    // Refugio (sistema/213): primero una misma persona en una misma sesión (Vitaly Gariev), para que se lea como quien atiende.
+    ["1758691737605-69a0e78bd193", "Vitaly Gariev"],
+    ["1758600587728-9bde755354ad", "Vitaly Gariev"],
+    ["1758599543111-36ce5c34fceb", "Vitaly Gariev"],
     ["1502672260266-1c1ef2d93688", "Patrick Perkins"],
     ["1487700160041-babef9c3cb55", "Sarah Dorweiler"],
     ["1533090161767-e6ffed986c88", "Samantha Gades"],
@@ -53,9 +85,6 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1493663284031-b7e3aefcae8e", "Nathan Fertig"],
     ["1464288550599-43d5a73451b8", "Lauren Mancke"],
     ["1780946101636-00004978f8c1", "The Ridge Ohio"],
-    ["1520605728164-b6a5c6814203", "MINDY JACOBS"],
-    ["1488901512066-cd403111aeb2", "Dan Gold"],
-    ["1776886099265-6366478b341b", "Amelia Lowell"],
   ],
   pediatria: [
     ["1632053002928-1919605ee6f7", "CDC"],
@@ -191,6 +220,8 @@ const RUBROS: [RegExp, string][] = [
   [/hamburgues|burger|pizz|food ?truck|comida rapida|sanduch|alitas|hot ?dog|cervecer|tacos/, "comida"],
   [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|hotel|catering/, "restaurante"],
   [/barber|tatu/, "barberia"],
+  [/yoga|pilates|meditaci|mindful|barre|stretch/, "yoga"],
+  [/\bspa\b|facial|estetic|cosmet|masaj|skin ?care|cuidado de la piel/, "spa"],
   [/salon|belleza|peluquer|estetic|cosmet|spa|unas|manicur|maquill|ceja|pestan|estilis/, "belleza"],
   [/abogad|jurid|legal|bufete|notar|contad|contab|tribut|auditor|consultor|seguros/, "legal"],
   [/mecanic|automotr|taller|carpinter|muebl|ebanist|construc|remodel|arquitect|electric|plomer|gasfit|pint|cerrajer|soldad|vidrier|limpieza/, "taller"],
@@ -201,6 +232,42 @@ const RUBROS: [RegExp, string][] = [
 export const grupoFotos = (rubro: string) => RUBROS.find(([re]) => re.test(normal(rubro)))?.[1];
 
 /** Las fotos de un grupo por su nombre («comida», «legal»…), para los ejemplos del estudio. */
+/** La serie propia de las plantillas que comparten rubro con otra (sistema/215): así dos negocios vecinos no ven las mismas
+ *  fotos. Cada serie tiene una misma luz: Ocaso, hora dorada; Esmalte, cepillos sobre colores; Piedra, piedra y blanco;
+ *  Arcilla, yoga en la arena. */
+export const FOTOS_PLANTILLA: Partial<Record<string, [string, string][]>> = {
+  ocaso: [
+    ["1786520995825-2d3dd480bf6a", "Zulfugar Karimov"], ["1786517815282-5c805f79943e", "Zulfugar Karimov"], ["1784922468325-28f1fbdf5781", "maks_d"],
+    ["1619896849560-f92c4330f1a6", "Marek Rucinski"], ["1526835746352-0b9da4054862", "Guillaume Bolduc"], ["1780281066305-973ccdbe2d93", "Jonathan Majam"],
+    ["1519334066009-dc443acc1f65", "Richard Jaimes"], ["1589413365132-06d13054c25d", "Sinitta Leunen"], ["1763063015751-c280800bfc48", "zahra rahimzadeh"],
+    ["1788882681094-49f78dda4ed8", "Yegor Makarenko"],
+  ],
+  esmalte: [
+    ["1763048819607-ea55217cff34", "Tosan Dudun"], ["1655355331964-d4adf94fdfa8", "BINGYEN STUDIO"], ["1532120308961-b163b7ae0791", "Pawel Czerwinski"],
+    ["1520013573795-38516d2661e4", "Alex Padurariu"], ["1588473659682-911dca65e676", "amirhosein esmaeili"], ["1559592892-19db4235d786", "Goby"],
+    ["1574269909489-99666f1fefdc", "Marcos Ramírez"], ["1680382091603-46e766b5b129", "Mery Khachatryan"], ["1625834319124-345137437603", "Towfiqu barbhuiya"],
+    ["1575325342632-92615b50d3e2", "Goby"],
+  ],
+  piedra: [
+    ["1422190441165-ec2956dc9ecc", "elizabeth lies"], ["1712730324756-e4879e9c9b11", "Annie Spratt"], ["1610733867869-bd60674ca8b5", "Mariana Beltrán"],
+    ["1712730324696-f95697a14f97", "Annie Spratt"], ["1762539682321-fc672e907ffd", "Anya Chernykh"], ["1710179380559-d6bad3299327", "Nikolett Emmert"],
+    ["1602481786904-f0c4b046b9f5", "H&CO"], ["1637589468511-d3313f6ba76d", "Mary Skrynnikova"], ["1590681418147-c73ba6ff4acc", "Alireza Ahmadi"],
+    ["1627435602551-b6e78f6cb123", "Laårk Boshoff"],
+  ],
+  arcilla: [
+    ["1557334953-2c52f44a850a", "Mor Shani"], ["1645148284392-e2b0fae3262d", "Samantha Sheppard"], ["1556970039-c5014e29792d", "Mor Shani"],
+    ["1645378704753-6fce1ae98080", "Samantha Sheppard"], ["1557334970-29a29855a804", "Mor Shani"], ["1563428628876-00d1b691915b", "Mick Haupt"],
+    ["1557334957-3c7f70e466f9", "Mor Shani"], ["1662961154170-d2421e29f94b", "Yoav Aziz"], ["1589882892004-d8196727851b", "Mor Shani"],
+    ["1543603925-edec5ba406fc", "Stephanie Greene"],
+  ],
+};
+
+/** Las fotos de una plantilla con serie propia, o vacío. */
+export function fotosDePlantilla(pl: string | undefined): FotoLibre[] {
+  const xs = pl ? FOTOS_PLANTILLA[pl] : undefined;
+  return xs ? xs.map(([id, autor]) => ({ url: url(id), ancho: 1600, alto: 1067, autor, enlace: ENLACE, fuente: "Unsplash" as const })) : [];
+}
+
 export function fotosDeGrupo(g: string): FotoLibre[] {
   return FOTOS_RUBRO[g] ? FOTOS_RUBRO[g].map(([id, autor]) => ({ url: url(id), ancho: 1600, alto: 1067, autor, enlace: ENLACE, fuente: "Unsplash" as const })) : [];
 }

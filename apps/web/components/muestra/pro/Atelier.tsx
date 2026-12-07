@@ -8,7 +8,7 @@ import "@fontsource-variable/albert-sans/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import type { Paleta } from "../estilos";
-import { nota } from "../Cielo";
+import { nota, Estrella } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
@@ -75,22 +75,20 @@ export function Atelier({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="flex items-center justify-between text-[12px] uppercase tracking-[.24em]" style={{ color: k.texto }}><span>{c.rubro}</span><span>{c.ciudad}</span></div>
         <div className="mt-6 h-px" style={{ background: k.tinta }} />
         <div className="relative mt-10 grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-12">
-          <h1 style={bodoni} className="text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em] lg:text-right">
+          <h1 style={bodoni} className="text-balance text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em] lg:text-right lg:text-[clamp(52px,5.4vw,96px)]">
             {palabras.slice(0, corte).map((p, i) => <span key={i} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.2 + i * 0.1) }}>{p}</span>)}
             {/* En el celular el titular va entero arriba (sistema/171): partido por el óvalo, la segunda mitad quedaba fuera de la pantalla. */}
             {/* .at-sube es inline-block y le ganaba a lg:hidden: la segunda mitad salía dos veces en escritorio (sistema/203). */}
-            <span className="lg:hidden">{palabras.slice(corte).map((p, i) => <span key={`m${i}`} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.5 + i * 0.1), color: k.acento, fontStyle: "italic" }}>{p}</span>)}</span>
+            {/* El titular se lee entero a la izquierda del óvalo (sistema/207): partido a los dos lados, el Jurado no lo leía como frase. */}
+            {palabras.slice(corte).map((p, i) => <span key={`m${i}`} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.5 + i * 0.1), color: k.acento, fontStyle: "italic" }}>{p}</span>)}
           </h1>
           <div className="at-espejo mx-auto"><div className="at-ovalo relative mx-auto aspect-[3/4.4] w-[min(52vw,380px)] lg:w-[min(70vw,380px)] overflow-hidden rounded-[50%]" style={{ animationDelay: tras(0.3) }}><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} /><span aria-hidden className="at-brillo pointer-events-none absolute inset-0" /></div></div>
           <div>
-            <p style={italica} className="hidden text-[clamp(52px,7.4vw,124px)] leading-[.9] tracking-[-0.03em] lg:block">
-              {palabras.slice(corte).map((p, i) => <span key={i} className="at-sube mr-[.2em]" style={{ animationDelay: tras(0.5 + i * 0.1), color: k.acento }}>{p}</span>)}
-            </p>
-            <p className="at-sube mt-8 max-w-[32ch] text-[17px] leading-relaxed" style={{ color: k.texto, animationDelay: tras(1) }}>{c.bajada}</p>
+            <p className="at-sube max-w-[32ch] text-[17px] leading-relaxed lg:text-[19px]" style={{ color: k.texto, animationDelay: tras(1) }}>{c.bajada}</p>
             <div className="at-sube mt-4" style={{ animationDelay: tras(1.05) }}><Vivo c={c} abierto={k.acento} className="text-[12px] uppercase tracking-[.2em]" style={{ color: k.texto }} /></div>
             <div className="at-sube mt-8 flex flex-wrap gap-3" style={{ animationDelay: tras(1.15) }}>
               <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo }}>Reservar por WhatsApp</button>
-              {c.estrellas ? <span className="inline-flex items-center px-2 text-[14px]" style={{ color: k.texto }}><span className="mr-1.5 text-[18px] font-medium tabular-nums" style={{ color: k.tinta }}>★ {nota(c.estrellas)}</span>· {c.resenas} reseñas</span> : null}
+              {c.estrellas ? <span className="inline-flex items-center px-2 text-[14px]" style={{ color: k.texto }}><span className="mr-1.5 text-[18px] font-medium tabular-nums" style={{ color: k.tinta }}><Estrella className="mr-1 inline h-3.5 w-3.5 align-[-1px]" color={k.acento} />{nota(c.estrellas)}</span>· {c.resenas} reseñas</span> : null}
             </div>
           </div>
         </div>

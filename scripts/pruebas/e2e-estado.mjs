@@ -31,7 +31,7 @@ try {
   // 1 · Se acabó el cupo de Google: Imán lo dice claro y queda anotado.
   await p.goto(`${B}/estudio/clientes/nuevos`);
   await p.waitForSelector("button:has-text('Que Imán busque')");
-  for (const g of ["Salud", "Legal y contable", "Belleza y bienestar"]) await p.click(`button[aria-pressed=true]:has-text('${g}')`);
+  for (const g of ["Psicología y odontología", "Estética, spa y movimiento"]) await p.click(`button[aria-pressed=true]:has-text('${g}')`);
   await p.fill("input[placeholder^='Otras búsquedas']", "veterinaria");
   await p.click("button:has-text('Que Imán busque')");
   exigir(await espera(p.locator("[role=status]:has-text('Se acabó el cupo de búsquedas de Google por hoy')"), 30000), "sin cupo, Imán lo dice en palabras simples");

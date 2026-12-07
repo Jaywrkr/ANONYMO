@@ -28,7 +28,7 @@ export function tonoDe(rubro: string): Tono {
   for (const g of GRUPOS_RUBRO) if (g.busquedas.some((b) => r.includes(b.toLowerCase()))) return g.id as Tono;
   if (/odont|dent|m[eé]dic|cl[ií]nica|fisio|psic|derma|pediat|veterin|[oó]ptica/.test(r)) return "salud";
   if (/abogad|notar|contab|legal|jur[ií]d/.test(r)) return "legal";
-  if (/spa|barber|est[eé]tic|belleza|sal[oó]n|gimnas|u[ñn]as|peluquer/.test(r)) return "belleza";
+  if (/spa|barber|est[eé]tic|belleza|sal[oó]n|gimnas|u[ñn]as|peluquer|yoga|pilates|facial|masaj/.test(r)) return "belleza";
   return "otro";
 }
 
@@ -45,7 +45,9 @@ const OFICIOS: [RegExp, [string, string][]][] = [
   [/psic|terap(eu|ia) (individual|de pareja)|psiqu/, [["Terapia individual", "Un espacio para ti, a tu ritmo."], ["Terapia de pareja", "Para volver a entenderse y decidir juntos."], ["Niños y adolescentes", "Acompañamos a tu hijo y a la familia."], ["Sesiones en línea", "Desde donde estés, con la misma atención."]]],
   [/pediat|neonat/, [["Control del niño sano", "Crecimiento, desarrollo y todas tus preguntas."], ["Vacunas", "El esquema al día, sin filas."], ["Recién nacidos", "Los primeros controles, con calma."], ["Consultas del día", "Si tu hijo amaneció mal, te vemos hoy."]]],
   [/fisio|rehabil|kinesi|quiropr/, [["Lesiones y esguinces", "Vuelve a moverte sin dolor, paso a paso."], ["Terapia deportiva", "Para entrenar y competir sin recaer."], ["Espalda y cuello", "Alivio y ejercicios para que no vuelva."], ["Después de una cirugía", "Rehabilitación guiada hasta el alta."]]],
-  [/derma|est[eé]tica|piel|l[aá]ser/, [["Consulta dermatológica", "Diagnóstico claro y tratamiento a tu medida."], ["Acné y manchas", "Planes que se sostienen en el tiempo."], ["Medicina estética", "Resultados naturales, sin exagerar."], ["Láser", "Tecnología segura para tu tipo de piel."]]],
+  [/yoga|pilates|meditaci|mindful|barre|stretch/, [["Pilates reformer", "Fuerza y control, en grupos de máximo ocho."], ["Yoga", "Flow, suave y para empezar desde cero."], ["Mat pilates", "Centro fuerte y espalda sin dolor."], ["Clases privadas", "Una hora solo para ti, a tu ritmo."]]],
+  [/\bspa\b|facial|masaj|cosmet|est[eé]tic/, [["Faciales", "Limpieza profunda, hidratación y luz para tu piel."], ["Masajes", "Relajantes o descontracturantes, a tu ritmo."], ["Cuidado de la piel", "Un plan para tu tipo de piel, por escrito."], ["Rituales", "Para ti o para dos, con tiempo de sobra."]]],
+  [/derma|piel|l[aá]ser/, [["Consulta dermatológica", "Diagnóstico claro y tratamiento a tu medida."], ["Acné y manchas", "Planes que se sostienen en el tiempo."], ["Medicina estética", "Resultados naturales, sin exagerar."], ["Láser", "Tecnología segura para tu tipo de piel."]]],
   [/veterin/, [["Consulta general", "Revisión completa de tu mascota."], ["Vacunas y desparasitación", "Su carnet al día."], ["Cirugía", "Con anestesia segura y seguimiento."], ["Peluquería", "Baño y corte sin estrés."]]],
   [/[oó]ptica|optom|oftalm/, [["Examen visual", "Medimos tu vista con equipos actuales."], ["Lentes y monturas", "Te ayudamos a elegir los tuyos."], ["Lentes de contacto", "Adaptación y controles."], ["Niños", "Revisiones desde la edad escolar."]]],
   [/m[eé]dic|cl[ií]nica|ginec|cardi|traumat|nutri|gastro|urolog|otorrin|neum/, [["Consulta", "Te escuchamos y te explicamos tu diagnóstico."], ["Exámenes y controles", "Todo coordinado en un solo lugar."], ["Tratamientos", "Un plan claro, con seguimiento."], ["Citas por WhatsApp", "Elige día y hora desde tu celular."]]],
@@ -103,37 +105,36 @@ export const PLANTILLA_PRO: Partial<Record<string, PlantillaMuestra>> = {
   guarderia: "brotes", pediatria: "brotes",
   comida: "brasa",
   restaurante: "mantel",
-  dermatologia: "atelier", belleza: "atelier",
+  dermatologia: "bruma", belleza: "atelier", spa: "rocio", yoga: "pausa",
   barberia: "navaja",
-  fisioterapia: "pulso", gimnasio: "pulso",
+  fisioterapia: "pausa", gimnasio: "pulso",
   legal: "toga",
   taller: "taller",
 };
 
 /** La segunda opción de cada rubro (sistema/136): las dos se reparten mitad y mitad para saber cuál responde mejor. */
+// La segunda opción de cada rubro de wellness (sistema/214): Imán reparte mitad y mitad y «Cuál funciona mejor» compara.
 export const PLANTILLA_ALTERNA: Partial<Record<string, PlantillaMuestra>> = {
-  odontologia: "nitido", medicina: "nitido",
-  psicologia: "sereno",
-  guarderia: "grafico", pediatria: "grafico",
-  comida: "revista",
-  restaurante: "mosaico",
-  dermatologia: "sereno", belleza: "grafico",
-  barberia: "noche",
-  fisioterapia: "sereno", gimnasio: "noche",
-  legal: "nitido",
-  taller: "nitido",
+  psicologia: "ocaso",
+  odontologia: "esmalte",
+  spa: "piedra",
+  yoga: "arcilla",
+  dermatologia: "rocio",
 };
 
 const mitad = (id: string, n: number) => parseInt(createHash("sha256").update(`plantilla:${id}`).digest("hex").slice(0, 4), 16) % n;
 
 /** Sin plantilla de su rubro, la más cercana de su tono que llega a 8 (sistema/192). Conviene revisarla antes de mandar. */
-export const PLANTILLA_DE_TONO: Record<Tono, PlantillaMuestra> = { salud: "sonrisa", legal: "toga", belleza: "atelier", otro: "atelier" };
+export const PLANTILLA_DE_TONO: Record<Tono, PlantillaMuestra> = { salud: "sonrisa", legal: "toga", belleza: "rocio", otro: "rocio" };
 
 /** Las plantillas que le tocan a un rubro, la propia primero (sistema/136). Las retiradas no entran (sistema/192): mientras no
  *  haya una segunda opción que llegue a 8, a cada rubro le toca solo la suya. Sin rubro conocido, la de su tono. */
 export function opcionesDe(rubro: string): PlantillaMuestra[] {
   const g = grupoFotos(rubro);
-  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])].filter((x) => !plantillaRetirada(x));
+  const suyas = g && PLANTILLA_PRO[g] ? [PLANTILLA_PRO[g]!, ...(PLANTILLA_ALTERNA[g] ? [PLANTILLA_ALTERNA[g]!] : [])].filter((x) => !plantillaRetirada(x)) : [];
+  // Si las de su rubro están retiradas (sistema/212), le toca la de su tono.
+  if (suyas.length) return suyas;
+  if (g && PLANTILLA_PRO[g]) return [PLANTILLA_DE_TONO[tonoDe(rubro)]];
   const pro = Object.values(PLANTILLA_PRO);
   const propias = PLANTILLAS_DE_RUBRO[tonoDe(rubro)].filter((x) => !pro.includes(x) && !plantillaRetirada(x));
   return propias.length ? propias : [PLANTILLA_DE_TONO[tonoDe(rubro)]];

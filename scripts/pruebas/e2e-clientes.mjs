@@ -58,15 +58,14 @@ try {
   exigir(await p.locator("h1", { hasText: "Negocios." }).waitFor({ timeout: 15000 }).then(() => true, () => false), "el escritorio de Imán abre desde la barra");
   exigir(!(await p.locator("text=Falta la clave de Google Maps").count()), "con clave no avisa que falta");
   await p.waitForSelector("button:has-text('Que Imán busque')");
-  await p.click("button[aria-pressed=true]:has-text('Legal y contable')");
-  await p.click("button[aria-pressed=true]:has-text('Belleza y bienestar')");
+  await p.click("button[aria-pressed=true]:has-text('Estética, spa y movimiento')");
   await p.screenshot({ path: join(capturas, "1-buscar.png") });
   await p.click("button:has-text('Que Imán busque')");
   exigir(await p.locator("[role=alertdialog]").first().isVisible({ timeout: 3000 }).catch(() => false), "al buscar aparece la espera de inmediato");
   await p.locator("[role=status]:has-text('Listo:')").waitFor({ timeout: 60000 });
   const listo = await p.locator("[role=status]:has-text('Listo:')").innerText();
   exigir(/5 negocios nuevos y 4 webs revisadas/.test(listo), `dice qué encontró («${listo}»)`);
-  exigir(consultas === 6, `una consulta a Google por cada búsqueda de Salud (${consultas})`);
+  exigir(consultas === 2, `una consulta a Google por cada búsqueda de psicología y odontología (${consultas})`);
   exigir(!(await p.locator("text=Ya Cerró").count()), "los negocios cerrados no entran");
 
   const nombres = await p.locator("ul[aria-label=Negocios] > li p.truncate").allInnerTexts();
@@ -109,14 +108,14 @@ try {
   const dental = p.locator("[data-muestra-revisar]", { hasText: "Dental" });
   const marco = dental.locator("iframe");
   exigir(/\/m\//.test(await marco.getAttribute("src") ?? ""), "cada una se ve como su web, dentro de un celular");
-  // Desde sistema/192 a cada rubro le toca solo la suya (las segundas opciones se retiraron): otra se elige con «Otra».
-  exigir(await dental.locator("button[aria-pressed]").count() === 1, "a su rubro le toca una sola plantilla");
+  // Desde sistema/214 cada rubro de wellness tiene dos (Sonrisa y Esmalte en odontología); otra se elige con «Otra».
+  exigir(await dental.locator("button[aria-pressed]").count() === 2, "a su rubro le tocan sus dos plantillas");
   await dental.locator("button:has-text('Otra')").click();
   const opcionesOtra = await dental.locator("select[aria-label='Otra plantilla'] option").allInnerTexts();
   exigir(opcionesOtra.some((x) => /Nítida · retirada/.test(x)), "las retiradas se pueden elegir a mano, pero lo dicen");
   await dental.locator("select[aria-label='Otra plantilla']").selectOption("refugio");
   await p.locator(`[role=status]:has-text('ahora va en «Refugio»')`).waitFor({ timeout: 15000 });
-  exigir(await dental.locator("button[aria-pressed=false]").count() === 1, "y se cambia a otra plantilla con dos toques");
+  exigir(await dental.locator("button[aria-pressed=false]").count() === 2, "y se cambia a otra plantilla con dos toques");
   await p.goto(`${B}/estudio/clientes/tanda`);
   const sinAprobadas = await p.locator("text=Falta revisar las muestras").waitFor({ timeout: 15000 }).then(() => true, () => false);
   if (!sinAprobadas) await p.screenshot({ path: join(capturas, "x-tanda-sin-aprobadas.png") });

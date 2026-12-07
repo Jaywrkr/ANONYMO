@@ -17,7 +17,7 @@ const exigir = (ok, texto) => { console.log(`${ok ? "✓" : "✗"} ${texto}`); i
 const espera = (loc, ms = 20000) => loc.waitFor({ timeout: ms }).then(() => true, () => false);
 
 // Los fondos de las muestras en blanco y negro (paleta.ts, NEUTRAS).
-const FONDO_NEUTRO = { sonrisa: "#EEF3F6", refugio: "#F2ECE3", nitido: "#F2F0EB", grafico: "#F6F2FF", sereno: "#EFEBE4", mosaico: "#F1E7D6", revista: "#F6E8D0", noche: "#07060B" };
+const FONDO_NEUTRO = { sonrisa: "#FFFFFF", rocio: "#F1E9E3", pausa: "#F0F1EF", ocaso: "#EEF0F0", esmalte: "#FFFFFF", piedra: "#FFFFFF", arcilla: "#F1E8DC", bruma: "#FFFFFF", refugio: "#F6F4F0", nitido: "#F2F0EB", grafico: "#F6F2FF", sereno: "#EFEBE4", mosaico: "#F1E7D6", revista: "#F6E8D0", noche: "#07060B" };
 const LUGARES = [
   { id: "color-uno", displayName: { text: "Consultorio Dental Prisma" }, rating: 4.8, userRatingCount: 90, nationalPhoneNumber: "099 222 0001", googleMapsUri: "https://maps.google.com/?cid=21", formattedAddress: "Av. Solano 2-10, Cuenca" },
 ];
@@ -50,7 +50,7 @@ try {
   await p.waitForSelector("button:has-text('Que Imán busque')");
   const r = await p.evaluate(async (s) => (await fetch("/estudio/avisos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ suscripcion: s, equipo: "Android" }) })).status, suscripcion);
   exigir(r === 200 && await esperarAvisos(1), "el celular de Jay recibe avisos");
-  for (const g of ["Salud", "Legal y contable", "Belleza y bienestar"]) { const b = p.locator(`button[aria-pressed=true]:has-text('${g}')`); if (await b.count()) await b.click(); }
+  for (const g of ["Psicología y odontología", "Estética, spa y movimiento"]) { const b = p.locator(`button[aria-pressed=true]:has-text('${g}')`); if (await b.count()) await b.click(); }
   await p.fill("input[placeholder^='Otras búsquedas']", "odontólogo prueba");
   await p.click("button:has-text('Que Imán busque')");
   exigir(await espera(p.locator("[role=status]:has-text('Listo: 1 negocio nuevo')"), 60000), "Imán encuentra el consultorio");

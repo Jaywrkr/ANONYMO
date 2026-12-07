@@ -1,334 +1,239 @@
-// Plantilla pro «Sonrisa» (sistema/132), pensada para odontología: clínica luminosa, azul hielo, una foto que llena la
-// portada, Manrope con Instrument Serif en cursiva para la voz cercana. Movimiento: titular que sube palabra por palabra,
-// cinta de tratamientos, texto que se enciende al leerlo, números que suben, una línea que dibuja el proceso.
-// Lo que la hace memorable (sistema/189): las próximas horas libres en la portada y un antes y después que se desliza.
-import "@fontsource-variable/manrope/wght.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
+// Plantilla «Sonrisa» (sistema/213), para odontología y ortodoncia. Clínica moderna y luminosa, como Orthosense: blanco,
+// celeste muy suave y azul marino; el titular en mayúsculas que mezcla pesos (fino y grueso) de Outfit; todo en tarjetas
+// redondeadas que se acomodan como un mosaico (fotos, una tarjeta marino con quien atiende, una celeste con la acción).
+// Las fotos son de una misma luz clínica, azulada. Lo propio: el recorrido paso a paso y el antes y después que se desliza.
+import "@fontsource-variable/outfit/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
-import { textosDe, mapaInsertado } from "./textos";
+import { textosDe, mapaInsertado, grupoDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
 import { Extras, type EstiloExtras } from "./Extras";
-import { Equipo } from "./Equipo";
+import { Equipo, fotoValida, iniciales } from "./Equipo";
 import { HorasLibres } from "./HorasLibres";
 import { AntesDespues } from "./AntesDespues";
-import { grupoDe } from "./textos";
+import { Recorrido } from "./Recorrido";
+import { bloqueDe } from "./bloques";
 
-const sans: CSSProperties = { fontFamily: "'Manrope Variable', 'Helvetica Neue', Arial, sans-serif" };
-const serif: CSSProperties = { fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: "italic", fontWeight: 400 };
+const outfit: CSSProperties = { fontFamily: "'Outfit Variable', 'Helvetica Neue', Arial, sans-serif" };
+const fino: CSSProperties = { ...outfit, fontWeight: 250, letterSpacing: "-0.02em" };
+const grueso: CSSProperties = { ...outfit, fontWeight: 600, letterSpacing: "-0.03em" };
 
-function Img({ src, alt, className = "", style }: { src?: string; alt: string; className?: string; style?: CSSProperties }) {
+function Img({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt={alt} data-foto loading="lazy" className={`h-full w-full object-cover ${className}`} style={style} /> : <div className={`h-full w-full ${className}`} style={{ background: "linear-gradient(135deg, var(--m-cielo-0), var(--m-cielo-1))", ...style }} />;
+  return src ? <img src={src} alt={alt} data-foto loading="lazy" className={`h-full w-full object-cover ${className}`} /> : <div className={`h-full w-full ${className}`} style={{ background: "linear-gradient(160deg, var(--m-cielo-0), var(--m-cielo-1))" }} />;
 }
 
-function Palabras({ texto, retraso = 0 }: { texto: string; retraso?: number }) {
-  return <>{texto.split(" ").map((p, i) => <span key={i}><span className="so-pal"><span style={{ animationDelay: `calc(var(--entrada, 0s) + ${retraso + i * 0.06}s)` }}>{p}</span></span>{" "}</span>)}</>;
+/** El titular en mayúsculas con pesos que se alternan (fino, grueso), como «SMART ORTHODONTICS FOR MODERN SMILES». */
+function Mezcla({ texto, className = "", retraso = 0 }: { texto: string; className?: string; retraso?: number }) {
+  const p = texto.replace(/[.]$/, "").split(" ");
+  return (
+    <span className={className}>
+      {p.map((w, i) => <span key={i} className="so-sube inline-block" style={{ ...(i % 3 === 1 || i % 3 === 2 && i === p.length - 1 ? grueso : fino), animationDelay: `calc(var(--entrada, 0s) + ${retraso + i * 0.06}s)` }}>{w}&nbsp;</span>)}
+    </span>
+  );
 }
 
 export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
-  const palabras = t.intro.split(" ");
-  const motivos = t.motivos.length ? t.motivos : c.servicios;
-  const pill = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
-  // El estilo de las secciones de listas y de «Quién atiende» (sistema/204).
-  const ex: EstiloExtras = { titulo: { ...sans, fontWeight: 600, letterSpacing: "-0.045em" }, nombre: { ...sans, fontWeight: 600, letterSpacing: "-0.03em" }, etiqueta: serif, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.acento, color: k.sobreAcento }, ancho: "mx-auto max-w-[1320px] px-5 md:px-8" };
+  const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
+  const [frase1, ...resto] = t.intro.split(/(?<=\.)\s+/);
+  const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  const flecha = <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full text-[12px]" style={{ background: k.acento, color: k.sobreAcento }}>↗</span>;
+  const tarjeta = "overflow-hidden rounded-[24px] md:rounded-[28px]";
+  const ex: EstiloExtras = { titulo: grueso, nombre: grueso, etiqueta: { ...outfit, fontWeight: 500 }, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.bloque, color: k.sobreBloque }, ancho: "mx-auto max-w-[1360px] px-5 md:px-10" };
   return (
-    <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-peso-titulo" as string]: 600, ["--m-fuente-titulo" as string]: "'Manrope Variable', sans-serif" } as CSSProperties} className="so min-h-screen overflow-x-clip pb-40 antialiased">
+    <div style={{ ...outfit, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Outfit Variable', Arial, sans-serif", ["--m-peso-titulo" as string]: 600, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="so min-h-screen overflow-x-clip antialiased">
       <Movimiento />
       <Magia />
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
-        .so-acerca { animation-delay: var(--entrada, 0s) !important; }
-        /* Todas las fotos con el mismo tono (sistema/132): limpias, un poco frías y con un velo del color del negocio. */
-        .so img[data-foto] { filter: saturate(.8) contrast(1.06) brightness(1.04); }
-        .so div:has(> img[data-foto]):not(.absolute) { position: relative; }
-        .so div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
-          background: linear-gradient(160deg, color-mix(in srgb, var(--m-acento) 55%, transparent) 0%, transparent 55%, color-mix(in srgb, var(--m-bloque) 45%, transparent) 100%); }
-        .so-fila { transform: translate3d(calc(var(--p, 0) * (-100% + 100vw)), 0, 0); will-change: transform; }
-        .so-pal { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
-        .so-pal > span { display: inline-block; animation: so-sube 1s cubic-bezier(.16,1,.3,1) both; }
-        @keyframes so-sube { from { transform: translateY(110%); } to { transform: none; } }
-        @keyframes so-acerca { from { transform: scale(1.15); } to { transform: scale(1); } }
-        @keyframes so-entra { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-        @keyframes so-cinta { to { transform: translate3d(-50%,0,0); } }
-        @keyframes so-gira { to { transform: rotate(360deg); } }
-        .so-acerca { animation: so-acerca 2.8s cubic-bezier(.16,1,.3,1) both; }
-        .so-entra { animation: so-entra .9s cubic-bezier(.16,1,.3,1) both; }
-        .so-cinta { display: flex; width: max-content; animation: so-cinta 38s linear infinite; }
-        .so-gira { animation: so-gira 40s linear infinite; transform-origin: center; }
-        [data-mov] .so [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(32px); }
+        /* Una misma luz clínica: fría, limpia, con un velo celeste muy leve. */
+        .so img[data-foto] { filter: saturate(.85) contrast(1.02) brightness(1.04) hue-rotate(-4deg); }
+        @keyframes so-sube { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
+        @keyframes so-entra { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+        .so-sube { animation: so-sube .9s cubic-bezier(.16,1,.3,1) both; }
+        .so-entra { animation: so-entra 1.1s cubic-bezier(.16,1,.3,1) both; }
+        [data-mov] .so [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(22px); }
         .so [data-rev] { transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
-        [data-mov] .so [data-rev="foto"]:not([data-visto]) { opacity: 1; transform: none; clip-path: inset(18% 8% 18% 8% round 28px); }
-        .so [data-rev="foto"] { clip-path: inset(0 0 0 0 round 28px); transition: clip-path 1.3s cubic-bezier(.7,0,.2,1); }
-        .so-luz span { opacity: clamp(.16, calc(var(--p, 1) * var(--n) * 1.6 - var(--i)), 1); transition: opacity .2s linear; }
-        .so-linea { transform-origin: top; transform: scaleY(var(--p, 1)); }
-        .so details summary { list-style: none; cursor: pointer; }
-        .so details summary::-webkit-details-marker { display: none; }
-        .so details .so-mas { transition: transform .4s cubic-bezier(.16,1,.3,1); }
-        .so details[open] .so-mas { transform: rotate(45deg); }
-        .so details[open] .so-abre { animation: so-entra .6s cubic-bezier(.16,1,.3,1) both; }
-        .so [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--m-linea); }
-        .so-gal { scrollbar-width: none; } .so-gal::-webkit-scrollbar { display: none; }
-        /* La portada viva (sistema/149): un brillo que sigue el dedo y una sonrisa de luz que se dibuja y respira. */
-        .so-brillo { background: radial-gradient(min(70vw, 620px) circle at calc(var(--tx, .5) * 100%) calc(var(--ty, .4) * 100%), rgba(255,255,255,.26), rgba(255,255,255,0) 62%); mix-blend-mode: soft-light; }
-        @keyframes so-traza { from { stroke-dashoffset: 1; opacity: 1; } 70% { opacity: 1; } to { stroke-dashoffset: 0; opacity: .55; } }
-        .so-arco path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: so-traza 1.8s cubic-bezier(.65,0,.25,1) calc(var(--entrada, 0s) + .35s) forwards; }
-        .so-arco { transform: translateY(calc((var(--ty, .4) - .4) * 24px)); filter: drop-shadow(0 0 10px rgba(255,255,255,.55)); }
-        @media (prefers-reduced-motion: reduce) { .so-pal > span, .so-acerca, .so-entra, .so-cinta, .so-gira { animation: none; } .so-arco path { animation: none; stroke-dashoffset: 0; opacity: .55; } }
+        .so-carril { scrollbar-width: none; } .so-carril::-webkit-scrollbar { display: none; }
+        .so details summary { list-style: none; cursor: pointer; } .so details summary::-webkit-details-marker { display: none; }
+        .so details .so-mas { transition: transform .4s ease; } .so details[open] .so-mas { transform: rotate(45deg); }
+        .so [data-cabecera][data-bajo="1"] { background: color-mix(in srgb, var(--m-fondo) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        @media (prefers-reduced-motion: reduce) { .so-sube, .so-entra { animation: none; } }
       `}</style>
 
-      {/* Cabecera: se vuelve de vidrio al bajar. */}
-      <header data-cabecera className="sticky top-0 z-30 transition-[background,box-shadow] duration-300">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-5 md:h-20 md:px-8">
-          <a href="#inicio" className="min-w-0 leading-none">
-            <span className="block truncate text-[16px] font-bold tracking-[-0.02em] md:text-[18px]">{c.nombre}</span>
-            <span style={{ ...serif, color: k.texto }} className="mt-0.5 block text-[14px]">{c.rubro} en {c.ciudad}</span>
-          </a>
-          <nav className="hidden items-center gap-8 text-[14px] font-medium lg:flex" style={{ color: k.texto }}>
-            <a href="#tratamientos">Tratamientos</a><a href="#visita">Tu visita</a><a href="#preguntas">Preguntas</a><a href="#visitanos">Ubicación</a>
+      <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-500">
+        <div className="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:h-20 md:px-10">
+          <a href="#inicio" className="truncate text-[18px] leading-none" style={grueso}>{c.nombre}</a>
+          <nav className="hidden items-center gap-1 rounded-full p-1 text-[13px] lg:flex" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>
+            {[["#tratamientos", "Tratamientos"], ["#recorrido", "Tu visita"], ["#visitanos", "Dónde"]].map(([h, n]) => <a key={h} href={h} className="rounded-full px-4 py-1.5 hover:bg-black/5">{n}</a>)}
           </nav>
-          <button type="button" data-demo className={`${pill} min-h-11 shrink-0 px-5 text-[14px]`} style={{ background: k.acento, color: k.sobreAcento, outlineColor: k.acento }}>Agendar cita</button>
+          <div className="col-start-3 flex justify-end"><button type="button" data-demo className={`${pill} min-h-10 text-[13px]`} style={{ background: k.bloque, color: k.sobreBloque }}>Agendar cita</button></div>
         </div>
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada (sistema/205): sin velo oscuro. A la izquierda, lo que decide: su nota en Google y sus próximas horas
-           libres; a la derecha, la foto limpia en su marco con el arco de luz. */}
-      <section id="inicio" className="px-3 md:px-5">
-        <div className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-3 md:gap-5 lg:min-h-[min(86svh,840px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-          <div className="flex flex-col justify-between rounded-[28px] p-6 md:rounded-[40px] md:p-12" style={{ background: k.suave }}>
-            <div>
-              {c.estrellas ? (
-                <p className="so-entra flex items-end gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .1s)" }}>
-                  <span className="text-[clamp(64px,8vw,112px)] font-semibold leading-[.8] tracking-[-0.06em]" style={{ color: k.bloque }}>{nota(c.estrellas)}</span>
-                  <span className="pb-1 text-[14px] font-medium leading-snug" style={{ color: k.texto }}><span className="flex gap-0.5">{[0, 1, 2, 3, 4].map((i) => <Estrella key={i} className="h-3.5 w-3.5" color={i < Math.round(c.estrellas!) ? k.acento : k.linea} />)}</span>{c.resenas} reseñas en Google</span>
-                </p>
-              ) : null}
-              <h1 className="mt-8 max-w-[15ch] text-balance text-[clamp(38px,5.6vw,80px)] font-semibold leading-[.98] tracking-[-0.045em]"><Palabras texto={t.promesa} retraso={0.15} /></h1>
-              <p style={{ ...serif, animationDelay: "calc(var(--entrada, 0s) + .75s)" }} className="so-entra mt-5 text-[22px] md:text-[26px]">{c.nombre}</p>
-              <div className="so-entra mt-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .85s)" }}><Vivo c={c} abierto="#1E9E62" className="text-[14px] font-medium md:text-[15px]" style={{ color: k.texto }} /></div>
-            </div>
-            <div className="so-entra mt-8 flex flex-wrap gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>
-              <button type="button" data-demo data-iman className={pill} style={{ background: k.acento, color: k.sobreAcento, outlineColor: k.tinta }}>Agendar por WhatsApp</button>
-              {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ boxShadow: `inset 0 0 0 1px ${k.linea}`, background: k.fondo }}>Cómo llegar</a> : null}
-            </div>
+      <Sec id="portada" c={c}>{/* Portada en mosaico: titular de pesos mezclados, dos tarjetas y una celeste a la izquierda; la foto grande a la derecha. */}
+      <section id="inicio" className="mx-auto grid max-w-[1360px] gap-3 px-3 pt-2 md:px-6 lg:grid-cols-2 lg:gap-4">
+        <div className="flex flex-col gap-3 lg:gap-4">
+          <div className="px-3 pb-4 pt-6 md:px-4 md:pt-10">
+            <h1 className="text-balance text-[clamp(38px,5vw,74px)] uppercase leading-[.98]"><Mezcla texto={t.promesa} retraso={0.1} /></h1>
+            <p className="so-entra mt-4 text-[15px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .6s)" }}>{c.rubro.charAt(0).toUpperCase() + c.rubro.slice(1)} en {c.ciudad}</p>
           </div>
-          <div data-toque className="relative min-h-[64svh] overflow-hidden rounded-[28px] md:rounded-[40px] lg:min-h-0" style={{ background: k.bloque }}>
-            <div data-paralaje="0.1" className="absolute -inset-y-[8%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="so-acerca" /></div>
-            <div aria-hidden className="so-brillo pointer-events-none absolute inset-0" />
-            <svg aria-hidden viewBox="0 0 1000 220" preserveAspectRatio="none" className="so-arco pointer-events-none absolute inset-x-[6%] top-[14%] h-[18%] w-[88%]">
-              <defs><linearGradient id="so-luz" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" /><stop offset="1" stopColor={k.acento} stopOpacity="0" /></linearGradient></defs>
-              <path d="M20 30 Q 500 300 980 30" pathLength={1} fill="none" stroke="url(#so-luz)" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
-            </svg>
-            {/* Con turnos, sus horas libres flotan sobre la foto: se toca una y queda elegida abajo. Sin turnos, hoy y dónde. */}
-            <div className="so-entra absolute inset-x-4 bottom-4 rounded-[24px] p-5 text-white md:inset-x-auto md:bottom-8 md:right-8 md:w-[340px] md:p-6" style={{ background: "rgba(8,20,30,.42)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.22)", animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
-              <p className="text-[13px] font-medium opacity-80">{!c.horarioReal ? "Horario" : c.hoy === "Cerrado" ? "Hoy" : "Abierto hoy"}</p>
-              <p className="mt-1 text-[24px] font-semibold tracking-[-0.03em]">{c.hoy}</p>
-              <div className="my-4 h-px bg-white/25" />
-              {c.modulos?.turnos ? <HorasLibres c={c} forma="tarjeta" /> : <>
-                <p className="text-[13px] font-medium opacity-80">Dirección</p>
-                <p className="mt-1 text-[17px] font-medium leading-snug">{c.direccion || c.ciudad}</p>
-              </>}
+          <div className="grid grid-cols-2 gap-3 lg:gap-4">
+            <div className={`so-entra ${tarjeta} aspect-[4/3]`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .3s)" }}><Img src={f(1)} alt={c.nombre} /></div>
+            {/* Quien atiende, en la tarjeta marino (sistema/209: el Jurado pedía un rostro y un nombre). */}
+            <a href="#equipo" className={`so-entra ${tarjeta} flex flex-col justify-between p-5 md:p-6`} style={{ background: k.bloque, color: k.sobreBloque, animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>
+              <p className="text-[15px] leading-snug md:text-[17px]">{frase1}</p>
+              {persona ? (
+                <span className="mt-4 flex items-center gap-3">
+                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full" style={{ background: k.acento }}>{fotoValida(persona[3]) ? <Img src={persona[3]} alt={persona[0]!} /> : <span className="grid h-full w-full place-items-center text-[14px] font-semibold" style={{ color: k.sobreAcento }}>{iniciales(persona[0]!)}</span>}</span>
+                  <span className="text-[12px] leading-tight opacity-85"><span className="block font-semibold">{persona[0]}</span>{persona[1]}</span>
+                </span>
+              ) : <span className="mt-4 text-[12px] opacity-75">{c.nombre}</span>}
+            </a>
+          </div>
+          <div className={`so-entra ${tarjeta} flex flex-wrap items-end justify-between gap-4 p-5 md:p-7`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .5s)" }}>
+            <div className="max-w-[40ch]">
+              <p className="text-[16px] font-medium">Pensado para tu comodidad</p>
+              <p className="mt-2 text-[13px] leading-relaxed" style={{ color: k.texto }}>{resto.join(" ") || c.bajada}</p>
+              <div className="mt-3"><Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} /></div>
             </div>
+            <button type="button" data-demo data-iman className={pill} style={{ background: k.fondo, color: k.tinta, outlineColor: k.tinta }}>Agendar por WhatsApp {flecha}</button>
+          </div>
+        </div>
+        <div data-toque className={`so-entra ${tarjeta} relative min-h-[60svh] lg:min-h-0`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .2s)" }}>
+          <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[50%_35%]" /></div>
+          <div className="absolute bottom-4 right-4 w-[230px] rounded-[18px] p-4 text-white md:bottom-6 md:right-6" style={{ background: "rgba(12,18,48,.38)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
+            {c.modulos?.turnos ? <>
+              <p className="text-[11px] opacity-80">Próximas horas libres</p>
+              <div className="mt-2"><HorasLibres c={c} forma="tarjeta" /></div>
+            </> : <a href="#recorrido" className="block">
+              <p className="text-[11px] opacity-80">Tu primera visita</p>
+              <p className="mt-1 text-[17px] font-medium leading-tight">Así funciona, paso a paso ↗</p>
+            </a>}
           </div>
         </div>
       </section></Sec>
 
-      <Sec id="presentacion" c={c}>{/* Cinta de lo que atienden. */}
-      <div aria-hidden className="overflow-hidden py-8 md:py-12">
-        <div className="so-cinta">
-          {[0, 1].map((r) => (
-            <div key={r} className="flex shrink-0 items-center">
-              {motivos.map((m) => <span key={m} className="flex items-center whitespace-nowrap text-[clamp(30px,5vw,64px)] font-semibold tracking-[-0.04em]"><span className="px-6 md:px-10">{m}</span><span className="h-3 w-3 rounded-full md:h-4 md:w-4" style={{ background: k.acento }} /></span>)}
-            </div>
-          ))}
+      <Sec id="presentacion" c={c}>{/* La frase grande en el centro con pesos mezclados, una foto en píldora y la nota de Google al costado. */}
+      <section className="mx-auto max-w-[1360px] px-5 py-20 md:px-10 md:py-32">
+        <div className="flex justify-between gap-8 text-[12px] leading-snug" style={{ color: k.texto }}>
+          <p className="max-w-[24ch]">{c.nombre} · {c.ciudad}</p>
+          <p className="max-w-[26ch] text-right">{c.servicios.slice(0, 3).join(" · ")}</p>
         </div>
-      </div>
-
-      {/* Presentación: el texto se enciende mientras se lee, y debajo los números de verdad. */}
-      <section className="mx-auto max-w-[1320px] px-5 py-14 md:px-8 md:py-24">
-        <div className="grid gap-8 lg:grid-cols-[1fr_3fr] lg:gap-16">
-          <p style={{ ...serif, color: k.texto }} className="text-[24px]">Sobre nosotros</p>
-          <p data-progreso className="so-luz text-[clamp(26px,3.6vw,52px)] font-medium leading-[1.14] tracking-[-0.035em]" style={{ ["--n" as string]: palabras.length } as CSSProperties}>
-            {palabras.map((p, i) => <span key={i} style={{ ["--i" as string]: i } as CSSProperties}>{p} </span>)}
+        <div className="relative mt-10 grid items-center gap-8 lg:grid-cols-[160px_minmax(0,1fr)]">
+          {c.estrellas ? (
+            <div className="flex gap-8 lg:flex-col">
+              <div><p style={grueso} className="text-[32px] leading-none">{nota(c.estrellas)}</p><p className="mt-1 flex items-center gap-1 text-[11px]" style={{ color: k.texto }}><Estrella className="h-3 w-3" color={k.acento} /> en Google</p></div>
+              <div><p style={grueso} className="text-[32px] leading-none">{c.resenas}+</p><p className="mt-1 text-[11px]" style={{ color: k.texto }}>pacientes opinaron</p></div>
+            </div>
+          ) : <span />}
+          <p data-rev className="relative text-center text-[clamp(34px,5.6vw,84px)] uppercase leading-[1]">
+            <span style={fino}>Hacemos </span>
+            <span className="relative mx-2 inline-block h-[.9em] w-[1.9em] translate-y-[.12em] overflow-hidden rounded-full align-baseline" style={{ background: k.suave }}>{/* eslint-disable-next-line @next/next/no-img-element */}{f(2) ? <img src={f(2)} alt="" data-foto loading="lazy" className="h-full w-full object-cover" /> : null}</span>
+            <span style={grueso}> {c.servicios[0] ?? ""}</span>
+            {c.servicios[1] ? <><br /><span style={grueso}>{c.servicios[1]}</span> {c.servicios[2] ? <span style={fino}>y {c.servicios[2].toLowerCase()}</span> : null}</> : null}
           </p>
         </div>
-        <dl className={`mt-16 grid gap-px overflow-hidden rounded-[24px] ${c.estrellas ? "sm:grid-cols-3" : ""} md:mt-24`} style={{ background: k.linea }}>
-          {[
-            ...(c.estrellas ? [[String(c.estrellas), "de 5 en Google", true] as const, [String(c.resenas), "personas nos calificaron", true] as const] : []),
-            [String(c.servicios.length), "tratamientos en un solo lugar", true] as const,
-          ].slice(0, 3).map(([n, x]) => (
-            <div key={x} data-rev className="p-7 md:p-10" style={{ background: k.fondo }}>
-              <dd className="text-[clamp(56px,7vw,104px)] font-semibold leading-none tracking-[-0.06em]"><span data-cuenta={n}>{n.replace(".", ",")}</span>{x.startsWith("de 5") ? <Estrella className="ml-2 inline h-[.42em] w-[.42em] align-baseline" color={k.acento} /> : null}</dd>
-              <dt className="mt-3 text-[15px]" style={{ color: k.texto }}>{x}</dt>
-            </div>
-          ))}
-        </dl>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Tratamientos: bloque oscuro, cada uno se abre con su foto. */}
-      <section id="tratamientos" className="rounded-t-[32px] px-5 pb-20 pt-16 md:rounded-t-[56px] md:px-8 md:pb-32 md:pt-28" style={{ background: k.bloque, color: k.sobreBloque }}>
-        <div className="mx-auto max-w-[1320px]">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 data-rev className="text-[clamp(44px,7vw,112px)] font-semibold leading-[.92] tracking-[-0.055em]">Tratamientos</h2>
-            <p data-rev style={serif} className="max-w-[26ch] text-[22px] opacity-75 md:text-[26px]">Toca cada uno para ver de qué se trata.</p>
-          </div>
-          <div className="mt-12 md:mt-20">
-            {c.servicios.map((s, i) => (
-              <details key={s} data-rev className="group border-t" style={{ borderColor: "color-mix(in srgb, var(--m-sobreBloque) 22%, transparent)", ["--d" as string]: `${i * 0.06}s` } as CSSProperties} open={i === 0}>
-                <summary className="flex items-center gap-5 py-6 md:gap-10 md:py-9">
-                  <span className="w-8 text-[13px] font-semibold opacity-50 md:w-12">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="flex-1 text-[clamp(26px,4vw,56px)] font-semibold leading-tight tracking-[-0.04em] transition-transform duration-500 group-hover:translate-x-2">{s}</span>
-                  <span className="so-mas grid h-11 w-11 shrink-0 place-items-center rounded-full text-[22px] md:h-14 md:w-14" style={{ background: k.acento, color: k.sobreAcento }}>+</span>
-                </summary>
-                <div className="so-abre grid gap-6 pb-10 md:grid-cols-[3rem_1fr_1fr] md:gap-10 md:pb-14">
-                  <span className="hidden md:block" />
-                  <div className="aspect-[16/10] overflow-hidden rounded-[20px]"><Img src={f(i + 1)} alt={s} /></div>
-                  <div className="flex flex-col justify-between gap-6">
-                    {c.detalles[i] ? <p className="text-[18px] leading-relaxed opacity-85 md:text-[20px]">{c.detalles[i]}</p> : null}
-                    <button type="button" data-demo className={`${pill} self-start`} style={{ background: k.sobreBloque, color: k.bloque }}>Agendar este tratamiento</button>
-                  </div>
-                </div>
-              </details>
-            ))}
-          </div>
+      <Sec id="servicios" c={c}>{/* Tratamientos: un carril de tarjetas altas; una con foto y las demás celestes, con su detalle abajo. */}
+      <section id="tratamientos" className="py-6 md:py-10">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-end justify-between gap-6 px-5 md:px-10">
+          <h2 data-rev style={grueso} className="text-[clamp(34px,3.6vw,52px)] leading-[1.02]">Tratamientos</h2>
+          <button type="button" data-demo className={pill} style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>Consulta {flecha}</button>
+        </div>
+        <div className="so-carril mt-8 flex snap-x gap-3 overflow-x-auto px-5 pb-4 md:gap-4 md:px-10">
+          {c.servicios.map((s, i) => (
+            <article key={s} data-rev className={`${tarjeta} relative flex min-h-[380px] w-[78vw] shrink-0 snap-start flex-col justify-between sm:w-[320px] md:min-h-[440px]`} style={{ background: i % 3 === 1 ? k.bloque : k.suave, color: i % 3 === 1 ? k.sobreBloque : k.tinta, ["--d" as string]: `${i * 0.06}s` } as CSSProperties}>
+              {i % 3 === 1 ? <div className="absolute inset-0"><Img src={f(i + 3)} alt={s} /><span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 55%, rgba(0,0,0,.55))" }} /></div> : null}
+              <p className="relative p-6 text-[17px] font-semibold" style={i % 3 === 1 ? { color: "#fff" } : undefined}>{s}</p>
+              <div className="relative p-6" style={i % 3 === 1 ? { color: "#fff" } : { borderTop: `1px solid ${k.linea}` }}>
+                {c.detalles[i] ? <p className="text-[13px] leading-relaxed opacity-85">{c.detalles[i]}</p> : null}
+                <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} className="mt-4 text-[12px] font-medium underline decoration-1 underline-offset-4">Agendar este tratamiento ↗</button>
+              </div>
+            </article>
+          ))}
         </div>
       </section></Sec>
 
-      <Sec id="antesdespues" c={c}>{/* Antes y después que se desliza (sistema/189). Sonrisa también sale para medicina: ahí no va la boca dibujada (sistema/192). */}
-      {(grupoDe(c.rubro) === "odontologia" || c.antesDespues?.length) ? <AntesDespues casos={c.antesDespues} titulo={{ ...serif, color: k.texto }} boton={{ className: pill, style: { background: k.acento, color: k.sobreAcento } }} /> : null}</Sec>
+      <Sec id="antesdespues" c={c}>{/* Antes y después que se desliza (sistema/189); solo en odontología o si el negocio subió los suyos. */}
+      {(grupoDe(c.rubro) === "odontologia" || c.antesDespues?.length) ? <AntesDespues casos={c.antesDespues} titulo={{ ...grueso, color: k.tinta }} boton={{ className: pill, style: { background: k.bloque, color: k.sobreBloque } }} /> : null}</Sec>
+
+      <Sec id="pasos" c={c}>{/* Tu visita: el recorrido paso a paso, con su foto. */}
+      <section id="recorrido" className="mx-auto max-w-[1360px] px-5 py-20 md:px-10 md:py-28">
+        <div className="mb-10 flex items-end justify-between gap-6">
+          <h2 data-rev style={grueso} className="text-[clamp(34px,3.6vw,52px)] leading-[1.02]">Tu visita</h2>
+          <p className="text-right text-[12px] leading-relaxed" style={{ color: k.texto }}>{t.proceso.map(([a]) => a).join(" · ")}</p>
+        </div>
+        <Recorrido pasos={t.proceso} fotos={t.proceso.map((_, i) => f(i + 4))} titulo={grueso} texto={k.texto} />
+      </section></Sec>
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
-      <Sec id="pasos" c={c}>{/* Tu primera visita: foto fija a un lado y los pasos con una línea que se dibuja al bajar. */}
-      <section id="visita" className="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <p style={{ ...serif, color: k.texto }} className="text-[24px]">Tu primera visita</p>
-            <h2 data-rev className="mt-3 max-w-[13ch] text-[clamp(38px,5.5vw,80px)] font-semibold leading-[.96] tracking-[-0.05em]">Así es, de principio a fin.</h2>
-            <div data-rev="foto" className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[28px]">
-              <Img src={f(2)} alt={c.nombre} />
-              <p className="absolute bottom-4 left-4 rounded-full px-4 py-2 text-[13px] font-semibold" style={{ background: k.fondo }}>Sin esperas · Todo claro</p>
-            </div>
-          </div>
-          <ol data-progreso className="relative">
-            <span aria-hidden className="absolute bottom-6 left-[23px] top-6 w-px" style={{ background: k.linea }} />
-            <span aria-hidden className="so-linea absolute bottom-6 left-[23px] top-6 w-[2px]" style={{ background: k.acento }} />
-            {t.proceso.map(([titulo, x], i) => (
-              <li key={titulo} data-rev className="relative grid grid-cols-[48px_1fr] gap-6 pb-14 last:pb-0 md:pb-20">
-                <span className="relative grid h-12 w-12 place-items-center rounded-full text-[15px] font-bold" style={{ background: k.fondo, boxShadow: `inset 0 0 0 2px ${k.acento}`, color: k.acento }}>{i + 1}</span>
-                <div className="pt-1.5">
-                  <p className="text-[clamp(24px,2.6vw,36px)] font-semibold leading-tight tracking-[-0.035em]">{titulo}</p>
-                  <p className="mt-3 max-w-[40ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{x}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section></Sec>
-
       <Sec id="equipo" c={c}><Equipo c={c} k={k} e={ex} /></Sec>
 
-      <Sec id="resenas" c={c}>{/* Su nota de Google, enorme. */}
-      {c.estrellas ? (
-        <section className="mx-auto max-w-[1320px] px-5 py-20 text-center md:px-8 md:py-28">
-          <div className="relative mx-auto w-fit">
-            <svg aria-hidden viewBox="0 0 200 200" className="so-gira absolute left-1/2 top-1/2 -z-0 h-[150%] w-[150%] -translate-x-1/2 -translate-y-1/2 opacity-70">
-              <defs><path id="so-circulo" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
-              <text style={{ ...sans, fontSize: 10, fontWeight: 600, fill: k.texto }}><textPath href="#so-circulo" textLength="496" lengthAdjust="spacing">{`${c.resenas} RESEÑAS EN GOOGLE · ${c.nombre.toUpperCase().slice(0, 30)} · `}</textPath></text>
-            </svg>
-            <p className="relative text-[clamp(120px,24vw,300px)] font-semibold leading-none tracking-[-0.08em]"><span data-cuenta={String(c.estrellas)}>{nota(c.estrellas)}</span></p>
-          </div>
-          <div className="mt-6 flex justify-center gap-1.5">{[0, 1, 2, 3, 4].map((i) => <Estrella key={i} className="h-6 w-6" color={i < Math.round(c.estrellas!) ? k.acento : k.linea} />)}</div>
-          <p className="mx-auto mt-6 max-w-[30ch] text-[20px] leading-snug" style={{ color: k.texto }}>{c.resenas} personas calificaron su visita en Google.</p>
-          {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className="mt-6 inline-block text-[16px] font-semibold underline decoration-2 underline-offset-[6px]" style={{ textDecorationColor: k.acento }}>Leer las reseñas</a> : null}
-        </section>
-      ) : <div className="h-20" />}</Sec>
-
-      <Sec id="galeria" c={c}>{/* Galería: la sección se queda fija y las fotos pasan de lado mientras bajas. */}
-      {fotos.length > 2 && (
-        <section aria-label="Fotos" data-progreso="fijo" className="relative h-[260vh]">
-          <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
-            <p style={{ ...serif, color: k.texto }} className="mx-auto mb-6 w-full max-w-[1320px] px-5 text-[24px] md:px-8">El lugar</p>
-            <div className="so-fila flex w-max gap-3 px-5 md:gap-5 md:px-8">
-              {[4, 5, 1, 2, 0].map((i, j) => (
-                <div key={j} className={`relative shrink-0 overflow-hidden rounded-[24px] ${j % 2 ? "h-[52svh] w-[64vw] md:h-[62vh] md:w-[30vw]" : "h-[44svh] w-[82vw] md:h-[54vh] md:w-[46vw]"}`}><Img src={f(i)} alt={c.nombre} /></div>
-              ))}
-            </div>
-          </div>
+      <Sec id="galeria" c={c}>{/* Galería: tres fotos redondeadas del lugar, la primera más ancha (sus propias fotos cuando las sube). */}
+      {fotos.length > 7 && (
+        <section className="mx-auto grid max-w-[1360px] gap-3 px-3 py-6 md:grid-cols-[1.4fr_1fr_1fr] md:gap-4 md:px-6">
+          {[6, 7, 8].map((n, i) => <div key={n} data-rev className={`${tarjeta} relative aspect-[4/3] md:aspect-auto md:h-[380px]`} style={{ background: k.suave, ["--d" as string]: `${i * 0.08}s` } as CSSProperties}><Img src={f(n)} alt={c.nombre} /></div>)}
         </section>
       )}</Sec>
 
-      <Sec id="preguntas" c={c}>{/* Preguntas frecuentes. */}
-      <section id="preguntas" className="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <p style={{ ...serif, color: k.texto }} className="text-[24px]">Preguntas frecuentes</p>
-            <h2 data-rev className="mt-3 text-[clamp(38px,5vw,72px)] font-semibold leading-[.96] tracking-[-0.05em]">Lo que siempre nos preguntan.</h2>
-          </div>
+      <Sec id="preguntas" c={c}>{/* Preguntas, en una tarjeta celeste. */}
+      <section id="preguntas" className="mx-auto max-w-[1360px] px-3 py-10 md:px-6">
+        <div className={`${tarjeta} grid gap-8 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:p-12`} style={{ background: k.suave }}>
+          <h2 data-rev style={grueso} className="text-[clamp(34px,3.6vw,52px)] leading-[1.02]">Preguntas</h2>
           <div>
             {t.preguntas.map(([q, a]) => (
-              <details key={q} data-rev className="border-b" style={{ borderColor: k.linea }}>
-                <summary className="flex items-center justify-between gap-6 py-6 text-[clamp(19px,1.8vw,24px)] font-semibold tracking-[-0.02em]">{q}<span className="so-mas grid h-9 w-9 shrink-0 place-items-center rounded-full text-[18px]" style={{ background: k.suave }}>+</span></summary>
-                <p className="so-abre max-w-[56ch] pb-7 text-[17px] leading-relaxed" style={{ color: k.texto }}>{a}</p>
+              <details key={q} data-rev style={{ borderBottom: `1px solid ${k.linea}` }}>
+                <summary className="flex items-center justify-between gap-6 py-5">
+                  <span className="text-[17px] font-medium">{q}</span>
+                  <span className="so-mas grid h-8 w-8 shrink-0 place-items-center rounded-full text-[18px]" style={{ background: k.fondo }} aria-hidden>+</span>
+                </summary>
+                <p className="max-w-[56ch] pb-6 text-[15px] leading-relaxed" style={{ color: k.texto }}>{a}</p>
               </details>
             ))}
           </div>
         </div>
       </section></Sec>
 
-      <Sec id="ubicacion" c={c}>{/* Ubicación: el mapa y el horario. */}
-      <section id="visitanos" className="px-3 md:px-5">
-        <div className="mx-auto grid max-w-[1400px] gap-3 lg:grid-cols-[1.3fr_1fr] lg:gap-5">
-          <div data-rev="foto" className="relative min-h-[380px] overflow-hidden rounded-[28px] md:rounded-[40px]" style={{ background: k.suave }}>
-            <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(.6) contrast(1.05)" }} />
+      <Sec id="ubicacion" c={c}>{/* Dónde: tarjeta con dirección y horario, y el mapa en otra. */}
+      <section id="visitanos" className="mx-auto grid max-w-[1360px] gap-3 px-3 md:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-4">
+        <div className={`${tarjeta} flex flex-col justify-between gap-8 p-6 md:p-10`} style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>
+          <div>
+            <p style={grueso} className="text-[28px] leading-tight">{c.direccion || c.ciudad}</p>
+            <div className="mt-3"><Vivo c={c} abierto={k.acento} className="text-[14px]" style={{ color: k.texto }} /></div>
           </div>
-          <div className="rounded-[28px] p-7 md:rounded-[40px] md:p-12" style={{ background: k.bloque, color: k.sobreBloque }}>
-            <p style={serif} className="text-[24px] opacity-75">Ven a vernos</p>
-            <p className="mt-3 text-[clamp(26px,2.6vw,38px)] font-semibold leading-tight tracking-[-0.035em]">{c.direccion || c.ciudad}</p>
-            {c.telefono ? <p className="mt-2 text-[16px] opacity-75">{c.telefono}</p> : null}
-            <dl className="mt-8">
-              {c.horario.map(([d, h]) => (
-                <div key={d} className="flex justify-between gap-4 border-t py-4 text-[16px]" style={{ borderColor: "color-mix(in srgb, var(--m-sobreBloque) 20%, transparent)" }}>
-                  <dt className="opacity-75">{d}</dt><dd className="text-right font-semibold">{h}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <button type="button" data-demo className={pill} style={{ background: k.acento, color: k.sobreAcento }}>Escríbenos por WhatsApp</button>
-              {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" }}>Abrir en Maps</a> : null}
-            </div>
+          <dl>{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 py-3 text-[14px]" style={{ borderTop: `1px solid ${k.linea}` }}><dt style={{ color: k.texto }}>{d}</dt><dd className="text-right">{h}</dd></div>)}</dl>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" data-demo className={pill} style={{ background: k.bloque, color: k.sobreBloque }}>Escribir por WhatsApp</button>
+            {c.mapa ? <a href={c.mapa} target="_blank" rel="noreferrer" className={pill} style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>Cómo llegar {flecha}</a> : null}
           </div>
+        </div>
+        <div className={`${tarjeta} relative min-h-[360px]`} style={{ background: k.suave }}>
+          <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(.6) contrast(.95)" }} />
         </div>
       </section></Sec>
 
-      <Sec id="cierre" c={c}>{/* Cierre: el color del negocio y una sola acción. */}
-      <section className="px-3 pt-3 md:px-5 md:pt-5">
-        <div data-rev className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[28px] px-7 py-16 md:rounded-[40px] md:px-16 md:py-28" style={{ background: k.acento, color: k.sobreAcento }}>
-          <svg aria-hidden viewBox="0 0 400 400" className="so-gira absolute -right-24 -top-24 h-[420px] w-[420px] opacity-25 md:h-[640px] md:w-[640px]">
-            {[60, 100, 140, 180].map((r) => <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray={r % 80 ? "2 8" : undefined} />)}
-          </svg>
-          <p style={serif} className="relative text-[24px] opacity-85">{c.nombre}</p>
-          <p className="relative mt-4 max-w-[12ch] text-[clamp(48px,9vw,140px)] font-semibold leading-[.9] tracking-[-0.06em]">{t.cierre}.</p>
-          <button type="button" data-demo data-iman className={`${pill} relative mt-10 min-h-14 px-8 text-[16px]`} style={{ background: k.sobreAcento, color: k.acento }}>Agendar por WhatsApp</button>
+      <Sec id="cierre" c={c}>{/* Cierre: la tarjeta marino con el titular de pesos mezclados y una acción. */}
+      <section className="mx-auto max-w-[1360px] px-3 pb-36 pt-10 md:px-6 md:pb-40">
+        <div className={`${tarjeta} grid gap-8 p-8 md:grid-cols-[1.4fr_1fr] md:items-end md:p-14`} style={{ background: k.bloque, color: k.sobreBloque }}>
+          <p className="text-[clamp(36px,5vw,72px)] uppercase leading-[1]"><span style={fino}>{t.cierre.split(" ").slice(0, 1).join(" ")} </span><span style={grueso}>{t.cierre.split(" ").slice(1).join(" ")}</span></p>
+          <div className="md:text-right">
+            <button type="button" data-demo data-iman className={pill} style={{ background: k.sobreBloque, color: k.bloque }}>Agendar por WhatsApp</button>
+            <p className="mt-6 text-[12px] opacity-70">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
+          </div>
         </div>
-      </section>
-
-      <footer className="mx-auto max-w-[1400px] px-5 pt-16 md:px-8">
-        <p aria-hidden className="text-[clamp(44px,11vw,180px)] font-bold leading-[.85] tracking-[-0.07em]" style={{ color: k.suave }}>{c.nombre}</p>
-        <div className="mt-8 flex flex-wrap justify-between gap-3 border-t pt-6 text-[13px]" style={{ borderColor: k.linea, color: k.texto }}>
-          <span>© {new Date().getFullYear()} {c.nombre}</span><span>{c.direccion || c.ciudad}</span>
-        </div>
-      </footer></Sec>
+      </section></Sec>
       </Orden>
     </div>
   );

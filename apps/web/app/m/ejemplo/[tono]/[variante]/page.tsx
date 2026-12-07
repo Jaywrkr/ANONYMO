@@ -1,6 +1,6 @@
 // Una plantilla con un negocio de ejemplo (sistema/79): para verla en el estudio y para mostrarla sin datos reales.
 import { notFound } from "next/navigation";
-import { fotosDeGrupo, FOTOS_RUBRO, hoySegun, type PlantillaMuestra, type Tono } from "@anonymo/pipeline";
+import { fotosDeGrupo, fotosDePlantilla, FOTOS_RUBRO, hoySegun, type PlantillaMuestra, type Tono } from "@anonymo/pipeline";
 import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { Asistente } from "@/components/muestra/Asistente";
 import { ejemploMuestra, TONOS, VARIANTES } from "@/lib/ejemplos-muestra";
@@ -12,6 +12,8 @@ const EJEMPLO_RUBRO: Record<string, { nombre: string; rubro: string }> = {
   odontologia: { nombre: "Clínica Dental Sonrisa", rubro: "Odontólogo" },
   psicologia: { nombre: "Espacio Raíz Psicología", rubro: "Psicóloga" },
   dermatologia: { nombre: "Dermaclínica Lumen", rubro: "Dermatóloga" },
+  spa: { nombre: "Casa Alba", rubro: "Spa facial" },
+  yoga: { nombre: "Estudio Raíz", rubro: "Estudio de pilates y yoga" },
   pediatria: { nombre: "Pediatría Brotes", rubro: "Pediatra" },
   fisioterapia: { nombre: "Fisio Movimiento", rubro: "Fisioterapia" },
   medicina: { nombre: "Consultorio Médico Andes", rubro: "Médico especialista" },
@@ -40,7 +42,8 @@ export default async function Ejemplo({ params, searchParams }: { params: Promis
   const c = (await searchParams).horario === "0" ? sinNota : { ...sinNota, horario: HOR, horarioReal: true, hoy: hoySegun(HOR) };
   // Con «?fotos=odontologia» (o psicologia, pediatria…) se ve con las fotos elegidas de ese rubro (sistema/131).
   const grupo = (await searchParams).fotos;
-  const libres = grupo && grupo in FOTOS_RUBRO ? fotosDeGrupo(grupo).slice(0, 10) : [];
+  // Con serie propia (sistema/215), la plantilla usa la suya.
+  const libres = grupo && grupo in FOTOS_RUBRO ? (fotosDePlantilla(c.plantilla).length ? fotosDePlantilla(c.plantilla) : fotosDeGrupo(grupo)).slice(0, 10) : [];
   const creditos = libres.length ? [{ fuente: "Unsplash", enlace: "https://unsplash.com/?utm_source=unmake&utm_medium=referral", autores: [...new Set(libres.map((x) => x.autor))] }] : [];
   // El asistente de demostración también se puede probar en los ejemplos (sistema/87).
   return <><MuestraVariante c={c} fotos={libres.map((x) => x.url)} creditos={creditos} portada saludo={!!g} /><Asistente c={c} /></>;

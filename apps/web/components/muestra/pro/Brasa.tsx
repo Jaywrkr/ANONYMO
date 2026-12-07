@@ -13,7 +13,7 @@ import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
 import { Extras, type EstiloExtras } from "./Extras";
 import { Equipo } from "./Equipo";
-import { Img, Mapa, estiloBase, tras, Luz, v } from "./comun";
+import { Img, Mapa, estiloBase, tras, Luz, v, Chispa } from "./comun";
 import { Orden, Sec } from "./Sec";
 import { Antojo } from "./Antojo";
 import { bloqueDe } from "./bloques";
@@ -41,7 +41,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         @keyframes bz-sube { from { transform: translateY(105%); } to { transform: none; } }
         @keyframes bz-gira { to { transform: rotate(360deg); } }
         @keyframes bz-abre { from { transform: scaleX(0); } to { transform: none; } }
-        .bz-linea { display: block; overflow: hidden; } .bz-linea > span { display: block; animation: bz-sube .9s cubic-bezier(.7,0,.2,1) both; }
+        .bz-linea { display: block; overflow: hidden; padding-bottom: .05em; margin-bottom: -.05em; } .bz-linea > span { display: block; animation: bz-sube .9s cubic-bezier(.7,0,.2,1) both; }
         .bz-gira { animation: bz-gira 14s linear infinite; }
         .bz-ventana { display: inline-block; vertical-align: middle; height: .78em; width: 1.7em; border-radius: 999px; overflow: hidden; margin: 0 .08em; transform-origin: left; animation: bz-abre 1s cubic-bezier(.7,0,.2,1) both; }
         .bz-hueca { -webkit-text-stroke: 2px var(--m-tinta); color: transparent; }
@@ -58,7 +58,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       {/* Cinta de arriba con lo de hoy. */}
       <div aria-hidden className="overflow-hidden py-2" style={{ background: k.acento, color: k.sobreAcento }}>
         <div className="bz-cinta" style={v({ "--vel": "24s" })}>
-          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{[hoy, "Pide por WhatsApp", c.direccion || c.ciudad, "Pan de la casa"].map((x, i) => <span key={i} style={grito} className="whitespace-nowrap px-6 text-[15px] tracking-[.04em]">{x} ✦</span>)}</div>)}
+          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{[hoy, "Pide por WhatsApp", c.direccion || c.ciudad, "Pan de la casa"].map((x, i) => <span key={i} style={grito} className="whitespace-nowrap px-6 text-[15px] tracking-[.04em]">{x} <Chispa /></span>)}</div>)}
         </div>
       </div>
 
@@ -77,7 +77,8 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <section id="inicio" className="relative isolate mx-auto max-w-[1400px] px-5 pb-10 pt-6 md:px-8 md:pt-10">
         <canvas aria-hidden data-chispas={`${k.acento},#FF7A1A,#FFD166`} className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
         {/* En el celular el titular va más grande (sistema/192): a 54 px quedaba chico y cortado en líneas desparejas. */}
-        <h1 style={grito} className="text-[clamp(64px,16.5vw,176px)] leading-[.86] tracking-[-0.01em] md:text-[clamp(64px,10.5vw,176px)]">
+        {/* Titular largo (el cliente lo puede cambiar) baja de tamaño y suelta el interlineado para que las líneas no se pisen (sistema/207). */}
+        <h1 style={grito} className={`leading-[.9] tracking-[-0.01em] ${t.promesa.length > 44 ? "text-[clamp(48px,11vw,120px)] md:text-[clamp(48px,7vw,120px)]" : "text-[clamp(64px,16.5vw,176px)] md:text-[clamp(64px,9vw,150px)]"}`}>
           <span className="bz-linea"><span style={{ animationDelay: tras(0.1) }}>{l1} <span className="bz-ventana" style={{ animationDelay: tras(0.7) }}><Img src={f(0)} alt="" /></span></span></span>
           <span className="bz-linea"><span style={{ animationDelay: tras(0.22), color: k.acento }}>{resto1.join(" ")}</span></span>
           {f2 ? <span className="bz-linea"><span style={{ animationDelay: tras(0.34) }} className="bz-hueca bz-llena">{f2}</span></span> : null}
@@ -110,7 +111,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="carta" c={c}>{/* Cinta enorme hueca. */}
       <div aria-hidden className="overflow-hidden py-10 md:py-16">
         <div className="bz-cinta" style={v({ "--vel": "40s" })}>
-          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{motivos.map((m, i) => <span key={m} style={grito} className={`whitespace-nowrap px-5 text-[clamp(56px,9vw,140px)] leading-none ${i % 2 ? "bz-hueca" : ""}`}>{m} <span style={{ color: k.bloque }}>✦</span></span>)}</div>)}
+          {[0, 1].map((r) => <div key={r} className="flex shrink-0">{motivos.map((m, i) => <span key={m} style={grito} className={`whitespace-nowrap px-5 text-[clamp(56px,9vw,140px)] leading-none ${i % 2 ? "bz-hueca" : ""}`}>{m} <Chispa color={k.bloque} /></span>)}</div>)}
         </div>
       </div>
 
@@ -128,7 +129,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
               <p style={grito} className="text-[clamp(34px,5vw,72px)] leading-[.9]">{s}</p>
               {c.detalles[i] ? <p className="mt-2 max-w-[48ch] text-[16px] md:text-[18px]" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
             </div>
-            <button type="button" data-demo className={`${boton} col-span-2 md:col-span-1`} style={{ background: k.fondo, color: k.tinta, ...duro(k.bloque), borderColor: k.tinta }}>Pedir este</button>
+            <button type="button" data-demo className={`${boton} col-span-2 md:col-span-1`} style={{ background: k.fondo, color: k.tinta, ...duro(k.bloque), borderColor: k.tinta }} data-mensaje={`Hola, quiero pedir: ${s}`} aria-label={`Pedir ${s}`}>{s.length <= 18 ? `Pedir ${s.toLowerCase()}` : "Pedir"}</button>
           </div>
         ))}
       </section></Sec>
@@ -144,7 +145,7 @@ export function Brasa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         <Luz texto={t.intro} className="bz-luz mx-auto max-w-[1200px] text-[clamp(40px,6.4vw,104px)] leading-[.92]" style={grito} />
         <div className={`mx-auto mt-14 grid max-w-[1200px] gap-6 ${c.estrellas ? "sm:grid-cols-3" : ""}`}>
           {[
-            ...(c.estrellas ? [[nota(c.estrellas), "★ en Google"], [String(c.resenas), "reseñas"]] : []),
+            ...(c.estrellas ? [[nota(c.estrellas), "en Google"], [String(c.resenas), "reseñas"]] : []),
             [String(c.servicios.length), "cosas en la carta"],
           ].slice(0, 3).map(([n, x], i) => (
             <div key={x} data-rev className="pt-5" style={v({ borderTop: `2px solid ${k.sobreBloque}`, "--d": `${i * 0.1}s` })}>

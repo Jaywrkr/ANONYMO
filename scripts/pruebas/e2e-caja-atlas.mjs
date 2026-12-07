@@ -41,7 +41,7 @@ try {
   // Un cliente nuevo de Imán, para tener muestra y mensaje.
   await p.goto(`${B}/estudio/clientes/nuevos`);
   await p.waitForSelector("button:has-text('Que Imán busque')");
-  for (const g of ["Salud", "Legal y contable", "Belleza y bienestar"]) { const b = p.locator(`button[aria-pressed=true]:has-text('${g}')`); if (await b.count()) await b.click(); }
+  for (const g of ["Psicología y odontología", "Estética, spa y movimiento"]) { const b = p.locator(`button[aria-pressed=true]:has-text('${g}')`); if (await b.count()) await b.click(); }
   await p.fill("input[placeholder^='Otras búsquedas']", "odontólogo prueba");
   await p.click("button:has-text('Que Imán busque')");
   await espera(p.locator("[role=status]:has-text('Listo: 1 negocio nuevo')"), 60000);

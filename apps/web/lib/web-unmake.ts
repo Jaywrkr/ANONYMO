@@ -2,7 +2,7 @@
 // Aquí vive lo que comparten la muestra, la web en vivo y el estudio: sus fotos, leer su estado y lo que leen Google y la IA.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { leerMiWeb, carpeta, fotosDeRubro, fotosLibres, avisarUso, FOTOS_MAX, idMuestra, leerRemotoBytes, nubeActiva, REL_MIWEB, rotar, type ContenidoMuestra, type EstadoMiWeb, type Prospecto } from "@anonymo/pipeline";
+import { leerMiWeb, carpeta, fotosDeRubro, fotosDePlantilla, plantillaDe, fotosLibres, avisarUso, FOTOS_MAX, idMuestra, leerRemotoBytes, nubeActiva, REL_MIWEB, rotar, type ContenidoMuestra, type EstadoMiWeb, type Prospecto } from "@anonymo/pipeline";
 import { nota } from "@/components/muestra/Cielo";
 
 export interface Credito { fuente: string; autores: string[]; enlace: string }
@@ -13,7 +13,9 @@ export async function fotosDeMuestra(p: Prospecto): Promise<{ fotos: string[]; c
   const sello = encodeURIComponent(p.actualizado.slice(0, 19));
   const propias = Array.from({ length: Math.min(p.fotos ?? 0, FOTOS_MAX) }, (_, i) => `/m/${id}/fotos/${i + 1}?v=${sello}`);
   if (propias.length) return { fotos: propias, creditos: [], propias: propias.length };
-  const elegidas = fotosDeRubro(p.rubro);
+  // Las plantillas que comparten rubro con otra traen su propia serie (sistema/215).
+  const propia = fotosDePlantilla(plantillaDe(p));
+  const elegidas = propia.length ? propia : fotosDeRubro(p.rubro);
   const extra = rotar(elegidas.length ? elegidas : await fotosLibres(p.rubro).catch(() => []), id).slice(0, 10);
   avisarUso(extra);
   const creditos = extra.length ? [{ fuente: extra[0]!.fuente, enlace: extra[0]!.fuente === "Unsplash" ? "https://unsplash.com/?utm_source=unmake&utm_medium=referral" : "https://www.pexels.com", autores: [...new Set(extra.map((x) => x.autor))] }] : [];

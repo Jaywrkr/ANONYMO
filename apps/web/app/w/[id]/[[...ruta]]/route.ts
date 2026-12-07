@@ -38,6 +38,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!ruta?.length) return Response.redirect(new URL(`/w/${id}/index.html`, req.url), 308);
   const r = rutaSegura(ruta.map(decodeURIComponent).join("/"));
   if (!r) return no();
+  // Las fotos que sube el negocio (nombre al azar, mw-…) se ven también antes de ponerla en vivo: en el editor y en la
+  // vista previa del estudio (sistema/215). Antes salían rotas hasta activar la web.
+  const suya = r.match(/^img\/(mw-[a-z0-9]+\.(webp|jpe?g|png))$/);
+  if (suya) {
+    const d = await leer(id, `miweb/img/${suya[1]}`).catch(() => undefined);
+    return d ? new Response(d as BodyInit, { headers: { "content-type": TIPOS_SITIO[suya[2]!.toLowerCase()] ?? "image/png", "x-content-type-options": "nosniff", "cache-control": "public, max-age=31536000, immutable" } }) : no();
+  }
   let e: EstadoMiWeb | undefined;
   try { e = await estadoDe(id); } catch { return new Response("No disponible", { status: 503 }); }
   if (!e?.activa) return no();

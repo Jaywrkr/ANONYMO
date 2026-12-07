@@ -119,6 +119,13 @@ const conMarca = (base: () => Paleta, clave: "acento" | "bloque", l: number) => 
   return clave === "acento" ? { ...b, acento: col, sobreAcento: sobre(col, "#FFFFFF", "#111111") } : { ...b, bloque: col, sobreBloque: sobre(col, "#FFFFFF", "#111111") };
 };
 
+/** Para las monocromas (Esmalte, Piedra): el color del negocio entra apenas, en los fondos suaves y el acento (sistema/215). */
+function conTinte(b: Paleta, h: number, s: number): Paleta {
+  if (!Number.isFinite(h)) return b;
+  const sat = Math.min(0.45, Math.max(0.18, (s || 0.4) * 0.6));
+  return { ...b, suave: hsl(h, sat, 0.93), acento: hsl(h, sat + 0.15, 0.34) };
+}
+
 const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   brotes: conMarca(() => NEUTRAS.brotes, "bloque", 0.6),
   brasa: conMarca(() => NEUTRAS.brasa, "bloque", 0.5),
@@ -128,14 +135,37 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   pulso: conMarca(() => NEUTRAS.pulso, "acento", 0.6),
   toga: conMarca(() => NEUTRAS.toga, "acento", 0.32),
   taller: conMarca(() => NEUTRAS.taller, "acento", 0.36),
-  sonrisa: (h, s) => {
-    const tinta = hsl(h, 0.5, 0.09), acento = hsl(h, Math.min(0.85, Math.max(0.55, s)), 0.46);
-    return { fondo: hsl(h, 0.3, 0.955), tinta, bloque: hsl(h, 0.45, 0.13), sobreBloque: hsl(h, 0.35, 0.94), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(h, 0.3, 0.9), texto: hsl(h, 0.15, 0.35), linea: tinta + "1F", cielo: [hsl(h, 0.5, 0.85), hsl(h, 0.5, 0.55), hsl(h, 0.3, 0.95)] };
+  // Ocaso (sistema/214): la noche de Haumind: gris azulado, casi negro y un verde agua para la acción.
+  ocaso: conMarca(() => NEUTRAS.ocaso, "acento", 0.34),
+  // Esmalte (sistema/214): blanco puro y negro; el color está en las fotos. Con marca, su color tiñe apenas los fondos suaves y el punto de «abierto» (sistema/215).
+  esmalte: (h, s) => conTinte(NEUTRAS.esmalte, h, s),
+  // Piedra (sistema/214): gris piedra y negro, como Mineral. Con marca, su color tiñe apenas los fondos suaves y el punto de «abierto» (sistema/215).
+  piedra: (h, s) => conTinte(NEUTRAS.piedra, h, s),
+  // Arcilla (sistema/214): arena y arcilla, como OOMA; el color del negocio entra en el acento.
+  arcilla: conMarca(() => NEUTRAS.arcilla, "acento", 0.34),
+  // Bruma (sistema/214): blanco con bruma pastel (menta y durazno); el color del negocio tiñe la bruma.
+  bruma: (h) => { const b = NEUTRAS.bruma; return Number.isFinite(h) ? { ...b, cielo: [hsl(h, 0.55, 0.84), hsl((h + 40) % 360, 0.6, 0.86), b.cielo[2]!] } : b; },
+  // Pausa (sistema/213): gris muy claro, casi negro y un color vivo en la tarjeta que invita (lima, como Momentus); con marca, su color claro.
+  pausa: conMarca(() => NEUTRAS.pausa, "acento", 0.74),
+  // Rocío (sistema/210): monocroma, como Deon Libra u OOMA: todo en el color de la marca, del más claro al más hondo.
+  rocio: (h, s) => {
+    const sat = Math.min(0.5, Math.max(0.22, s * 0.7)), tinta = hsl(h, sat * 0.6, 0.12), acento = hsl(h, sat, 0.36);
+    return { fondo: hsl(h, sat * 0.35, 0.94), tinta, bloque: hsl(h, sat * 0.8, 0.3), sobreBloque: hsl(h, sat * 0.35, 0.95), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(h, sat * 0.45, 0.88), texto: hsl(h, sat * 0.25, 0.34), linea: tinta + "24", cielo: [hsl(h, sat * 0.5, 0.82), hsl(h, sat * 0.7, 0.6), hsl(h, sat * 0.35, 0.95)] };
   },
+  // Sonrisa wellness (sistema/209): piedra cálida y casi negro, como una marca de cuidado; el color del negocio, apagado, en el acento.
+  // Sonrisa (sistema/213): blanco, celeste muy suave y azul marino, como Orthosense; el color del negocio tiñe el celeste.
+  sonrisa: (h) => {
+    const tono = Number.isFinite(h) ? h : 222, tinta = hsl(tono + 6, 0.55, 0.13), acento = hsl(tono - 14, 0.62, 0.7);
+    return { fondo: "#FFFFFF", tinta, bloque: hsl(tono + 10, 0.66, 0.24), sobreBloque: "#FFFFFF", acento, sobreAcento: tinta, suave: hsl(tono - 14, 0.62, 0.95), texto: hsl(tono, 0.14, 0.42), linea: tinta + "1C", cielo: [hsl(tono - 14, 0.5, 0.9), hsl(tono - 14, 0.4, 0.72), "#FFFFFF"] };
+  },
+
+
+  // Refugio (sistema/213): papel cálido, casi negro y un verde oliva; el color del negocio entra apagado en el oliva.
   refugio: (h, s) => {
-    const tinta = hsl(h, 0.12, 0.15), acento = hsl(h, Math.min(0.5, Math.max(0.25, s * 0.7)), 0.5);
-    return { fondo: hsl(38, 0.3, 0.93), tinta, bloque: hsl(h, 0.18, 0.24), sobreBloque: hsl(38, 0.3, 0.93), acento, sobreAcento: sobre(acento, "#FFFFFF", tinta), suave: hsl(38, 0.25, 0.87), texto: hsl(30, 0.08, 0.38), linea: tinta + "22", cielo: [hsl(h, 0.25, 0.8), hsl(h, 0.2, 0.55), hsl(38, 0.3, 0.9)] };
+    const bloque = hsl(Number.isFinite(h) ? (h * 0.25 + 75 * 0.75) : 75, 0.24, 0.31), tinta = hsl(40, 0.06, 0.09);
+    return { fondo: hsl(40, 0.2, 0.96), tinta, bloque, sobreBloque: hsl(40, 0.2, 0.96), acento: hsl(78, 0.26, 0.33), sobreAcento: "#FFFFFF", suave: hsl(40, 0.14, 0.89), texto: hsl(40, 0.03, 0.4), linea: tinta + "2A", cielo: [hsl(40, 0.16, 0.84), hsl(78, 0.16, 0.6), hsl(40, 0.2, 0.96)] };
   },
+
   nitido: (h, s) => { const b = conMarca(() => NEUTRAS.nitido, "acento", 0.44)(h, s); return { ...b, bloque: b.acento, sobreBloque: b.sobreAcento }; },
   grafico: conMarca(() => NEUTRAS.grafico, "bloque", 0.5),
   sereno: conMarca(() => NEUTRAS.sereno, "acento", 0.38),
@@ -168,8 +198,15 @@ export const NEUTRAS: Record<PlantillaMuestra, Paleta> = {
   toga: { fondo: "#F5F1E8", tinta: "#14213D", bloque: "#14213D", sobreBloque: "#F5F1E8", acento: "#7A1F2B", sobreAcento: "#F5F1E8", suave: "#EAE3D3", texto: "#575D6B", linea: "#14213D24", cielo: ["#D8D2C2", "#8A93A8", "#F5F1E8"] },
   taller: { fondo: "#E8E6E1", tinta: "#151515", bloque: "#1E1E1E", sobreBloque: "#E8E6E1", acento: "#FF5A1F", sobreAcento: "#151515", suave: "#DAD7D0", texto: "#55534F", linea: "#15151526", cielo: ["#C9C6BF", "#7A7770", "#FF5A1F"] },
   // Las plantillas pro (sistema/132) traen sus colores pensados para su rubro, no blanco y negro.
-  sonrisa: { fondo: "#EEF3F6", tinta: "#0A1A26", bloque: "#0E2433", sobreBloque: "#E8F1F6", acento: "#2563EB", sobreAcento: "#FFFFFF", suave: "#DCE7EE", texto: "#4A5D6B", linea: "#0A1A261F", cielo: ["#CFE3EF", "#7FA9C4", "#F2F7FA"] },
-  refugio: { fondo: "#F2ECE3", tinta: "#2A2520", bloque: "#3B4536", sobreBloque: "#F2ECE3", acento: "#8C9B7C", sobreAcento: "#1F1B17", suave: "#E6DDD0", texto: "#6B625A", linea: "#2A252022", cielo: ["#D9DFCF", "#9AA88A", "#F2ECE3"] },
+  ocaso: { fondo: "#EEF0F0", tinta: "#121417", bloque: "#121417", sobreBloque: "#EDEFF0", acento: "#2C6E63", sobreAcento: "#FFFFFF", suave: "#DCE3E6", texto: "#5B6469", linea: "#12141722", cielo: ["#C9D6DD", "#8FA6B2", "#EEF0F0"] },
+  esmalte: { fondo: "#FFFFFF", tinta: "#2B2B2B", bloque: "#2B2B2B", sobreBloque: "#FFFFFF", acento: "#2B2B2B", sobreAcento: "#FFFFFF", suave: "#ECECEC", texto: "#666666", linea: "#2B2B2B22", cielo: ["#EFEFEF", "#D8D8D8", "#FFFFFF"] },
+  piedra: { fondo: "#FFFFFF", tinta: "#161616", bloque: "#161616", sobreBloque: "#F3F3F1", acento: "#161616", sobreAcento: "#FFFFFF", suave: "#ECECEA", texto: "#6B6B69", linea: "#16161624", cielo: ["#E4E4E1", "#C9C9C5", "#F3F3F1"] },
+  arcilla: { fondo: "#F1E8DC", tinta: "#2B1D16", bloque: "#C9775A", sobreBloque: "#2B1D16", acento: "#A4502F", sobreAcento: "#FFFFFF", suave: "#E8D9C8", texto: "#6B574B", linea: "#2B1D1624", cielo: ["#E6C7B0", "#C9775A", "#F1E8DC"] },
+  bruma: { fondo: "#FFFFFF", tinta: "#141218", bloque: "#3A3550", sobreBloque: "#FFFFFF", acento: "#141218", sobreAcento: "#FFFFFF", suave: "#F2EFF4", texto: "#625D6B", linea: "#14121820", cielo: ["#BFE3D8", "#F3C9B8", "#FFFFFF"] },
+  pausa: { fondo: "#F0F1EF", tinta: "#141414", bloque: "#141414", sobreBloque: "#F0F1EF", acento: "#E3F36B", sobreAcento: "#141414", suave: "#DCE4EC", texto: "#686B6E", linea: "#14141420", cielo: ["#DCE4EC", "#B9C6D3", "#F0F1EF"] },
+  rocio: { fondo: "#F1E9E3", tinta: "#2A1712", bloque: "#6E3A2C", sobreBloque: "#F6EEE9", acento: "#A0563F", sobreAcento: "#FFFFFF", suave: "#E7D6CC", texto: "#6A5149", linea: "#2A171224", cielo: ["#E2C6B8", "#C08A74", "#F6EEE9"] },
+  sonrisa: { fondo: "#FFFFFF", tinta: "#0F1840", bloque: "#16206B", sobreBloque: "#FFFFFF", acento: "#7FB1EA", sobreAcento: "#0F1840", suave: "#EDF4FC", texto: "#5A6482", linea: "#0F18401C", cielo: ["#D9E8F8", "#9FC2EC", "#FFFFFF"] },
+  refugio: { fondo: "#F6F4F0", tinta: "#181715", bloque: "#5B6640", sobreBloque: "#F6F4F0", acento: "#5E6E3E", sobreAcento: "#FFFFFF", suave: "#E7E3DB", texto: "#6A6863", linea: "#1817152A", cielo: ["#DAD5CC", "#9AA47E", "#F6F4F0"] },
   nitido: { fondo: "#F2F0EB", tinta: "#111111", bloque: "#D42D17", sobreBloque: "#FFFFFF", acento: "#D42D17", sobreAcento: "#FFFFFF", suave: "#E4E1DA", texto: "#55524C", linea: "#11111124", cielo: ["#E4E1DA", "#8A867E", "#F2F0EB"] },
   grafico: { fondo: "#F6F2FF", tinta: "#1A1033", bloque: "#6234F0", sobreBloque: "#FFFFFF", acento: "#FF4FA3", sobreAcento: "#1A1033", suave: "#ECE5FF", texto: "#585070", linea: "#1A103322", cielo: ["#FFB86B", "#6D3BFF", "#2EE6D6"] },
   sereno: { fondo: "#EFEBE4", tinta: "#2B2A27", bloque: "#D9D2C5", sobreBloque: "#2B2A27", acento: "#6E5F4B", sobreAcento: "#FFFFFF", suave: "#E6E0D6", texto: "#625E57", linea: "#2B2A2722", cielo: ["#DCD5C8", "#A99E8C", "#EFEBE4"] },

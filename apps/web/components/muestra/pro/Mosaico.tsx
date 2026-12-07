@@ -7,7 +7,7 @@ import "@fontsource-variable/work-sans/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import type { Paleta } from "../estilos";
-import { nota } from "../Cielo";
+import { nota, Estrella } from "../Cielo";
 import { textosDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
@@ -85,7 +85,7 @@ export function Mosaico({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <button type="button" data-demo data-iman className={boton} style={{ background: k.acento, color: k.sobreAcento }}>Pedir por WhatsApp</button>
-            {c.estrellas ? <span style={mano} className="text-[24px]">{nota(c.estrellas)} ★ y {c.resenas} reseñas</span> : null}
+            {c.estrellas ? <span style={mano} className="text-[24px]">{nota(c.estrellas)} <Estrella className="inline h-4 w-4 align-[-2px]" color="currentColor" /> y {c.resenas} reseñas</span> : null}
           </div>
         </div>
         <div className="relative mx-auto h-[460px] w-full max-w-[520px] md:h-[560px]">

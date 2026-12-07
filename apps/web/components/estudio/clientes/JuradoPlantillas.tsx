@@ -3,6 +3,13 @@
 // unos centavos de IA, así que solo corre cuando se toca el botón; «Calificar todas» las pide de a una.
 import { useState } from "react";
 
+// La fecha igual en el servidor y en el navegador (sistema/213): con toLocaleDateString salía distinta y React se quejaba.
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function diaCorto(iso: string) {
+  const d = new Date(new Date(iso).getTime() - 5 * 3600_000); // hora de Ecuador
+  return Number.isNaN(d.getTime()) ? "" : `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`;
+}
+
 export interface FilaJurado { id: string; nombre: string; nota?: number; resumen?: string; arreglos?: string[]; fecha?: string }
 
 const color = (n: number) => (n >= 8 ? "#1f7a4d" : n >= 7 ? "#8a6a06" : "#a03a2a");
@@ -68,7 +75,7 @@ export function JuradoPlantillas({ filas: inicio }: { filas: FilaJurado[] }) {
               <span className="w-12 text-[20px] tabular-nums" style={{ color: f.nota !== undefined ? color(f.nota) : "#b5afa8" }}>{f.nota !== undefined ? f.nota.toFixed(1) : "—"}</span>
               <button type="button" onClick={() => setAbierta(abierta === f.id ? null : f.id)} disabled={!f.resumen} aria-expanded={abierta === f.id} className="min-h-11 flex-1 text-left text-[14px] disabled:cursor-default">
                 {f.nombre}
-                {f.fecha && <span className="ml-2 text-[12px] text-suave">{new Date(f.fecha).toLocaleDateString("es-EC", { day: "numeric", month: "short" })}</span>}
+                {f.fecha && <span className="ml-2 text-[12px] text-suave">{diaCorto(f.fecha)}</span>}
               </button>
               <button type="button" onClick={() => una(f.id)} disabled={ocupado} className="min-h-11 rounded-full px-4 text-[13px] shadow-[0_0_0_1px_rgba(26,24,22,.15)] disabled:opacity-50">
                 {corriendo === f.id ? "Calificando…" : f.nota !== undefined ? "Otra vez" : "Calificar"}

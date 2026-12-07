@@ -5,7 +5,7 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 // Directo del archivo (sistema/147): así las plantillas se pueden dibujar también en el navegador, para la vista en vivo del editor.
 import { grupoFotos } from "@anonymo/pipeline/src/prospectos/fotos-rubro.ts";
 
-export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
+export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "yoga" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
 
 /** El grupo del rubro: el mismo que elige sus fotos (fotos-rubro.ts), para que fotos y textos nunca se contradigan. */
 export const grupoDe = (rubro: string): Grupo => (grupoFotos(rubro) as Grupo | undefined) ?? "general";
@@ -65,6 +65,26 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     ],
     cierre: "Da el primer paso",
     equipo: { titulo: "Quién te va a escuchar", frase: "Tu nombre, tu enfoque y por qué elegiste acompañar a otros.", detalle: "Quien busca terapia quiere saber con quién va a hablar antes de escribir. Aquí va tu historia, con tus palabras." },
+  },
+  // Yoga, pilates y movimiento (sistema/211).
+  yoga: {
+    promesa: "Muévete mejor. Respira más lento.",
+    intro: "Grupos chicos, una profe que te corrige con nombre y apellido, y clases para tu nivel aunque nunca hayas pisado un mat.",
+    motivos: ["Pilates reformer", "Yoga", "Mat pilates", "Movilidad", "Postura", "Dolor de espalda", "Embarazo", "Meditación"],
+    proceso: [["Clase de prueba", "Vienes, conoces el estudio y a tu profe."], ["Tu nivel", "Te decimos qué clase te conviene y cuántas veces por semana."], ["Tu rutina", "Reservas tus clases por WhatsApp y avanzas a tu ritmo."]],
+    preguntas: [["¿Necesito experiencia?", "No. Hay clases para empezar desde cero."], ["¿Qué llevo?", "Ropa cómoda y medias antideslizantes; el mat te lo prestamos."], ["¿Cuántos hay por clase?", "Máximo ocho, para que te podamos corregir."], ["¿Sirve si tengo dolor de espalda?", "Sí, cuéntanos antes y adaptamos los ejercicios."]],
+    cierre: "Reserva tu clase de prueba",
+    equipo: { titulo: "Quién te guía", frase: "Tus profes y su formación.", detalle: "Aquí va su foto, su certificación y las clases que da." },
+  },
+  // Estética, spa y faciales (sistema/210).
+  spa: {
+    promesa: "Tu piel, con tiempo y sin prisa.",
+    intro: "Cada tratamiento empieza mirando tu piel. Te decimos qué necesita, cuánto dura y qué vas a notar, antes de empezar.",
+    motivos: ["Limpieza facial", "Hidratación", "Manchas", "Acné", "Masajes", "Piel sensible", "Antes de un evento", "Rituales para dos"],
+    proceso: [["Diagnóstico de piel", "Miramos tu piel y te preguntamos cómo la cuidas."], ["Tu tratamiento", "Con productos elegidos para tu tipo de piel."], ["Para casa", "Te llevas por escrito qué usar y cuándo volver."]],
+    preguntas: [["¿Cuánto dura un facial?", "Entre 60 y 90 minutos, con tiempo para relajarte."], ["¿Sirve si tengo la piel sensible?", "Sí. Lo vemos en el diagnóstico y elegimos productos suaves."], ["¿Puedo regalar un tratamiento?", "Sí, con una tarjeta de regalo para la fecha que elijan."], ["¿Cada cuánto debo venir?", "Depende de tu piel; te lo decimos en la primera visita."]],
+    cierre: "Reserva tu momento",
+    equipo: { titulo: "Quién cuida tu piel", frase: "Las manos que te atienden, con su formación.", detalle: "Aquí va su foto, su formación y los tratamientos que más hace." },
   },
   dermatologia: {
     promesa: "Piel sana, con criterio médico.",
@@ -130,7 +150,7 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     equipo: { titulo: "Quién te entrena", frase: "Tus entrenadores y sus certificaciones.", detalle: "La gente se queda por el entrenador. Aquí van sus fotos, su especialidad y los resultados que han logrado." },
   },
   comida: {
-    promesa: "Carne a la plancha y pan de la casa, listo en diez minutos.",
+    promesa: "Carne a la plancha. Listo en diez minutos.",
     intro: "Carne fresca, pan de la casa y salsas que no vas a encontrar en otro lado. Nada se prepara antes de que lo pidas.",
     motivos: ["Smash burgers", "Papas crocantes", "Alitas", "Salsas de la casa", "Combos", "Para compartir", "A domicilio"],
     proceso: [["Pide", "Por WhatsApp o en el local."], ["Lo hacemos", "Al momento, a la plancha."], ["Disfruta", "Caliente, en la mesa o en tu casa."]],
