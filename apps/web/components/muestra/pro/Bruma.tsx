@@ -1,7 +1,6 @@
 // Plantilla «Bruma» (sistema/214), para dermatología y medicina estética. Como Synora: la portada es una foto grande en un
-// marco redondeado con una bruma de color pastel (menta, durazno, lila) que la cubre a medias; el titular enorme en
-// mayúsculas a la izquierda, dos píldoras (negra y blanca) y los números a la derecha; después, un carril de tarjetas altas
-// con foto y degradado. Archivo para todo. Lo propio: «¿Cómo está tu piel hoy?» propone el tratamiento.
+// marco redondeado; el titular enorme en mayúsculas a la izquierda, dos píldoras y los números a la derecha. Su firma
+// (sistema/222): una lupa redonda que mira la piel de cerca, que se repite en las fotos redondas de los tratamientos. Archivo para todo. Lo propio: «¿Cómo está tu piel hoy?» propone el tratamiento.
 import "@fontsource-variable/archivo/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
@@ -35,7 +34,6 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[13px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const tarjeta = "overflow-hidden rounded-[18px] md:rounded-[22px]";
-  const bruma = `radial-gradient(70% 90% at 12% 40%, color-mix(in srgb, ${k.cielo[0]} 92%, transparent), transparent 70%), radial-gradient(60% 80% at 90% 10%, color-mix(in srgb, ${c.color2 ? ac.vivo : k.cielo[1]} 70%, transparent), transparent 70%), linear-gradient(180deg, transparent 55%, rgba(30,24,40,.45))`;
   const ex: EstiloExtras = { titulo, nombre: titulo, etiqueta: { ...sans, fontWeight: 500 }, radio: 18, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.tinta, texto: k.fondo }, boton: pill, botonEstilo: { background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1320px] px-5 md:px-10" };
   return (
     <div style={{ ...sans, background: k.fondo, color: k.tinta, ["--m-fuente-titulo" as string]: "'Archivo Variable', Arial, sans-serif", ["--m-peso-titulo" as string]: 600, ["--m-estilo-titulo" as string]: "normal" } as CSSProperties} className="br min-h-screen overflow-x-clip antialiased">
@@ -43,27 +41,38 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Magia />
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
-        /* Una misma luz suave y limpia, con poco contraste. */
-        .br img[data-foto] { filter: saturate(.86) contrast(.97) brightness(1.04); }
+        /* Una misma luz para todas las fotos (sistema/222): neutra, apenas fría, poco saturada, como una sola sesión de estudio. */
+        .br img[data-foto] { filter: grayscale(.18) sepia(.08) saturate(.78) contrast(1.02) brightness(1.03); }
+        .br div:has(> img[data-foto]):not(.absolute) { position: relative; }
+        .br div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: color-mix(in srgb, var(--m-bloque) 26%, transparent); }
+        @keyframes br-lupa { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-4%, 3%); } }
+        @keyframes br-anillo { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+        .br-lupa img { animation: br-lupa 16s ease-in-out infinite; }
+        .br-anillo { animation: br-anillo 1.2s cubic-bezier(.16,1,.3,1) calc(var(--entrada, 0s) + .8s) both; }
         @keyframes br-sube { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
-        @keyframes br-bruma { 0%, 100% { background-position: 0% 0%, 100% 0%, 0 0; } 50% { background-position: 8% 6%, 92% 8%, 0 0; } }
         .br-sube { animation: br-sube 1.1s cubic-bezier(.16,1,.3,1) both; }
-        .br-bruma { background-size: 120% 120%, 120% 120%, 100% 100%; animation: br-bruma 14s ease-in-out infinite; }
         .br-carril { scrollbar-width: none; } .br-carril::-webkit-scrollbar { display: none; }
         [data-mov] .br [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(24px); }
         .br [data-rev] { transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
         .br details summary { list-style: none; cursor: pointer; } .br details summary::-webkit-details-marker { display: none; }
         .br details .br-mas { transition: transform .4s ease; } .br details[open] .br-mas { transform: rotate(45deg); }
-        @media (prefers-reduced-motion: reduce) { .br-sube, .br-bruma { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .br-sube, .br-lupa img, .br-anillo { animation: none; } }
       `}</style>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: la foto en su marco con la bruma de color, la barra flotante arriba, el titular enorme y los números. */}
+      <Sec id="portada" c={c}>{/* Portada: la foto en su marco, la barra flotante arriba, el titular enorme, los números y la lupa (sistema/222). */}
       <section id="inicio" className="px-3 pt-3 md:px-6 md:pt-5">
         <div data-toque className={`${tarjeta} relative mx-auto min-h-[92svh] max-w-[1440px] md:min-h-[min(92svh,860px)]`} style={{ background: k.suave }}>
           {/* Como Synora (sistema/221): en escritorio la foto llena el marco, volteada para que la persona quede a la derecha, y el titular blanco va a la izquierda sobre la bruma; en el celular la foto va abajo y el titular oscuro arriba. */}
-          <div data-paralaje="0.06" className="absolute inset-x-0 bottom-[-6%] top-[44%] [mask-image:linear-gradient(180deg,transparent,black_22%)] md:-top-[6%] md:[mask-image:none]"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[40%_22%] md:-scale-x-100 md:object-[20%_30%]" /></div>
-          <div aria-hidden className="br-bruma absolute inset-0" style={{ background: bruma }} />
+          <div data-paralaje="0.06" className="absolute inset-x-0 bottom-[-6%] top-[58%] [mask-image:linear-gradient(180deg,transparent,black_22%)] md:-top-[6%] md:[mask-image:none]"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[40%_22%] md:-scale-x-100 md:object-[20%_30%]" /></div>
+          {/* La firma de Bruma (sistema/222): una lupa redonda que mira la piel de cerca, con su línea y su nota. Reemplaza la
+              bruma pastel, que el Jurado veía como un degradado por defecto. */}
+          <figure aria-hidden className="br-anillo pointer-events-none absolute bottom-[8%] right-[6%] z-10 md:bottom-[12%] md:right-[42%]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <div className="br-lupa relative h-[132px] w-[132px] overflow-hidden rounded-full md:h-[200px] md:w-[200px]" style={{ boxShadow: "0 0 0 1px rgba(255,255,255,.9), 0 0 0 7px rgba(255,255,255,.18), 0 20px 50px rgba(20,16,28,.25)", background: k.suave }}>{f(0) ? <img src={f(0)} alt="" data-foto loading="lazy" className="absolute max-w-none object-cover" style={{ width: "420%", height: "420%", left: "-174%", top: "-154%", objectPosition: "0% 50%" }} /> : null}</div>
+            <span className="absolute -right-14 top-1/2 hidden h-px w-14 bg-white/90 md:block" /><span className="absolute -right-[60px] top-1/2 hidden h-2 w-2 -translate-y-1/2 rounded-full bg-white md:block" />
+            <figcaption className="mt-3 text-center text-[11px] font-medium text-white [text-shadow:0_1px_10px_rgba(0,0,0,.4)]">Tu piel, de cerca</figcaption>
+          </figure>
           {/* En escritorio un velo a la izquierda para que el titular blanco se lea sobre la bruma (sistema/221). */}
           <div aria-hidden className="absolute inset-0 hidden md:block" style={{ background: "linear-gradient(90deg, rgba(28,26,36,.42), rgba(28,26,36,.12) 45%, transparent 70%)" }} />
           <header data-cabecera className="absolute inset-x-3 top-3 z-20 md:inset-x-6 md:top-5">
@@ -91,26 +100,25 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
                 </dl>
               ) : null}
             </div>
-            <p className="br-sube mt-10 max-w-[40ch] text-[14px] leading-relaxed text-white" style={{ animationDelay: "calc(var(--entrada, 0s) + .7s)" }}>{c.bajada}</p>
+            <p className="br-sube mt-10 hidden max-w-[40ch] text-[14px] leading-relaxed text-white md:block" style={{ animationDelay: "calc(var(--entrada, 0s) + .7s)" }}>{c.bajada}</p>
           </div>
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Tratamientos: el titular a la izquierda y un carril de tarjetas altas con foto y degradado. */}
-      <section id="tratamientos" className="py-16 md:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 md:px-10">
-          <h2 data-rev style={titulo} className="max-w-[18ch] text-[clamp(32px,3.6vw,50px)] leading-[1.02]">Todo lo que tu piel necesita, en un solo lugar.</h2>
-          <p className="mt-3 max-w-[56ch] text-[14px] leading-relaxed" style={{ color: k.texto }}>{t.intro}</p>
+      <Sec id="servicios" c={c}>{/* Tratamientos (sistema/222): filas con una foto redonda, como la lupa de la portada, en vez de cuatro tarjetas
+           iguales. El nombre grande, su detalle y la acción; tocar la fila arma el mensaje. */}
+      <section id="tratamientos" className="mx-auto max-w-[1320px] px-5 py-16 md:px-10 md:py-24">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
+          <h2 data-rev style={enorme} className="max-w-[14ch] text-[clamp(36px,4.6vw,68px)] uppercase leading-[.92]">Todo lo que tu piel necesita</h2>
+          <p className="max-w-[52ch] text-[15px] leading-relaxed md:justify-self-end" style={{ color: k.texto }}>{t.intro}</p>
         </div>
-        <div className="br-carril mt-10 flex snap-x gap-3 overflow-x-auto px-5 pb-4 md:px-10 lg:grid lg:overflow-visible" style={{ gridTemplateColumns: `repeat(${Math.min(c.servicios.length, 4)}, minmax(0, 1fr))` }}>
+        <div className="mt-12" style={{ borderTop: `1px solid ${k.linea}` }}>
           {c.servicios.map((s, i) => (
-            <button key={s} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} data-rev className={`${tarjeta} group relative block h-[420px] w-[74vw] shrink-0 snap-start text-left sm:w-[280px] md:h-[460px] lg:w-auto`} style={{ background: k.suave, ["--d" as string]: `${i * 0.06}s` } as CSSProperties}>
-              <Img src={f(i + 1)} alt={s} className="transition-transform duration-700 group-hover:scale-105" />
-              <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 45%, color-mix(in srgb, ${k.bloque} 88%, transparent))` }} />
-              <span className="absolute inset-x-5 bottom-5 text-white">
-                <span className="block text-[18px] font-medium tracking-[-0.02em]">{s}</span>
-                {c.detalles[i] ? <span className="mt-1 block text-[12px] leading-snug opacity-85">{c.detalles[i]}</span> : null}
-              </span>
+            <button key={s} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} data-rev className="group grid w-full grid-cols-[72px_minmax(0,1fr)] items-center gap-x-5 gap-y-2 py-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 md:grid-cols-[112px_minmax(0,1.1fr)_minmax(0,1fr)_auto] md:gap-x-10 md:py-8" style={{ borderBottom: `1px solid ${k.linea}`, ["--d" as string]: `${i * 0.05}s` } as CSSProperties}>
+              <span className="row-span-2 block h-[72px] w-[72px] overflow-hidden rounded-full transition-transform duration-700 group-hover:scale-105 md:row-span-1 md:h-[112px] md:w-[112px]" style={{ background: k.suave, boxShadow: `0 0 0 1px ${k.linea}` }}><Img src={f(i + 1)} alt="" /></span>
+              <span style={enorme} className="text-[clamp(24px,2.6vw,38px)] uppercase leading-[.95]">{s}</span>
+              {c.detalles[i] ? <span className="text-[14px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</span> : <span />}
+              <span className="hidden h-11 items-center rounded-full px-5 text-[13px] font-medium md:inline-flex" style={{ background: k.tinta, color: k.fondo }}>Agendar</span>
             </button>
           ))}
         </div>
@@ -124,17 +132,22 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro (sistema/135). */}
       <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
 
-      <Sec id="pasos" c={c}>{/* Tu primera cita, en tarjetas suaves. */}
+      <Sec id="pasos" c={c}>{/* Tu primera cita (sistema/222): una línea de tiempo, no tarjetas; en el celular la línea baja por la izquierda. */}
       <section className="mx-auto max-w-[1320px] px-5 py-14 md:px-10 md:py-20">
         <h2 data-rev style={titulo} className="text-[clamp(32px,3.6vw,50px)] leading-[1.02]">Tu primera cita</h2>
-        <ol className={`mt-8 grid gap-3 ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
-          {t.proceso.map(([a, b], i) => (
-            <li key={a} data-rev className={`${tarjeta} flex min-h-[200px] flex-col justify-between p-6`} style={{ background: k.suave, ["--d" as string]: `${i * 0.1}s` } as CSSProperties}>
-              <span className="grid h-9 w-9 place-items-center rounded-full text-[13px] font-semibold" style={{ background: k.fondo }}>{i + 1}</span>
-              <div><p className="text-[19px] font-semibold tracking-[-0.02em]">{a}</p><p className="mt-1.5 text-[14px] leading-relaxed" style={{ color: k.texto }}>{b}</p></div>
-            </li>
-          ))}
-        </ol>
+        <div className="relative mt-10 pl-8 md:pl-0 md:pt-10">
+          <span aria-hidden className="absolute bottom-2 left-[7px] top-2 w-px md:bottom-auto md:left-0 md:right-0 md:top-[7px] md:h-px md:w-auto" style={{ background: k.tinta }} />
+          <ol className="grid gap-8 md:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ ["--n" as string]: t.proceso.length } as CSSProperties}>
+            {t.proceso.map(([a, b], i) => (
+              <li key={a} data-rev className="relative" style={{ ["--d" as string]: `${i * 0.1}s` } as CSSProperties}>
+                <span aria-hidden className="absolute -left-8 top-1 h-[15px] w-[15px] rounded-full md:-top-10 md:left-0" style={{ background: i === 0 ? k.tinta : k.fondo, boxShadow: `inset 0 0 0 1px ${k.tinta}` }} />
+                <p className="text-[12px] font-medium" style={{ color: k.texto }}>Paso {i + 1}</p>
+                <p className="mt-1 text-[22px] font-semibold tracking-[-0.02em]">{a}</p>
+                <p className="mt-2 max-w-[34ch] text-[14px] leading-relaxed" style={{ color: k.texto }}>{b}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section></Sec>
 
       <Sec id="galeria" c={c}>{/* Galería (sistema/214): tres fotos del lugar, la primera más ancha; aquí van las que sube el negocio. */}
@@ -175,7 +188,8 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <Sec id="cierre" c={c}>{/* Cierre: la bruma de color otra vez, con el titular y una acción. */}
       <section className="px-3 pb-36 pt-6 md:px-6 md:pb-40">
-        <div className={`${tarjeta} br-bruma relative mx-auto max-w-[1440px] px-6 py-20 text-center md:py-28`} style={{ background: `radial-gradient(60% 90% at 20% 30%, ${k.cielo[0]}, transparent 70%), radial-gradient(60% 90% at 80% 70%, ${k.cielo[1]}, transparent 70%), ${k.suave}` }}>
+        <div className={`${tarjeta} relative mx-auto max-w-[1440px] px-6 py-20 text-center md:py-28`} style={{ background: k.suave }}>
+          <div aria-hidden data-rev className="mx-auto mb-10 h-[120px] w-[120px] overflow-hidden rounded-full md:h-[150px] md:w-[150px]" style={{ boxShadow: `0 0 0 1px ${k.tinta}, 0 0 0 8px ${k.fondo}` }}><Img src={f(5)} alt="" /></div>
           <p data-rev style={enorme} className="mx-auto max-w-[14ch] text-[clamp(40px,6vw,88px)] uppercase leading-[.92]">{t.cierre}</p>
           <button type="button" data-demo data-iman className={`${pill} mt-8`} style={{ background: k.tinta, color: k.fondo }}>Agendar por WhatsApp</button>
           <p className="mt-10 text-[12px]" style={{ color: k.texto }}>© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
