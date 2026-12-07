@@ -63,6 +63,15 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <Movimiento />
       <Magia />
       <style>{`
+        @keyframes rf-respira { 0%, 100% { transform: scale(.94); } 45%, 55% { transform: scale(1.03); } }
+        @keyframes rf-anillo { 0%, 100% { transform: scale(.97); } 50% { transform: scale(1.02); } }
+        @keyframes rf-in { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+        @keyframes rf-ex { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+        .rf-respira { animation: rf-respira 10s ease-in-out infinite; }
+        .rf-anillo { animation: rf-anillo 10s ease-in-out infinite; }
+        .rf-in { animation: rf-in 10s ease-in-out infinite; }
+        .rf-ex { animation: rf-ex 10s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .rf-respira, .rf-anillo, .rf-in, .rf-ex { animation: none; } .rf-ex { opacity: 0; } }
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Una sola sesión de fotos: cálidas, suaves, sobre papel. */
         .rf img[data-foto] { filter: sepia(.14) saturate(.8) contrast(.97) brightness(1.01); }
@@ -91,20 +100,26 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       </header>
 
       <Orden c={c}>
-      <Sec id="portada" c={c}>{/* Portada: el nombre enorme y la franja con el retrato. */}
-      <section id="inicio">
-        <div className="px-5 pb-8 pt-10 md:px-10 md:pb-10 md:pt-14">
-          <h1 style={titulo} className="text-[clamp(52px,9vw,132px)] leading-[.9]">
-            <span className="rf-sube block" style={{ animationDelay: "calc(var(--entrada, 0s) + .1s)" }}>{nombre}</span>
-            <span className="rf-sube block" style={{ animationDelay: "calc(var(--entrada, 0s) + .22s)" }}>{oficio}</span>
-          </h1>
-          <div className="rf-sube mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]" style={{ color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .5s)" }}>
-            <span>{t.promesa}</span>
-            <Vivo c={c} abierto={k.acento} className="text-[14px]" />
+      <Sec id="portada" c={c}>{/* Portada (sistema/219): la calma desde el primer segundo. A la izquierda quién es y la acción; a la
+           derecha su retrato dentro de un círculo que respira (inhala, exhala) con anillos de su color. Ya no es nombre + foto de franja. */}
+      <section id="inicio" className="px-5 pb-12 pt-8 md:px-10 md:pb-20 md:pt-12" style={{ borderBottom: linea }}>
+        <div className="mx-auto grid max-w-[1280px] gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] md:items-center md:gap-16">
+          <div className="order-2 md:order-1">
+            <h1 style={titulo} className="text-[clamp(46px,7vw,112px)] leading-[.9]">
+              <span className="rf-sube block" style={{ animationDelay: "calc(var(--entrada, 0s) + .1s)" }}>{nombre}</span>
+              <span className="rf-sube block" style={{ animationDelay: "calc(var(--entrada, 0s) + .22s)", color: k.texto }}>{oficio}</span>
+            </h1>
+            <p className="rf-sube mt-7 max-w-[30ch] text-[clamp(20px,1.8vw,26px)] leading-snug" style={{ animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>{t.promesa}</p>
+            <div className="rf-sube mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .55s)" }}>
+              <button type="button" data-demo data-iman className={boton} style={{ background: k.bloque, color: k.sobreBloque }}>Agendar sesión</button>
+              <Vivo c={c} abierto={k.acento} className="text-[14px]" style={{ color: k.texto }} />
+            </div>
           </div>
-        </div>
-        <div data-toque className="rf-abre relative h-[46svh] min-h-[300px] overflow-hidden md:h-[min(52svh,520px)]" style={{ background: k.suave }}>
-          <div data-paralaje="0.08" className="absolute -inset-y-[8%] inset-x-0"><Img src={retrato} alt={nombre} className="object-[60%_25%]" /></div>
+          <div data-toque className="rf-sube relative order-1 mx-auto aspect-square w-[84%] max-w-[520px] md:order-2 md:w-full" style={{ animationDelay: "calc(var(--entrada, 0s) + .15s)" }}>
+            {[0, 1, 2].map((n) => <span key={n} aria-hidden className="rf-anillo absolute rounded-full" style={{ inset: `${n * 6}%`, border: `1px solid ${k.acento}`, opacity: 0.22 + n * 0.12, animationDelay: `${n * 0.35}s` }} />)}
+            <div className="rf-respira absolute inset-[18%] overflow-hidden rounded-full" style={{ background: k.suave }}><Img src={retrato} alt={nombre} className="object-[60%_25%]" /></div>
+            <p aria-hidden style={titulo} className="pointer-events-none absolute inset-x-0 bottom-[4%] text-center text-[13px] font-medium tracking-[.02em]" ><span className="rf-in absolute inset-x-0" style={{ color: k.acento }}>inhala</span><span className="rf-ex absolute inset-x-0" style={{ color: k.acento }}>exhala</span></p>
+          </div>
         </div>
       </section></Sec>
 

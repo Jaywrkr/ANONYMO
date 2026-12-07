@@ -61,7 +61,8 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="portada" c={c}>{/* Portada: la foto en su marco con la bruma de color, la barra flotante arriba, el titular enorme y los números. */}
       <section id="inicio" className="px-3 pt-3 md:px-6 md:pt-5">
         <div data-toque className={`${tarjeta} relative mx-auto min-h-[92svh] max-w-[1440px] md:min-h-[min(92svh,860px)]`} style={{ background: k.suave }}>
-          <div data-paralaje="0.06" className="absolute -inset-y-[6%] inset-x-0"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[70%_30%] md:object-[8%_30%]" /></div>
+          {/* La foto ocupa la derecha en escritorio y la mitad de abajo en el celular: el titular queda sobre la bruma, sin pasar por la cara y con contraste (sistema/219). */}
+          <div data-paralaje="0.06" className="absolute inset-x-0 bottom-[-6%] top-[44%] [mask-image:linear-gradient(180deg,transparent,black_22%)] md:-top-[6%] md:left-[40%] md:[mask-image:linear-gradient(90deg,transparent,black_22%)]"><Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} className="object-[40%_22%] md:object-[50%_30%]" /></div>
           <div aria-hidden className="br-bruma absolute inset-0" style={{ background: bruma }} />
           <header data-cabecera className="absolute inset-x-3 top-3 z-20 md:inset-x-6 md:top-5">
             <div className="flex h-12 items-center justify-between gap-4 rounded-full px-5" style={{ background: "rgba(255,255,255,.55)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.6)" }}>
@@ -74,21 +75,21 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <div className="flex flex-col justify-between gap-10 md:flex-row">
               <div>
                 <p className="br-sube text-[12px] font-medium" style={{ color: k.tinta, animationDelay: "calc(var(--entrada, 0s) + .1s)" }}>{c.rubro.charAt(0).toUpperCase() + c.rubro.slice(1)} · {c.ciudad}</p>
-                <h1 style={enorme} className="br-sube mt-3 max-w-[11ch] text-balance text-[clamp(48px,7vw,104px)] uppercase leading-[.9] text-white [text-shadow:0_2px_30px_rgba(40,30,60,.18)]" >{t.promesa.replace(/\.$/, "")}</h1>
+                <h1 style={enorme} className="br-sube mt-3 max-w-[11ch] text-balance text-[clamp(48px,7vw,104px)] uppercase leading-[.9] text-[color:var(--m-tinta)]" >{t.promesa.replace(/\.$/, "")}</h1>
                 <div className="br-sube mt-7 flex flex-wrap gap-2" style={{ animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>
                   <button type="button" data-demo data-iman className={pill} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Agendar una cita</button>
                   <a href="#equipo" className={pill} style={c.color2 ? { background: ac.vivo, color: ac.sobreVivo } : { background: "#FFFFFF", color: k.tinta }}>Conoce a tu especialista</a>
                 </div>
-                <div className="br-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}><Vivo c={c} abierto="#fff" className="text-[13px] text-white" /></div>
+                <div className="br-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}><Vivo c={c} abierto={k.acento} className="text-[13px] text-[color:var(--m-tinta)]" /></div>
               </div>
               {c.estrellas ? (
-                <dl className="br-sube flex gap-8 self-start rounded-[22px] px-5 py-4 text-white backdrop-blur-md md:flex-col md:items-end md:gap-6 md:text-right" style={{ animationDelay: "calc(var(--entrada, 0s) + .6s)", background: "rgba(20,18,24,.28)", textShadow: "0 1px 12px rgba(0,0,0,.35)" }}>
+                <dl className="br-sube hidden gap-8 self-start rounded-[22px] md:flex px-5 py-4 text-white backdrop-blur-md md:flex-col md:items-end md:gap-6 md:text-right" style={{ animationDelay: "calc(var(--entrada, 0s) + .6s)", background: "rgba(20,18,24,.28)", textShadow: "0 1px 12px rgba(0,0,0,.35)" }}>
                   <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{nota(c.estrellas)}/5</dd><dt className="mt-1 text-[11px] opacity-85">nota en Google</dt></div>
                   <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{c.resenas}</dd><dt className="mt-1 text-[11px] opacity-85">pacientes opinaron</dt></div>
                 </dl>
               ) : null}
             </div>
-            <p className="br-sube mt-10 max-w-[52ch] text-[14px] leading-relaxed text-white" style={{ animationDelay: "calc(var(--entrada, 0s) + .7s)" }}>{c.bajada}</p>
+            <p className="br-sube mt-10 max-w-[40ch] text-[14px] leading-relaxed text-white md:text-[color:var(--m-tinta)]" style={{ animationDelay: "calc(var(--entrada, 0s) + .7s)" }}>{c.bajada}</p>
           </div>
         </div>
       </section></Sec>
