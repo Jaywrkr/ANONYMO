@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
+import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -27,8 +28,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
-  // Su color de acento (sistema/216): el elegido o una variación del principal.
-  const ac = acentoDe(k, c.color2);
+  // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
+  const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const linea = `1px solid ${k.linea}`;
@@ -78,10 +79,17 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
       <section id="inicio">
         <div data-toque className="pi-sube relative h-[62svh] min-h-[380px] overflow-hidden md:h-[min(70svh,640px)]" style={{ background: k.suave }}>
           <Img src={f(0)} alt={`${c.nombre}, ${c.ciudad}`} />
-          <h1 className="absolute left-4 top-1/2 max-w-[22ch] -translate-y-1/2 text-[13px] leading-snug md:left-5 md:text-[14px]">{t.promesa}</h1>
           <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 md:bottom-5 md:left-5 md:right-5">
             <Vivo c={c} abierto={k.tinta} className="text-[12px]" />
             {c.estrellas ? <span className="text-[12px]">{nota(c.estrellas)} · {c.resenas} opiniones</span> : null}
+          </div>
+        </div>
+        {/* Su nombre grande y la reserva a mano, debajo de la foto (sistema/217: el Jurado no veía marca ni botón arriba). */}
+        <div className="grid gap-6 px-4 py-8 md:grid-cols-[1.4fr_1fr] md:items-end md:gap-10 md:px-5 md:py-12" style={{ borderTop: linea }}>
+          <p aria-hidden className="pi-sube text-[clamp(44px,7.4vw,112px)] font-light leading-[.92] tracking-[-0.045em]">{c.nombre}</p>
+          <div className="grid gap-5 md:justify-items-start">
+            <h1 className="max-w-[30ch] text-[clamp(18px,1.6vw,22px)] leading-snug">{t.promesa}</h1>
+            <button type="button" data-demo data-iman className={boton} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Reservar por WhatsApp</button>
           </div>
         </div>
         <div className="overflow-hidden py-2 text-[11px]" style={{ borderTop: linea, borderBottom: linea, background: ac.vivo, color: ac.sobreVivo }}>
@@ -167,6 +175,7 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
           <dl className="text-[12px]">{c.horario.map(([d, h]) => <div key={d} className="flex justify-between gap-4 py-2" style={{ borderTop: linea }}><dt style={{ color: k.texto }}>{d}</dt><dd>{h}</dd></div>)}</dl>
         </div>
         <div className="relative min-h-[320px]" style={{ borderLeft: linea, background: k.suave }}>
+          <MapaFondo c={c} k={k} />
           <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) contrast(.9) brightness(1.05)" }} />
         </div>
       </section></Sec>

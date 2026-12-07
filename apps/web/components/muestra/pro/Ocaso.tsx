@@ -8,6 +8,7 @@ import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
+import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
 import { textosDe, mapaInsertado } from "./textos";
@@ -40,8 +41,8 @@ function Onda({ color, arriba = false }: { color: string; arriba?: boolean }) {
 }
 
 export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
-  // Su color de acento (sistema/216): el elegido o una variación del principal.
-  const ac = acentoDe(k, c.color2);
+  // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
+  const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const frase = FRASE.split(" ");
@@ -145,7 +146,7 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         <h2 data-rev style={libro} className="px-2 text-[clamp(44px,7vw,104px)] leading-[.95] tracking-[-0.035em]">En qué podemos <span style={{ fontStyle: "italic" }}>acompañarte</span></h2>
         <div className="mt-10 md:mt-16">
           {c.servicios.map((s, i) => (
-            <article key={s} className="sticky mb-4 grid min-h-[340px] gap-6 overflow-hidden rounded-[28px] p-7 md:min-h-[420px] md:grid-cols-[1.2fr_1fr] md:rounded-[40px] md:p-12" style={{ top: `${84 + i * 18}px`, background: fondos[i % 4], color: tintas[i % 4], boxShadow: i ? "0 -20px 40px rgba(40,30,20,.08)" : undefined }}>
+            <article key={s} className="sticky mb-4 grid min-h-[320px] gap-6 overflow-hidden rounded-[28px] p-7 md:min-h-[380px] md:grid-cols-[1.2fr_1fr] md:rounded-[40px] md:p-10" style={{ top: `${84 + i * 18}px`, background: fondos[i % 4], color: tintas[i % 4], boxShadow: i ? "0 -20px 40px rgba(40,30,20,.08)" : undefined }}>
               <div className="flex flex-col justify-between gap-10">
                 <span style={cursiva} className="text-[28px] opacity-70">{["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"][i] ?? i + 1}</span>
                 <div>
@@ -154,7 +155,7 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
                 </div>
               </div>
               {/* En el celular también va su forma con foto (sistema/191): sin ella la tarjeta quedaba vacía. */}
-              <div className="oc-forma relative aspect-square w-32 self-end justify-self-end overflow-hidden md:w-auto md:self-center md:justify-self-auto" style={{ animationDelay: `${-i * 3}s` }}><Img src={f(i + 2)} alt={s} /></div>
+              <div className="oc-forma relative aspect-square w-32 self-end justify-self-end overflow-hidden md:w-full md:max-w-[300px] md:self-center md:justify-self-end" style={{ animationDelay: `${-i * 3}s` }}><Img src={f(i + 2)} alt={s} /></div>
             </article>
           ))}
         </div>
@@ -244,6 +245,7 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             </div>
           </div>
           <div data-rev className="relative min-h-[380px] overflow-hidden rounded-[32px]" style={{ background: k.suave }}>
+            <MapaFondo c={c} k={k} />
             <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(1) sepia(.25) contrast(.95)" }} />
           </div>
         </div>

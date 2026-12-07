@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
+import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
 import { textosDe, mapaInsertado, grupoDe } from "./textos";
@@ -40,8 +41,8 @@ function Mezcla({ texto, className = "", retraso = 0 }: { texto: string; classNa
 }
 
 export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
-  // Su color de acento (sistema/216): el elegido o una variación del principal.
-  const ac = acentoDe(k, c.color2);
+  // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
+  const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
@@ -158,6 +159,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <article key={s} data-rev className={`${tarjeta} relative flex min-h-[380px] w-[78vw] shrink-0 snap-start flex-col justify-between sm:w-[320px] md:min-h-[440px]`} style={{ background: i % 3 === 1 ? k.bloque : k.suave, color: i % 3 === 1 ? k.sobreBloque : k.tinta, ["--d" as string]: `${i * 0.06}s` } as CSSProperties}>
               {i % 3 === 1 ? <div className="absolute inset-0"><Img src={f(i + 3)} alt={s} /><span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 55%, rgba(0,0,0,.55))" }} /></div> : null}
               <p className="relative p-6 text-[17px] font-semibold" style={i % 3 === 1 ? { color: "#fff" } : undefined}>{s}</p>
+              {/* Las celestes también llevan su foto, enmarcada (sistema/217: el Jurado las veía vacías). */}
+              {i % 3 === 1 ? null : <div className="relative mx-6 aspect-[4/3] overflow-hidden rounded-[22px]" style={{ background: k.fondo }}><Img src={f(i + 3)} alt={s} /></div>}
               <div className="relative p-6" style={i % 3 === 1 ? { color: "#fff" } : { borderTop: `1px solid ${k.linea}` }}>
                 {c.detalles[i] ? <p className="text-[13px] leading-relaxed opacity-85">{c.detalles[i]}</p> : null}
                 <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera una cita para: ${s}.`} className="mt-4 text-[12px] font-medium underline decoration-1 underline-offset-4">Agendar este tratamiento ↗</button>
@@ -223,6 +226,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           </div>
         </div>
         <div className={`${tarjeta} relative min-h-[360px]`} style={{ background: k.suave }}>
+          <MapaFondo c={c} k={k} />
           <iframe title={`Mapa de ${c.nombre}`} src={mapaInsertado(c)} loading="lazy" className="absolute inset-0 h-full w-full border-0" style={{ filter: "grayscale(.6) contrast(.95)" }} />
         </div>
       </section></Sec>
