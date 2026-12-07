@@ -248,3 +248,48 @@ export function colorDeImagen(pixeles: ArrayLike<number>): string | undefined {
   const [mejor] = [...cuenta].sort((a, b) => b[1] - a[1]);
   return mejor && mejor[1] >= 6 ? mejor[0] : undefined;
 }
+
+// Color de acento (sistema/216): un segundo color, opcional. Sin elegir, es una variación del principal (el mismo tono,
+// más claro si el principal es oscuro y más oscuro si es claro). Jay puede ponerle una variación o uno llamativo.
+
+/** El color principal de una paleta: el de la marca si tiene color; si es gris, el más oscuro. */
+function principalDe(k: Pick<Paleta, "bloque" | "acento" | "tinta">): string {
+  for (const x of [k.bloque, k.acento]) if (colorValido(x) && aHsl(x)[1] > 0.12 && aHsl(x)[2] > 0.08 && aHsl(x)[2] < 0.92) return x;
+  return colorValido(k.bloque) ? k.bloque : k.tinta.slice(0, 7);
+}
+
+/** Las variaciones del principal que se ofrecen en el editor: más claro, más oscuro y apagado. */
+export function variacionesDe(k: Pick<Paleta, "bloque" | "acento" | "tinta">): { nombre: string; color: string }[] {
+  const [h, s, l] = aHsl(principalDe(k));
+  const sat = s < 0.05 ? 0 : Math.max(s, 0.3);
+  return [
+    { nombre: "Más claro", color: hsl(h, sat, Math.min(0.86, Math.max(l + 0.3, 0.72))) },
+    { nombre: "Más oscuro", color: hsl(h, sat, Math.max(0.2, Math.min(l - 0.3, 0.32))) },
+    { nombre: "Apagado", color: hsl(h, sat * 0.35, Math.min(0.78, Math.max(0.55, l))) },
+  ];
+}
+
+/** Colores llamativos para marcas que se atreven (un verde neón en una psicóloga, por qué no). */
+export const LLAMATIVOS: { nombre: string; color: string }[] = [
+  { nombre: "Verde neón", color: "#5CF26B" },
+  { nombre: "Lima", color: "#D9F24B" },
+  { nombre: "Rosa", color: "#FF5FA8" },
+  { nombre: "Naranja", color: "#FF7A2E" },
+  { nombre: "Celeste", color: "#4FC9FF" },
+];
+
+/**
+ * El color de acento de una web: el que eligió Jay o, sin elegir, la variación del principal que contrasta con él.
+ * `vivo` va de relleno (puntos, sellos, flores); `sobreVivo`, el texto encima; `vivoTexto`, el mismo color para usarlo
+ * como letra sobre el fondo de la página, oscurecido o aclarado lo justo para que se lea (3 a 1, letra grande).
+ */
+export function acentoDe(k: Paleta, elegido?: string): { vivo: string; sobreVivo: string; vivoTexto: string } {
+  const [h, s, l] = aHsl(principalDe(k));
+  const vivo = elegido && colorValido(elegido) ? elegido.toUpperCase() : s < 0.05 ? hsl(0, 0, l < 0.5 ? 0.9 : 0.2) : hsl(h, Math.max(s, 0.35), l < 0.5 ? Math.min(0.8, l + 0.34) : Math.max(0.3, l - 0.34));
+  const [vh, vs, vl] = aHsl(vivo);
+  const fondo = colorValido(k.fondo) ? k.fondo : "#FFFFFF";
+  const claroElFondo = luz(fondo) > 0.4;
+  let vivoTexto = vivo;
+  for (let i = 0, ll = vl; i < 12 && contraste(fondo, vivoTexto) < 3; i++) { ll += claroElFondo ? -0.05 : 0.05; vivoTexto = hsl(vh, vs, ll); }
+  return { vivo, sobreVivo: sobre(vivo, "#FFFFFF", "#111111"), vivoTexto };
+}

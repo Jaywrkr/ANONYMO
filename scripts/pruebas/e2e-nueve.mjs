@@ -53,6 +53,10 @@ try {
     await p.locator("input[aria-label='Color de su marca']").fill(n % 2 ? "#2f6fd0" : "#b0447a");
     await p.waitForTimeout(700);
     exigir(antes !== await colores(), `${pl}: el color de su marca cambia su web`);
+    // Color de acento (sistema/216): uno llamativo se ve en su web (relleno, letra, borde o dibujo).
+    await p.click("button[aria-label='Acento verde neón']");
+    const verNeon = () => vista.locator("body").evaluate(() => [...document.querySelectorAll("body *")].some((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, s.backgroundImage, s.boxShadow, s.fill, s.stroke, s.borderTopColor].some((v) => v.includes("92, 242, 107")); }));
+    exigir(await p.waitForFunction(() => true).then(() => new Promise((r) => setTimeout(r, 700))).then(verNeon), `${pl}: el acento llamativo se ve en su web`);
 
     // Titular.
     await aLista(p);

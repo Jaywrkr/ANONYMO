@@ -5,6 +5,7 @@
 import "@fontsource-variable/outfit/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
@@ -39,12 +40,14 @@ function Mezcla({ texto, className = "", retraso = 0 }: { texto: string; classNa
 }
 
 export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
   const [frase1, ...resto] = t.intro.split(/(?<=\.)\s+/);
   const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-medium transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
-  const flecha = <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full text-[12px]" style={{ background: k.acento, color: k.sobreAcento }}>↗</span>;
+  const flecha = <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full text-[12px]" style={{ background: ac.vivo, color: ac.sobreVivo }}>↗</span>;
   const tarjeta = "overflow-hidden rounded-[24px] md:rounded-[28px]";
   const ex: EstiloExtras = { titulo: grueso, nombre: grueso, etiqueta: { ...outfit, fontWeight: 500 }, radio: 24, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton: pill, botonEstilo: { background: k.bloque, color: k.sobreBloque }, ancho: "mx-auto max-w-[1360px] px-5 md:px-10" };
   return (
@@ -93,7 +96,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
               <p className="text-[15px] leading-snug md:text-[17px]">{frase1}</p>
               {persona ? (
                 <span className="mt-4 flex items-center gap-3">
-                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full" style={{ background: k.acento }}>{fotoValida(persona[3]) ? <Img src={persona[3]} alt={persona[0]!} /> : <span className="grid h-full w-full place-items-center text-[14px] font-semibold" style={{ color: k.sobreAcento }}>{iniciales(persona[0]!)}</span>}</span>
+                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full" style={{ background: ac.vivo }}>{fotoValida(persona[3]) ? <Img src={persona[3]} alt={persona[0]!} /> : <span className="grid h-full w-full place-items-center text-[14px] font-semibold" style={{ color: k.sobreAcento }}>{iniciales(persona[0]!)}</span>}</span>
                   <span className="text-[12px] leading-tight opacity-85"><span className="block font-semibold">{persona[0]}</span>{persona[1]}</span>
                 </span>
               ) : <span className="mt-4 text-[12px] opacity-75">{c.nombre}</span>}

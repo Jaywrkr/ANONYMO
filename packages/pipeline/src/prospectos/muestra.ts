@@ -161,6 +161,8 @@ export interface ContenidoMuestra {
   colorOrigen: OrigenColor;
   /** El color de marca con que se armó, si hay uno. */
   color?: string;
+  /** Su color de acento elegido (sistema/216). Sin esto, `acentoDe` lo saca del principal. */
+  color2?: string;
   nombre: string;
   rubro: string;
   ciudad: string;
@@ -250,6 +252,7 @@ export function contenidoMuestra(p: Prospecto, ahora = new Date()): ContenidoMue
     paleta: paletaMuestra(plantilla, tono, color),
     colorOrigen: origen,
     ...(color ? { color } : {}),
+    ...(p.color2 ? { color2: p.color2 } : {}),
     nombre: nombreDe(p),
     rubro: mayuscula(rubroPara(nombreDe(p), p.rubro)),
     ciudad: p.ciudad,

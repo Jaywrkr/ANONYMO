@@ -5,6 +5,7 @@
 // Lo que se escribe se guarda junto, con una sola barra abajo; lo que cambia la muestra al tocarlo (plantilla, fotos) va al instante.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ColorAcento } from "../ColorAcento";
 import type { VistaProspecto } from "@/lib/clientes";
 
 type Cambiar = (cuerpo: Record<string, unknown>, texto: string, hecho: string) => Promise<boolean>;
@@ -58,7 +59,7 @@ export function DetalleProspecto({ p, ocupado, nombres, cambiar, ponerFotos, cop
   }
 
   // La vista previa se recarga cuando cambia algo que se ve en la muestra.
-  const version = [p.plantilla, p.color, p.fotos, p.nombreMuestra, p.precio].join("|");
+  const version = [p.plantilla, p.color, p.color2, p.fotos, p.nombreMuestra, p.precio].join("|");
   const otras = Object.keys(nombres).filter((v) => !(p.opciones as string[]).includes(v));
   const origenColor = p.colorOrigen === "cliente" ? "Lo eligió el negocio en su muestra." : p.colorOrigen === "mano" ? "Puesto a mano." : p.colorOrigen === "logo" ? "Lo sacamos de su logo." : p.colorOrigen === "web" ? "Lo sacamos de su web." : "No sabemos su color: va el típico de su oficio. Si lo ves en su Instagram o su letrero, ponlo.";
   const sabemos = [p.direccion, p.telefono, p.detalleWeb].filter(Boolean) as string[];
@@ -135,6 +136,13 @@ export function DetalleProspecto({ p, ocupado, nombres, cambiar, ponerFotos, cop
               </div>
               {p.colorOrigen === "mano" && tinte === p.color && <button type="button" disabled={ocupado} onClick={() => void cambiar({ color: null }, "Volviendo al color que sale solo", "Vuelve el color que sale solo.")} className={`${enlace} text-[12px]`}>Usar el que sale solo</button>}
             </div>
+          </div>
+
+          {/* Color de acento (sistema/216): se guarda al tocarlo. */}
+          <div className="grid gap-2">
+            <p className={titulo}>Color de acento</p>
+            <ColorAcento elegido={p.color2} actual={p.acento} variaciones={p.variaciones} disabled={ocupado}
+              onElegir={(v) => void cambiar({ color2: v }, "Cambiando el color de acento", v ? `Su muestra ahora tiene el acento ${v}.` : "Su acento vuelve a salir solo.")} />
           </div>
 
           {/* Fotos (sistema/87): las pone el estudio; no cuenta como que el negocio las subió. */}

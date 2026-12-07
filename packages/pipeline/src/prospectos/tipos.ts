@@ -73,6 +73,8 @@ export interface Prospecto {
   color?: string;
   /** El color que eligió el propio negocio en su muestra (sistema/94). Manda sobre todo; si Jay pone uno a mano, este se borra. */
   colorCliente?: string;
+  /** Su color de acento (sistema/216), si Jay eligió uno: una variación del principal o uno llamativo. Sin esto, sale solo. */
+  color2?: string;
   /** Cómo se le llama en su muestra, su propuesta y los mensajes si el nombre corto que sale solo no convence (sistema/83). */
   alias?: string;
   /** El precio de su web si no es el de la oferta (sistema/82), en dólares sin IVA. Lo pone Jay antes de mandar la propuesta. */

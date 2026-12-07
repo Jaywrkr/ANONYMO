@@ -5,6 +5,7 @@
 import "@fontsource-variable/albert-sans/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
@@ -32,6 +33,8 @@ function Flor({ className = "", color = "currentColor" }: { className?: string; 
 }
 
 export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
@@ -62,7 +65,7 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-500">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
-          <a href="#inicio" className="flex min-w-0 items-center gap-2.5"><Flor className="h-6 w-6 shrink-0" /><span className="truncate text-[19px] font-medium tracking-[-0.03em]">{c.nombre}</span></a>
+          <a href="#inicio" className="flex min-w-0 items-center gap-2.5"><Flor className="h-6 w-6 shrink-0" color={ac.vivoTexto} /><span className="truncate text-[19px] font-medium tracking-[-0.03em]">{c.nombre}</span></a>
           <nav className="hidden items-center gap-8 text-[14px] lg:flex" style={{ color: k.texto }}><a href="#clases">Clases</a><a href="#clase">Tu clase</a><a href="#preguntas">Preguntas</a><a href="#visitanos">Visítanos</a></nav>
           <button type="button" data-demo className={`${boton} min-h-10 text-[13px]`} style={{ background: k.tinta, color: k.fondo }}>Reservar</button>
         </div>
@@ -122,7 +125,7 @@ export function Pausa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
             <article key={s} data-rev className={`${tarjeta} relative flex min-h-[260px] flex-col justify-between p-6 md:min-h-[300px] md:p-8`} style={{ background: i === 0 ? k.suave : "#FFFFFF", ["--d" as string]: `${(i % 2) * 0.08}s` } as CSSProperties}>
               <Flor className="pointer-events-none absolute -right-6 -top-6 h-36 w-36" color={i === 0 ? "rgba(255,255,255,.55)" : k.fondo} />
               <div className="relative">
-                <span className="grid h-10 w-10 place-items-center rounded-full" style={{ background: k.tinta }}><Flor className="h-4 w-4" color={k.acento} /></span>
+                <span className="grid h-10 w-10 place-items-center rounded-full" style={{ background: k.tinta }}><Flor className="h-4 w-4" color={ac.vivo} /></span>
                 <h3 className="mt-5 text-[22px] font-medium tracking-[-0.02em]">{s}</h3>
               </div>
               <div className="relative">

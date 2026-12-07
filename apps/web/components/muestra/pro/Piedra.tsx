@@ -5,6 +5,7 @@
 import "@fontsource-variable/work-sans/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
@@ -26,6 +27,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const linea = `1px solid ${k.linea}`;
@@ -81,7 +84,7 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
             {c.estrellas ? <span className="text-[12px]">{nota(c.estrellas)} · {c.resenas} opiniones</span> : null}
           </div>
         </div>
-        <div className="overflow-hidden py-2 text-[11px]" style={{ borderTop: linea, borderBottom: linea }}>
+        <div className="overflow-hidden py-2 text-[11px]" style={{ borderTop: linea, borderBottom: linea, background: ac.vivo, color: ac.sobreVivo }}>
           <div className="pi-cinta flex w-max gap-10 whitespace-nowrap">{[0, 1, 2, 3].map((n) => <span key={n}>{cinta}</span>)}</div>
         </div>
       </section></Sec>

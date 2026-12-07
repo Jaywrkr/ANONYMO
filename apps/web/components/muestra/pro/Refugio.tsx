@@ -5,6 +5,7 @@
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
@@ -41,6 +42,8 @@ function Icono({ i }: { i: number }) {
 }
 
 export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const persona = c.secciones?.ocultas?.includes("equipo") ? undefined : bloqueDe(c, "equipo").filas.find((x) => x[0]?.trim());
@@ -110,10 +113,10 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="md:pl-10" style={{ borderLeft: linea }}>
           <p className="text-[17px] font-semibold">Sobre mí</p>
           <dl className="mt-8 grid grid-cols-2 gap-y-8 text-center">
-            {c.estrellas ? <div><dt className="sr-only">Nota en Google</dt><dd style={{ color: k.acento }} className="text-[34px] font-semibold leading-none tracking-[-0.03em]">{nota(c.estrellas)}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>nota en<br />Google</p></div> : null}
-            {c.resenas ? <div><dt className="sr-only">Opiniones</dt><dd style={{ color: k.acento }} className="text-[34px] font-semibold leading-none tracking-[-0.03em]">{c.resenas}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>personas que<br />opinaron</p></div> : null}
-            <div><dt className="sr-only">Hoy</dt><dd style={{ color: k.acento }} className="text-[24px] font-semibold leading-tight tracking-[-0.03em]">{c.hoy}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>{c.hoy === "Cerrado" ? "hoy" : "abierto hoy"}</p></div>
-            <div><dt className="sr-only">Ciudad</dt><dd style={{ color: k.acento }} className="text-[24px] font-semibold leading-tight tracking-[-0.03em]">{c.ciudad}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>dónde atiendo</p></div>
+            {c.estrellas ? <div><dt className="sr-only">Nota en Google</dt><dd style={{ color: ac.vivoTexto }} className="text-[34px] font-semibold leading-none tracking-[-0.03em]">{nota(c.estrellas)}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>nota en<br />Google</p></div> : null}
+            {c.resenas ? <div><dt className="sr-only">Opiniones</dt><dd style={{ color: ac.vivoTexto }} className="text-[34px] font-semibold leading-none tracking-[-0.03em]">{c.resenas}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>personas que<br />opinaron</p></div> : null}
+            <div><dt className="sr-only">Hoy</dt><dd style={{ color: ac.vivoTexto }} className="text-[24px] font-semibold leading-tight tracking-[-0.03em]">{c.hoy}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>{c.hoy === "Cerrado" ? "hoy" : "abierto hoy"}</p></div>
+            <div><dt className="sr-only">Ciudad</dt><dd style={{ color: ac.vivoTexto }} className="text-[24px] font-semibold leading-tight tracking-[-0.03em]">{c.ciudad}</dd><p className="mt-1.5 text-[13px] leading-tight" style={{ color: k.texto }}>dónde atiendo</p></div>
           </dl>
         </div>
       </section>
@@ -156,7 +159,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <h2 data-rev style={titulo} className="mt-4 text-[clamp(38px,4.6vw,66px)] leading-[.98]">Tómate treinta segundos para ti.</h2>
           <p className="mt-5 max-w-[38ch] text-[17px] leading-relaxed opacity-85">Sigue el círculo: inhala mientras crece, exhala mientras se encoge. Cuatro veces.</p>
         </div>
-        <div data-rev><Respira acento={k.sobreBloque} sobre={k.bloque} tinta={k.sobreBloque} /></div>
+        <div data-rev><Respira acento={c.color2 ? ac.vivo : k.sobreBloque} sobre={k.bloque} tinta={k.sobreBloque} /></div>
       </section></Sec>
 
       <Sec id="pasos" c={c}>{/* Cómo empezar: tres columnas con líneas finas. */}
@@ -165,7 +168,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <ol className={`mt-10 grid ${t.proceso.length > 3 ? "md:grid-cols-4" : "md:grid-cols-3"}`}>
           {t.proceso.map(([a, b], i) => (
             <li key={a} data-rev className="py-6 md:px-6 md:first:pl-0" style={{ borderTop: linea, ...(i ? { borderLeft: linea } : {}), ["--d" as string]: `${i * 0.1}s` } as CSSProperties}>
-              <span className="text-[13px]" style={{ color: k.acento }}>0{i + 1}</span>
+              <span className="text-[13px]" style={{ color: ac.vivoTexto }}>0{i + 1}</span>
               <p className="mt-3 text-[21px] font-semibold tracking-[-0.025em]">{a}</p>
               <p className="mt-2 max-w-[32ch] text-[15px] leading-relaxed" style={{ color: k.texto }}>{b}</p>
             </li>

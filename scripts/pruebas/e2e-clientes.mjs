@@ -92,6 +92,10 @@ try {
   await tarjeta.locator("button:has-text('Guardar cambios')").click();
   exigir(await tarjeta.locator("[role=status]:has-text('Guardando las notas')").isVisible({ timeout: 2000 }).catch(() => false) || await tarjeta.locator("[role=status]:has-text('Notas guardadas')").isVisible(), "al guardar dice que está guardando");
   await tarjeta.locator("[role=status]:has-text('Notas guardadas')").waitFor({ timeout: 15000 });
+  // Color de acento (sistema/216): se elige al tocarlo y queda en su muestra.
+  await tarjeta.locator("button[aria-label='Acento verde neón']").click();
+  exigir(await tarjeta.locator("[role=status]:has-text('acento #5CF26B')").waitFor({ timeout: 15000 }).then(() => true, () => false), "Jay le pone un acento llamativo a la muestra");
+  exigir(await tarjeta.locator("button[aria-label='Acento verde neón'][aria-pressed=true]").count() === 1, "y queda marcado");
   const textoMensaje = tarjeta.locator("textarea").first();
   await textoMensaje.fill("Hola, mensaje escrito a mano.\n\nJay");
   await tarjeta.locator("button:has-text('Guardar cambios')").click();

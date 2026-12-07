@@ -6,6 +6,7 @@ import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource-variable/figtree/wght.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
@@ -39,6 +40,8 @@ function Onda({ color, arriba = false }: { color: string; arriba?: boolean }) {
 }
 
 export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const frase = FRASE.split(" ");
@@ -179,7 +182,7 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
           <h2 data-rev style={libro} className="mt-5 text-[clamp(44px,6vw,92px)] leading-[.95] tracking-[-0.035em]">Tómate treinta segundos para ti.</h2>
           <p data-rev className="mt-6 max-w-[38ch] text-[18px] leading-relaxed" style={{ color: k.texto }}>Sigue el círculo: inhala mientras crece, exhala mientras se encoge. Cuatro veces.</p>
         </div>
-        <div data-rev><Respira acento={k.acento} sobre={k.tinta} tinta={k.tinta} /></div>
+        <div data-rev><Respira acento={ac.vivo} sobre={k.tinta} tinta={k.tinta} /></div>
       </section></Sec>
 
       <Sec id="pasos" c={c}>{/* El primer paso, en tres. */}

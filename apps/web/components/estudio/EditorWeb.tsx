@@ -12,7 +12,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { ContenidoMuestra, PlantillaMuestra, WebPlantilla } from "@anonymo/pipeline";
-import { paletaMuestra } from "@anonymo/pipeline/src/prospectos/paleta.ts";
+import { acentoDe, paletaMuestra, variacionesDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
+import { ColorAcento } from "./ColorAcento";
 import { IDEA_MODULO, moduloInicial, NOMBRE_MODULO, TIPOS_MODULO, type Modulos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
 import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
@@ -117,6 +118,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     if (dif(n.horario, a.horario)) x.horario = n.horario;
     if (dif(n.servicios, a.servicios) || dif(n.detalles, a.detalles)) x.servicios = n.servicios.map((s, i) => ({ nombre: s, detalle: n.detalles[i] ?? "" }));
     if ((n.color ?? null) !== (a.color ?? null)) x.color = n.color ?? null;
+    if ((n.color2 ?? null) !== (a.color2 ?? null)) x.color2 = n.color2 ?? null;
     if (dif(n.preguntas, a.preguntas)) x.preguntas = n.preguntas ?? [];
     if (n.plantilla !== a.plantilla) x.plantilla = n.plantilla;
     if (dif(n.secciones, a.secciones) || (n.plantilla !== a.plantilla && n.secciones)) x.secciones = { orden: n.secciones?.orden ?? [], ocultas: n.secciones?.ocultas ?? [] };
@@ -382,6 +384,11 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
           <input type="color" aria-label="Color de su marca" value={b.c.color ?? b.c.paleta.bloque} onChange={(e) => { const v = e.target.value.toUpperCase(); cambiar((x) => { x.c.color = v; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono, v); }); }} className={`h-10 w-14 cursor-pointer bg-white ${linea}`} />
           {b.c.color && <button type="button" onClick={() => cambiar((x) => { x.c.color = undefined; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono); })} className="text-[13px] text-medio underline underline-offset-4">Usar el de la plantilla</button>}
         </span>
+      </Etiqueta>
+      {/* Color de acento (sistema/216): opcional; sin elegir sale del principal. */}
+      <Etiqueta t="Color de acento">
+        <ColorAcento elegido={b.c.color2} actual={acentoDe(b.c.paleta, b.c.color2).vivo} variaciones={variacionesDe(b.c.paleta)}
+          onElegir={(v) => cambiar((x) => { x.c.color2 = v ?? undefined; })} />
       </Etiqueta>
       <Etiqueta t="Aviso arriba de la web (vacío para quitarlo)">
         <Limite v={b.aviso} max={70}><input value={b.aviso} maxLength={70} placeholder="Cerrado por feriado" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} /></Limite>

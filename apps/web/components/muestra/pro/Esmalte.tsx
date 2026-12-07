@@ -7,6 +7,7 @@ import "@fontsource/libre-caslon-text/400.css";
 import "@fontsource/libre-caslon-text/400-italic.css";
 import type { CSSProperties } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import { acentoDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { Orden, Sec } from "./Sec";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
@@ -30,6 +31,8 @@ function Img({ src, alt, className = "" }: { src?: string; alt: string; classNam
 }
 
 export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fotos?: string[] }) {
+  // Su color de acento (sistema/216): el elegido o una variación del principal.
+  const ac = acentoDe(k, c.color2);
   const t = textosDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   // La frase de la derecha en tres líneas, la del medio en cursiva (como «Clinical Formulations / with / Integrity.»).
@@ -62,7 +65,7 @@ export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <header data-cabecera className="sticky top-0 z-30 transition-[background] duration-500">
         <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-5 md:h-20 md:px-10">
           <a href="#inicio" style={grueso} className="truncate text-[20px]">{c.nombre}</a>
-          <button type="button" data-demo className={`${pill} min-h-10 text-[13px]`} style={{ background: k.suave }}>Agendar</button>
+          <button type="button" data-demo className={`${pill} min-h-10 text-[13px]`} style={{ background: ac.vivo, color: ac.sobreVivo }}>Agendar</button>
         </div>
       </header>
 
@@ -97,7 +100,7 @@ export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="md:pr-10">
           <h2 data-rev style={grueso} className="text-[clamp(36px,3.8vw,54px)] leading-[1]">Sin sorpresas.</h2>
           <p data-rev className="mt-6 max-w-[34ch] text-[17px] leading-relaxed" style={{ color: k.texto }}>{t.intro}</p>
-          <button type="button" data-demo data-iman className={`${pill} mt-8`} style={{ background: k.suave, outlineColor: k.tinta }}>Agendar por WhatsApp</button>
+          <button type="button" data-demo data-iman className={`${pill} mt-8`} style={{ background: ac.vivo, color: ac.sobreVivo, outlineColor: k.tinta }}>Agendar por WhatsApp</button>
         </div>
         <div data-rev className="relative aspect-[16/11] overflow-hidden" style={{ background: k.suave }}><Img src={f(2)} alt={c.nombre} /></div>
       </section></Sec>
@@ -137,7 +140,7 @@ export function Esmalte({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       {c.estrellas ? (
         <section className="mx-auto max-w-[1180px] px-5 py-14 text-center md:px-10">
           <p style={serif} className="text-[clamp(80px,12vw,170px)] leading-none">{nota(c.estrellas)}</p>
-          <p className="mt-2 flex items-center justify-center gap-2 text-[15px]" style={{ color: k.texto }}><Estrella className="h-4 w-4" color={k.tinta} />{c.resenas} opiniones en Google</p>
+          <p className="mt-2 flex items-center justify-center gap-2 text-[15px]" style={{ color: k.texto }}><Estrella className="h-4 w-4" color={ac.vivoTexto} />{c.resenas} opiniones en Google</p>
         </section>
       ) : null}</Sec>
 
