@@ -37,17 +37,17 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1630595271375-5073a6c0638b", "Usen Parmanov"],
   ],
   odontologia: [
-    // Sonrisa (sistema/213): primero una misma luz clínica y azulada: alineadores (Harold Hisona) y manos con guantes celestes (Katarzyna Zygnerska).
+    // Sonrisa (sistema/213): una misma luz clínica; desde sistema/220 con más personas y sin repetir el alineador en guante azul.
     ["1777793636393-a0fec488f3fb", "Harold Hisona"],
     ["1695275857301-19e5a9995108", "Katarzyna Zygnerska"],
-    ["1694675236489-d73651370688", "Katarzyna Zygnerska"],
+    ["1785860817740-c95735ba03b1", "Sum Sum"],
     ["1698749778813-ad5f2814e50f", "Katarzyna Zygnerska"],
     ["1777331903190-341a3dd0441b", "Harold Hisona"],
-    ["1695275884195-70381520643d", "Katarzyna Zygnerska"],
+    ["1663755489920-5e09f66d011a", "D Dental Office"],
     ["1629909613654-28e377c37b09", "Benyamin Bohlouli"],
     ["1606811971618-4486d14f3f99", "Caroline LM"],
     ["1704455306251-b4634215d98f", "Kari Bjorn Photography"],
-    ["1629909615184-74f495363b67", "Benyamin Bohlouli"],
+    ["1681939282781-341ac4f61996", "SoyBreno"],
   ],
   dermatologia: [
     ["1728727267814-792db55ce678", "Look Studio"],
@@ -256,7 +256,7 @@ export const FOTOS_PLANTILLA: Partial<Record<string, [string, string][]>> = {
     ["1575325342632-92615b50d3e2", "Goby"],
   ],
   piedra: [
-    ["1712638932314-e2b185ca0930", "Mat Kilkeary"], ["1600334089648-b0d9d3028eb2", "engin akyurt"], ["1600334129128-685c5582fd35", "engin akyurt"],
+    ["1712638932314-e2b185ca0930", "Mat Kilkeary"], ["1544161515-4ab6ce6db874", "alan caishan"], ["1662467191853-dcb403313f16", "olga volkovitskaia"],
     ["1639162906614-0603b0ae95fd", "Simon HUMLER"], ["1696841212541-449ca29397cc", "Taylor Heery"], ["1611073615830-9f76902c10fe", "THLT LCX"],
     ["1591343395082-e120087004b4", "Ale Romo"], ["1741522509438-a120c0bb5e88", "Massage a Domicile"], ["1745327883348-8d78cb4661b0", "Jakub Klucký"],
     ["1745327883508-b6cd32e5dde5", "Jakub Klucký"],

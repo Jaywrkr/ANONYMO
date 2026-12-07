@@ -100,7 +100,8 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <div className={`so-entra ${tarjeta} aspect-[4/3]`} style={{ background: k.suave, animationDelay: "calc(var(--entrada, 0s) + .3s)" }}><Img src={f(1)} alt={c.nombre} /></div>
             {/* Quien atiende, en la tarjeta marino (sistema/209: el Jurado pedía un rostro y un nombre). */}
             <a href="#equipo" className={`so-entra ${tarjeta} flex flex-col justify-between p-5 md:p-6`} style={{ background: k.bloque, color: k.sobreBloque, animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>
-              <p className="text-[15px] leading-snug md:text-[17px]">{frase1}</p>
+              {/* La nota de Google en vez de la frase del plan, que ya está en la hoja de la derecha (sistema/220: el Jurado veía el texto repetido). */}
+              {c.estrellas ? <p className="leading-none"><span className="block text-[clamp(40px,4vw,56px)] font-semibold tracking-[-0.04em]">{nota(c.estrellas)}</span><span className="mt-2 block text-[13px] opacity-85">en Google · {c.resenas} opiniones</span></p> : <p className="text-[15px] leading-snug md:text-[17px]">{frase1}</p>}
               {persona ? (
                 <span className="mt-4 flex items-center gap-3">
                   <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full" style={{ background: ac.vivo }}>{fotoValida(persona[3]) ? <Img src={persona[3]} alt={persona[0]!} /> : <span className="grid h-full w-full place-items-center text-[14px] font-semibold" style={{ color: k.sobreAcento }}>{iniciales(persona[0]!)}</span>}</span>

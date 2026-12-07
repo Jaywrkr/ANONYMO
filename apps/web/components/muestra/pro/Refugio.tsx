@@ -74,7 +74,7 @@ export function Refugio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         @media (prefers-reduced-motion: reduce) { .rf-respira, .rf-anillo, .rf-in, .rf-ex { animation: none; } .rf-ex { opacity: 0; } }
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Una sola sesión de fotos: cálidas, suaves, sobre papel. */
-        .rf img[data-foto] { filter: sepia(.14) saturate(.8) contrast(.97) brightness(1.01); }
+        .rf img[data-foto] { filter: sepia(.3) saturate(.72) contrast(.96) brightness(1.03); }
         @keyframes rf-sube { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
         @keyframes rf-abre { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
         .rf-sube { animation: rf-sube 1.1s cubic-bezier(.16,1,.3,1) both; }

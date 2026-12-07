@@ -106,8 +106,14 @@ export function Piedra({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; f
         <div className="grid md:grid-cols-[2fr_1fr]" style={{ borderBottom: linea }}>
           <a href="#pasos" data-rev className="group relative block aspect-[4/5] overflow-hidden md:aspect-auto md:min-h-[640px]" style={{ background: "#111" }}>
             <Img src={f(1)} alt={c.nombre} className="transition-transform duration-[1.4s] group-hover:scale-[1.03]" />
-            <span className="absolute left-4 top-4 text-[12px] text-white md:left-5 md:top-5">Cómo es tu visita: {c.nombre}</span>
-            <span className="absolute right-4 top-4 text-[12px] text-white md:right-5 md:top-5">Ver</span>
+            {/* «Cómo es tu visita» se lee de verdad: título grande y los pasos sobre un velo oscuro (sistema/220: el Jurado lo veía vacío). */}
+            <span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,.05) 35%, rgba(0,0,0,.72) 100%)" }} />
+            <span className="absolute left-4 top-4 text-[12px] text-white md:left-5 md:top-5">{c.nombre}</span>
+            <span className="absolute right-4 top-4 inline-flex items-center gap-1 text-[12px] text-white md:right-5 md:top-5">Ver <Diagonal className="h-3 w-3" /></span>
+            <span className="absolute inset-x-4 bottom-5 block text-white md:inset-x-6 md:bottom-7">
+              <span className="block text-[clamp(30px,3.4vw,52px)] font-light leading-[.95] tracking-[-0.04em]">Cómo es tu visita</span>
+              <span className="mt-4 grid gap-1.5 text-[14px] md:grid-cols-2 md:gap-x-8">{t.proceso.slice(0, 4).map(([x], n) => <span key={x} className="flex gap-3 border-t border-white/25 pt-1.5"><span className="opacity-70">{n + 1}</span>{x}</span>)}</span>
+            </span>
           </a>
           <div className="grid grid-rows-2" style={{ borderLeft: linea }}>
             {c.servicios.slice(0, 2).map((s, i) => <div key={s} style={i ? { borderTop: linea } : undefined}><Celda i={i + 2} s={s} alto="h-full min-h-[300px]" /></div>)}
