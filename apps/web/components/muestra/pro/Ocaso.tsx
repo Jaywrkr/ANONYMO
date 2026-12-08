@@ -59,8 +59,7 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Todas las fotos con el mismo tono (sistema/132): cálidas, suaves, como de una misma sesión en película. */
-        .oc img[data-foto] { filter: sepia(.16) saturate(.74) contrast(.96) brightness(1.02); }
-        .oc .oc-retrato img[data-foto] { filter: saturate(.8) contrast(1.02) brightness(.98); }
+        .oc img[data-foto] { filter: grayscale(.25) sepia(.24) saturate(.72) contrast(.97) brightness(1.01); } /* una sola luz para todas, el retrato también (sistema/223) */
         .oc div:has(> img[data-foto]):not(.absolute) { position: relative; }
         .oc div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(214,180,140,.18), rgba(150,120,90,.22)); }
         @keyframes oc-aparece { from { opacity: 0; filter: blur(10px); transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }

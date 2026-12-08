@@ -44,7 +44,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <style>{`
         [data-muestra]:has([data-saludo]) { --entrada: 2.7s; }
         /* Un solo tono cálido para todas las fotos, como OOMA: arcilla suave por encima. */
-        .ar img[data-foto] { filter: sepia(.38) saturate(.76) contrast(.96) brightness(1.03) hue-rotate(-4deg); }
+        .ar img[data-foto] { filter: grayscale(.5) sepia(.55) saturate(.8) contrast(.95) brightness(1.04) hue-rotate(-6deg); }
         .ar div:has(> img[data-foto]):not(.absolute) { position: relative; }
         .ar div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: color-mix(in srgb, var(--m-bloque) 45%, transparent); }
         @keyframes ar-sube { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
@@ -88,7 +88,6 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             <p className="ar-sube mt-8 max-w-[40ch] text-[16px] leading-relaxed" style={{ animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>{c.bajada}</p>
             <div className="ar-sube mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
               <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo, outlineColor: k.tinta }} className={`${boton} text-[13px]`}>Reservar clase de prueba</button>
-              {c.estrellas ? <span style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.linea}` }} className="rounded-full px-4 py-3 text-[12px]">{nota(c.estrellas)} en Google, {c.resenas} reseñas</span> : null}
             </div>
             <div className="ar-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}><Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} /></div>
           </div>
@@ -114,19 +113,19 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         </div>
       </section></Sec>
 
-      <Sec id="servicios" c={c}>{/* Las clases: tarjetas redondeadas con su foto, como los productos de OOMA, y un botón en mono. */}
-      <section id="clases" className="mx-auto max-w-[1440px] px-5 py-20 md:px-12 md:py-28">
-        <h2 data-rev style={serif} className="text-[clamp(44px,6vw,96px)] leading-[.95]">Clases</h2>
-        <div className="mt-10 grid gap-x-6 gap-y-12 md:grid-cols-2">
+      <Sec id="servicios" c={c}>{/* Las clases (sistema/223): cada una dentro de su arco, el motivo de la portada, en una fila pareja (sin
+           tarjetas huérfanas); en el celular se deslizan de lado. */}
+      <section id="clases" className="mx-auto max-w-[1440px] py-20 md:py-28">
+        <div className="flex flex-wrap items-end justify-between gap-6 px-5 md:px-12">
+          <h2 data-rev style={serif} className="text-[clamp(44px,6vw,96px)] leading-[.95]">Clases</h2>
+        </div>
+        <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:thin] md:grid md:grid-cols-[repeat(var(--n),minmax(0,1fr))] md:gap-8 md:overflow-visible md:px-12" style={{ ["--n" as string]: Math.min(c.servicios.length, 4) } as CSSProperties}>
           {c.servicios.map((s, i) => (
-            <article key={s} data-rev style={{ ["--d" as string]: `${(i % 2) * 0.1}s` } as CSSProperties}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]"><Img src={f(i + 3)} alt={s} /></div>
-              <div className="mt-5 flex items-baseline justify-between gap-4 pb-3" style={{ borderBottom: `1px solid ${k.linea}` }}>
-                <h3 className="text-[20px] font-medium">{s}</h3>
-                <span style={mono} className="text-[12px]" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
-              </div>
-              {c.detalles[i] ? <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
-              <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${s}.`} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.tinta}` }} className={`${boton} mt-5 min-h-11 text-[12px]`}>Reservar {s.toLowerCase()}</button>
+            <article key={s} data-rev className="w-[72vw] max-w-[320px] shrink-0 snap-start md:w-auto md:max-w-none" style={{ ["--d" as string]: `${(i % 4) * 0.08}s` } as CSSProperties}>
+              <div className="relative aspect-[3/4] overflow-hidden" style={{ borderRadius: "999px 999px 22px 22px", background: k.suave }}><Img src={f(i + 3)} alt={s} /></div>
+              <h3 style={serif} className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-tight">{s}</h3>
+              {c.detalles[i] ? <p className="mt-2 max-w-[36ch] text-[15px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
+              <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${s}.`} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.tinta}` }} className={`${boton} mt-5 min-h-11 text-[12px]`}>Reservar</button>
             </article>
           ))}
         </div>
