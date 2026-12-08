@@ -62,11 +62,11 @@ export function Ocaso({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
         .oc img[data-foto] { filter: grayscale(.25) sepia(.24) saturate(.72) contrast(.97) brightness(1.01); } /* una sola luz para todas, el retrato también (sistema/223) */
         .oc div:has(> img[data-foto]):not(.absolute) { position: relative; }
         .oc div:has(> img[data-foto])::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: linear-gradient(180deg, rgba(214,180,140,.18), rgba(150,120,90,.22)); }
-        @keyframes oc-aparece { from { opacity: 0; filter: blur(10px); transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }
+        @keyframes oc-aparece { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }
         @keyframes oc-forma { 0%,100% { border-radius: 58% 42% 46% 54% / 52% 44% 56% 48%; } 33% { border-radius: 44% 56% 58% 42% / 46% 58% 42% 54%; } 66% { border-radius: 52% 48% 40% 60% / 60% 40% 60% 40%; } }
         .oc-pal { animation: oc-aparece 1.2s cubic-bezier(.16,1,.3,1) both; }
         .oc-forma { animation: oc-forma 16s ease-in-out infinite; border-radius: 58% 42% 46% 54% / 52% 44% 56% 48%; }
-        [data-mov] .oc [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(26px); filter: blur(6px); }
+        [data-mov] .oc [data-rev]:not([data-visto]) { opacity: 0; transform: translateY(26px); } /* sin desenfoque (sistema/224): a medio aparecer, el texto no se leía */
         .oc [data-rev] { transition: opacity 1.1s cubic-bezier(.16,1,.3,1), transform 1.1s cubic-bezier(.16,1,.3,1), filter 1.1s; transition-delay: var(--d, 0s); }
         .oc-luz span { opacity: clamp(.18, calc(var(--p, 1) * var(--n) * 1.5 - var(--i)), 1); }
         .oc details summary { list-style: none; cursor: pointer; } .oc details summary::-webkit-details-marker { display: none; }

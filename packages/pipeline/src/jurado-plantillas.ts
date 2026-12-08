@@ -88,7 +88,8 @@ export async function cuadrosDe(nav: Browser, url: string, ancho: number, cuanto
     for (let i = 0; i < cuantos; i++) {
       const y = Math.round((Math.max(0, total - alto) * i) / Math.max(1, cuantos - 1));
       await p.evaluate((v) => scrollTo(0, v), y);
-      await p.waitForTimeout(500);
+      // 1,4 s (sistema/224): con 0,5 s el juez fotografiaba secciones a medio aparecer (borrosas o a medio revelar) y lo anotaba como falla.
+      await p.waitForTimeout(1400);
       out.push({ ancho, bytes: await p.screenshot({ type: "jpeg", quality: 70 }) });
     }
     return out;
