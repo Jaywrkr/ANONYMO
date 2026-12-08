@@ -69,12 +69,12 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
               bruma pastel, que el Jurado veía como un degradado por defecto. */}
           <figure aria-hidden className="br-anillo pointer-events-none absolute bottom-[8%] right-[6%] z-10 md:bottom-[12%] md:right-[42%]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="br-lupa relative h-[132px] w-[132px] overflow-hidden rounded-full md:h-[200px] md:w-[200px]" style={{ boxShadow: "0 0 0 1px rgba(255,255,255,.9), 0 0 0 7px rgba(255,255,255,.18), 0 20px 50px rgba(20,16,28,.25)", background: k.suave }}>{f(0) ? <img src={f(0)} alt="" data-foto loading="lazy" className="absolute max-w-none object-cover" style={{ width: "420%", height: "420%", left: "-174%", top: "-154%", objectPosition: "0% 50%" }} /> : null}</div>
-            <span className="absolute -right-14 top-1/2 hidden h-px w-14 bg-white/90 md:block" /><span className="absolute -right-[60px] top-1/2 hidden h-2 w-2 -translate-y-1/2 rounded-full bg-white md:block" />
+            <div className="br-lupa relative h-[132px] w-[132px] overflow-hidden rounded-full md:h-[300px] md:w-[300px]" style={{ boxShadow: `0 0 0 1px rgba(255,255,255,.9), 0 0 0 7px ${c.color2 ? ac.vivo : "rgba(255,255,255,.18)"}, 0 20px 50px rgba(20,16,28,.25)`, background: k.suave }}>{f(0) ? <img src={f(0)} alt="" data-foto loading="lazy" className="absolute max-w-none object-cover" style={{ width: "420%", height: "420%", left: "-174%", top: "-154%", objectPosition: "0% 50%" }} /> : null}</div>
+            <span className="absolute -right-14 top-1/2 hidden h-px w-14 bg-white/90 md:block" /><span className="absolute -right-[60px] top-1/2 hidden h-2 w-2 -translate-y-1/2 rounded-full md:block" style={{ background: c.color2 ? ac.vivo : "#fff" }} />
             <figcaption className="mt-3 text-center text-[11px] font-medium text-white [text-shadow:0_1px_10px_rgba(0,0,0,.4)]">Tu piel, de cerca</figcaption>
           </figure>
           {/* En escritorio un velo a la izquierda para que el titular blanco se lea sobre la bruma (sistema/221). */}
-          <div aria-hidden className="absolute inset-0 hidden md:block" style={{ background: "linear-gradient(90deg, rgba(28,26,36,.42), rgba(28,26,36,.12) 45%, transparent 70%)" }} />
+          <div aria-hidden className="absolute inset-0 hidden md:block" style={{ background: "linear-gradient(90deg, rgba(18,16,22,.55), rgba(18,16,22,.18) 38%, transparent 58%)" }} />
           <header data-cabecera className="absolute inset-x-3 top-3 z-20 md:inset-x-6 md:top-5">
             <div className="flex h-12 items-center justify-between gap-4 rounded-full px-5" style={{ background: "rgba(255,255,255,.55)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.6)" }}>
               <a href="#inicio" className="truncate text-[15px] font-semibold tracking-[-0.02em]">{c.nombre}</a>
@@ -89,14 +89,13 @@ export function Bruma({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
                 <h1 style={enorme} className="br-sube mt-3 max-w-[11ch] text-balance text-[clamp(48px,7vw,104px)] uppercase leading-[.9] text-[color:var(--m-tinta)] md:text-white md:[text-shadow:0_2px_30px_rgba(40,30,60,.18)]" >{t.promesa.replace(/\.$/, "")}</h1>
                 <div className="br-sube mt-7 flex flex-wrap gap-2" style={{ animationDelay: "calc(var(--entrada, 0s) + .4s)" }}>
                   <button type="button" data-demo data-iman className={pill} style={{ background: k.tinta, color: k.fondo, outlineColor: k.tinta }}>Agendar una cita</button>
-                  <a href="#equipo" className={pill} style={c.color2 ? { background: ac.vivo, color: ac.sobreVivo } : { background: "#FFFFFF", color: k.tinta }}>Conoce a tu especialista</a>
                 </div>
                 <div className="br-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + .5s)" }}><Vivo c={c} abierto={k.acento} className="text-[13px] text-[color:var(--m-tinta)] md:text-white" /></div>
               </div>
               {c.estrellas ? (
-                <dl className="br-sube hidden gap-8 self-start text-white md:flex md:flex-col md:items-end md:gap-6 md:text-right" style={{ animationDelay: "calc(var(--entrada, 0s) + .6s)", textShadow: "0 1px 14px rgba(0,0,0,.4)" }}>
-                  <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{nota(c.estrellas)}/5</dd><dt className="mt-1 text-[11px] opacity-85">nota en Google</dt></div>
-                  <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{c.resenas}</dd><dt className="mt-1 text-[11px] opacity-85">pacientes opinaron</dt></div>
+                <dl className="br-sube hidden gap-8 self-start rounded-[22px] px-6 py-5 backdrop-blur-md md:flex md:flex-col md:items-start md:gap-5" style={{ animationDelay: "calc(var(--entrada, 0s) + .6s)", background: "rgba(255,255,255,.82)", color: k.tinta }}>
+                  <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{nota(c.estrellas)}/5</dd><dt className="mt-1 text-[12px]" style={{ color: k.texto }}>nota en Google</dt></div>
+                  <div><dd className="text-[clamp(30px,3vw,44px)] font-medium leading-none tracking-[-0.04em]">{c.resenas}</dd><dt className="mt-1 text-[12px]" style={{ color: k.texto }}>pacientes opinaron</dt></div>
                 </dl>
               ) : null}
             </div>

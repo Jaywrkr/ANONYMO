@@ -89,10 +89,11 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
            partido en dos líneas sobre las uniones (no sobre una cara); debajo, la promesa en una banda blanca con una palabra en
            cursiva y «Reservar cita» subrayado; después, cuatro fotos de borde a borde. */}
       <section id="inicio">
-        {/* El gesto propio de Rocío (sistema/222): las tres fotos escalonadas como cortinas, con aire entre ellas, y una gota que
+        {/* El gesto propio de Rocío (sistema/222): las tres fotos escalonadas como cortinas, con aire entre ellas (en el celular, solo la
+            primera, a lo ancho: tres tiras angostas cortaban las caras), y una gota que
             cae en el centro y abre ondas finas detrás del nombre. */}
-        <div data-toque className="relative grid h-[72svh] min-h-[440px] grid-cols-3 gap-2 px-2 md:h-[min(84svh,760px)] md:gap-3 md:px-3" style={{ background: k.fondo }}>
-          {[0, 1, 2].map((n) => <div key={n} className={`relative overflow-hidden ${["mt-[14%] mb-0", "mb-[14%]", "my-[7%]"][n]}`} style={{ background: k.suave }}><Img src={f(n)} alt={n ? "" : `${c.nombre}, ${c.ciudad}`} className={n === 1 ? "ro-acerca" : ""} /><span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,12,8,.16), rgba(20,12,8,.04) 40%, rgba(20,12,8,.22))" }} /></div>)}
+        <div data-toque className="relative grid h-[72svh] min-h-[440px] grid-cols-1 gap-2 px-2 md:h-[min(84svh,760px)] md:grid-cols-3 md:gap-3 md:px-3" style={{ background: k.fondo }}>
+          {[0, 1, 2].map((n) => <div key={n} className={`relative overflow-hidden ${["md:mt-[14%]", "hidden md:block md:mb-[14%]", "hidden md:block md:my-[7%]"][n]}`} style={{ background: k.suave }}><Img src={f(n)} alt={n ? "" : `${c.nombre}, ${c.ciudad}`} className={n === 1 ? "ro-acerca" : ""} /><span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,12,8,.16), rgba(20,12,8,.04) 40%, rgba(20,12,8,.22))" }} /></div>)}
           <svg aria-hidden viewBox="0 0 400 400" className="pointer-events-none absolute left-1/2 top-1/2 h-[min(92vw,640px)] w-[min(92vw,640px)] -translate-x-1/2 -translate-y-1/2 overflow-visible">
             {[0, 1, 2].map((i) => <circle key={i} cx="200" cy="200" r="190" fill="none" stroke="#fff" strokeWidth="1" vectorEffect="non-scaling-stroke" className="ro-onda" style={{ animationDelay: `calc(var(--entrada, 0s) + ${0.6 + i * 1.6}s)` }} />)}
             <circle cx="200" cy="200" r="70" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1" vectorEffect="non-scaling-stroke" />
