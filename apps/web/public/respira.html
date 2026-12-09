@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Respira — Unmake lab</title>
+<meta name="description" content="Respira treinta segundos cerca del micrófono y tu respiración dibuja una pieza que nadie más puede repetir. Un experimento de Unmake.">
+<meta property="og:title" content="Respira — Unmake lab">
+<meta property="og:description" content="Tu respiración dibuja la pieza. Nadie más puede hacer la misma.">
+<meta name="theme-color" content="#F4EFE9">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-icon.png">
+<link rel="preload" href="/fuentes/UnmakeLine-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Unmake Line';src:url(/fuentes/UnmakeLine-Regular.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(/fuentes/ibm-plex-sans-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(/fuentes/ibm-plex-sans-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(/fuentes/ibm-plex-mono-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{--papel:#F4EFE9;--tinta:#0E0C0C;--gris:#6E6660;--linea:#D9D1C8;--naranja:#F0602A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{background:var(--papel);color:var(--tinta);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:lowercase;color:var(--gris)}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,4vw,48px)}
+header a{color:inherit;text-decoration:none}
+.marca{font-family:'Unmake Line',sans-serif;font-size:26px;line-height:1}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(24px,4vw,64px);align-items:center;padding:8px clamp(20px,4vw,48px) 32px;max-width:1400px;width:100%;margin:0 auto}
+.escenario{display:flex;justify-content:center;align-items:center;min-height:0}
+.lienzo{position:relative;aspect-ratio:4/5;height:min(74dvh,calc((100vw - 520px)*1.25));max-width:100%;background:var(--papel);box-shadow:0 0 0 1px var(--linea);transition:aspect-ratio .4s}
+.lienzo.historia{aspect-ratio:9/16}
+.lienzo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.guia{position:absolute;left:50%;top:46%;width:46%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;opacity:0;transition:opacity .6s}
+.guia.si{opacity:1}
+.guia i{position:absolute;inset:0;border:1px solid rgba(14,12,12,.28);border-radius:50%;scale:.55;transition:scale 4s cubic-bezier(.45,0,.55,1)}
+.guia.in i{scale:1}
+.guia b{position:absolute;inset:0;display:grid;place-items:center;font:400 13px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(14,12,12,.55)}
+.oscuro .guia i{border-color:rgba(244,239,233,.35)}.oscuro .guia b{color:rgba(244,239,233,.7)}
+.tiempo{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}
+.tiempo span{display:block;height:100%;width:0;background:var(--tinta)}
+.oscuro .tiempo span{background:var(--papel)}
+.panel{display:flex;flex-direction:column;gap:28px}
+h1{font-family:'Unmake Line',sans-serif;font-weight:400;font-size:clamp(56px,7vw,88px);line-height:.9;margin:0}
+.panel p{margin:0;font-size:17px;line-height:1.55;max-width:34ch}
+.acciones{display:flex;flex-direction:column;gap:10px}
+.fila{display:flex;gap:10px}
+.fila>*{flex:1}
+button{font:500 15px 'IBM Plex Sans',system-ui,sans-serif;min-height:52px;padding:0 20px;border:1px solid var(--tinta);background:transparent;color:var(--tinta);border-radius:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.primario{background:var(--tinta);color:var(--papel)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--naranja);outline-offset:3px}
+@media (hover:hover){button:not(:disabled):hover{background:var(--tinta);color:var(--papel)}button.primario:not(:disabled):hover{background:#2a2523}}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tinta)}
+.seg button{border:0;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.grupo{display:flex;flex-direction:column;gap:8px}
+.aviso{font-size:14px;color:var(--gris);min-height:21px}
+.dato{font:400 13px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:var(--gris)}
+.dato strong{font-weight:400;color:var(--tinta)}
+.opciones{display:flex;flex-direction:column;gap:28px}
+[hidden]{display:none!important}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--naranja);animation:late 1s infinite}
+@keyframes late{50%{opacity:.25}}
+footer{display:flex;justify-content:space-between;padding:16px clamp(20px,4vw,48px) 20px}
+@media (max-width:820px){
+  header{padding:14px 20px}
+  main{grid-template-columns:1fr;gap:20px;padding:4px 20px 0;align-items:start}
+  .lienzo{height:auto;width:min(100%,calc((100dvh - 340px)*.8))}
+  .lienzo.historia{width:min(100%,calc((100dvh - 340px)*.5625))}
+  .panel{gap:14px;padding:0 0 calc(12px + env(safe-area-inset-bottom))}
+  .tuya{display:none}
+  .opciones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acciones{gap:8px}
+  #bOtra{min-height:44px}
+  .panel p{font-size:15px}
+  h1{font-size:44px}
+  .grupo .mono{display:none}
+  footer{display:none}
+}
+@media (prefers-reduced-motion:reduce){.guia i{transition:none}.punto{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/" class="marca" aria-label="unmake., inicio">unmake.</a>
+  <a href="/lab" class="mono">lab / respira</a>
+</header>
+<main>
+  <div class="escenario">
+    <div class="lienzo" id="lienzo">
+      <canvas id="cv" aria-label="La pieza que dibuja tu respiración"></canvas>
+      <div class="guia" id="guia"><i></i><b id="guiaTxt">inhala</b></div>
+      <div class="tiempo"><span id="barra"></span></div>
+    </div>
+  </div>
+
+  <section class="panel" aria-live="polite">
+    <!-- Inicio -->
+    <div id="vInicio" class="panel">
+      <h1>respira</h1>
+      <p>Respira treinta segundos cerca del micrófono. Tu respiración dibuja la pieza y nadie más puede hacer la misma.</p>
+      <div class="acciones">
+        <button class="primario" id="bMic">Empezar con micrófono</button>
+        <button id="bToque">Sin micrófono</button>
+      </div>
+      <div class="aviso" id="aviso"></div>
+    </div>
+
+    <!-- Respirando -->
+    <div id="vRespira" class="panel" hidden>
+      <h1 id="cuenta">30</h1>
+      <p id="instruccion">Sigue el círculo. Respira lento, cerca del celular.</p>
+      <div class="dato"><span class="punto" style="display:inline-block;margin-right:8px"></span><strong id="nResp">0</strong> <span id="nRespTxt">respiraciones</span></div>
+      <div class="acciones"><button id="bParar">Terminar ya</button></div>
+    </div>
+
+    <!-- Lista -->
+    <div id="vLista" class="panel" hidden>
+      <h1 class="tuya">tuya</h1>
+      <p class="dato" id="resumen"></p>
+      <div class="opciones">
+        <div class="grupo"><span class="mono">formato</span>
+          <div class="seg" role="group" aria-label="Formato"><button id="f45" aria-pressed="true">Post</button><button id="f916" aria-pressed="false">Historia</button></div>
+        </div>
+        <div class="grupo"><span class="mono">fondo</span>
+          <div class="seg" role="group" aria-label="Fondo"><button id="fClaro" aria-pressed="true">Claro</button><button id="fOscuro" aria-pressed="false">Oscuro</button></div>
+        </div>
+      </div>
+      <div class="acciones">
+        <div class="fila">
+          <button class="primario" id="bImagen">Guardar imagen</button>
+          <button id="bVideo">Hacer video</button>
+        </div>
+        <button id="bOtra">Respirar otra vez</button>
+      </div>
+      <div class="aviso" id="aviso2"></div>
+    </div>
+  </section>
+</main>
+<footer><span class="mono">unmake.studio/lab</span><span class="mono">respira v1.0 · todo pasa en tu celular, nada se sube</span></footer>
+
+<script>
+"use strict";
+// ───────────── Datos de la pieza ─────────────
+const DURACION = 30;            // segundos de respiración
+const HZ = 30;                  // muestras por segundo
+const TOTAL = DURACION * HZ;
+const VUELTAS = 4.5;
+const HILOS = 26;   // hilos finos: se abren al inhalar y se juntan al exhalar
+// Colores de Unmake, en el orden en que se funden.
+const PALETA = ["#FFB21A", "#F0602A", "#FF3D8B", "#8A3DFF", "#3D5BFF"];
+const PAPEL = "#F4EFE9", TINTA = "#0E0C0C";
+
+const $ = (id) => document.getElementById(id);
+const cv = $("cv"), lienzo = $("lienzo");
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+
+let pieza = null;       // { m: Float32Array de muestras, n, total, resp, fecha, tonos }
+let formato = "45", oscuro = false;
+
+/** Tres colores seguidos de la paleta; cuáles depende de cómo respiraste. */
+function tonosDe(m, n, resp) {
+  let s = 0; for (let i = 0; i < n; i++) s += m[i];
+  const inicio = Math.abs(Math.round(resp * 7 + (s / Math.max(1, n)) * 11)) % 3;
+  return PALETA.slice(inicio, inicio + 3).map(hex);
+}
+function colorEn(tonos, p) {
+  const x = Math.min(0.9999, Math.max(0, p)) * (tonos.length - 1), i = Math.floor(x), f = x - i;
+  const a = tonos[i], b = tonos[i + 1];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+
+/** Medidas de la pieza para un lienzo de W×H. Siempre con aire alrededor. */
+function medidas(W, H) {
+  const s = W / 1080;
+  return { W, H, s, cx: W / 2, cy: H * (H / W > 1.5 ? 0.45 : 0.46), R: Math.min(W * 0.33, H * 0.27) };
+}
+function punto(g, m, i, total, k) {
+  const p = i / total, a = m[i] || 0;
+  const th = p * VUELTAS * Math.PI * 2 - Math.PI / 2;
+  const c = k - (HILOS - 1) / 2;
+  // Cada hilo se separa más cuanto más fuerte respiras, y ondula un poco: la respiración se ve como tejido.
+  const r = g.R * (0.14 + 0.76 * p) + g.R * 0.06 * a
+    + c * g.R * 0.0042 * (0.12 + 2.4 * a)
+    + g.R * 0.022 * a * Math.sin(th * 7 + c * 0.35);
+  return [g.cx + Math.cos(th) * r, g.cy + Math.sin(th) * r];
+}
+/** Dibuja los hilos de la muestra «desde» hasta «hasta» sobre una capa transparente. */
+function hilos(ctx, g, pz, desde, hasta) {
+  ctx.lineCap = "round";
+  const medio = (HILOS - 1) >> 1;
+  for (let k = 0; k < HILOS; k++) {
+    const central = k === medio;
+    ctx.lineWidth = (central ? 1.8 : 0.9) * g.s;
+    for (let i = Math.max(1, desde); i <= hasta && i < pz.n; i++) {
+      const c = colorEn(pz.tonos, i / pz.total);
+      ctx.strokeStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${central ? 0.95 : 0.32})`;
+      const a = punto(g, pz.m, i - 1, pz.total, k), b = punto(g, pz.m, i, pz.total, k);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+}
+/** Fondo con el brillo de degradado de Unmake; «nivel» lo hace crecer con la respiración. */
+function fondo(ctx, g, pz, nivel, osc) {
+  ctx.fillStyle = osc ? TINTA : PAPEL; ctx.fillRect(0, 0, g.W, g.H);
+  const t = pz.tonos, al = osc ? 0.34 : 0.22;
+  const lugares = [[-0.18, -0.12], [0.2, 0.05], [-0.02, 0.22]];
+  for (let j = 0; j < 3; j++) {
+    const x = g.cx + lugares[j][0] * g.R * 1.4, y = g.cy + lugares[j][1] * g.R * 1.4;
+    const r = g.R * (0.85 + nivel * 0.55);
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(${t[j][0]},${t[j][1]},${t[j][2]},${al})`);
+    gr.addColorStop(1, `rgba(${t[j][0]},${t[j][1]},${t[j][2]},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function textos(ctx, g, pz, osc) {
+  const f = 22 * g.s, y = g.H - 64 * g.s, x = 64 * g.s;
+  ctx.font = `400 ${f}px 'IBM Plex Mono', monospace`;
+  ctx.fillStyle = osc ? "rgba(244,239,233,.62)" : "rgba(14,12,12,.55)";
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.fillText(`respira — ${pz.resp} ${pz.resp === 1 ? "respiración" : "respiraciones"} · ${Math.round(pz.n / HZ)} s`, x, y - f * 1.5);
+  ctx.fillText(pz.fecha, x, y);
+  ctx.textAlign = "right";
+  ctx.fillText("unmake.studio/lab", g.W - x, y);
+}
+function cabeza(ctx, g, pz, i, a, osc) {
+  const p = punto(g, pz.m, Math.max(0, i), pz.total, (HILOS - 1) >> 1), c = colorEn(pz.tonos, i / pz.total);
+  ctx.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  ctx.beginPath(); ctx.arc(p[0], p[1], (5 + a * 7) * g.s, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = osc ? "rgba(244,239,233,.5)" : "rgba(14,12,12,.35)"; ctx.lineWidth = 1 * g.s;
+  ctx.beginPath(); ctx.arc(p[0], p[1], (14 + a * 22) * g.s, 0, Math.PI * 2); ctx.stroke();
+}
+/** La pieza terminada en un lienzo de W×H (para mostrar y para guardar). */
+function pintarCompleta(ctx, W, H, pz, osc, conTexto = true) {
+  const g = medidas(W, H);
+  let s = 0; for (let i = 0; i < pz.n; i++) s += pz.m[i];
+  fondo(ctx, g, pz, s / Math.max(1, pz.n), osc);
+  hilos(ctx, g, pz, 1, pz.n - 1);
+  if (conTexto) textos(ctx, g, pz, osc);
+}
+
+// ───────────── Lienzo en pantalla ─────────────
+const capa = document.createElement("canvas"); // los hilos, que se van sumando
+let g = null, dibujados = 0;
+function ajustar() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = capa.width = Math.round(r.width * dpr); cv.height = capa.height = Math.round(r.height * dpr);
+  g = medidas(cv.width, cv.height); dibujados = 0;
+  capa.getContext("2d").clearRect(0, 0, capa.width, capa.height);
+}
+new ResizeObserver(() => { ajustar(); if (estado === "lista") mostrarLista(); if (estado === "inicio") mostrarEjemplo(); }).observe(lienzo);
+
+// ───────────── Respiración: micrófono o toque ─────────────
+let modo = "mic", audio = null, analizador = null, flujo = null, buf = null;
+let piso = -60, pico = -30, nivel = 0, objetivoToque = 0;
+let estado = "inicio", t0 = 0, muestras = null, nResp = 0, armado = true, raf = 0, bloqueo = null;
+
+async function abrirMic() {
+  flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  await audio.resume();
+  const fuente = audio.createMediaStreamSource(flujo);
+  analizador = audio.createAnalyser(); analizador.fftSize = 2048;
+  fuente.connect(analizador);
+  buf = new Float32Array(analizador.fftSize);
+}
+function cerrarMic() {
+  flujo?.getTracks().forEach((t) => t.stop()); flujo = null;
+  audio?.close().catch(() => {}); audio = null; analizador = null;
+}
+/** Qué tan fuerte respiras ahora, de 0 a 1. Se adapta solo al ruido del lugar. */
+function leerNivel() {
+  let crudo;
+  if (modo === "mic" && analizador) {
+    analizador.getFloatTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    const db = 10 * Math.log10(s / buf.length + 1e-12);
+    piso = db < piso ? db : piso + 0.015;            // el silencio del lugar
+    pico = db > pico ? db : pico - 0.04;             // lo más fuerte reciente
+    pico = Math.max(pico, piso + 14);
+    crudo = Math.min(1, Math.max(0, (db - piso - 4) / (pico - piso - 4)));
+  } else {
+    crudo = objetivoToque;
+  }
+  const v = modo === "mic" ? (crudo > nivel ? 0.22 : 0.06) : (crudo > nivel ? 0.035 : 0.03);
+  nivel += (crudo - nivel) * v;
+  return nivel;
+}
+
+// ───────────── Guía de respiración (4 s inhala, 4 s exhala) ─────────────
+let guiaT = 0;
+function guia(si) {
+  $("guia").classList.toggle("si", si);
+  clearInterval(guiaT);
+  if (!si) { $("guia").classList.remove("in"); return; }
+  let dentro = false;
+  const paso = () => { dentro = !dentro; $("guia").classList.toggle("in", dentro); $("guiaTxt").textContent = dentro ? "inhala" : "exhala"; };
+  paso(); guiaT = setInterval(paso, 4000);
+}
+
+// ───────────── Flujo ─────────────
+function ver(v) { for (const id of ["vInicio", "vRespira", "vLista"]) $(id).hidden = id !== v; }
+function aviso(t, id = "aviso") { $(id).textContent = t; }
+
+async function empezar(conMic) {
+  aviso("");
+  const b = conMic ? $("bMic") : $("bToque");
+  $("bMic").disabled = $("bToque").disabled = true;
+  const antes = b.textContent;
+  modo = conMic ? "mic" : "toque";
+  if (conMic) {
+    b.textContent = "Pidiendo el micrófono…";
+    try { await abrirMic(); }
+    catch {
+      b.textContent = antes; $("bMic").disabled = $("bToque").disabled = false;
+      aviso("No hay permiso para el micrófono. Puedes hacerlo sin micrófono: mantén presionado mientras inhalas.");
+      return;
+    }
+  }
+  b.textContent = antes; $("bMic").disabled = $("bToque").disabled = false;
+  try { bloqueo = await navigator.wakeLock?.request("screen"); } catch {}
+  muestras = new Float32Array(TOTAL); nResp = 0; armado = true; nivel = 0; piso = -60; pico = -30; objetivoToque = 0;
+  pieza = { m: muestras, n: 0, total: TOTAL, resp: 0, fecha: "", tonos: [hex(PALETA[1]), hex(PALETA[2]), hex(PALETA[4])] };
+  estado = "respira"; ajustar();
+  $("instruccion").textContent = modo === "mic"
+    ? "Sigue el círculo. Respira lento, cerca del celular."
+    : "Mantén presionado el dibujo mientras inhalas. Suelta al exhalar.";
+  $("cuenta").textContent = DURACION; $("nResp").textContent = "0"; $("nRespTxt").textContent = "respiraciones";
+  ver("vRespira"); guia(true);
+  t0 = performance.now();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(cuadro);
+}
+function cuadro(ahora) {
+  if (estado !== "respira") return;
+  const seg = (ahora - t0) / 1000;
+  const a = leerNivel();
+  // Una muestra cada 1/30 s, aunque la pantalla vaya a otro ritmo.
+  while (pieza.n < Math.min(TOTAL, Math.floor(seg * HZ))) {
+    muestras[pieza.n++] = a;
+    if (armado && a > 0.45) { nResp++; armado = false; $("nResp").textContent = nResp; $("nRespTxt").textContent = nResp === 1 ? "respiración" : "respiraciones"; }
+    else if (!armado && a < 0.18) armado = true;
+  }
+  const ctx = cv.getContext("2d"), cc = capa.getContext("2d");
+  hilos(cc, g, pieza, dibujados, pieza.n - 1); dibujados = Math.max(dibujados, pieza.n - 1);
+  fondo(ctx, g, pieza, a, false);
+  ctx.drawImage(capa, 0, 0);
+  cabeza(ctx, g, pieza, pieza.n - 1, a, false);
+  $("cuenta").textContent = Math.max(0, Math.ceil(DURACION - seg));
+  $("barra").style.width = Math.min(100, (seg / DURACION) * 100) + "%";
+  if (pieza.n >= TOTAL) return terminar();
+  raf = requestAnimationFrame(cuadro);
+}
+function terminar() {
+  if (estado !== "respira") return;
+  estado = "lista"; cancelAnimationFrame(raf); guia(false); cerrarMic();
+  try { bloqueo?.release(); } catch {}
+  $("barra").style.width = "0";
+  if (pieza.n < HZ * 5) { // menos de 5 segundos: no alcanza para una pieza
+    estado = "inicio"; ver("vInicio"); mostrarEjemplo();
+    aviso("Fue muy corto. Respira al menos unos segundos.");
+    return;
+  }
+  pieza.total = pieza.n; pieza.resp = nResp;
+  pieza.fecha = new Date().toLocaleString("es-EC", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", " ·");
+  pieza.tonos = tonosDe(pieza.m, pieza.n, nResp);
+  $("resumen").innerHTML = `<strong>${nResp}</strong> ${nResp === 1 ? "respiración" : "respiraciones"} · <strong>${Math.round(pieza.n / HZ)}</strong> s · ${pieza.fecha}`;
+  ver("vLista"); mostrarLista(); prepararImagen();
+}
+function mostrarLista() {
+  if (!pieza || !g) return;
+  pintarCompleta(cv.getContext("2d"), cv.width, cv.height, pieza, oscuro);
+}
+/** En la portada: una pieza de ejemplo hecha con una respiración inventada. */
+function ejemplo() {
+  const n = TOTAL, m = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / HZ; m[i] = Math.pow(Math.max(0, Math.sin(t * Math.PI / 4)), 1.6) * (0.75 + 0.25 * Math.sin(t * 0.7)) + 0.03 * Math.sin(t * 13); }
+  return { m, n, total: n, resp: 7, fecha: "ejemplo", tonos: tonosDe(m, n, 7) };
+}
+function mostrarEjemplo() { if (g) pintarCompleta(cv.getContext("2d"), cv.width, cv.height, ejemplo(), false, false); }
+
+// ───────────── Guardar ─────────────
+const tam = () => (formato === "45" ? [1080, 1350] : [1080, 1920]);
+let imagen = null, video = null;
+function prepararImagen() {
+  imagen = null; video = null;
+  $("bVideo").textContent = "Hacer video";
+  const [W, H] = tam(), c = document.createElement("canvas"); c.width = W; c.height = H;
+  pintarCompleta(c.getContext("2d"), W, H, pieza, oscuro);
+  c.toBlob((b) => { imagen = b; }, "image/png");
+}
+async function guardar(blob, nombre) {
+  const archivo = new File([blob], nombre, { type: blob.type });
+  if (navigator.canShare?.({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: "Respira — Unmake lab" }); return "listo"; }
+    catch (e) { if (e.name === "AbortError") return "cancelado"; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return "descargado";
+}
+const nombreBase = () => `respira-${formato === "45" ? "post" : "historia"}-${Date.now().toString(36)}`;
+$("bImagen").onclick = async () => {
+  if (!imagen) { aviso("Preparando la imagen…", "aviso2"); await new Promise((r) => setTimeout(r, 300)); }
+  if (!imagen) return aviso("La imagen aún no está lista. Toca otra vez.", "aviso2");
+  const r = await guardar(imagen, nombreBase() + ".png");
+  aviso(r === "cancelado" ? "" : r === "listo" ? "Imagen lista." : "Imagen descargada.", "aviso2");
+};
+function tipoVideo() {
+  for (const t of ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"]) if (window.MediaRecorder?.isTypeSupported?.(t)) return t;
+  return "";
+}
+$("bVideo").onclick = async () => {
+  const b = $("bVideo");
+  if (video) { // segundo toque: guardar (el iPhone pide que sea un toque, no una espera)
+    const r = await guardar(video.blob, nombreBase() + video.ext);
+    return aviso(r === "cancelado" ? "" : r === "listo" ? "Video listo." : "Video descargado.", "aviso2");
+  }
+  const tipo = tipoVideo();
+  if (!tipo || !HTMLCanvasElement.prototype.captureStream) return aviso("Este navegador no puede hacer el video. Prueba en Safari o Chrome.", "aviso2");
+  for (const id of ["bVideo", "bImagen", "bOtra", "f45", "f916", "fClaro", "fOscuro"]) $(id).disabled = true;
+  const [W, H] = tam(), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d"), cp = document.createElement("canvas"); cp.width = W; cp.height = H;
+  const cc = cp.getContext("2d"), gg = medidas(W, H);
+  let s = 0; for (let i = 0; i < pieza.n; i++) s += pieza.m[i];
+  const media = s / pieza.n, DIBUJO = 6, QUIETO = 1.5;
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 8_000_000 });
+  const partes = []; rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
+  const fin = new Promise((r) => (rec.onstop = r));
+  rec.start();
+  const inicio = performance.now(); let hechos = 1;
+  await new Promise((listo) => {
+    const paso = () => {
+      const t = (performance.now() - inicio) / 1000;
+      const hasta = Math.min(pieza.n - 1, Math.floor((t / DIBUJO) * pieza.n));
+      hilos(cc, gg, pieza, hechos, hasta); hechos = Math.max(hechos, hasta);
+      const a = pieza.m[hasta] || 0;
+      fondo(ctx, gg, pieza, t < DIBUJO ? a : media, oscuro);
+      ctx.drawImage(cp, 0, 0);
+      if (t < DIBUJO) cabeza(ctx, gg, pieza, hasta, a, oscuro);
+      textos(ctx, gg, pieza, oscuro);
+      b.textContent = `Armando el video… ${Math.max(0, Math.ceil(DIBUJO + QUIETO - t))} s`;
+      if (t >= DIBUJO + QUIETO) return listo();
+      requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  });
+  rec.stop(); await fin;
+  const tipoFinal = tipo.split(";")[0];
+  video = { blob: new Blob(partes, { type: tipoFinal }), ext: tipoFinal === "video/mp4" ? ".mp4" : ".webm" };
+  for (const id of ["bVideo", "bImagen", "bOtra", "f45", "f916", "fClaro", "fOscuro"]) $(id).disabled = false;
+  b.textContent = "Guardar video";
+  aviso("Video listo. Toca «Guardar video».", "aviso2");
+};
+
+// ───────────── Botones ─────────────
+$("bMic").onclick = () => empezar(true);
+$("bToque").onclick = () => empezar(false);
+$("bParar").onclick = () => terminar();
+$("bOtra").onclick = () => { estado = "inicio"; pieza = null; ver("vInicio"); aviso(""); aviso("", "aviso2"); ajustar(); mostrarEjemplo(); };
+function elegir(a, b, valor, fn) { $(a).setAttribute("aria-pressed", "true"); $(b).setAttribute("aria-pressed", "false"); fn(valor); }
+$("f45").onclick = () => elegir("f45", "f916", "45", (v) => { formato = v; lienzo.classList.remove("historia"); prepararImagen(); });
+$("f916").onclick = () => elegir("f916", "f45", "916", (v) => { formato = v; lienzo.classList.add("historia"); prepararImagen(); });
+$("fClaro").onclick = () => elegir("fClaro", "fOscuro", false, (v) => { oscuro = v; lienzo.classList.remove("oscuro"); mostrarLista(); prepararImagen(); });
+$("fOscuro").onclick = () => elegir("fOscuro", "fClaro", true, (v) => { oscuro = v; lienzo.classList.add("oscuro"); mostrarLista(); prepararImagen(); });
+// Sin micrófono: mantener presionado = inhalar.
+lienzo.addEventListener("pointerdown", (e) => { if (estado === "respira" && modo === "toque") { e.preventDefault(); objetivoToque = 1; lienzo.setPointerCapture?.(e.pointerId); } });
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) lienzo.addEventListener(ev, () => { objetivoToque = 0; });
+lienzo.style.touchAction = "none";
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && estado === "respira" && modo === "toque") { e.preventDefault(); objetivoToque = 1; }
+  if (e.key === "Escape" && estado === "respira") terminar();
+});
+document.addEventListener("keyup", (e) => { if (e.code === "Space") objetivoToque = 0; });
+// Si la página se va al fondo a mitad de la respiración, se cierra con lo que haya.
+document.addEventListener("visibilitychange", () => { if (document.hidden && estado === "respira") terminar(); });
+
+// Pruebas: ?prueba=1 respira solo con una respiración inventada (sin micrófono).
+if (new URLSearchParams(location.search).get("prueba") === "1") {
+  $("bToque").addEventListener("click", () => {
+    const t0p = performance.now();
+    const iv = setInterval(() => { if (estado !== "respira") return clearInterval(iv); objetivoToque = Math.sin(((performance.now() - t0p) / 1000) * Math.PI / 4) > 0 ? 1 : 0; }, 50);
+  });
+}
+
+document.fonts.ready.then(() => { ajustar(); mostrarEjemplo(); });
+</script>
+</body>
+</html>
