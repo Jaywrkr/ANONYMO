@@ -126,7 +126,7 @@ function nuevoOrigen(S) {
 const giro = (a, b, t) => { const d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return a + d * t; };
 const ajustarG = (v) => Math.floor(v / G) * G;
 
-/** Un paso de 1/30 s. «e» es lo que pasó: a = cuánto soplas (0–1), mira = hacia dónde apuntas, tx/ty = dónde tocaste. */
+/** Un paso de 1/30 s. «e» es lo que pasó: a = cuánto soplas (0–1), mira = hacia dónde inclinas el celular. */
 function paso(S, e) {
   const r = S.rnd, a = e.a, c = S.ctx;
   S.paso++; S.nivel = a;
@@ -136,18 +136,17 @@ function paso(S, e) {
     S.armado = false; S.resp++; S.subida = 0; S.rafaga = false; nueva = true;
     if (S.resp > 1) nuevoOrigen(S);
   } else if (!S.armado && a < 0.12) S.armado = true;
-  if (e.tx >= 0) {
-    S.ex = e.tx; S.ey = e.ty;
-    if (nueva) { const o = S.origenes[S.origenes.length - 1]; o.x = e.tx; o.y = e.ty; }
-  }
+  // En un soplo largo, el punto también puede saltar solo a otro lugar al azar.
+  S.desde = nueva ? 0 : (S.desde || 0) + 1;
+  if (!S.armado && a > 0.35 && S.desde > 45 && r() < 0.014) { nuevoOrigen(S); S.desde = 0; }
   // Cómo soplas: de golpe = ráfaga de bits; suave y largo = bruma.
   const sube = a - S.prev; S.prev = a;
   if (!S.armado) S.subida = Math.max(S.subida, sube);
   const golpe = S.subida > 0.045;
   if (golpe && !S.rafaga && !S.armado) { S.rafaga = true; lineasDeDatos(S); }
-  // Hacia dónde sale: lo que apuntas con el celular o un vaivén propio.
-  if (e.mira !== null) S.dir = giro(S.dir, e.mira, 0.14);
-  else S.dir += Math.sin(S.paso * 0.033 + S.fase) * 0.035 + (r() - 0.5) * 0.03;
+  // Hacia dónde sale: un vaivén propio; inclinar el celular solo lo guía un poco.
+  S.dir += Math.sin(S.paso * 0.033 + S.fase) * 0.035 + (r() - 0.5) * 0.03;
+  if (e.mira !== null) S.dir = giro(S.dir, e.mira, 0.025);
   // El punto retrocede un poco al soplar, como una lata de spray.
   S.ex = Math.min(W * 0.8, Math.max(W * 0.2, S.ex - Math.cos(S.dir) * a * 0.9));
   S.ey = Math.min(H * 0.8, Math.max(H * 0.22, S.ey - Math.sin(S.dir) * a * 0.9));
@@ -264,7 +263,7 @@ function pintar() {
 
 // ═════════════ Respiración: micrófono, toque y dirección ═════════════
 let modo = "mic", audio = null, analizador = null, flujo = null, buf = null;
-let piso = -60, pico = -30, nivel = 0, soplaToque = 0, toque = null, mira = null, base = null;
+let piso = -60, pico = -30, nivel = 0, soplaToque = 0, mira = null, base = null;
 async function abrirMic() {
   flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   audio = new (window.AudioContext || window.webkitAudioContext)(); await audio.resume();
@@ -295,7 +294,6 @@ function alInclinar(ev) {
   const dx = ev.gamma - base.g, dy = ev.beta - base.b;
   mira = Math.hypot(dx, dy) > 7 ? Math.atan2(dy, dx) : null;
 }
-function aLienzo(ev) { const r = lienzo.getBoundingClientRect(); return [((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H]; }
 
 // ═════════════ Flujo ═════════════
 let S = null, estado = "inicio", t0 = 0, raf = 0, entradas = [], pieza = null, oscuro = false, bloqueo = null;
@@ -323,9 +321,9 @@ async function empezar(conMic) {
   try { bloqueo = await navigator.wakeLock?.request("screen"); } catch {}
   const semilla = (Math.random() * 2 ** 32) >>> 0;
   S = nuevaSim(semilla, oscuro); entradas = []; pieza = { semilla, fecha: "", segundos: 0 };
-  nivel = 0; piso = -60; pico = -30; soplaToque = 0; toque = null;
+  nivel = 0; piso = -60; pico = -30; soplaToque = 0;
   estado = "respira"; barra("bRespira");
-  $("nota").textContent = modo === "mic" ? "sopla · inclina el celular para apuntar · toca para mover el punto" : "mantén presionado para soplar · arrastra para mover";
+  $("nota").textContent = modo === "mic" ? "sopla · inclina el celular para guiar la pintura" : "mantén presionado para soplar";
   $("nota").style.opacity = 1; setTimeout(() => { if (estado === "respira") $("nota").style.opacity = 0; }, 4000);
   t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(cuadro);
 }
@@ -333,8 +331,7 @@ function cuadro(ahora) {
   if (estado !== "respira") return;
   const seg = (ahora - t0) / 1000, crudo = leerCrudo();
   while (S.paso < Math.min(TOTAL, Math.floor(seg * HZ))) {
-    const e = { a: suavizar(crudo), mira, tx: toque ? toque[0] : -1, ty: toque ? toque[1] : -1 };
-    if (modo === "mic") toque = null;  // con micrófono, tocar mueve el punto una vez
+    const e = { a: suavizar(crudo), mira };
     entradas.push(e); paso(S, e);
   }
   pintar();
@@ -367,7 +364,7 @@ function mostrarEjemplo() {
   for (let i = 0; i < 480; i++) {
     const t = i / HZ, c = t % 4.8, objetivo = (c < 2 && Math.floor(t / 4.8) % 2 === 0) || c < 0.5 ? 1 : 0;
     nv += (objetivo - nv) * (objetivo > nv ? 0.25 : 0.07);
-    paso(E, { a: nv, mira: null, tx: -1, ty: -1 });
+    paso(E, { a: nv, mira: null });
   }
   S = E; pintar();
 }
@@ -458,14 +455,12 @@ $("bMic").onclick = () => empezar(true);
 $("bToque").onclick = () => empezar(false);
 $("bParar").onclick = () => terminar();
 
-// Tocar: con micrófono mueve el punto; sin micrófono, mantener = soplar desde ahí.
+// Sin micrófono: mantener presionado = soplar. Los puntos salen siempre al azar.
 lienzo.addEventListener("pointerdown", (e) => {
-  if (estado !== "respira") return;
-  e.preventDefault(); toque = aLienzo(e); lienzo.setPointerCapture?.(e.pointerId);
-  if (modo === "toque") soplaToque = 1;
+  if (estado !== "respira" || modo !== "toque") return;
+  e.preventDefault(); lienzo.setPointerCapture?.(e.pointerId); soplaToque = 1;
 });
-lienzo.addEventListener("pointermove", (e) => { if (estado === "respira" && modo === "toque" && soplaToque) toque = aLienzo(e); });
-for (const ev of ["pointerup", "pointercancel"]) lienzo.addEventListener(ev, () => { if (modo === "toque") { soplaToque = 0; toque = null; } });
+for (const ev of ["pointerup", "pointercancel"]) lienzo.addEventListener(ev, () => { if (modo === "toque") soplaToque = 0; });
 document.addEventListener("keydown", (e) => {
   if (e.code === "Space" && estado === "respira" && modo === "toque") { e.preventDefault(); soplaToque = 1; }
   if (e.key === "Escape" && estado === "respira") terminar();
