@@ -32,7 +32,8 @@ const config: NextConfig = {
     ];
   },
   // La web de Unmake es la portada y su banco de animaciones vive en /lab (sistema/102): páginas estáticas en public/.
-  async rewrites() { return { beforeFiles: [{ source: "/", destination: "/unmake.html" }, { source: "/en", destination: "/unmake-en.html" }, { source: "/lab", destination: "/lab.html" }], afterFiles: [], fallback: [] }; },
+  // Los experimentos del lab (web/225) también son estáticos: /lab/respira corre entero en el navegador.
+  async rewrites() { return { beforeFiles: [{ source: "/", destination: "/unmake.html" }, { source: "/en", destination: "/unmake-en.html" }, { source: "/lab", destination: "/lab.html" }, { source: "/lab/respira", destination: "/respira.html" }], afterFiles: [], fallback: [] }; },
   // Las páginas de la web anterior ya no existen: llevan a la portada.
   async redirects() { return ["/unmake", "/agentes", "/agentes/:r*", "/casos", "/en/casos", "/proceso", "/sistema"].map((source) => ({ source, destination: "/", permanent: false })); },
   // Precios en la web (web/12): solo si decides publicarlos (PRECIOS_PUBLICOS=1 y TARIFA_HORA).
