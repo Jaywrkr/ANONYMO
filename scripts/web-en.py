@@ -63,7 +63,9 @@ T = [
     ("'qué decir, a quién y dónde: posicionamiento, mensajes y plan de contenido.'", "'what to say, to whom and where: positioning, messages and content plan.'"),
     # trabajo
     ('<h2 class="ln" data-text="trabajo" data-xh="17"></h2>', '<h2 class="ln" data-text="work" data-xh="17"></h2>'),
-    ('05 proyectos · toca uno para abrirlo', '05 projects · tap one to open it'),
+    ('06 proyectos · toca uno para abrirlo', '06 projects · tap one to open it'),
+    ('aria-label="Chula: web · galería"', 'aria-label="Chula: web · gallery"'),
+    ('>web · galería<', '>web · gallery<'),
     ('aria-label="Infinito: marca · visuales"', 'aria-label="Infinito: brand · visuals"'),
     ('>marca · visuales<', '>brand · visuals<'),
     ('aria-label="Unmake: identidad · web"', 'aria-label="Unmake: identity · web"'),
@@ -88,6 +90,10 @@ T = [
     ('alt="El tablero de show de Infinito"', 'alt="Infinito’s show dashboard"'),
     ('alt="La web de Jaywrkr"', 'alt="Jaywrkr’s website"'),
     ('alt="La web de Coresolutions"', 'alt="Coresolutions’ website"'),
+    ("serv:['Web','Galería','Movimiento'],sec:'Streetwear<br>Ecuador'", "serv:['Web','Gallery','Motion'],sec:'Streetwear<br>Ecuador'"),
+    ("t:'Chula es streetwear hecho en Ecuador. Le hicimos una web de galería, no de tienda: sus tres sesiones de fotos tal cual, el logo rojo enorme encima y sus dibujos moviéndose detrás al bajar.'", "t:'Chula is streetwear made in Ecuador. We made it a gallery website, not a store: its three photo shoots as they are, the huge red logo on top and its drawings moving behind as you scroll.'"),
+    ('alt="La web de Chula"', 'alt="Chula’s website"'),
+    ('>ver la web ↗</a>', '>see the website ↗</a>'),
     # cómo trabajamos
     ('data-text="cómo trabajamos"', 'data-text="how we work"'),
     ('<span class="m">de suelto a armado</span>', '<span class="m">from loose to built</span>'),
