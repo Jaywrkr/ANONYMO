@@ -65,7 +65,7 @@ export function htmlCaso(caso: Caso, en = false): string {
 <header class="cs-hero"><h1 aria-label="${esc(nombre)}">${esc(caso.a)}<i>${esc(caso.b)}</i></h1>
 <div class="cs-dat"><div><span class="m">${t("año", "year")}</span><p>©${caso.anio}</p></div><div><span class="m">${t("qué hicimos", "what we did")}</span><ul>${(en ? caso.servicios_en : caso.servicios).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div><div><span class="m">${t("sector", "sector")}</span><p>${esc(en ? caso.sector_en : caso.sector)}</p></div></div></header>
 <div class="cs-img">${img}</div>
-<section class="cs-txt"><span class="m">${t("el proyecto", "the project")}</span><p class="big">${esc(texto)}</p></section>
+<section class="cs-txt"><span class="m">${t("el proyecto", "the project")}</span><div><p class="big">${esc(texto)}</p>${caso.web ? `<p style="margin:40px 0 0"><a class="cs-btn lleno" href="${esc(caso.web)}" target="_blank" rel="noopener">${t("ver la web", "see the website")} ↗</a></p>` : ""}</div></section>
 ${caso.imagenes.length ? `<div class="cs-imgs">${caso.imagenes.map((u) => `<img src="${u}" alt="" loading="lazy">`).join("")}</div>` : ""}
 <a class="cs-sig" href="${base}/casos/${sig.slug}"><span class="m">${t("siguiente caso", "next case")} →</span><b>${esc(sig.a)}<i>${esc(sig.b)}</i></b></a>
 <footer class="cs-fin"><span class="m">unmake. ${t("agencia de estrategia, diseño y tecnología", "strategy, design and technology agency")}</span><a class="cs-btn lleno" href="${base}/#contacto">${t("cuéntanos tu proyecto", "tell us about your project")}</a></footer>

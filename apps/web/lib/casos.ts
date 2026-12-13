@@ -14,6 +14,7 @@ export interface Caso {
   servicios_en: string[];
   hero?: string;
   imagenes: string[];
+  web?: string; // la web del cliente, si está en línea («ver la web»)
   luz: [string, string];
 }
 
@@ -57,6 +58,14 @@ export const CASOS: Caso[] = [
     texto: "Un VJ que dibuja sus visuales en vivo con un motor propio. Le hicimos la marca, un infinito de píxeles con el centro en tomate, el sistema de diseño de todas sus pantallas de show y una web donde los visuales escuchan la música de quien la visita.",
     texto_en: "A VJ who draws his visuals live with his own engine. We made the brand, an infinity sign in pixels with a tomato center, the design system for all his show screens and a website where the visuals listen to the visitor’s music.",
     hero: "/trabajo/infinito.webp", imagenes: ["/trabajo/infinito-marca.webp"], luz: ["#F0602A", "#3D5BFF"],
+  },
+  {
+    slug: "chula", a: "Chu", b: "la", anio: "2026",
+    servicios: ["Web", "Galería", "Movimiento"], sector: "Streetwear · Ecuador",
+    servicios_en: ["Web", "Gallery", "Motion"], sector_en: "Streetwear · Ecuador",
+    texto: "Chula es streetwear hecho en Ecuador. Le hicimos una web de galería, no de tienda: sus tres sesiones de fotos tal cual, el logo rojo enorme encima y sus dibujos moviéndose detrás al bajar.",
+    texto_en: "Chula is streetwear made in Ecuador. We made it a gallery website, not a store: its three photo shoots as they are, the huge red logo on top and its drawings moving behind as you scroll.",
+    hero: "/trabajo/chula.webp", imagenes: [], web: "https://chulastreetwear.vercel.app", luz: ["#E8341C", "#FF3D8B"],
   },
 ];
 
