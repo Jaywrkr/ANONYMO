@@ -21,6 +21,8 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
   const muestra = `${base}/m/${idMuestra(p)}`;
   // La propuesta (sistema/80): precio, plazos y «Aceptar», en /p/<id>. Va en el seguimiento.
   const propuesta = `${base}/p/${idMuestra(p)}`;
+  // El adelanto de su estrategia (sistema/232): las tres primeras partes, con la marca de Unmake, en /e/<id>.
+  const adelanto = `${base}/e/${idMuestra(p)}`;
   const seguir = mensajeSeguimiento(p, firma, muestra, propuesta);
   const mensaje = p.mensaje ?? mensajeInicial(p, firma, new Date(), muestra);
   const ficha = idFicha(p.nombre);
@@ -61,6 +63,7 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     /** Lo que Sonda leyó en su web. */
     sonda: p.revision?.estado === "ok" ? p.revision.sonda : undefined,
     muestra,
+    adelanto,
     vistas: p.muestra?.vistas ?? 0,
     ultimaVista: p.muestra?.ultima,
     quiere: p.muestra?.quiere,

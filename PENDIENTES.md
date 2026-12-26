@@ -8,7 +8,7 @@ La versión 1 vende y entrega una web. La 2 hace que Unmake ande como agencia: o
 - [x] **La oferta de Unmake** (`sistema/229-oferta-unmake`): siete servicios con alcance, precio y tiempo; Configuración → «La oferta».
 - [x] **El material real del cliente** (`sistema/230-material-real`): «Sus fotos» en el banco; portadas con foto y listas como carrusel. Falta: logos y videos en el mismo material, y verlo con fotos de un negocio real.
 - [x] **De proyecto a caso** (`sistema/231-casos`): Configuración → «Casos». Falta: que el caso listo salga solo a la web (hoy es una rama `web/NN` con `codigoCaso`) y sus piezas para el planner de Unmake.
-- [ ] **La estrategia como entregable** (`sistema/232-estrategia-entregable`).
+- [x] **La estrategia como entregable** (`sistema/232-estrategia-entregable`): documento completo del cliente (`/portal/<id>/estrategia`) y adelanto de cada prospecto (`/e/<id>`). Falta: estrategia para un cliente que no tiene web Unmake, y saber si el prospecto abrió su adelanto.
 - [ ] **La venta lista cada mañana** (`sistema/233-venta-diaria`).
 - [ ] Jay y Luna: corregir los precios y el alcance de la oferta (`docs/oferta.md`); son una propuesta de partida.
 - [ ] Jay: probar la estrategia y el contenido con un negocio de prueba. Falta verlo con la IA real y en un iPhone de verdad.

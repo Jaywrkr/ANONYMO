@@ -2,9 +2,10 @@
 // Jay o Luna la corrigen y deciden cuándo la ve el cliente en su panel.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { camposEstrategia, claveAnthropic, estrategiaCompleta, existe, leerEstrategia, leerMiWeb, leerProyecto, textoEstrategia } from "@anonymo/pipeline";
+import { camposEstrategia, claveAnthropic, estrategiaCompleta, existe, leerEstrategia, leerMiWeb, leerProyecto, textoEstrategia, tokenPortal } from "@anonymo/pipeline";
 import { exigirEstudio, titulo } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
+import { baseUrl } from "@/lib/base";
 import { CopiarTexto } from "@/components/estudio/CopiarTexto";
 import { EstrategiaCliente } from "@/components/portal/EstrategiaCliente";
 import { accionEstrategia } from "../acciones";
@@ -37,6 +38,7 @@ export default async function EstrategiaEstudio({ params, searchParams }: { para
   if (!vivo?.plantilla) notFound();
   const p = leerProyecto(id);
   const { ok, error, ver } = await searchParams;
+  const base = await baseUrl();
   const e = leerEstrategia(id);
   const completa = estrategiaCompleta(e);
   const c = e ? camposEstrategia(e) : undefined;
@@ -81,6 +83,8 @@ export default async function EstrategiaEstudio({ params, searchParams }: { para
             <button name="accion" value="armar" data-trabajando="Armándola de nuevo…" className={`${btn} bg-white shadow-[inset_0_0_0_1px_var(--color-borde)]`}>Volver a armarla</button>
           </form>
           <CopiarTexto texto={textoEstrategia(e)} etiqueta="Copiar en texto" className={`${btn} bg-white shadow-[inset_0_0_0_1px_var(--color-borde)]`} />
+          {completa && <a href={`/portal/${id}/estrategia`} target="_blank" rel="noreferrer" data-ver-documento className={`${btn} bg-white shadow-[inset_0_0_0_1px_var(--color-borde)]`}>Ver el documento ↗</a>}
+          {completa && e.visible && <CopiarTexto texto={`${base}/portal/${id}/estrategia?t=${tokenPortal(id)}`} etiqueta="Copiar enlace para el cliente" className={`${btn} bg-white shadow-[inset_0_0_0_1px_var(--color-borde)]`} />}
         </div>
         {!completa && <p className="mt-3 max-w-2xl rounded-[14px] bg-[#fdf0dc] px-4 py-3 text-[13.5px] text-[#8a4a06]">Le faltan partes (mínimo: dos públicos, tres mensajes, dos canales, tres temas y tres primeros pasos). Complétala para poder mostrársela.</p>}
         {e.visible && <p className="mt-3 text-[13px] text-medio">«Volver a armarla» reemplaza lo que hayan corregido a mano. El cliente seguirá viéndola.</p>}
