@@ -84,6 +84,7 @@ const I = {
   video: "M3 6h12v12H3zM15 10l6-3v10l-6-3",
   contenido: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
   ventas: "M4 7h16v12H4zM4 11h16M8 15h3",
+  semana: "M5 6h14M5 12h14M5 18h9M3 6h.01M3 12h.01M3 18h.01",
   clientes: "M6 4v8a6 6 0 0 0 12 0V4M6 8h4M14 8h4",
   taller: "M14 7a4 4 0 0 0-5.3 5.3L4 17l3 3 4.7-4.7A4 4 0 0 0 17 10l-2.5 2.5-3-3z",
   ajustes: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
@@ -168,6 +169,7 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
           <Icono d={I.todo} /> Inicio
           {tetoca > 0 && <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-urgente px-1.5 text-[11px] font-medium text-white" title="Cosas que esperan tu decisión">{tetoca}</span>}
         </Link>
+        <Link href="/estudio/semana" onClick={alIr} className={fila(ruta.startsWith("/estudio/semana"))} aria-current={ruta.startsWith("/estudio/semana") ? "page" : undefined}><Icono d={I.semana} /> Semana</Link>
         <Link href="/estudio/clientes/hoy" onClick={alIr} className={fila(enClientes(ruta))} aria-current={enClientes(ruta) ? "page" : undefined}><Icono d={I.clientes} /> Clientes</Link>
         <Link href="/estudio/ventas" onClick={alIr} className={fila(ruta.startsWith("/estudio/ventas"))} aria-current={ruta.startsWith("/estudio/ventas") ? "page" : undefined}><Icono d={I.ventas} /> Ventas</Link>
         <Link href="/estudio/contenido" onClick={alIr} className={fila(ruta.startsWith("/estudio/contenido"))} aria-current={ruta.startsWith("/estudio/contenido") ? "page" : undefined}><Icono d={I.contenido} /> Contenido</Link>
