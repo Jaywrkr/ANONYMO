@@ -6,7 +6,7 @@
 import type { ReactNode } from "react";
 import type { Estrategia } from "@anonymo/pipeline";
 
-const CSS = `
+export const CSS_DOCUMENTO = `
 @font-face{font-family:"Unmake Line";src:url("/fuentes/UnmakeLine-Regular.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url("/fuentes/instrument-serif-latin-400-normal.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"Instrument Serif";font-style:italic;src:url("/fuentes/instrument-serif-latin-400-italic.woff2") format("woff2");font-display:swap}
@@ -107,7 +107,7 @@ export function DocumentoEstrategia({ e, corta = false, contacto, precio, fecha 
   let n = 0;
   return (
     <div className="de" data-documento-estrategia={corta ? "corta" : "completa"}>
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: CSS_DOCUMENTO }} />
       <div className="luz" aria-hidden />
       <div className="de-hoja">
         <header className="cab"><span className="marca">unmake.</span><span>{fecha ?? ""}</span></header>

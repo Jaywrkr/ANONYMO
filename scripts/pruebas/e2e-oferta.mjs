@@ -21,7 +21,7 @@ try {
     await p.locator("a[href='/estudio/oferta']").click();
     await p.waitForURL(/estudio\/oferta/);
     await p.locator("[data-servicio]").first().waitFor({ timeout: 20000 }).catch(() => undefined);
-    exigir(await p.locator("[data-servicio]").count() === 7, `${nombre}: están los siete servicios`);
+    exigir(await p.locator("[data-servicio]").count() === 8, `${nombre}: están los ocho servicios`);
     exigir(/USD 180 \+ IVA/.test(await p.locator("[data-servicio=estrategia] [data-precio]").innerText()) && /al mes/.test(await p.locator("[data-servicio=contenido] [data-precio]").innerText()) && /A cotizar/.test(await p.locator("[data-servicio=medida] [data-precio]").innerText()), `${nombre}: cada uno con su precio`);
     await p.locator("[data-servicio=marca] button").click();
     const copiado = await p.evaluate(() => navigator.clipboard.readText());

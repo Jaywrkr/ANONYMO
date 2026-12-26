@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const { OFERTA, SERVICIOS_OFERTA, precioServicio, servicioOferta, textoServicio, totalServicios } = await import("../src/index.ts");
 
 test("cada servicio dice para qué sirve, qué entrega, qué necesita y cuánto cuesta", () => {
-  assert.deepEqual(SERVICIOS_OFERTA.map((s) => s.id), ["estrategia", "web", "marca", "contenido", "fotos", "video", "medida"]);
+  assert.deepEqual(SERVICIOS_OFERTA.map((s) => s.id), ["estrategia", "web", "marca", "contenido", "fotos", "video", "evento", "medida"]);
   for (const s of SERVICIOS_OFERTA) {
     assert.ok(s.para.length > 20 && s.entrega.length >= 1 && s.necesita.length >= 1, s.id);
     assert.ok(s.precio === undefined ? s.cobro === "a medida" : s.precio > 0, s.id);

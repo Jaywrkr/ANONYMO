@@ -51,7 +51,7 @@ export const precio = (n: number) => `USD ${n}${OFERTA.iva ? " + IVA" : ""}`;
 // Hasta aquí Unmake solo tenía precio para la web. Esto es todo lo que la agencia vende, con alcance, precio y
 // tiempo, para poder cotizar cualquier cosa sin inventar cada vez. Los precios son la propuesta de partida
 // (25 dic 2026): Jay y Luna los corrigen aquí y en docs/oferta.md. Unmake no maneja redes: entrega qué publicar.
-export type IdServicioOferta = "estrategia" | "web" | "marca" | "contenido" | "fotos" | "video" | "medida";
+export type IdServicioOferta = "estrategia" | "web" | "marca" | "contenido" | "fotos" | "video" | "evento" | "medida";
 export interface ServicioOferta {
   id: IdServicioOferta;
   nombre: string;
@@ -99,7 +99,7 @@ export const SERVICIOS_OFERTA: ServicioOferta[] = [
     noIncluye: ["Publicar ni responder mensajes por el cliente", "Video (va aparte)"],
   },
   {
-    id: "fotos", nombre: OFERTA.extras[0].nombre, para: "Tener fotos reales y bien hechas para la web y las redes.", precio: OFERTA.extras[0].precio, cobro: "único", dias: 5, responsable: "luna",
+    id: "fotos", nombre: "Sesión de fotos", para: "Tener fotos reales y bien hechas para la web y las redes.", precio: OFERTA.extras[0].precio, cobro: "único", dias: 5, responsable: "luna",
     entrega: ["Una sesión de hasta dos horas en el local", "25 fotos editadas: lugar, equipo, servicio y detalles", "Los archivos en tamaño web y en alta"],
     necesita: ["El local listo y las personas que van a salir", "Permiso firmado de quien aparezca"],
     noIncluye: ["Video", "Traslados fuera de la ciudad"],
@@ -111,7 +111,13 @@ export const SERVICIOS_OFERTA: ServicioOferta[] = [
     noIncluye: ["Grabación en el lugar (va con la sesión)", "Actores o locución profesional"],
   },
   {
-    id: "medida", nombre: "A medida", para: "Lo que no cabe en lo anterior: un evento, una experiencia, un sistema, una web hecha a mano.", cobro: "a medida", responsable: "jay",
+    id: "evento", nombre: "Evento", para: "Un lanzamiento, una inauguración o una activación que la gente recuerde.", cobro: "a medida", responsable: "luna",
+    entrega: ["La idea del evento y su guion, hora por hora", "Lugar, proveedores y permisos coordinados", "La invitación diseñada", "Fotos del evento"],
+    necesita: ["Qué se celebra, cuántas personas y cuánto hay para gastar", "La fecha, con al menos tres semanas de anticipación"],
+    noIncluye: ["El pago a proveedores (va directo del cliente a cada uno)", "Pauta para convocar"],
+  },
+  {
+    id: "medida", nombre: "A medida", para: "Lo que no cabe en lo anterior: una experiencia, un sistema, una web hecha a mano.", cobro: "a medida", responsable: "jay",
     entrega: ["Una propuesta con alcance, etapas, fechas y precio antes de empezar"],
     necesita: ["Contarnos qué quiere lograr y para cuándo"],
     noIncluye: [],
