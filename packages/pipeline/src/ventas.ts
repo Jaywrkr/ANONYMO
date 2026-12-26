@@ -161,6 +161,29 @@ export function totalesVenta(v: Pick<Venta, "lineas" | "cobros">): TotalesVenta 
   return { unaVez, alMes, unaVezConIva, alMesConIva, anticipo, cobrado, falta: Math.max(0, redondo(total - cobrado)), pagada: cobrado + 0.005 >= total, anticipoListo: cobrado + 0.005 >= anticipo };
 }
 
+/**
+ * Lo que una venta debe hoy (sistema/239). De lo de una vez: la mitad al aceptar y todo al entregar. De lo mensual: un
+ * mes al aceptar y otro por cada mes que corre (el mismo día), hasta que se entrega o se cierra.
+ */
+export function debeVenta(v: Pick<Venta, "lineas" | "cobros" | "estado" | "aceptada" | "entregada" | "creada">, hoy = hoyEcuador()): { meses: number; debido: number; debe: number; proximo?: string } {
+  if (v.estado === "propuesta" || v.estado === "perdida") return { meses: 0, debido: 0, debe: 0 };
+  const t = totalesVenta(v);
+  const desde = hoyEcuador(new Date(v.aceptada ?? v.creada));
+  const hasta = v.estado === "entregada" ? hoyEcuador(new Date(v.entregada ?? v.aceptada ?? v.creada)) : hoy;
+  let meses = 0, proximo: string | undefined;
+  if (t.alMes > 0) {
+    const [a, m, d] = desde.split("-").map(Number) as [number, number, number];
+    for (let k = 0; k < 600; k++) {
+      const am = a * 12 + (m - 1) + k, ya = Math.floor(am / 12), mm = am % 12;
+      const f = `${ya}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, new Date(Date.UTC(ya, mm + 1, 0)).getUTCDate())).padStart(2, "0")}`;
+      if (f > hasta) { if (v.estado === "aceptada") proximo = f; break; }
+      meses++;
+    }
+  }
+  const debido = redondo((v.estado === "entregada" ? t.unaVezConIva : t.unaVezConIva / 2) + t.alMesConIva * meses);
+  return { meses, debido, debe: Math.max(0, redondo(debido - t.cobrado)), ...(proximo ? { proximo } : {}) };
+}
+
 /** La venta se acepta: se arman sus pasos con fecha, contando días hábiles desde hoy. */
 export function aceptarVenta(v: Venta, quien: "cliente" | Socio, ahora = new Date()): Venta {
   if (v.estado === "aceptada" || v.estado === "entregada") return v;

@@ -84,6 +84,7 @@ const I = {
   video: "M3 6h12v12H3zM15 10l6-3v10l-6-3",
   contenido: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
   ventas: "M4 7h16v12H4zM4 11h16M8 15h3",
+  dinero: "M12 3v18M16 7.5h-5.5a2.5 2.5 0 0 0 0 5h3a2.5 2.5 0 0 1 0 5H8",
   produccion: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
   semana: "M5 6h14M5 12h14M5 18h9M3 6h.01M3 12h.01M3 18h.01",
   clientes: "M6 4v8a6 6 0 0 0 12 0V4M6 8h4M14 8h4",
@@ -174,6 +175,7 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
         <Link href="/estudio/clientes/hoy" onClick={alIr} className={fila(enClientes(ruta))} aria-current={enClientes(ruta) ? "page" : undefined}><Icono d={I.clientes} /> Clientes</Link>
         <Link href="/estudio/ventas" onClick={alIr} className={fila(ruta.startsWith("/estudio/ventas"))} aria-current={ruta.startsWith("/estudio/ventas") ? "page" : undefined}><Icono d={I.ventas} /> Ventas</Link>
         <Link href="/estudio/produccion" onClick={alIr} className={fila(ruta.startsWith("/estudio/produccion"))} aria-current={ruta.startsWith("/estudio/produccion") ? "page" : undefined}><Icono d={I.produccion} /> Producción</Link>
+        <Link href="/estudio/dinero" onClick={alIr} className={fila(ruta.startsWith("/estudio/dinero"))} aria-current={ruta.startsWith("/estudio/dinero") ? "page" : undefined}><Icono d={I.dinero} /> Dinero</Link>
         <Link href="/estudio/contenido" onClick={alIr} className={fila(ruta.startsWith("/estudio/contenido"))} aria-current={ruta.startsWith("/estudio/contenido") ? "page" : undefined}><Icono d={I.contenido} /> Contenido</Link>
       </div>
 

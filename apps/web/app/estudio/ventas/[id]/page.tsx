@@ -1,7 +1,7 @@
 // Una venta (sistema/234): su propuesta, sus pasos (quién hace qué y para cuándo) y su cobro, en una pantalla.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { faltaProduccion, produccionDe, tieneProduccion, avanceVenta, enlaceWhatsapp, hoyEcuador, leerProspectos, leerVentas, mensajeVenta, NOMBRE_ESTADO_VENTA, servicioOferta, textoVenta, totalesVenta } from "@anonymo/pipeline";
+import { debeVenta, faltaProduccion, produccionDe, tieneProduccion, avanceVenta, enlaceWhatsapp, hoyEcuador, leerProspectos, leerVentas, mensajeVenta, NOMBRE_ESTADO_VENTA, servicioOferta, textoVenta, totalesVenta } from "@anonymo/pipeline";
 import { boton, botonLleno, campo, exigirEstudio, titulo } from "@/lib/estudio";
 import { baseUrl } from "@/lib/base";
 import { atrasada, diaCorto, NOMBRE_SOCIO, usd } from "@/lib/ventas";
@@ -22,6 +22,7 @@ export default async function VentaEstudio({ params, searchParams }: { params: P
   if (!v) notFound();
   const t = totalesVenta(v);
   const a = avanceVenta(v);
+  const debe = debeVenta(v, hoyEcuador());
   const hoy = hoyEcuador();
   const base = await baseUrl();
   const enlace = `${base}/v/${v.token}`;
@@ -107,13 +108,13 @@ export default async function VentaEstudio({ params, searchParams }: { params: P
             <div className="flex items-baseline justify-between gap-2"><h2 className="text-[17px] font-medium">El cobro</h2><p className="text-[12.5px] text-suave">con IVA · por transferencia</p></div>
             <p className="mt-3 flex items-baseline gap-2 tabular-nums"><span data-cobrado className="text-[30px] font-medium leading-none">{usd(t.cobrado)}</span><span className="text-[14px] text-medio">de {usd(total)}</span></p>
             <div aria-hidden className="relative mt-3 h-2 bg-[#efeae2]"><div className={`h-full ${t.pagada ? "bg-[#17714a]" : "bg-tinta"}`} style={{ width: `${total ? Math.min(100, (t.cobrado / total) * 100) : 0}%` }} /><i className="absolute top-[-3px] h-[14px] w-px bg-tinta/50" style={{ left: `${total ? (t.anticipo / total) * 100 : 50}%` }} /></div>
-            <p data-falta className="mt-2 text-[13.5px] text-medio">{t.pagada ? "Pagada completa." : t.anticipoListo ? `Anticipo listo. Falta ${usd(t.falta)} al entregar.` : `Para empezar hacen falta ${usd(Math.max(0, Math.round((t.anticipo - t.cobrado) * 100) / 100))}.`}{t.alMes ? ` Después, ${usd(t.alMesConIva)} cada mes.` : ""}</p>
+            <p data-falta className="mt-2 text-[13.5px] text-medio">{t.pagada && debe.debe > 0.009 ? `Debe la mensualidad: ${usd(debe.debe)}.` : t.pagada ? "Pagada completa." : t.anticipoListo ? `Anticipo listo. Falta ${usd(t.falta)} al entregar.` : `Para empezar hacen falta ${usd(Math.max(0, Math.round((t.anticipo - t.cobrado) * 100) / 100))}.`}{t.alMes ? (debe.proximo ? ` La próxima mensualidad (${usd(t.alMesConIva)}) toca el ${diaCorto(debe.proximo, hoy)}.` : ` Después, ${usd(t.alMesConIva)} cada mes.`) : ""}</p>
             {v.cobros.length > 0 && <ul className="mt-3 divide-y divide-borde text-[13.5px]">{v.cobros.map((c) => <li key={c.cuando} className="flex items-center justify-between gap-2 py-2"><span><span className="tabular-nums font-medium">{usd(c.monto)}</span> <span className="text-medio">· {diaCorto(c.fecha, hoy)}{c.nota ? ` · ${c.nota}` : ""}</span></span><form action={accionVenta}><input type="hidden" name="id" value={v.id} /><input type="hidden" name="cuando" value={c.cuando} /><button name="accion" value="cobro-quitar" aria-label="Quitar este pago" className="grid h-8 w-8 place-items-center text-[17px] leading-none text-suave hover:text-[#8a1c0c]">×</button></form></li>)}</ul>}
-            {v.estado !== "perdida" && !t.pagada && (
+            {v.estado !== "perdida" && (!t.pagada || debe.debe > 0.009) && (
               <form action={accionVenta} className="mt-4 grid gap-2 border-t border-borde pt-4" data-form-cobro>
                 <input type="hidden" name="id" value={v.id} />
                 <div className="grid grid-cols-[1fr_150px] gap-2">
-                  <input name="monto" inputMode="decimal" required placeholder="Monto que llegó" defaultValue={!t.anticipoListo ? String(Math.round((t.anticipo - t.cobrado) * 100) / 100) : String(t.falta)} className={campo} />
+                  <input name="monto" inputMode="decimal" required placeholder="Monto que llegó" defaultValue={!t.anticipoListo ? String(Math.round((t.anticipo - t.cobrado) * 100) / 100) : String(t.pagada ? debe.debe : t.falta)} className={campo} />
                   <input type="date" name="fecha" defaultValue={hoy} aria-label="Fecha del pago" className={campo} />
                 </div>
                 <input name="nota" placeholder="Nota: banco o número de comprobante" className={campo} />

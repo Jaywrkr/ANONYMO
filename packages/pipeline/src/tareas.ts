@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { carpeta } from "./almacen.ts";
 import { fechaValida, hoyEcuador } from "./cobros.ts";
 import { leerSuelto, nubeActiva, subirSuelto } from "./nube.ts";
-import { avanceVenta, totalesVenta, type ListaVentas, type Socio } from "./ventas.ts";
+import { avanceVenta, debeVenta, totalesVenta, type ListaVentas, type Socio } from "./ventas.ts";
 
 export interface Tarea {
   id: string;
@@ -150,11 +150,13 @@ export function cosasDeVentas(ventas: ListaVentas, hoy = hoyEcuador()): Cosa[] {
       if (toca <= hoy) cosas.push({ ...base, clave: `seguir:${v.id}`, origen: "seguir", texto: "Preguntarle por su propuesta", fecha: toca });
     } else if (v.estado === "aceptada") {
       const desde = hoyEcuador(new Date(v.aceptada ?? v.creada));
+      const d = debeVenta(v, hoy);
       if (!t.anticipoListo) cosas.push({ ...base, clave: `cobro:${v.id}:anticipo`, origen: "cobro", texto: `Cobrar el anticipo · ${usd(Math.round((t.anticipo - t.cobrado) * 100) / 100)}`, fecha: desde });
+      else if (t.alMes > 0 && d.debe > 0.009) cosas.push({ ...base, clave: `cobro:${v.id}:mes${d.meses}`, origen: "cobro", texto: `Cobrar la mensualidad · ${usd(d.debe)}`, fecha: hoy });
       const a = avanceVenta(v);
       if (a.total > 0 && a.hechos === a.total) cosas.push({ ...base, clave: `entrega:${v.id}`, origen: "entrega", texto: "Entregar y cerrar: todos los pasos están hechos", fecha: hoy });
-    } else if (v.estado === "entregada" && !t.pagada && t.falta > 0.009) {
-      cosas.push({ ...base, clave: `cobro:${v.id}:saldo`, origen: "cobro", texto: `Cobrar el saldo · ${usd(t.falta)}`, fecha: hoyEcuador(new Date(v.entregada ?? v.creada)) });
+    } else if (v.estado === "entregada" && debeVenta(v, hoy).debe > 0.009) {
+      cosas.push({ ...base, clave: `cobro:${v.id}:saldo`, origen: "cobro", texto: `Cobrar el saldo · ${usd(debeVenta(v, hoy).debe)}`, fecha: hoyEcuador(new Date(v.entregada ?? v.creada)) });
     }
   }
   return cosas;
