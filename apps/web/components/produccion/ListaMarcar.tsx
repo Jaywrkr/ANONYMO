@@ -35,7 +35,7 @@ export function ListaMarcar({ titulo, ayuda, inicial, guardar, agregar = "Agrega
               <span aria-hidden className={`grid h-7 w-7 shrink-0 place-items-center ${it.listo ? "bg-[#17714a] text-white" : "bg-white shadow-[inset_0_0_0_1.5px_#b9b1a4]"}`}>{it.listo && <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="m3 8.5 3.2 3L13 4.5" /></svg>}</span>
               <span className={`text-[15.5px] leading-snug ${it.listo ? "text-suave line-through" : ""}`}>{it.texto}</span>
             </button>
-            <button type="button" onClick={() => cambiar({ accion: "quitar", id: it.id }, items.filter((x) => x.id !== it.id))} aria-label={`Quitar «${it.texto}»`} className="grid h-10 w-9 shrink-0 place-items-center text-[18px] leading-none text-suave hover:text-[#8a1c0c]">×</button>
+            <button type="button" onClick={() => cambiar({ accion: "quitar", id: it.id }, items.filter((x) => x.id !== it.id))} aria-label={`Quitar «${it.texto}»`} className="-mr-2 grid h-11 w-10 shrink-0 place-items-center text-[18px] leading-none text-suave hover:text-[#8a1c0c]">×</button>
           </li>
         ))}
       </ul>

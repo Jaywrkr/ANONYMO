@@ -17,9 +17,8 @@ try {
     const p = await ctx.newPage();
     p.on("pageerror", (e) => fallas.push(`error: ${e.message}`));
     await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
-    await p.goto(`${B}/estudio/configuracion`);
-    await p.locator("a[href='/estudio/oferta']").click();
-    await p.waitForURL(/estudio\/oferta/);
+    // Desde sistema/240 la oferta está en el menú (grupo Empresa), ya no en Configuración.
+    await p.goto(`${B}/estudio/oferta`);
     await p.locator("[data-servicio]").first().waitFor({ timeout: 20000 }).catch(() => undefined);
     exigir(await p.locator("[data-servicio]").count() === 8, `${nombre}: están los ocho servicios`);
     exigir(/USD 180 \+ IVA/.test(await p.locator("[data-servicio=estrategia] [data-precio]").innerText()) && /al mes/.test(await p.locator("[data-servicio=contenido] [data-precio]").innerText()) && /A cotizar/.test(await p.locator("[data-servicio=medida] [data-precio]").innerText()), `${nombre}: cada uno con su precio`);

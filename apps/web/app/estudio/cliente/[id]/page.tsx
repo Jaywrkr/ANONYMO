@@ -94,7 +94,6 @@ export default async function Ficha({ params, searchParams }: { params: Promise<
       <nav aria-label="Partes de la ficha" data-indice-ficha className="sticky top-2 z-20 -mx-1 mt-5 flex gap-1.5 overflow-x-auto bg-carta/90 px-1 py-1.5 backdrop-blur [scrollbar-width:none]">
         {[["#direccion", "Dirección"], ["#saber", "Qué se puede hacer"], ["#servicios", `Servicios${susVentas.length ? ` · ${susVentas.length}` : ""}`], ["#proyectos", `Proyectos${f.proyectos.length ? ` · ${f.proyectos.length}` : ""}`], ["#contacto", "Contacto y notas"]].map(([h, t]) => <a key={h} href={h} className="inline-flex min-h-9 shrink-0 items-center bg-white px-3 text-[13px] text-medio shadow-[inset_0_0_0_1px_var(--color-borde)] hover:text-tinta">{t}</a>)}
       </nav>
-      <div id="direccion" className="scroll-mt-16" />
       {/* La Dirección del cliente (sistema/117): lo primero de la ficha, porque es lo que siguen todos los agentes. */}
       <DireccionDelCliente id={f.id} nombre={f.nombre} d={g?.direccion} web={g?.web ?? f.contacto.web} />
 
@@ -122,7 +121,7 @@ export default async function Ficha({ params, searchParams }: { params: Promise<
                   </div>
                   {!t.listo && (
                     <p className="mt-2 flex flex-wrap gap-1.5" data-faltan>
-                      {t.faltan.slice(0, 4).map((k) => <a key={k} href={`?campo=${k}#campo-${k}`} className="inline-flex min-h-8 items-center rounded-full bg-white px-2.5 text-[12px] shadow-[inset_0_0_0_1px_var(--color-borde)] hover:shadow-[inset_0_0_0_1px_var(--color-tinta)]">+ {DATOS[k].nombre}</a>)}
+                      {t.faltan.slice(0, 4).map((k) => <a key={k} href={`?campo=${k}#campo-${k}`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-[12.5px] shadow-[inset_0_0_0_1px_var(--color-borde)] hover:shadow-[inset_0_0_0_1px_var(--color-tinta)]">+ {DATOS[k].nombre}</a>)}
                       {t.faltan.length > 4 && <a href={`?campo=${t.faltan[4]}#campo-${t.faltan[4]}`} className="inline-flex min-h-8 items-center px-1.5 text-[12px] text-medio underline-offset-4 hover:underline">{t.faltan.length - 4} más</a>}
                     </p>
                   )}

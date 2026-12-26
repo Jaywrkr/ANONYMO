@@ -50,9 +50,9 @@ export default async function Dinero({ searchParams }: { searchParams: Promise<{
             <div className="mt-5 flex h-32 items-end gap-2 md:gap-3" role="img" aria-label="Lo que entró en los últimos seis meses">
               {seis.map((k) => { const t = suma(k); return (
                 <Link key={k} href={`?mes=${k}`} title={`${nombreMes(k)}: ${usd(t)}`} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
-                  <span className="mb-1 truncate text-center text-[11px] tabular-nums text-medio opacity-0 transition group-hover:opacity-100">{t ? usd(t) : ""}</span>
+                  <span className="mb-1 truncate text-center text-[12px] tabular-nums text-medio opacity-0 transition group-hover:opacity-100">{t ? usd(t) : ""}</span>
                   <span className="flex flex-col-reverse" style={{ height: `${(t / tope) * 78}%`, minHeight: t ? 3 : 1, background: t ? undefined : "var(--color-borde)" }}>{LINEAS.map((l) => { const v = suma(k, l); return v > 0 && <span key={l} style={{ flex: v, background: COLOR_LINEA[l] }} />; })}</span>
-                  <span className={`mt-1.5 text-center text-[11px] ${k === mes ? "font-medium text-tinta" : "text-suave"}`}>{MESES[Number(k.slice(5)) - 1]!.slice(0, 3)}</span>
+                  <span className={`mt-1.5 text-center text-[12px] ${k === mes ? "font-medium text-tinta" : "text-suave"}`}>{MESES[Number(k.slice(5)) - 1]!.slice(0, 3)}</span>
                 </Link>); })}
             </div>
             <ul className="mt-4 grid gap-1.5 border-t border-borde pt-4 text-[14px]">
@@ -63,7 +63,7 @@ export default async function Dinero({ searchParams }: { searchParams: Promise<{
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <section className={`${tarjeta} p-5`}><p className="text-[13px] text-medio">Por cobrar ahora</p><p data-por-cobrar className={`mt-1 text-[30px] font-medium leading-none tabular-nums ${falta ? "" : "text-suave"}`}>{usd(falta)}</p><p className="mt-1.5 text-[13px] text-medio">{d.falta.length ? `${d.falta.length} ${d.falta.length === 1 ? "cobro pendiente" : "cobros pendientes"}` : "Nadie debe nada"}</p></section>
             <section className={`${tarjeta} p-5`}><p className="text-[13px] text-medio">Fijo cada mes</p><p data-fijo className="mt-1 text-[30px] font-medium leading-none tabular-nums">{usd(fijo)}</p><p className="mt-1.5 text-[13px] text-medio">{d.clientesFijos ? `${d.clientesFijos} ${d.clientesFijos === 1 ? "cliente paga" : "clientes pagan"} mes a mes: ${usd(d.fijoWebs)} de webs y ${usd(d.fijoServicios)} de servicios` : "Todavía nadie paga mes a mes"}</p></section>
-            <section className={`${tarjeta} p-5 sm:col-span-2 lg:col-span-1`}><div className="flex items-baseline justify-between gap-3"><p className="text-[13px] text-medio">Gasto en IA de {MESES[Number(mes.slice(5)) - 1]}</p><Link href="/estudio/gasto" className="text-[12.5px] text-medio underline decoration-borde underline-offset-4">Ver el detalle</Link></div><p data-ia className="mt-1 text-[30px] font-medium leading-none tabular-nums">{usd(ia)}</p><p className="mt-1.5 text-[13px] text-medio">{entro > 0 ? `${((ia / entro) * 100).toLocaleString("es-EC", { maximumFractionDigits: 1 })} % de lo que entró. Quedan ${usd(entro - ia)}.` : "Sin ingresos este mes para comparar."}</p></section>
+            <section className={`${tarjeta} p-5 sm:col-span-2 lg:col-span-1`}><div className="flex items-baseline justify-between gap-3"><p className="text-[13px] text-medio">Gasto en IA de {MESES[Number(mes.slice(5)) - 1]}</p><Link href="/estudio/gasto" className="inline-flex min-h-9 items-center bg-[#f0ebe3] px-3 text-[12.5px] text-tinta hover:bg-[#e8e1d6]">Ver el detalle</Link></div><p data-ia className="mt-1 text-[30px] font-medium leading-none tabular-nums">{usd(ia)}</p><p className="mt-1.5 text-[13px] text-medio">{entro > 0 ? `${((ia / entro) * 100).toLocaleString("es-EC", { maximumFractionDigits: 1 })} % de lo que entró. Quedan ${usd(entro - ia)}.` : "Sin ingresos este mes para comparar."}</p></section>
           </div>
         </div>
 

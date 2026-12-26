@@ -20,7 +20,7 @@ export function GuionDia({ inicial, guardar }: { inicial: Momento[]; guardar: (c
           <li key={m.id} data-momento={m.hora} className="flex items-center gap-4 py-2.5">
             <span className="w-14 shrink-0 text-[15px] font-medium tabular-nums">{m.hora}</span>
             <span className="min-w-0 flex-1 text-[15px]">{m.que}</span>
-            <button type="button" aria-label={`Quitar ${m.que}`} onClick={() => { setGuion(guion.filter((x) => x.id !== m.id)); mandar({ accion: "quitar", id: m.id }); }} className="grid h-9 w-8 shrink-0 place-items-center text-[18px] leading-none text-suave hover:text-[#8a1c0c]">×</button>
+            <button type="button" aria-label={`Quitar ${m.que}`} onClick={() => { setGuion(guion.filter((x) => x.id !== m.id)); mandar({ accion: "quitar", id: m.id }); }} className="-mr-2 grid h-11 w-10 shrink-0 place-items-center text-[18px] leading-none text-suave hover:text-[#8a1c0c]">×</button>
           </li>
         ))}
       </ol>

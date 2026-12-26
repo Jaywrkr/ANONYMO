@@ -11,9 +11,10 @@ const ORIGEN: Record<string, string> = { paso: "Venta", seguir: "Seguimiento", c
 function Casilla({ hecha }: { hecha: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button name="accion" value={hecha ? "deshacer" : "hecho"} disabled={pending} data-tachar aria-label={hecha ? "Volver a dejar pendiente" : "Marcar como hecha"}
-      className={`grid h-7 w-7 shrink-0 place-items-center transition disabled:opacity-40 ${hecha ? "bg-[#17714a] text-white" : "bg-white shadow-[inset_0_0_0_1.5px_#b9b1a4] hover:shadow-[inset_0_0_0_1.5px_var(--color-tinta)]"}`}>
-      {hecha && <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="m3 8.5 3.2 3L13 4.5" /></svg>}
+    <button name="accion" value={hecha ? "deshacer" : "hecho"} disabled={pending} data-tachar aria-label={hecha ? "Volver a dejar pendiente" : "Marcar como hecho"} className="group -m-2 grid h-11 w-11 shrink-0 place-items-center disabled:opacity-40">
+      <span aria-hidden className={`grid h-7 w-7 place-items-center transition ${hecha ? "bg-[#17714a] text-white" : "bg-white shadow-[inset_0_0_0_1.5px_#b9b1a4] group-hover:shadow-[inset_0_0_0_1.5px_var(--color-tinta)]"}`}>
+        {hecha && <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><path d="m3 8.5 3.2 3L13 4.5" /></svg>}
+      </span>
     </button>
   );
 }
@@ -36,7 +37,7 @@ export function FilaCosa({ c, accion, volver, verQuien }: { c: CosaVista; accion
             <label className={`${dia} relative`}><span data-cuando>{c.cuando}</span><input type="date" name="fecha" defaultValue={c.fecha ?? ""} onChange={() => editar.current?.requestSubmit()} aria-label="Cambiar el día" className="absolute inset-0 cursor-pointer opacity-0" /></label>
           </form>
         ) : <span className={dia} data-cuando>{c.cuando}</span>}
-      {c.tarea && !c.hecha && <form action={accion}>{ocultos}<button name="accion" value="quitar" aria-label="Quitar esta tarea" className="grid h-8 w-7 shrink-0 place-items-center text-[17px] leading-none text-suave hover:text-[#8a1c0c]">×</button></form>}
+      {c.tarea && !c.hecha && <form action={accion}>{ocultos}<button name="accion" value="quitar" aria-label="Quitar esta tarea" className="-mr-2 grid h-11 w-10 shrink-0 place-items-center text-[17px] leading-none text-suave hover:text-[#8a1c0c]">×</button></form>}
     </li>
   );
 }

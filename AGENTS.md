@@ -16,6 +16,8 @@ cd apps/web && npx next build
 ```
 Y las pruebas de punta a punta de `scripts/pruebas/` que toquen lo que cambiaste (ver HANDOFF.md, «Cómo probar»). Si cambias el flujo de trabajo, la nube o el estudio, córrelas todas.
 
+- Si tocaste varias pantallas o el menú: `bash scripts/pruebas/todas.sh` corre todas las pruebas de punta a punta con el servidor limpio (más de una hora), y `node scripts/pruebas/auditar-pantallas.mjs` (con `scripts/pruebas/semilla-ventas.ts` sembrado) captura cada pantalla en computadora y celular y lista desbordes, toques chicos y selectores nativos.
+
 ## No se puede
 - Subir proyectos de clientes (`proyectos/*/`) ni datos de clientes: el repo es público. Hay un hook en `.githooks/pre-commit`.
 - Escribir claves o tokens en el código, en los commits o en los registros. Las pone Jay en Vercel.

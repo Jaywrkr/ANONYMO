@@ -44,7 +44,7 @@ export default async function VentaEstudio({ params, searchParams }: { params: P
 
       <div className="mt-5 grid max-w-[1180px] gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Izquierda: el trabajo. */}
-        <div className="grid content-start gap-4">
+        <div className="grid min-w-0 content-start gap-4">
           {v.estado === "propuesta" ? (
             <section className={tarjeta} aria-label="La propuesta">
               <h2 className="text-[17px] font-medium">Envíale la propuesta</h2>
@@ -80,19 +80,21 @@ export default async function VentaEstudio({ params, searchParams }: { params: P
               <form action={accionVenta} className="mt-4 flex flex-wrap items-center gap-2 border-t border-borde pt-4" data-paso-nuevo>
                 <input type="hidden" name="id" value={v.id} />
                 <input name="texto" placeholder="Agregar un paso propio" className="min-h-11 min-w-0 flex-1 basis-48 bg-[#f6f3ee] px-3 text-[14.5px] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-tinta)]" />
-                <select name="quien" defaultValue={v.responsable} aria-label="Quién" className="min-h-11 bg-[#f6f3ee] px-2 text-[14px]"><option value="jay">Jay</option><option value="luna">Luna</option></select>
+                <span className="inline-flex bg-[#f0ebe3] p-0.5 text-[13px]" role="radiogroup" aria-label="De quién es">
+                  {(["jay", "luna"] as const).map((q) => <label key={q} className="cursor-pointer px-3 py-2 text-medio has-[:checked]:bg-white has-[:checked]:font-medium has-[:checked]:text-tinta has-[:checked]:shadow-sm"><input type="radio" name="quien" value={q} defaultChecked={q === v.responsable} className="sr-only" />{NOMBRE_SOCIO[q]}</label>)}
+                </span>
                 <input type="date" name="fecha" aria-label="Para cuándo" className="min-h-11 bg-[#f6f3ee] px-2 text-[14px]" />
                 <button name="accion" value="paso-nuevo" data-trabajando="Agregando…" className={boton}>Agregar</button>
               </form>
             </section>
           )}
           {v.estado !== "propuesta" && v.estado !== "perdida" && v.lineas.filter((x) => tieneProduccion(x.servicio)).map((x) => { const pr = produccionDe(v, x.servicio); const f = faltaProduccion(pr, x.servicio); return (
-            <Link key={x.servicio} href={`/estudio/produccion/${v.id}/${x.servicio}`} data-ir-hoja={x.servicio} className={`${tarjeta} flex items-center justify-between gap-4 transition hover:shadow-[0_0_0_1px_rgba(26,24,22,.25)]`}>
+            <Link key={x.servicio} href={`/estudio/produccion/${v.id}/${x.servicio}`} data-ir-hoja={x.servicio} className={`${tarjeta} flex min-w-0 items-center justify-between gap-4 transition hover:shadow-[0_0_0_1px_rgba(26,24,22,.25)]`}>
               <span className="min-w-0"><span className="block text-[15px] font-medium">Hoja de producción · {x.nombre}</span><span className={`block truncate text-[13.5px] ${f.length ? "text-[#a33a0b]" : "text-medio"}`}>{pr.fecha ? `${diaCorto(pr.fecha, hoy)}${pr.hora ? `, ${pr.hora}` : ""}${pr.lugar ? ` · ${pr.lugar}` : ""}` : "Sin fecha todavía"}{f.length ? ` · falta ${f.join(", ")}` : ""}</span></span>
               <span aria-hidden className="text-[18px]">→</span>
             </Link>); })}
           <details className={`${tarjeta} group`}>
-            <summary className="flex cursor-pointer list-none items-center justify-between text-[15px] font-medium">Qué se vendió y lo que pasó<span aria-hidden className="text-suave transition group-open:rotate-45">+</span></summary>
+            <summary className="-my-2 flex min-h-11 cursor-pointer list-none items-center justify-between text-[15px] font-medium">Qué se vendió y lo que pasó<span aria-hidden className="text-suave transition group-open:rotate-45">+</span></summary>
             <ul className="mt-4 grid gap-2 text-[14.5px]">
               {v.lineas.map((x) => <li key={x.servicio} className="flex items-baseline justify-between gap-3"><span>{x.nombre}{x.cantidad > 1 ? ` × ${x.cantidad}` : ""}</span><span className="tabular-nums text-medio">{usd(x.precio * x.cantidad)} + IVA{x.cobro === "al mes" ? " al mes" : ""}</span></li>)}
             </ul>
@@ -103,13 +105,13 @@ export default async function VentaEstudio({ params, searchParams }: { params: P
         </div>
 
         {/* Derecha: el dinero y el cierre. */}
-        <aside className="grid content-start gap-4">
+        <aside className="grid min-w-0 content-start gap-4">
           <section className={tarjeta} aria-label="El cobro" data-cobro-venta>
             <div className="flex items-baseline justify-between gap-2"><h2 className="text-[17px] font-medium">El cobro</h2><p className="text-[12.5px] text-suave">con IVA · por transferencia</p></div>
             <p className="mt-3 flex items-baseline gap-2 tabular-nums"><span data-cobrado className="text-[30px] font-medium leading-none">{usd(t.cobrado)}</span><span className="text-[14px] text-medio">de {usd(total)}</span></p>
             <div aria-hidden className="relative mt-3 h-2 bg-[#efeae2]"><div className={`h-full ${t.pagada ? "bg-[#17714a]" : "bg-tinta"}`} style={{ width: `${total ? Math.min(100, (t.cobrado / total) * 100) : 0}%` }} /><i className="absolute top-[-3px] h-[14px] w-px bg-tinta/50" style={{ left: `${total ? (t.anticipo / total) * 100 : 50}%` }} /></div>
             <p data-falta className="mt-2 text-[13.5px] text-medio">{t.pagada && debe.debe > 0.009 ? `Debe la mensualidad: ${usd(debe.debe)}.` : t.pagada ? "Pagada completa." : t.anticipoListo ? `Anticipo listo. Falta ${usd(t.falta)} al entregar.` : `Para empezar hacen falta ${usd(Math.max(0, Math.round((t.anticipo - t.cobrado) * 100) / 100))}.`}{t.alMes ? (debe.proximo ? ` La próxima mensualidad (${usd(t.alMesConIva)}) toca el ${diaCorto(debe.proximo, hoy)}.` : ` Después, ${usd(t.alMesConIva)} cada mes.`) : ""}</p>
-            {v.cobros.length > 0 && <ul className="mt-3 divide-y divide-borde text-[13.5px]">{v.cobros.map((c) => <li key={c.cuando} className="flex items-center justify-between gap-2 py-2"><span><span className="tabular-nums font-medium">{usd(c.monto)}</span> <span className="text-medio">· {diaCorto(c.fecha, hoy)}{c.nota ? ` · ${c.nota}` : ""}</span></span><form action={accionVenta}><input type="hidden" name="id" value={v.id} /><input type="hidden" name="cuando" value={c.cuando} /><button name="accion" value="cobro-quitar" aria-label="Quitar este pago" className="grid h-8 w-8 place-items-center text-[17px] leading-none text-suave hover:text-[#8a1c0c]">×</button></form></li>)}</ul>}
+            {v.cobros.length > 0 && <ul className="mt-3 divide-y divide-borde text-[13.5px]">{v.cobros.map((c) => <li key={c.cuando} className="flex items-center justify-between gap-2 py-2"><span><span className="tabular-nums font-medium">{usd(c.monto)}</span> <span className="text-medio">· {diaCorto(c.fecha, hoy)}{c.nota ? ` · ${c.nota}` : ""}</span></span><form action={accionVenta}><input type="hidden" name="id" value={v.id} /><input type="hidden" name="cuando" value={c.cuando} /><button name="accion" value="cobro-quitar" aria-label="Quitar este pago" className="-mr-2 grid h-10 w-10 place-items-center text-[17px] leading-none text-suave hover:text-[#8a1c0c]">×</button></form></li>)}</ul>}
             {v.estado !== "perdida" && (!t.pagada || debe.debe > 0.009) && (
               <form action={accionVenta} className="mt-4 grid gap-2 border-t border-borde pt-4" data-form-cobro>
                 <input type="hidden" name="id" value={v.id} />

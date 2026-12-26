@@ -29,15 +29,15 @@ export function Proveedores({ inicial, presupuesto, guardar }: { inicial: Provee
       </div>
       <ul className="mt-3 divide-y divide-borde">
         {lista.map((x) => (
-          <li key={x.id} data-proveedor={x.id} className="grid gap-2 py-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_84px_auto] md:items-center">
-            <input defaultValue={x.que} onBlur={cambia(x, "que")} aria-label="Qué pone" className={`${campo} font-medium`} />
+          <li key={x.id} data-proveedor={x.id} className="grid grid-cols-2 gap-2 py-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_84px_auto] md:items-center">
+            <input defaultValue={x.que} onBlur={cambia(x, "que")} aria-label="Qué pone" className={`${campo} col-span-2 font-medium md:col-span-1`} />
             <input defaultValue={x.nombre ?? ""} onBlur={cambia(x, "nombre")} placeholder="Quién" aria-label="Quién es" className={campo} />
             <input defaultValue={x.celular ?? ""} onBlur={cambia(x, "celular")} placeholder="Celular" inputMode="tel" aria-label="Celular" className={campo} />
             <input defaultValue={x.costo ?? ""} onBlur={cambia(x, "costo")} placeholder="USD" inputMode="decimal" aria-label="Cuánto cobra" data-costo className={`${campo} tabular-nums`} />
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center justify-end gap-1.5">
               <button type="button" aria-pressed={!!x.confirmado} data-confirmar onClick={() => { setLista(lista.map((y) => (y.id === x.id ? { ...y, confirmado: !x.confirmado } : y))); mandar({ accion: "editar", id: x.id, confirmado: !x.confirmado }); }} className={pastilla(!!x.confirmado)}>{x.confirmado ? "Confirmó" : "Confirmar"}</button>
               <button type="button" aria-pressed={!!x.pagado} data-pagar onClick={() => { setLista(lista.map((y) => (y.id === x.id ? { ...y, pagado: !x.pagado } : y))); mandar({ accion: "editar", id: x.id, pagado: !x.pagado }); }} className={pastilla(!!x.pagado, false)}>{x.pagado ? "Pagado" : "Pagar"}</button>
-              <button type="button" aria-label={`Quitar ${x.que}`} onClick={() => { setLista(lista.filter((y) => y.id !== x.id)); mandar({ accion: "quitar", id: x.id }); }} className="grid h-9 w-8 place-items-center text-[18px] leading-none text-suave hover:text-[#8a1c0c]">×</button>
+              <button type="button" aria-label={`Quitar ${x.que}`} onClick={() => { setLista(lista.filter((y) => y.id !== x.id)); mandar({ accion: "quitar", id: x.id }); }} className="grid h-10 w-10 place-items-center text-[18px] leading-none text-suave hover:text-[#8a1c0c]">×</button>
             </span>
           </li>
         ))}

@@ -133,8 +133,8 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
     <div className="px-4 pt-3 empty:hidden md:px-10"><VentasHoy lista={ventas} /></div>
     {/* Tu semana (sistema/235): lo atrasado y lo de hoy, tuyo, para tachar sin salir de Inicio. */}
     <section aria-label="Tu semana" data-tu-semana className="px-4 pt-5 md:px-10">
-      <div className="max-w-[860px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
-        <div className="flex items-baseline justify-between gap-3"><h2 className="text-[17px] font-medium">Tu día</h2><Link href="/estudio/semana" data-ver-semana className="text-[13px] text-medio underline decoration-borde underline-offset-4 hover:decoration-tinta">Toda la semana{carga.luego ? ` · ${carga.luego} más` : ""}</Link></div>
+      <div className="bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] xl:mr-[340px]">
+        <div className="flex items-baseline justify-between gap-3"><h2 className="text-[17px] font-medium">Tu día</h2><Link href="/estudio/semana" data-ver-semana className="inline-flex min-h-9 items-center bg-[#f0ebe3] px-3 text-[13px] hover:bg-[#e8e1d6]">Toda la semana{carga.luego ? ` · ${carga.luego} más` : ""}</Link></div>
         <div className="mt-2"><ListaSemana cosas={misCosas} hechas={misHechas} hoy={hoyDia} accion={accionSemana} volver="/estudio" verQuien={false} corta /></div>
         <div className="mt-3"><NuevaTarea accion={accionSemana} volver="/estudio" yo={yo} hoy={hoyDia} /></div>
       </div>
@@ -156,8 +156,8 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
           <Link href="/estudio/nuevo" className={`${botonLleno} mt-7`}>Contar el primer pedido</Link>
         </section>
       ) : (
-        <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="grid content-start gap-10">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid min-w-0 content-start gap-10">
             <Grupo id="te-toca" titulo="Te toca" cuenta={totalToca} ayuda="Lo que espera una decisión tuya. Lo más nuevo arriba.">
               {totalToca === 0 && (
                 <div className="flex items-center gap-4 rounded-[18px] border border-dashed border-borde p-5">

@@ -65,7 +65,7 @@ interface Props {
 const abajo = (activo: boolean) => `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] ${activo ? "font-medium text-tinta" : "text-tinta/60"}`;
 
 const fila = (activo: boolean) =>
-  `flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] lg:min-h-10 transition ${activo ? "bg-white/80 font-medium shadow-[0_1px_2px_rgba(26,24,22,.06),inset_0_0_0_1px_rgba(255,255,255,.9)]" : "hover:bg-white/40"}`;
+  `flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] lg:min-h-9 transition ${activo ? "bg-white/80 font-medium shadow-[0_1px_2px_rgba(26,24,22,.06),inset_0_0_0_1px_rgba(255,255,255,.9)]" : "hover:bg-white/40"}`;
 
 function Icono({ d }: { d: string }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
@@ -173,7 +173,7 @@ function Campana({ avisos, alIr }: { avisos: AvisoCampana[]; alIr?: () => void }
 function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, alAyuda, avisos, alPlegar }: Omit<Props, "children"> & { activo?: EspacioBarra; ruta: string; alIr?: () => void; alAyuda?: () => void; alPlegar?: () => void }) {
   const enInicio = ruta === "/estudio";
   return (
-    <nav aria-label="Estudio" className="flex h-full flex-col gap-5 text-tinta">
+    <nav aria-label="Estudio" className="flex h-full flex-col gap-5 text-tinta lg:gap-3.5">
       <div className="flex items-center gap-2 pl-2.5 pt-0.5">
         <Link href="/estudio" onClick={alIr} aria-label="Unmake, inicio del estudio" className="block"><LogoUnmake className="h-[26px] w-auto" /></Link>
         <span className="text-[11px] text-tinta/50">estudio</span>
@@ -195,7 +195,7 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
       {/* El menú por lo que hace la empresa (sistema/240): conseguir y vender, producir, y llevar la empresa. */}
       {MENU.map((g) => (
         <div key={g.nombre} className="grid gap-0.5" data-grupo-menu={g.nombre}>
-          <p className="px-2.5 pb-0.5 text-[11px] text-tinta/50">{g.nombre}</p>
+          <p className="px-2.5 text-[11px] leading-5 text-tinta/50">{g.nombre}</p>
           {g.items.map((it) => { const on = it.activo(ruta); return <Link key={it.href} href={it.href} onClick={alIr} className={fila(on)} aria-current={on ? "page" : undefined}><Icono d={I[it.icono]} /> {it.nombre}</Link>; })}
         </div>
       ))}

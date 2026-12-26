@@ -94,7 +94,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
                   <span className="flex flex-col-reverse" style={{ height: `${(total / tope) * 100}%`, minHeight: total ? 3 : 1, background: total ? undefined : "var(--color-borde)" }}>
                     {b.partes.map((p) => p.v > 0 && <span key={p.t} style={{ flex: p.v, background: COLOR[p.t] }} />)}
                   </span>
-                  <span className={`mt-1.5 text-center text-[11px] ${b.k === mes ? "font-medium text-tinta" : "text-suave"}`}>{MESES[Number(b.k.slice(5)) - 1]!.slice(0, 3)}</span>
+                  <span className={`mt-1.5 text-center text-[12px] ${b.k === mes ? "font-medium text-tinta" : "text-suave"}`}>{MESES[Number(b.k.slice(5)) - 1]!.slice(0, 3)}</span>
                 </Link>
               );
             })}

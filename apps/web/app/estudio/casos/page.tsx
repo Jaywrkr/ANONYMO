@@ -31,7 +31,7 @@ export default async function CasosEstudio({ searchParams }: { searchParams: Pro
   const yaPublicado = c ? CASOS.some((p) => p.slug === c.slug) : false;
   return (
     <div data-casos-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
-      <Link href={abierto ? "/estudio/casos" : "/estudio/configuracion"} className={`${btn} min-h-10 ${borde} px-4 text-[13px]`}>← {abierto ? "Casos" : "Configuración"}</Link>
+      {abierto && <Link href="/estudio/casos" className={`${btn} min-h-10 ${borde} px-4 text-[13px]`}>← Casos</Link>}
       <h1 className={`${titulo} mt-4`}>{abierto ? `Caso de ${abierto.cliente}` : "Casos"}</h1>
       {!abierto && <p className="mt-2 max-w-2xl text-[15px] text-medio">Lo que Unmake muestra. Cada trabajo terminado deja un borrador; ustedes lo corrigen y deciden si sale.</p>}
       {(ok || error) && <p role={error ? "alert" : "status"} className={`mt-4 text-[14px] ${error ? "text-[#a33a0b]" : "text-[#17714a]"}`}>{error ?? ok}</p>}

@@ -15,9 +15,8 @@ export default async function OfertaEstudio() {
   await exigirEstudio();
   return (
     <div data-oferta-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
-      <Link href="/estudio/configuracion" className="inline-flex min-h-10 items-center bg-white px-4 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">← Configuración</Link>
       <h1 className={`${titulo} mt-4`}>La oferta</h1>
-      <p className="mt-2 max-w-2xl text-[15px] text-medio">Lo que vende Unmake, con precio y alcance. Los precios van sin IVA. Para cambiarlos: <code className="text-[13px]">oferta.ts</code> y <code className="text-[13px]">docs/oferta.md</code>.</p>
+      <p className="mt-2 max-w-2xl text-[15px] text-medio">Lo que vende Unmake, con precio y alcance. Los precios van sin IVA. Para cambiar un precio o lo que incluye, pídeselo a Claude: se cambia en un solo lugar.</p>
 
       {/* De un vistazo: nombre y precio de cada cosa. */}
       <ul aria-label="Precios" className="mt-6 flex max-w-5xl flex-wrap gap-2">
@@ -37,10 +36,19 @@ export default async function OfertaEstudio() {
               {s.rondas && <span>{s.rondas} {s.rondas === 1 ? "ronda" : "rondas"} de cambios</span>}
               <span>Lo lleva {s.responsable === "jay" ? "Jay" : "Luna"}</span>
             </p>
-            <p className="mt-4 text-[13px] font-medium">Qué recibe</p>{lista(s.entrega)}
-            <p className="mt-4 text-[13px] font-medium">Qué necesitamos</p>{lista(s.necesita)}
-            {s.noIncluye.length > 0 && (<><p className="mt-4 text-[13px] font-medium">No incluye</p>{lista(s.noIncluye)}</>)}
-            <div className="mt-5"><CopiarTexto texto={textoServicio(s)} etiqueta="Copiar para enviar" className="inline-flex min-h-11 items-center bg-tinta px-5 text-[14px] font-medium text-white" /></div>
+            {/* En el celular el detalle se abre al tocar (sistema/241): ocho servicios enteros eran seis pantallas de alto. */}
+            <details className="group mt-3 lg:hidden" data-detalle-servicio>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between bg-[#f6f3ee] px-3 text-[13.5px]">Qué recibe, qué necesitamos y qué no incluye<span aria-hidden className="text-suave transition group-open:rotate-45">+</span></summary>
+              <p className="mt-4 text-[13px] font-medium">Qué recibe</p>{lista(s.entrega)}
+              <p className="mt-4 text-[13px] font-medium">Qué necesitamos</p>{lista(s.necesita)}
+              {s.noIncluye.length > 0 && (<><p className="mt-4 text-[13px] font-medium">No incluye</p>{lista(s.noIncluye)}</>)}
+            </details>
+            <div className="hidden lg:block">
+              <p className="mt-4 text-[13px] font-medium">Qué recibe</p>{lista(s.entrega)}
+              <p className="mt-4 text-[13px] font-medium">Qué necesitamos</p>{lista(s.necesita)}
+              {s.noIncluye.length > 0 && (<><p className="mt-4 text-[13px] font-medium">No incluye</p>{lista(s.noIncluye)}</>)}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2"><Link href={`/estudio/ventas/nueva?servicio=${s.id}`} data-vender-servicio={s.id} className="inline-flex min-h-11 items-center bg-tinta px-5 text-[14px] font-medium text-white">Vender este servicio</Link><CopiarTexto texto={textoServicio(s)} etiqueta="Copiar para enviar" className="inline-flex min-h-11 items-center bg-white px-5 text-[14px] font-medium shadow-[inset_0_0_0_1px_var(--color-borde)]" /></div>
           </section>
         ))}
       </div>

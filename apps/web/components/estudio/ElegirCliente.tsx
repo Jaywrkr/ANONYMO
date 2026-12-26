@@ -36,6 +36,9 @@ export function ElegirCliente({ clientes, inicial }: { clientes: OpcionCliente[]
   const [descartado, setDescartado] = useState<string>();
   const caja = useRef<HTMLInputElement>(null);
 
+  // En la computadora el cursor empieza aquí; en el celular no, porque la lista taparía lo demás (sistema/241).
+  useEffect(() => { if (!inicial?.ficha && !inicial?.cliente && window.matchMedia("(min-width: 1024px)").matches) caja.current?.focus(); }, [inicial?.ficha, inicial?.cliente]);
+
   // Atlas mira el texto del pedido: si nombra a un cliente, lo propone (no lo elige solo).
   useEffect(() => {
     const area = document.querySelector<HTMLTextAreaElement>('textarea[name="texto"]');
@@ -100,7 +103,6 @@ export function ElegirCliente({ clientes, inicial }: { clientes: OpcionCliente[]
           <input
             ref={caja}
             role="combobox"
-            autoFocus={!inicial?.ficha && !inicial?.cliente}
             aria-labelledby="para-quien"
             aria-expanded={abierto}
             aria-controls="lista-clientes"
