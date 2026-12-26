@@ -46,3 +46,101 @@ export const esPlan = (x: unknown): x is PlanMensual => typeof x === "string" &&
 
 /** «USD 400 + IVA». */
 export const precio = (n: number) => `USD ${n}${OFERTA.iva ? " + IVA" : ""}`;
+
+// ── La oferta completa de Unmake (sistema/229) ────────────────────────────────────────────────────────
+// Hasta aquí Unmake solo tenía precio para la web. Esto es todo lo que la agencia vende, con alcance, precio y
+// tiempo, para poder cotizar cualquier cosa sin inventar cada vez. Los precios son la propuesta de partida
+// (25 dic 2026): Jay y Luna los corrigen aquí y en docs/oferta.md. Unmake no maneja redes: entrega qué publicar.
+export type IdServicioOferta = "estrategia" | "web" | "marca" | "contenido" | "fotos" | "video" | "medida";
+export interface ServicioOferta {
+  id: IdServicioOferta;
+  nombre: string;
+  /** En una línea, qué problema le resuelve al negocio. */
+  para: string;
+  /** Precio en USD sin IVA. Sin precio: se cotiza por horas. */
+  precio?: number;
+  /** «único», «al mes» o «por pieza». */
+  cobro: "único" | "al mes" | "por pieza" | "a medida";
+  /** Días hábiles desde que el cliente manda lo que se le pide. */
+  dias?: number;
+  rondas?: number;
+  entrega: string[];
+  /** Lo que tiene que poner el cliente para empezar. */
+  necesita: string[];
+  /** Lo que no entra, para que nadie lo dé por hecho. */
+  noIncluye: string[];
+  /** Quién lleva la relación con el cliente en este servicio. */
+  responsable: "jay" | "luna";
+}
+
+export const SERVICIOS_OFERTA: ServicioOferta[] = [
+  {
+    id: "estrategia", nombre: "Estrategia", para: "Saber qué decir, a quién y dónde, antes de gastar en publicar.", precio: 180, cobro: "único", dias: 5, rondas: 1, responsable: "luna",
+    entrega: ["El documento de estrategia: qué vendes de verdad, a quién le hablas, tus tres mensajes, cómo hablas, dónde estar y de qué publicar", "El plan de los primeros 30 días y cómo medir si funciona", "Un banco de 18 piezas listas para publicar, con tus colores y tu letra", "Una reunión de 45 minutos para repasarla"],
+    necesita: ["Media hora de conversación", "Acceso de lectura a sus redes y a su ficha de Google"],
+    noIncluye: ["Publicar ni responder mensajes por el cliente", "Pauta pagada"],
+  },
+  {
+    id: "web", nombre: OFERTA.web.nombre, para: "Que te encuentren en Google y en la IA, y que escribirte tome un toque.", precio: OFERTA.web.precio, cobro: "único", dias: OFERTA.web.dias, rondas: OFERTA.web.rondas, responsable: "jay",
+    entrega: [...OFERTA.web.incluye],
+    necesita: ["Sus servicios y precios", "Fotos reales del lugar y del equipo, o la sesión de fotos", "Horario, dirección y WhatsApp"],
+    noIncluye: ["Tienda con pagos en línea", `El plan mensual después del mes ${OFERTA.plan.mesesIncluidos} (desde USD ${OFERTA.plan.precio})`],
+  },
+  {
+    id: "marca", nombre: "Marca", para: "Verse como un negocio serio en todo lo que el cliente toca.", precio: 450, cobro: "único", dias: 10, rondas: 2, responsable: "jay",
+    entrega: ["Logo en vector, con sus versiones (color, una tinta, ícono)", "Colores y letras, con reglas de uso", "Seis aplicaciones reales: perfil de redes, tarjeta, rótulo, firma de correo, portada y una pieza de su rubro", "La guía de marca en PDF"],
+    necesita: ["El nombre definido", "Tres marcas que le gusten y tres que no"],
+    noIncluye: ["Buscar el nombre (se cotiza aparte: USD 150)", "Registro de marca", "Imprimir"],
+  },
+  {
+    id: "contenido", nombre: "Contenido del mes", para: "Tener qué publicar todo el mes sin pensar cada día.", precio: 120, cobro: "al mes", dias: 5, rondas: 1, responsable: "luna",
+    entrega: ["12 piezas al mes con su marca: imágenes y carruseles", "El texto de cada publicación", "El calendario: qué va cada día", "Un informe corto de qué funcionó, para armar el mes siguiente"],
+    necesita: ["Su estrategia (la nuestra o una propia)", "Fotos reales del mes, o la sesión de fotos"],
+    noIncluye: ["Publicar ni responder mensajes por el cliente", "Video (va aparte)"],
+  },
+  {
+    id: "fotos", nombre: OFERTA.extras[0].nombre, para: "Tener fotos reales y bien hechas para la web y las redes.", precio: OFERTA.extras[0].precio, cobro: "único", dias: 5, responsable: "luna",
+    entrega: ["Una sesión de hasta dos horas en el local", "25 fotos editadas: lugar, equipo, servicio y detalles", "Los archivos en tamaño web y en alta"],
+    necesita: ["El local listo y las personas que van a salir", "Permiso firmado de quien aparezca"],
+    noIncluye: ["Video", "Traslados fuera de la ciudad"],
+  },
+  {
+    id: "video", nombre: "Video corto", para: "Mostrar el negocio en movimiento, que es lo que más se comparte.", precio: 90, cobro: "por pieza", dias: 4, rondas: 1, responsable: "luna",
+    entrega: ["Un video vertical de hasta 45 segundos, con cortes, textos y música con licencia", "Versión con y sin subtítulos", "La portada para el perfil"],
+    necesita: ["El material grabado (o se graba en la sesión de fotos)", "Qué quiere contar, en dos líneas"],
+    noIncluye: ["Grabación en el lugar (va con la sesión)", "Actores o locución profesional"],
+  },
+  {
+    id: "medida", nombre: "A medida", para: "Lo que no cabe en lo anterior: un evento, una experiencia, un sistema, una web hecha a mano.", cobro: "a medida", responsable: "jay",
+    entrega: ["Una propuesta con alcance, etapas, fechas y precio antes de empezar"],
+    necesita: ["Contarnos qué quiere lograr y para cuándo"],
+    noIncluye: [],
+  },
+];
+
+export const servicioOferta = (id: string) => SERVICIOS_OFERTA.find((s) => s.id === id);
+/** «USD 180 + IVA», «USD 120 + IVA al mes», «A cotizar». */
+export function precioServicio(s: ServicioOferta): string {
+  if (s.precio === undefined) return "A cotizar";
+  return `${precio(s.precio)}${s.cobro === "al mes" ? " al mes" : s.cobro === "por pieza" ? " por pieza" : ""}`;
+}
+/** El servicio en texto simple, para pegar en un mensaje o una propuesta. */
+export function textoServicio(s: ServicioOferta): string {
+  return [
+    `${s.nombre} · ${precioServicio(s)}`,
+    s.para,
+    "",
+    "Qué recibes:",
+    ...s.entrega.map((x) => `· ${x}`),
+    ...(s.dias ? ["", `Listo en ${s.dias} días hábiles desde que tenemos lo tuyo${s.rondas ? `, con ${s.rondas} ronda${s.rondas === 1 ? "" : "s"} de cambios` : ""}.`] : []),
+    "",
+    "Qué necesitamos de ti:",
+    ...s.necesita.map((x) => `· ${x}`),
+    ...(s.noIncluye.length ? ["", "No incluye:", ...s.noIncluye.map((x) => `· ${x}`)] : []),
+  ].join("\n");
+}
+/** Lo que cuesta empezar con varios servicios a la vez (lo de pago único más el primer mes de lo mensual). */
+export function totalServicios(ids: string[]): { total: number; alMes: number; aCotizar: boolean } {
+  const ss = ids.map(servicioOferta).filter((s): s is ServicioOferta => !!s);
+  return { total: ss.filter((s) => s.cobro !== "al mes").reduce((n, s) => n + (s.precio ?? 0), 0), alMes: ss.filter((s) => s.cobro === "al mes").reduce((n, s) => n + (s.precio ?? 0), 0), aCotizar: ss.some((s) => s.precio === undefined) };
+}

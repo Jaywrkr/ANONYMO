@@ -2,16 +2,17 @@
 
 Lo que sigue, en orden. El plan completo está en [docs/mapa-agencia.md](docs/mapa-agencia.md).
 
-## Versión 2 (decidida el 25 dic 2026): el plan vigente es [docs/v2.md](docs/v2.md)
-La versión 1 da una web; la 2, un sistema para conseguir clientes: estrategia, contenido, sus clientes y el mes en decisiones.
-- [x] **Pilar 1 · Estrategia** (`sistema/227-estrategia`): se arma sola, se corrige y se le muestra al cliente en su panel.
-- [x] **Pilar 2 · Contenido, primera parte** (`sistema/228-contenido-cliente`): su banco de piezas con sus colores y su letra; el cliente guarda la imagen, copia el texto y marca lo publicado.
-- [ ] **Pilar 2 · Contenido, segunda parte** (`sistema/229-planner-cliente`): la cola (una pieza por día), «me gusta», pedir cambio y descartar.
-- [ ] **Pilar 3 · Sus clientes** (`sistema/230` y `231`): quién escribió, quién volvió, reseñas.
-- [ ] **Pilar 4 · El mes en decisiones** (`sistema/232`).
-- [ ] **Planes y precios de la versión 2** (`sistema/233`): los deciden Jay y Luna.
-- [ ] Jay: probar la estrategia con un negocio de prueba (armar, corregir, mostrar, verla en su panel desde el celular).
-- [ ] Jay: probar el contenido con ese mismo negocio (armar el banco, corregir una pieza, mostrarlo, y en el celular guardar una imagen y marcarla publicada). Falta verlo con la IA real y en un iPhone de verdad.
+## Versión 2 (redecidida el 25 dic 2026, noche): el plan vigente es [docs/v2.md](docs/v2.md)
+La versión 1 vende y entrega una web. La 2 hace que Unmake ande como agencia: oferta, material real, casos, estrategia como entregable y venta diaria.
+- [x] La estrategia de un cliente (`sistema/227-estrategia`) y su banco de piezas (`sistema/228-contenido-cliente`): se reutilizan.
+- [x] **La oferta de Unmake** (`sistema/229-oferta-unmake`): siete servicios con alcance, precio y tiempo; Configuración → «La oferta».
+- [ ] **El material real del cliente** (`sistema/230-material-real`): fotos y logos ordenados; piezas con fotos y carruseles.
+- [ ] **De proyecto a caso** (`sistema/231-casos`).
+- [ ] **La estrategia como entregable** (`sistema/232-estrategia-entregable`).
+- [ ] **La venta lista cada mañana** (`sistema/233-venta-diaria`).
+- [ ] Jay y Luna: corregir los precios y el alcance de la oferta (`docs/oferta.md`); son una propuesta de partida.
+- [ ] Jay: probar la estrategia y el contenido con un negocio de prueba. Falta verlo con la IA real y en un iPhone de verdad.
+- Queda quieto hasta tener diez webs en vivo: la cola del planner del cliente, «sus clientes» y pedir reseñas en el panel.
 
 ## Anotado por Jay el 2 dic 2026 (hacer solo cuando diga «hazlo»)
 - [ ] **Barra lateral del estudio, reorganizada según cómo la usamos**: mejorar su UI/UX y mostrar arriba lo importante del día (Inicio, Clientes y lo que espera decisión), lo de producción después, y el Taller y lo raro al fondo. Ya se puede plegar (sistema/156); falta la reorganización.

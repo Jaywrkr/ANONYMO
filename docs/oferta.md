@@ -43,3 +43,22 @@ En el código: `PLANES` en `packages/pipeline/src/oferta.ts`. La IA del Pro prop
 - Entre el «hazlo tú» (unos USD 60) y las agencias (desde unos USD 650–1.000) hay un hueco; ANONYMO entra ahí y entrega más rápido que los dos.
 - Con la muestra hecha y el sistema armando la web, deberían ser 3 a 5 horas de trabajo.
 - El plan mensual es lo que hace crecer el ingreso: cada web cerrada suma renta.
+
+## La oferta completa de Unmake (sistema/229, 25 dic 2026)
+
+Propuesta de partida: Jay y Luna corrigen precios y alcance. En el código: `SERVICIOS_OFERTA` en `packages/pipeline/src/oferta.ts`; se ve en el estudio en Configuración → «La oferta». Precios en USD, sin IVA.
+
+| Servicio | Precio | Tiempo | Qué entrega | Lo lleva |
+|---|---|---|---|---|
+| Estrategia | 180 | 5 días | Documento de estrategia, plan de 30 días, banco de 18 piezas con su marca, reunión de 45 minutos | Luna |
+| Web Unmake | 400 | 7 días | La web completa con 3 meses de plan | Jay |
+| Marca | 450 | 10 días | Logo en vector, colores, letras, seis aplicaciones, guía en PDF. El nombre va aparte: 150 | Jay |
+| Contenido del mes | 120 al mes | 5 días | 12 piezas con su marca, textos, calendario e informe corto. El cliente publica | Luna |
+| Sesión de fotos | 150 | 5 días | Hasta dos horas, 25 fotos editadas | Luna |
+| Video corto | 90 cada uno | 4 días | Video vertical de hasta 45 segundos, con y sin subtítulos, y portada | Luna |
+| A medida | se cotiza | según el trabajo | Propuesta con alcance, etapas, fechas y precio | Jay |
+
+Unmake no maneja las redes del cliente ni publica por él: en Estrategia y en Contenido eso va dicho en «No incluye».
+
+Cómo se pensaron los precios: la Estrategia es la puerta de entrada (barata, rápida, y deja al cliente listo para comprar web o contenido); la Marca vale un poco más que la web porque lleva más rondas; el Contenido del mes sale a 10 por pieza. Un negocio que compra Estrategia, Web y Contenido paga 580 una vez y 120 al mes.
+

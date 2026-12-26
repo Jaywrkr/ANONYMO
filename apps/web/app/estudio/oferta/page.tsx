@@ -1,0 +1,57 @@
+// La oferta de Unmake (sistema/229): todo lo que la agencia vende, con alcance, precio y tiempo, en una pantalla.
+// Sirve para cotizar sin inventar: cada servicio se copia listo para pegarlo en un mensaje o una propuesta.
+import Link from "next/link";
+import { OFERTA, PLANES, ORDEN_PLANES, SERVICIOS_OFERTA, precio, precioServicio, textoServicio } from "@anonymo/pipeline";
+import { exigirEstudio, titulo } from "@/lib/estudio";
+import { CopiarTexto } from "@/components/estudio/CopiarTexto";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "La oferta — Estudio", robots: { index: false } };
+
+const tarjeta = "rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6";
+const lista = (xs: readonly string[]) => <ul className="mt-1.5 grid gap-1 text-[14px] leading-snug text-medio">{xs.map((x) => <li key={x} className="flex gap-2"><span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-suave" />{x}</li>)}</ul>;
+
+export default async function OfertaEstudio() {
+  await exigirEstudio();
+  return (
+    <div data-oferta-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
+      <Link href="/estudio/configuracion" className="inline-flex min-h-10 items-center bg-white px-4 text-[13px] shadow-[inset_0_0_0_1px_var(--color-borde)]">← Configuración</Link>
+      <h1 className={`${titulo} mt-4`}>La oferta</h1>
+      <p className="mt-2 max-w-2xl text-[15px] text-medio">Lo que vende Unmake, con precio y alcance. Los precios van sin IVA. Para cambiarlos: <code className="text-[13px]">oferta.ts</code> y <code className="text-[13px]">docs/oferta.md</code>.</p>
+
+      {/* De un vistazo: nombre y precio de cada cosa. */}
+      <ul aria-label="Precios" className="mt-6 flex max-w-5xl flex-wrap gap-2">
+        {SERVICIOS_OFERTA.map((s) => <li key={s.id}><a href={`#${s.id}`} className="inline-flex min-h-10 items-center gap-2 bg-white px-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)]"><span className="font-medium">{s.nombre}</span><span className="tabular-nums text-medio">{s.precio === undefined ? "a cotizar" : `${s.precio}${s.cobro === "al mes" ? "/mes" : s.cobro === "por pieza" ? " c/u" : ""}`}</span></a></li>)}
+      </ul>
+
+      <div className="mt-6 grid max-w-5xl gap-4 lg:grid-cols-2">
+        {SERVICIOS_OFERTA.map((s) => (
+          <section key={s.id} id={s.id} data-servicio={s.id} aria-label={s.nombre} className={`${tarjeta} scroll-mt-6`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 className="text-[20px] font-medium">{s.nombre}</h2>
+              <p data-precio className="text-[17px] font-medium tabular-nums">{precioServicio(s)}</p>
+            </div>
+            <p className="mt-1 text-[14.5px] text-medio">{s.para}</p>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-suave">
+              {s.dias && <span>{s.dias} días hábiles</span>}
+              {s.rondas && <span>{s.rondas} {s.rondas === 1 ? "ronda" : "rondas"} de cambios</span>}
+              <span>Lo lleva {s.responsable === "jay" ? "Jay" : "Luna"}</span>
+            </p>
+            <p className="mt-4 text-[13px] font-medium">Qué recibe</p>{lista(s.entrega)}
+            <p className="mt-4 text-[13px] font-medium">Qué necesitamos</p>{lista(s.necesita)}
+            {s.noIncluye.length > 0 && (<><p className="mt-4 text-[13px] font-medium">No incluye</p>{lista(s.noIncluye)}</>)}
+            <div className="mt-5"><CopiarTexto texto={textoServicio(s)} etiqueta="Copiar para enviar" className="inline-flex min-h-11 items-center bg-tinta px-5 text-[14px] font-medium text-white" /></div>
+          </section>
+        ))}
+      </div>
+
+      <section aria-label="Planes mensuales de la web" className={`${tarjeta} mt-4 max-w-5xl`}>
+        <h2 className="text-[17px] font-medium">Planes mensuales de la web</h2>
+        <p className="mt-1 text-[14px] text-medio">Los {OFERTA.plan.mesesIncluidos} primeros meses van con la web. Después, el cliente elige.</p>
+        <ul className="mt-4 grid gap-3 md:grid-cols-3">
+          {ORDEN_PLANES.map((id) => <li key={id} className="rounded-[14px] bg-[#f6f3ee] p-4"><p className="flex items-baseline justify-between gap-2"><span className="font-medium">{PLANES[id].nombre}</span><span className="tabular-nums">{precio(PLANES[id].precio)}</span></p>{lista(PLANES[id].incluye)}</li>)}
+        </ul>
+      </section>
+    </div>
+  );
+}
