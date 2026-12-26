@@ -1,7 +1,7 @@
 // La ficha de un cliente (sistema/70): todo lo suyo en un lugar, con su historia y lo que escribes a mano.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DATOS, GRUPOS_SABER, NOMBRE_FUENTE, NOMBRE_FUENTE_LEIDA, CLAVES_SABER, ORDEN_TAREAS_SABER, esAnonymo, esNoAplica, estadoTareas, fuentesDe, idMuestra, numeroInternacional, puntuar, resumenFicha, saberDe, type ClaveSaber, type PropuestaDato, type TareaSaber, type Ficha as FichaCliente } from "@anonymo/pipeline";
+import { DATOS, GRUPOS_SABER, NOMBRE_FUENTE, NOMBRE_FUENTE_LEIDA, CLAVES_SABER, ORDEN_TAREAS_SABER, esAnonymo, esNoAplica, estadoTareas, fuentesDe, idMuestra, numeroInternacional, puntuar, resumenFicha, saberDe, type ClaveSaber, type PropuestaDato, type TareaSaber, type Ficha as FichaCliente, avanceVenta, leerVentas, NOMBRE_ESTADO_VENTA, totalesVenta } from "@anonymo/pipeline";
 import { Cara } from "@/components/estudio/piezas";
 import { AbrirAtlas } from "@/components/estudio/AbrirAtlas";
 import { BuscarSolo } from "@/components/estudio/clientes/BuscarSolo";
@@ -52,6 +52,10 @@ export default async function Ficha({ params, searchParams }: { params: Promise<
   const x = f.prospecto;
   const tel = numeroInternacional(f.contacto.telefono);
   const nuevoPedido = `/estudio/nuevo?${new URLSearchParams({ cliente: f.nombre, ficha: f.id })}`;
+  // Lo que se le vendió de la oferta (sistema/240): por su ficha o, si la venta no la tiene, por su nombre.
+  const vender = `/estudio/ventas/nueva?${new URLSearchParams({ cliente: f.nombre, ficha: f.id })}`;
+  const igual = (a: string) => a.trim().toLowerCase() === f.nombre.trim().toLowerCase();
+  const susVentas = Object.values((await leerVentas().catch(() => ({ ventas: {} as Awaited<ReturnType<typeof leerVentas>>["ventas"] }))).ventas).filter((v) => v.ficha === f.id || igual(v.cliente)).sort((a, b) => b.creada.localeCompare(a.creada));
   const subirVideo = `/estudio/video?${new URLSearchParams({ cliente: f.nombre })}`;
   // Lo que se sabe del cliente y lo que se puede hacer con eso (sistema/92).
   const saber = saberDe(f);
@@ -79,18 +83,24 @@ export default async function Ficha({ params, searchParams }: { params: Promise<
       </div>
       <div className="mt-5 flex flex-wrap gap-2">
         <Link href={nuevoPedido} className={botonLleno}>Nuevo pedido</Link>
+        <Link href={vender} data-vender-ficha className={boton}>Venderle un servicio</Link>
         <Link href={subirVideo} className={boton}>Subir un video suyo</Link>
         {tel && <a href={`https://wa.me/${tel}`} target="_blank" rel="noreferrer" className={boton}>WhatsApp</a>}
         {f.contacto.web && <a href={f.contacto.web} target="_blank" rel="noreferrer" className={boton}>Su web</a>}
       </div>
       {fallas.length > 0 && <p role="alert" className="mt-4 rounded-2xl bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">Una parte no respondió y puede faltar algo: {fallas.join(" · ")}</p>}
 
+      {/* La ficha es larga: un índice que se queda arriba lleva a cada parte (sistema/240). */}
+      <nav aria-label="Partes de la ficha" data-indice-ficha className="sticky top-2 z-20 -mx-1 mt-5 flex gap-1.5 overflow-x-auto bg-carta/90 px-1 py-1.5 backdrop-blur [scrollbar-width:none]">
+        {[["#direccion", "Dirección"], ["#saber", "Qué se puede hacer"], ["#servicios", `Servicios${susVentas.length ? ` · ${susVentas.length}` : ""}`], ["#proyectos", `Proyectos${f.proyectos.length ? ` · ${f.proyectos.length}` : ""}`], ["#contacto", "Contacto y notas"]].map(([h, t]) => <a key={h} href={h} className="inline-flex min-h-9 shrink-0 items-center bg-white px-3 text-[13px] text-medio shadow-[inset_0_0_0_1px_var(--color-borde)] hover:text-tinta">{t}</a>)}
+      </nav>
+      <div id="direccion" className="scroll-mt-16" />
       {/* La Dirección del cliente (sistema/117): lo primero de la ficha, porque es lo que siguen todos los agentes. */}
       <DireccionDelCliente id={f.id} nombre={f.nombre} d={g?.direccion} web={g?.web ?? f.contacto.web} />
 
       {/* Qué se puede hacer y qué falta (sistema/92, más visual en sistema/109): cara de quien la hace, cuadritos de
           avance, una línea concreta y los datos que faltan como chips que llevan a su campo. La más cerca de estar lista, primero. */}
-      <section id="saber" className={`${tarjeta} mt-8 scroll-mt-6`} aria-labelledby="t-puede">
+      <section id="saber" className={`${tarjeta} mt-8 scroll-mt-16`} aria-labelledby="t-puede">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="t-puede" className="text-[13px] text-suave">Qué se puede hacer</h2>
           <p className="text-[12px] text-suave">{tareas.filter((t) => t.listo).length} de {tareas.length} listas · {sabidos} de {CLAVES_SABER.length} datos</p>
@@ -202,7 +212,18 @@ export default async function Ficha({ params, searchParams }: { params: Promise<
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
         <div className="grid content-start gap-5">
-          <section className={tarjeta} aria-labelledby="t-proyectos">
+          <section id="servicios" className={`${tarjeta} scroll-mt-16`} aria-labelledby="t-servicios" data-servicios-ficha>
+            <div className="flex items-baseline justify-between gap-3"><h2 id="t-servicios" className="text-[13px] text-suave">Servicios vendidos · {susVentas.length}</h2><Link href={vender} className="text-[13px] underline decoration-borde underline-offset-4 hover:decoration-tinta">Venderle otro</Link></div>
+            {!susVentas.length && <p className="mt-2 text-[14px] text-medio">Todavía no se le vendió nada de la oferta: estrategia, marca, contenido, fotos, video o evento.</p>}
+            <ul className="mt-2 grid gap-2">
+              {susVentas.map((v) => { const t = totalesVenta(v), a = avanceVenta(v); return (
+                <li key={v.id}><Link href={`/estudio/ventas/${v.id}`} data-venta-ficha={v.id} className="flex items-center justify-between gap-3 bg-[#f6f3ee] p-3 transition hover:bg-[#efeae2]">
+                  <span className="min-w-0"><span className="block truncate text-[15px] font-medium">{v.lineas.map((x) => x.nombre).join(" · ")}</span><span className="block text-[12.5px] text-medio">{NOMBRE_ESTADO_VENTA[v.estado]}{v.estado === "aceptada" && a.total ? ` · ${a.hechos} de ${a.total} pasos` : ""}</span></span>
+                  <span className="shrink-0 text-right text-[13px] tabular-nums"><span className="block font-medium">${(t.unaVezConIva + t.alMesConIva).toLocaleString("es-EC", { maximumFractionDigits: 2 })}</span><span className="block text-[12px] text-medio">{t.pagada ? "pagada" : t.cobrado ? `falta $${t.falta.toLocaleString("es-EC", { maximumFractionDigits: 2 })}` : "sin cobrar"}</span></span>
+                </Link></li>); })}
+            </ul>
+          </section>
+          <section id="proyectos" className={`${tarjeta} scroll-mt-16`} aria-labelledby="t-proyectos">
             <h2 id="t-proyectos" className="text-[13px] text-suave">Pedidos y proyectos · {f.proyectos.length}</h2>
             {!f.proyectos.length && <p className="mt-2 text-[14px] text-medio">Todavía no hay pedidos. <Link href={nuevoPedido} className="underline">Cuéntale a Atlas el primero</Link>.</p>}
             <ul className="mt-2 grid gap-2">
@@ -259,7 +280,7 @@ export default async function Ficha({ params, searchParams }: { params: Promise<
             </section>
           )}
 
-          <section className={tarjeta} aria-labelledby="t-datos">
+          <section id="contacto" className={`${tarjeta} scroll-mt-16`} aria-labelledby="t-datos">
             <h2 id="t-datos" className="text-[13px] text-suave">Contacto y notas</h2>
             {/* Se lee como texto; los campos aparecen al tocar «Editar» (sistema/76). */}
             <dl className="mt-3 grid gap-1 text-[14px]">

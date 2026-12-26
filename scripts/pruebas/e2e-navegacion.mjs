@@ -77,7 +77,8 @@ try {
   await p.click("[data-opcion='Banco de calibración']");
   await p.waitForURL(/estudio\/banco/);
   exigir((await p.locator("aside [data-ir-configuracion]").getAttribute("aria-current")) === "page", "en el banco, Configuración queda marcada");
-  const orden = await p.locator("aside nav > div.grid").first().locator("a").allInnerTexts();
+  // Desde sistema/240 lo de cada día va en grupos: Vender, Hacer y Empresa.
+  const orden = await p.locator("aside nav [data-grupo-menu] a").allInnerTexts();
   exigir(/Clientes/.test(orden.join("|")) && /Contenido/.test(orden.join("|")), "lo de cada día está arriba en el menú");
   await p.screenshot({ path: join(capturas, "1-menu.png") });
 
@@ -88,7 +89,7 @@ try {
   await m.goto(`${B}/estudio/cafe-lento`);
   const barra = m.getByRole("navigation", { name: "Accesos móviles" });
   const textos = (await barra.innerText()).replace(/\s+/g, " ");
-  exigir(/Inicio/.test(textos) && /Clientes/.test(textos) && /Contenido/.test(textos) && /Ajustes/.test(textos) && (await barra.getByRole("link", { name: "Nuevo pedido" }).count()) === 1, `la barra tiene Inicio, Clientes, nuevo pedido, Contenido y Ajustes («${textos.trim()}»)`);
+  exigir(/Inicio/.test(textos) && /Clientes/.test(textos) && /Ventas/.test(textos) && /Menú/.test(textos) && (await barra.getByRole("link", { name: "Nuevo pedido" }).count()) === 1, `la barra tiene Inicio, Clientes, nuevo pedido, Ventas y Menú («${textos.trim()}»)`);
   const flotante = m.locator("[data-atlas-boton]");
   const cajaA = await flotante.boundingBox(), cajaB = await barra.boundingBox();
   exigir(!!cajaA && !!cajaB && cajaA.y + cajaA.height <= cajaB.y && cajaA.x + cajaA.width <= 390, "Atlas flota abajo a la derecha, encima de la barra");
