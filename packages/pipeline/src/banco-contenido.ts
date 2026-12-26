@@ -32,12 +32,16 @@ export interface PiezaContenido {
   guia: string;
   /** Qué colores usa: 0 papel, 1 su color, 2 su acento. */
   piel: 0 | 1 | 2;
+  /** Una foto real del negocio (sistema/230): `/w/<id>/img/mw-….jpg`. Las portadas la llevan arriba, enmarcada. */
+  foto?: string;
   /** El día en que el cliente la marcó como publicada. */
   publicada?: string;
 }
 
 export interface BancoContenido {
   piezas: PiezaContenido[];
+  /** Su material (sistema/230): las fotos reales del negocio que subieron él, Jay o Luna para su contenido. */
+  fotos: string[];
   /** Si el cliente lo ve en su panel. Lo deciden Jay o Luna. */
   visible: boolean;
   /** «ia»: las piezas de sus temas están escritas a su medida. «base»: son las de su rubro. */
@@ -54,6 +58,9 @@ export const REL_CONTENIDO = "miweb/contenido.json";
 /** Con menos piezas no se le muestra: un banco tiene que alcanzar para un mes. */
 export const MINIMO_PIEZAS = 8;
 const archivo = (id: string) => join(carpeta(), id, "miweb", "contenido.json");
+/** Una foto real es una que alguien subió (mw-…): las de banco de imágenes de la muestra no cuentan. */
+export const FOTO_REAL = /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/;
+export const MAX_FOTOS_CONTENIDO = 30;
 
 // ── Limpieza y topes: cada forma tiene un largo que cabe en la imagen ──────────────────────────────────
 const txt = (x: unknown, max: number) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -70,7 +77,8 @@ function limpiarPieza(x: Record<string, unknown>, i: number): PiezaContenido | u
   if (formato === "lista" && lineas.length < 2) return;
   const piel = x.piel === 1 || x.piel === 2 ? x.piel : 0;
   const publicada = txt(x.publicada, 40);
-  return { id: /^[a-z0-9-]{1,24}$/.test(String(x.id ?? "")) ? String(x.id) : `p${i + 1}`, tema: txt(x.tema, 60) || "Tu negocio", formato, titular, lineas, texto: typeof x.texto === "string" ? x.texto.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 900) : "", guia: txt(x.guia, 200), piel, ...(publicada ? { publicada } : {}) };
+  const foto = typeof x.foto === "string" && FOTO_REAL.test(x.foto) ? x.foto : "";
+  return { id: /^[a-z0-9-]{1,24}$/.test(String(x.id ?? "")) ? String(x.id) : `p${i + 1}`, tema: txt(x.tema, 60) || "Tu negocio", formato, titular, lineas, texto: typeof x.texto === "string" ? x.texto.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 900) : "", guia: txt(x.guia, 200), piel, ...(foto ? { foto } : {}), ...(publicada ? { publicada } : {}) };
 }
 
 function limpiar(x: Partial<BancoContenido> & Record<string, unknown>): BancoContenido {
@@ -82,6 +90,7 @@ function limpiar(x: Partial<BancoContenido> & Record<string, unknown>): BancoCon
     .slice(0, 60);
   return {
     piezas,
+    fotos: [...new Set((Array.isArray(x.fotos) ? x.fotos : []).filter((f): f is string => typeof f === "string" && FOTO_REAL.test(f)))].slice(0, MAX_FOTOS_CONTENIDO),
     visible: x.visible === true,
     origen: x.origen === "ia" ? "ia" : "base",
     version: Number.isFinite(x.version) ? Number(x.version) : 1,
@@ -148,7 +157,7 @@ const SEMILLAS: Record<ReturnType<typeof grupoDeRubro>, Record<string, Semilla[]
       s("frase", "Cada caso que mostramos es real y tiene permiso de su dueño.", [], "Nada de fotos de banco ni de sonrisas retocadas. Lo que ves aquí pasó en este consultorio."),
     ],
     "Sin miedo": [
-      s("frase", "Si algo molesta, levantas la mano y paramos.", [], "Tú mandas el ritmo. No hace falta aguantar: avisas y paramos las veces que haga falta."),
+      s("frase", "Aquí el ritmo lo pones tú.", [], "No hace falta aguantar: si algo molesta, avisas y paramos las veces que haga falta."),
       s("lista", "Qué se siente en una limpieza", ["Agua fría y vibración.", "Algo de presión en las encías.", "Entre 30 y 40 minutos.", "Si algo molesta, levantas la mano y paramos."], "Lo desconocido asusta más que el tratamiento. Por eso te contamos antes qué vas a sentir."),
       s("pregunta", "¿Hace años que no vas al dentista?", ["No pasa nada. Empezamos por revisar, sin retos."], "Le pasa a mucha gente. La primera visita es solo para ver cómo estás y explicarte qué opciones tienes."),
     ],
@@ -270,7 +279,7 @@ function armar(piezas: Omit<PiezaContenido, "id" | "piel">[], version: number): 
 /** El banco base: no usa IA, siempre sale, al instante. */
 export function bancoBase(e: Estrategia, d: DatosContenido, por: BancoContenido["por"] = "sistema", version = 1): BancoContenido {
   const ahora = new Date().toISOString();
-  return { piezas: armar([...piezasDeTemasBase(e), ...piezasPropias(e, d)], version), visible: false, origen: "base", version, estrategia: e.version, creada: ahora, actualizada: ahora, por };
+  return { piezas: armar([...piezasDeTemasBase(e), ...piezasPropias(e, d)], version), fotos: [], visible: false, origen: "base", version, estrategia: e.version, creada: ahora, actualizada: ahora, por };
 }
 
 // ── Con IA: las piezas de cada tema, escritas para ESE negocio ─────────────────────────────────────────
@@ -352,13 +361,54 @@ export async function armarContenido(id: string, quien: "jay" | "luna", opciones
   // Lo que el cliente ya publicó no se pierde al volver a armar.
   const publicadas = (antes?.piezas ?? []).filter((p) => p.publicada);
   b.piezas = [...b.piezas, ...publicadas.filter((p) => !b.piezas.some((x) => x.id === p.id))];
+  // Su material no se pierde al volver a armar, y las portadas nuevas salen con sus fotos reales.
+  b.fotos = antes?.fotos ?? [];
+  repartirFotos(b, fotosReales(id, b));
   b.creada = antes?.creada ?? b.creada;
   b.visible = (antes?.visible ?? false) && contenidoCompleto(b);
   return guardar(id, b);
 }
 
+// ── Su material (sistema/230): las fotos reales del negocio ───────────────────────────────────────────
+/** Todas sus fotos reales: las que subió para su contenido y las que ya subió a su web. Sin repetir. */
+export function fotosReales(id: string, b: Pick<BancoContenido, "fotos"> | undefined = leerContenido(id)): string[] {
+  const w = leerMiWeb(id)?.plantilla;
+  // Las de «antes y después» no entran solas: son de pacientes y necesitan su permiso para salir en redes.
+  const deWeb = (w?.fotos ?? []).filter((f): f is string => typeof f === "string" && FOTO_REAL.test(f));
+  return [...new Set([...(b?.fotos ?? []), ...deWeb])];
+}
+/** Les pone foto a las portadas que no tienen, sin repetir mientras alcancen. No toca las que ya tienen. */
+export function repartirFotos(b: BancoContenido, fotos: string[]): BancoContenido {
+  if (!fotos.length) return b;
+  const usadas = new Set(b.piezas.map((p) => p.foto).filter(Boolean));
+  const cola = [...fotos.filter((f) => !usadas.has(f)), ...fotos];
+  let i = 0;
+  for (const p of b.piezas) if (p.formato === "titular" && !p.foto && !p.publicada && i < fotos.length) p.foto = cola[i++];
+  return b;
+}
+/** Suma una foto a su material (ya subida con guardarFotoMiWeb) y la reparte entre las portadas sin foto. */
+export function agregarFotoContenido(id: string, nombre: string, quien: QuienMiWeb): BancoContenido {
+  const b = leerContenido(id);
+  if (!b || (quien === "cliente" && !b.visible)) throw new Error("Tu banco de contenido todavía no está listo.");
+  const ruta = `/w/${id}/img/${nombre}`;
+  if (!FOTO_REAL.test(ruta) || !existsSync(join(carpeta(), id, "miweb", "img", nombre))) throw new Error("Esa foto no llegó bien. Vuelve a subirla.");
+  if (b.fotos.includes(ruta)) return b;
+  if (b.fotos.length >= MAX_FOTOS_CONTENIDO) throw new Error(`Hasta ${MAX_FOTOS_CONTENIDO} fotos. Quita una para subir otra.`);
+  b.fotos.push(ruta);
+  repartirFotos(b, [ruta]);
+  return guardar(id, b);
+}
+/** Quita una foto de su material y de las piezas que la llevaban (las publicadas se quedan como están). */
+export function quitarFotoContenido(id: string, ruta: string, quien: QuienMiWeb): BancoContenido {
+  const b = leerContenido(id);
+  if (!b || (quien === "cliente" && !b.visible)) throw new Error("Tu banco de contenido todavía no está listo.");
+  b.fotos = b.fotos.filter((f) => f !== ruta);
+  for (const p of b.piezas) if (p.foto === ruta && !p.publicada) delete p.foto;
+  return guardar(id, b);
+}
+
 /** Lo que Jay o Luna corrigen de una pieza. Las líneas llegan una por renglón. */
-export interface EdicionPieza { tema?: string; formato?: string; titular?: string; lineas?: string; texto?: string; guia?: string; piel?: string }
+export interface EdicionPieza { tema?: string; formato?: string; titular?: string; lineas?: string; texto?: string; guia?: string; piel?: string; /** La foto que lleva, o vacío para ninguna. */ foto?: string }
 export function editarPieza(id: string, pieza: string, c: EdicionPieza, quien: "jay" | "luna"): BancoContenido {
   const b = leerContenido(id);
   const i = b?.piezas.findIndex((p) => p.id === pieza) ?? -1;
@@ -373,6 +423,7 @@ export function editarPieza(id: string, pieza: string, c: EdicionPieza, quien: "
     ...(c.texto !== undefined ? { texto: c.texto.replace(/\r\n/g, "\n") } : {}),
     ...(c.guia !== undefined ? { guia: c.guia } : {}),
     ...(c.piel !== undefined ? { piel: Number(c.piel) } : {}),
+    ...(c.foto !== undefined ? { foto: fotosReales(id, b).includes(c.foto) ? c.foto : "" } : {}),
   }, i);
   if (!n) throw new Error(c.formato === "lista" || p.formato === "lista" ? "Una lista necesita un título y al menos dos puntos." : "La pieza necesita su texto grande.");
   b.piezas[i] = n;

@@ -4,6 +4,7 @@
 // Uso: node scripts/pruebas/e2e-banco-contenido.mjs [carpeta-capturas]
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const B = "http://127.0.0.1:3100";
@@ -126,8 +127,30 @@ try {
   exigir(await c.locator("[data-corregir-pieza], [data-form-pieza]").count() === 0, "el cliente no las corrige");
   await c.screenshot({ path: join(capturas, "4-panel.png"), fullPage: true });
 
+  // 5b · Su material (sistema/230): sube una foto real y las portadas salen con ella.
+  exigir(await c.locator("canvas[data-con-foto]").count() === 0 && await c.locator("[data-foto-contenido]").count() === 0, "al principio ninguna pieza lleva foto");
+  await c.locator("[data-elegir-fotos]").setInputFiles(fileURLToPath(new URL("./imagen.png", import.meta.url)));
+  exigir(await espera(c.locator("[role=status]:has-text('Foto subida')")), "subir una foto avisa que quedó");
+  exigir(await c.locator("[data-foto-contenido]").count() === 1 && await c.locator("canvas[data-con-foto]").count() === 1, "queda en «Tus fotos» y una portada ya la lleva");
+  await espera(c.locator("canvas[data-con-foto][data-lienzo=listo]"));
+  await c.screenshot({ path: join(capturas, "4b-panel-con-foto.png"), fullPage: true });
+  // 5c · Una lista es un carrusel: se desliza y se guarda lámina por lámina.
+  const lista = c.locator("[data-pieza][data-formato=lista]").first();
+  const laminas = Number((await lista.locator("[data-carrusel]").innerText()).trim());
+  exigir(laminas >= 3, `las listas son carruseles (${laminas} imágenes)`);
+  await lista.click();
+  exigir(await espera(c.locator("[data-laminas]")) && await c.locator("[data-laminas] canvas").count() === laminas, "al abrirla se ven todas sus láminas");
+  await espera(c.locator("[data-laminas] canvas[data-lienzo=listo]").last());
+  await c.screenshot({ path: join(capturas, "4c-panel-carrusel.png") });
+  const bajadas = [];
+  c.on("download", (d) => bajadas.push(d.suggestedFilename()));
+  await c.locator("[data-guardar-imagen]").click();
+  exigir(await espera(c.locator(`[data-pieza-abierta] [role=status]:has-text('${laminas} imágenes descargadas')`)) && bajadas.length === laminas && bajadas.every((n, i) => n.endsWith(`-${i + 1}.png`)), `«Guardar ${laminas} imágenes» las baja numeradas en orden (${bajadas.length})`);
+  c.removeAllListeners("download");
+  await c.locator("[data-cerrar-pieza]").click();
+
   // 6 · Abre una: guarda la imagen a tamaño completo, copia el texto y la marca como publicada.
-  const primera = c.locator("[data-pieza]").first();
+  const primera = c.locator("[data-pieza][data-formato=frase]").first();
   const idPieza = await primera.getAttribute("data-pieza");
   await primera.click();
   exigir(await espera(c.locator("[data-pieza-abierta]")) && (await c.locator("[data-texto-pieza]").innerText()).length > 10, "al abrirla ve la imagen y su texto");

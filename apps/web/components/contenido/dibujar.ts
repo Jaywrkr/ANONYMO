@@ -62,7 +62,28 @@ function pastilla(c: Ctx, x: number, y: number, w: number, h: number) {
   c.beginPath(); c.roundRect(x, y, w, h, h / 2);
 }
 
-export function dibujarPieza(c: Ctx, p: PiezaContenido, m: MarcaPieza) {
+/** Cuántas láminas tiene la pieza (sistema/230): una lista es un carrusel (portada y un punto por lámina) y una pregunta
+ * guarda la respuesta para la segunda. Lo demás es una sola imagen. */
+export function laminasDe(p: PiezaContenido): number {
+  if (p.formato === "lista") return p.lineas.length + 1;
+  if (p.formato === "pregunta" && p.lineas[0]) return 2;
+  return 1;
+}
+
+/** Una foto recortada para llenar la caja, sin deformarla, con las esquinas apenas redondeadas. */
+function fotoEnCaja(c: Ctx, f: FotoPieza, x: number, y: number, w: number, h: number) {
+  const fw = f.width, fh = f.height;
+  if (!fw || !fh) return;
+  const e = Math.max(w / fw, h / fh);
+  const sw = w / e, sh = h / e;
+  c.save(); c.beginPath(); c.roundRect(x, y, w, h, 10); c.clip();
+  // Un poco más arriba del centro: en una foto de personas, las caras suelen estar en el tercio de arriba.
+  c.drawImage(f as CanvasImageSource, (fw - sw) / 2, (fh - sh) * 0.38, sw, sh, x, y, w, h);
+  c.restore();
+}
+export type FotoPieza = CanvasImageSource & { width: number; height: number };
+
+export function dibujarPieza(c: Ctx, p: PiezaContenido, m: MarcaPieza, lamina = 0, foto?: FotoPieza) {
   const k = m.pieles[p.piel] ?? m.pieles[0];
   const l = m.letra;
   const alto = l.titulo.alto ?? 1.06;
@@ -73,8 +94,43 @@ export function dibujarPieza(c: Ctx, p: PiezaContenido, m: MarcaPieza) {
   c.fillStyle = k.fondo;
   c.fillRect(0, 0, ANCHO, ALTO);
   const pie = ALTO - 104;
+  const total = laminasDe(p);
+  const n0 = Math.min(Math.max(0, lamina), total - 1);
 
-  if (p.formato === "frase") {
+  if (foto && (p.formato === "titular" || p.formato === "frase")) {
+    // Con una foto real del negocio: la foto arriba, enmarcada con aire, y el texto debajo.
+    fotoEnCaja(c, foto, M, M, UTIL, 690);
+    c.fillStyle = k.tinta;
+    const { px, r } = ajustar(c, T(p.titular), (s) => fTitulo(l, s), UTIL, pie - 70 - (M + 690 + 50), 92, 48, alto, 4);
+    escribir(c, r, M, M + 690 + 56 + px, px, alto);
+  } else if (p.formato === "lista" && n0 > 0) {
+    // Carrusel: un punto por lámina, con su número grande.
+    const linea = p.lineas[n0 - 1] ?? "";
+    c.fillStyle = k.vivo; c.font = fTitulo(l, 320); c.fillText(String(n0), M - 8, 430);
+    c.fillStyle = k.tinta;
+    const { px, r } = ajustar(c, linea, (s) => fCuerpo(l, s, 500), UTIL, 560, 116, 56, 1.18, 6);
+    escribir(c, r, M, 560 + px, px, 1.18);
+  } else if (p.formato === "lista") {
+    // Carrusel, portada: el título grande y cuántos puntos trae.
+    c.fillStyle = k.vivo; c.fillRect(M, 132, 120, 12);
+    c.fillStyle = k.tinta;
+    const { px, r } = ajustar(c, T(p.titular), (s) => fTitulo(l, s), UTIL, 640, 140, 68, alto, 6);
+    const y = escribir(c, r, M, 250 + px, px, alto);
+    c.fillStyle = k.suave; c.font = fCuerpo(l, 52);
+    c.fillText(`${p.lineas.length} puntos · desliza`, M, y + 30);
+  } else if (p.formato === "pregunta" && n0 === 1) {
+    // Carrusel: la respuesta, sola y grande.
+    c.fillStyle = k.vivo; c.fillRect(M, 132, 120, 12);
+    c.fillStyle = k.tinta;
+    const { px, r } = ajustar(c, p.lineas[0] ?? "", (s) => fTitulo(l, s), UTIL, 760, 120, 60, Math.max(alto, 1.1), 8);
+    escribir(c, r, M, pie - 150 - (r.length - 1) * px * Math.max(alto, 1.1), px, Math.max(alto, 1.1));
+  } else if (p.formato === "pregunta" && total === 2) {
+    // Carrusel, portada: la pregunta sola; la respuesta espera en la siguiente.
+    c.fillStyle = k.vivo; c.font = fTitulo(l, 300); c.textAlign = "right"; c.fillText("?", ANCHO - M + 12, 350); c.textAlign = "left";
+    c.fillStyle = k.tinta;
+    const { px, r } = ajustar(c, T(p.titular), (s) => fTitulo(l, s), UTIL, pie - 70 - 440, 128, 60, alto, 6);
+    escribir(c, r, M, 440 + px, px, alto);
+  } else if (p.formato === "frase") {
     // Una idea sola, abajo a la izquierda; arriba, una barra corta de su acento.
     c.fillStyle = k.vivo; c.fillRect(M, 132, 120, 12);
     c.fillStyle = k.tinta;
@@ -90,22 +146,6 @@ export function dibujarPieza(c: Ctx, p: PiezaContenido, m: MarcaPieza) {
       c.fillStyle = k.suave; c.font = fCuerpo(l, 48);
       escribir(c, renglones(c, p.lineas[0], UTIL - 120).slice(0, 3), M, y + 28, 48, 1.32);
     }
-  } else if (p.formato === "lista") {
-    // Un título y sus puntos, numerados con su acento y separados por una línea fina.
-    c.fillStyle = k.tinta;
-    const { px, r } = ajustar(c, T(p.titular), (s) => fTitulo(l, s), UTIL, 300, 100, 60, alto, 3);
-    let y = escribir(c, r, M, 132 + px, px, alto) - px * alto + 84;
-    const n = p.lineas.length;
-    const paso = Math.min(228, (pie - 96 - y) / n);
-    const cuerpo = paso > 200 ? 58 : paso > 160 ? 54 : paso > 132 ? 48 : 42;
-    p.lineas.forEach((linea, i) => {
-      c.globalAlpha = 0.22; c.fillStyle = k.tinta; c.fillRect(M, y, UTIL, 2); c.globalAlpha = 1;
-      c.fillStyle = k.vivo; c.font = fTitulo(l, cuerpo + 14); c.fillText(String(i + 1), M, y + paso / 2 + cuerpo * 0.42);
-      c.fillStyle = k.tinta; c.font = fCuerpo(l, cuerpo);
-      const rr = renglones(c, linea, UTIL - 100).slice(0, 2);
-      escribir(c, rr, M + 100, y + paso / 2 + cuerpo * 0.36 - (rr.length - 1) * cuerpo * 0.6, cuerpo, 1.2);
-      y += paso;
-    });
   } else if (p.formato === "pregunta") {
     // La pregunta grande; la respuesta, después de una línea, en su acento.
     c.fillStyle = k.vivo; c.font = fTitulo(l, 300); c.textAlign = "right"; c.fillText("?", ANCHO - M + 12, 350); c.textAlign = "left";
@@ -147,7 +187,10 @@ export function dibujarPieza(c: Ctx, p: PiezaContenido, m: MarcaPieza) {
 
   // Su nombre, abajo y chico.
   c.fillStyle = k.suave; c.font = fCuerpo(l, 36, 500); c.textAlign = "left";
-  c.fillText(m.nombre, M, pie + 12, p.formato === "titular" ? UTIL - 330 : UTIL);
+  const conArco = p.formato === "titular" && !foto;
+  c.fillText(m.nombre, M, pie + 12, conArco ? UTIL - 330 : total > 1 ? UTIL - 140 : UTIL);
+  // En un carrusel, en qué lámina va.
+  if (total > 1) { c.textAlign = "right"; c.fillText(`${n0 + 1} / ${total}`, ANCHO - M, pie + 12); c.textAlign = "left"; }
   c.restore();
 }
 

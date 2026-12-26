@@ -109,3 +109,54 @@ test("si quedan muy pocas piezas, deja de mostrarse", async () => {
   assert.equal(b.visible, false);
   assert.throws(() => mostrarContenido("luna", true, "jay"), /muy pocas piezas/);
 });
+
+// Su material (sistema/230): fotos reales que se reparten entre las portadas.
+const { agregarFotoContenido, quitarFotoContenido, fotosReales, guardarFotoMiWeb, repartirFotos } = await import("../src/index.ts");
+const png = (n: number) => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, ...Array.from({ length: 200 }, (_, i) => (i * n) % 251)]);
+
+test("las fotos reales se suman a su material y van a las portadas sin foto", async () => {
+  proyecto("fotos");
+  await armarEstrategia("fotos", "jay");
+  let b = await armarContenido("fotos", "jay");
+  assert.equal(b.piezas.filter((p) => p.foto).length, 0);
+  const portadas = b.piezas.filter((p) => p.formato === "titular").length;
+  assert.ok(portadas >= 2);
+  // El cliente todavía no ve su banco: no sube nada.
+  const n1 = guardarFotoMiWeb("fotos", png(3), "image/png");
+  assert.throws(() => agregarFotoContenido("fotos", n1, "cliente"), /todavía no está listo/);
+  b = agregarFotoContenido("fotos", n1, "luna");
+  assert.deepEqual(b.fotos, [`/w/fotos/img/${n1}`]);
+  assert.equal(b.piezas.filter((p) => p.foto).length, 1);
+  assert.equal(b.piezas.find((p) => p.foto)!.formato, "titular");
+  // Una que no existe no entra; la misma dos veces no se repite.
+  assert.throws(() => agregarFotoContenido("fotos", "mw-0000000000000000.png", "luna"), /no llegó bien/);
+  assert.equal(agregarFotoContenido("fotos", n1, "luna").fotos.length, 1);
+  const n2 = guardarFotoMiWeb("fotos", png(7), "image/png");
+  b = agregarFotoContenido("fotos", n2, "jay");
+  assert.equal(new Set(b.piezas.map((p) => p.foto).filter(Boolean)).size, 2);
+  assert.deepEqual(fotosReales("fotos"), [`/w/fotos/img/${n1}`, `/w/fotos/img/${n2}`]);
+  // Elegir la foto de una pieza a mano; una foto que no es suya no entra.
+  const frase = b.piezas.find((p) => p.formato === "frase")!;
+  assert.equal(editarPieza("fotos", frase.id, { foto: `/w/fotos/img/${n2}` }, "jay").piezas.find((p) => p.id === frase.id)!.foto, `/w/fotos/img/${n2}`);
+  assert.equal(editarPieza("fotos", frase.id, { foto: "/w/otro/img/mw-aaaaaaaaaaaaaaaa.png" }, "jay").piezas.find((p) => p.id === frase.id)!.foto, undefined);
+  // Volver a armar conserva el material y vuelve a repartirlo.
+  b = await armarContenido("fotos", "jay");
+  assert.equal(b.fotos.length, 2);
+  assert.equal(b.piezas.filter((p) => p.foto).length, 2);
+  // Quitar una foto la saca del material y de las piezas.
+  b = quitarFotoContenido("fotos", `/w/fotos/img/${n1}`, "jay");
+  assert.deepEqual(b.fotos, [`/w/fotos/img/${n2}`]);
+  assert.ok(!b.piezas.some((p) => p.foto === `/w/fotos/img/${n1}`));
+});
+
+test("repartir no toca las portadas que ya tienen foto ni repite mientras alcancen", () => {
+  const e = estrategiaBase(datos);
+  const b = bancoBase(e, datos);
+  const f = ["/w/x/img/mw-1111111111111111.jpg", "/w/x/img/mw-2222222222222222.jpg"];
+  repartirFotos(b, f);
+  const con = b.piezas.filter((p) => p.foto);
+  assert.deepEqual(con.map((p) => p.foto), f);
+  repartirFotos(b, f);
+  assert.equal(b.piezas.filter((p) => p.foto).length, Math.min(4, b.piezas.filter((p) => p.formato === "titular").length));
+  assert.deepEqual(b.piezas.filter((p) => p.foto).slice(0, 2).map((p) => p.foto), f);
+});

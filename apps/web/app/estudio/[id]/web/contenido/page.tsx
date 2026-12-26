@@ -2,7 +2,7 @@
 // colores y su letra. Jay o Luna lo arman, corrigen o quitan piezas y deciden cuándo lo ve el cliente en su panel.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { claveAnthropic, contenidoCompleto, estrategiaCompleta, existe, FORMATOS_PIEZA, leerContenido, leerEstrategia, leerMiWeb, leerProyecto, MINIMO_PIEZAS, NOMBRE_FORMATO } from "@anonymo/pipeline";
+import { claveAnthropic, contenidoCompleto, fotosReales, estrategiaCompleta, existe, FORMATOS_PIEZA, leerContenido, leerEstrategia, leerMiWeb, leerProyecto, MINIMO_PIEZAS, NOMBRE_FORMATO } from "@anonymo/pipeline";
 import { exigirEstudio, titulo } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
 import { baseUrl } from "@/lib/base";
@@ -89,6 +89,21 @@ export default async function ContenidoEstudio({ params, searchParams }: { param
             <label className="block"><span className="text-[14px] font-medium">Lo grande de la imagen</span><textarea name="titular" defaultValue={una.titular} rows={2} className={caja} /></label>
             <label className="block"><span className="text-[14px] font-medium">Lo que va debajo</span><span className="ml-2 text-[12.5px] text-suave">Una línea por punto. En una pregunta, la respuesta; en una reseña, quién la firma.</span><textarea name="lineas" defaultValue={una.lineas.join("\n")} rows={5} className={caja} /></label>
             <label className="block"><span className="text-[14px] font-medium">Texto para acompañarla</span><textarea name="texto" defaultValue={una.texto} rows={6} className={caja} /></label>
+            {fotosReales(id, b).length > 0 && (
+              <fieldset data-elegir-foto>
+                <legend className="text-[14px] font-medium">Foto <span className="ml-2 text-[12.5px] font-normal text-suave">En portadas y frases va arriba, enmarcada.</span></legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <label className="grid h-20 w-20 cursor-pointer place-items-center rounded-[10px] bg-[#f6f3ee] text-[12.5px] text-medio has-[:checked]:shadow-[inset_0_0_0_2px_var(--color-tinta)]"><input type="radio" name="foto" value="" defaultChecked={!una.foto} className="sr-only" />Sin foto</label>
+                  {fotosReales(id, b).map((f) => (
+                    <label key={f} className="relative block h-20 w-20 cursor-pointer overflow-hidden rounded-[10px] has-[:checked]:shadow-[0_0_0_3px_var(--color-tinta)]">
+                      <input type="radio" name="foto" value={f} defaultChecked={una.foto === f} className="sr-only" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={f} alt="" className="h-full w-full object-cover" />
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <label className="block"><span className="text-[14px] font-medium">Nota para el cliente</span><span className="ml-2 text-[12.5px] text-suave">Con qué foto va o qué tiene que completar. No sale en la imagen.</span><input name="guia" defaultValue={una.guia} className={caja} /></label>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button name="accion" value="guardar" data-guardar-pieza data-trabajando="Guardando…" className={`${btn} bg-tinta font-medium text-white`}>Guardar la pieza</button>
@@ -114,7 +129,7 @@ export default async function ContenidoEstudio({ params, searchParams }: { param
         {!completo && <p className="mt-3 max-w-2xl rounded-[14px] bg-[#fdf0dc] px-4 py-3 text-[13.5px] text-[#8a4a06]">Tiene menos de {MINIMO_PIEZAS} piezas: vuelve a armarlo para poder mostrárselo.</p>}
         {vieja && <p data-banco-viejo className="mt-3 max-w-2xl rounded-[14px] bg-[#fdf0dc] px-4 py-3 text-[13.5px] text-[#8a4a06]">Su estrategia cambió después de armar este banco. «Volver a armarlo» lo pone al día.</p>}
         <p className="mt-3 max-w-2xl text-[13px] text-medio">«Volver a armarlo» reemplaza las piezas y lo que hayan corregido a mano. Las que el cliente ya publicó se conservan. Toca una pieza para corregirla o quitarla.</p>
-        <div className="mt-5 max-w-[1080px]"><BancoContenido id={id} inicial={b.piezas} marca={marca} estudio /></div>
+        <div className="mt-5 max-w-[1080px]"><BancoContenido id={id} inicial={b.piezas} fotos={b.fotos} marca={marca} estudio /></div>
       </>)}
     </div>
   );

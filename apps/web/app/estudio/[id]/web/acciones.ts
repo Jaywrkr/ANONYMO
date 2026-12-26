@@ -150,7 +150,7 @@ export async function accionContenido(f: FormData) {
   try {
     aviso = await conNube([id], async () => {
       if (accion === "armar") { const b = await armarContenido(id, yo); return b.origen === "ia" ? `Banco armado: ${b.piezas.length} piezas, las de sus temas escritas a su medida. Revísalas antes de mostrárselas.` : `Banco armado: ${b.piezas.length} piezas, con las de su rubro. Revísalas y corrige lo que no sea suyo.`; }
-      if (accion === "guardar") { const b = editarPieza(id, pieza, { tema: campo("tema"), formato: campo("formato"), titular: campo("titular"), lineas: campo("lineas"), texto: campo("texto"), guia: campo("guia"), piel: campo("piel") }, yo); return b.visible ? "Pieza guardada. El cliente ya ve el cambio." : "Pieza guardada."; }
+      if (accion === "guardar") { const b = editarPieza(id, pieza, { tema: campo("tema"), formato: campo("formato"), titular: campo("titular"), lineas: campo("lineas"), texto: campo("texto"), guia: campo("guia"), piel: campo("piel"), foto: campo("foto") }, yo); return b.visible ? "Pieza guardada. El cliente ya ve el cambio." : "Pieza guardada."; }
       if (accion === "quitar") { const b = quitarPieza(id, pieza, yo); return `Pieza quitada. Quedan ${b.piezas.length}.`; }
       if (accion === "mostrar") { mostrarContenido(id, true, yo); return "Listo: el cliente ya lo ve en su panel, en «Contenido»."; }
       if (accion === "ocultar") { mostrarContenido(id, false, yo); return "El cliente ya no lo ve en su panel."; }

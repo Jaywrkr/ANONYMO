@@ -107,7 +107,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
           </>)}
           {vista === "contenido" && contenido && (<>
             <TituloVista titulo="Tu contenido" ayuda="Piezas listas para tus redes, hechas con tu estrategia, tus colores y tu letra. Abre una, guarda la imagen y copia su texto." />
-            <BancoContenido id={id} t={t!} inicial={contenido.piezas} marca={marcaBanco(w.contenido, direccion)} />
+            <BancoContenido id={id} t={t!} inicial={contenido.piezas} fotos={contenido.fotos} marca={marcaBanco(w.contenido, direccion)} />
           </>)}
           {vista === "resenas" && resena && qr && (<>
             <TituloVista titulo="Reseñas en Google" ayuda="Son lo que más pesa para que Google y la IA te recomienden. Pídelas a tus clientes contentos." />
@@ -162,7 +162,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         {contenido && e.plantilla && (
           <section aria-label="Tu contenido" className="mt-6">
             <h2 className="mb-3 text-[20px] font-medium">Tu contenido</h2>
-            <BancoContenido id={id} t={t!} inicial={contenido.piezas} marca={marcaBanco(e.plantilla.contenido, urlWeb(e, id, await baseUrl()))} />
+            <BancoContenido id={id} t={t!} inicial={contenido.piezas} fotos={contenido.fotos} marca={marcaBanco(e.plantilla.contenido, urlWeb(e, id, await baseUrl()))} />
           </section>
         )}
         {e.plantilla && (

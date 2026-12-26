@@ -6,7 +6,7 @@ Lo que sigue, en orden. El plan completo está en [docs/mapa-agencia.md](docs/ma
 La versión 1 vende y entrega una web. La 2 hace que Unmake ande como agencia: oferta, material real, casos, estrategia como entregable y venta diaria.
 - [x] La estrategia de un cliente (`sistema/227-estrategia`) y su banco de piezas (`sistema/228-contenido-cliente`): se reutilizan.
 - [x] **La oferta de Unmake** (`sistema/229-oferta-unmake`): siete servicios con alcance, precio y tiempo; Configuración → «La oferta».
-- [ ] **El material real del cliente** (`sistema/230-material-real`): fotos y logos ordenados; piezas con fotos y carruseles.
+- [x] **El material real del cliente** (`sistema/230-material-real`): «Sus fotos» en el banco; portadas con foto y listas como carrusel. Falta: logos y videos en el mismo material, y verlo con fotos de un negocio real.
 - [ ] **De proyecto a caso** (`sistema/231-casos`).
 - [ ] **La estrategia como entregable** (`sistema/232-estrategia-entregable`).
 - [ ] **La venta lista cada mañana** (`sistema/233-venta-diaria`).

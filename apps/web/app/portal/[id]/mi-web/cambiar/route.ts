@@ -1,6 +1,6 @@
 // Lo que guarda el cliente desde «Mi web» (sistema/98). El enlace del portal es el permiso.
 // POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
-import { liberarTurno, marcarPublicada, vigentes } from "@anonymo/pipeline";
+import { agregarFotoContenido, liberarTurno, marcarPublicada, quitarFotoContenido, vigentes } from "@anonymo/pipeline";
 import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, guardarPlantilla, tokenValido, type CambiosPagina, type CambiosPlantilla, type PreguntaAsistente } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
@@ -42,6 +42,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     try {
       const b = await conNube([id], () => marcarPublicada(id, String((c as { pieza?: unknown }).pieza ?? ""), (c as { si?: unknown }).si !== false, quien));
       return resp({ ok: true, piezas: b.piezas });
+    } catch (e) { return resp({ error: (e as Error).message }, 400); }
+  }
+  // Su material (sistema/230): suma una foto ya subida a su contenido, o la quita.
+  if (c.accion === "foto-contenido" || c.accion === "quitar-foto-contenido") {
+    try {
+      const x = c as { nombre?: unknown; foto?: unknown };
+      const b = await conNube([id], () => c.accion === "foto-contenido" ? agregarFotoContenido(id, String(x.nombre ?? ""), quien) : quitarFotoContenido(id, String(x.foto ?? ""), quien));
+      return resp({ ok: true, piezas: b.piezas, fotos: b.fotos });
     } catch (e) { return resp({ error: (e as Error).message }, 400); }
   }
   try {
