@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { carpeta } from "./almacen.ts";
 import { fechaValida, hoyEcuador } from "./cobros.ts";
 import { leerSuelto, nubeActiva, subirSuelto } from "./nube.ts";
-import type { ListaVentas, Socio } from "./ventas.ts";
+import { avanceVenta, totalesVenta, type ListaVentas, type Socio } from "./ventas.ts";
 
 export interface Tarea {
   id: string;
@@ -127,4 +127,35 @@ export function partirSemana(cosas: Cosa[], hoy = hoyEcuador()): SemanaPartida {
   const r: SemanaPartida = { atrasadas: [], hoy: [], semana: [], despues: [], sinFecha: [] };
   for (const c of cosas) (!c.fecha ? r.sinFecha : c.fecha < hoy ? r.atrasadas : c.fecha === hoy ? r.hoy : c.fecha <= fin ? r.semana : r.despues).push(c);
   return r;
+}
+
+// ── Las que el estudio pone solo (sistema/236) ────────────────────────────────────────────────────────────
+const usd = (n: number) => `USD ${n.toLocaleString("es-EC", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+const masDias = (dia: string, n: number) => new Date(Date.parse(`${dia}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+/** Días sin respuesta antes de preguntar por una propuesta. */
+export const DIAS_SEGUIR_PROPUESTA = 3;
+
+/**
+ * Lo que sale de las ventas sin que nadie lo anote: preguntar por una propuesta que no responde, cobrar el anticipo
+ * de lo aceptado, cobrar el saldo de lo entregado y entregar lo que ya tiene todos sus pasos hechos.
+ * No se tachan: desaparecen solas cuando se hace lo que piden, en la pantalla de la venta.
+ */
+export function cosasDeVentas(ventas: ListaVentas, hoy = hoyEcuador()): Cosa[] {
+  const cosas: Cosa[] = [];
+  for (const v of Object.values(ventas.ventas)) {
+    const href = `/estudio/ventas/${v.id}`, base = { cliente: v.cliente, quien: v.responsable, href, marcable: false, venta: v.id };
+    const t = totalesVenta(v);
+    if (v.estado === "propuesta") {
+      const toca = masDias(hoyEcuador(new Date(v.creada)), DIAS_SEGUIR_PROPUESTA);
+      if (toca <= hoy) cosas.push({ ...base, clave: `seguir:${v.id}`, origen: "seguir", texto: "Preguntarle por su propuesta", fecha: toca });
+    } else if (v.estado === "aceptada") {
+      const desde = hoyEcuador(new Date(v.aceptada ?? v.creada));
+      if (!t.anticipoListo) cosas.push({ ...base, clave: `cobro:${v.id}:anticipo`, origen: "cobro", texto: `Cobrar el anticipo · ${usd(Math.round((t.anticipo - t.cobrado) * 100) / 100)}`, fecha: desde });
+      const a = avanceVenta(v);
+      if (a.total > 0 && a.hechos === a.total) cosas.push({ ...base, clave: `entrega:${v.id}`, origen: "entrega", texto: "Entregar y cerrar: todos los pasos están hechos", fecha: hoy });
+    } else if (v.estado === "entregada" && !t.pagada && t.falta > 0.009) {
+      cosas.push({ ...base, clave: `cobro:${v.id}:saldo`, origen: "cobro", texto: `Cobrar el saldo · ${usd(t.falta)}`, fecha: hoyEcuador(new Date(v.entregada ?? v.creada)) });
+    }
+  }
+  return cosas;
 }

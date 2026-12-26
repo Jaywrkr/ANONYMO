@@ -14,7 +14,8 @@ export default async function Semana({ searchParams }: { searchParams: Promise<{
   const yo = await exigirEstudio();
   const { de } = await searchParams;
   const quien = de === "jay" || de === "luna" || de === "todos" ? de : yo;
-  const [ventas, tareas, extras] = await Promise.all([leerVentas(), leerTareas(), cosasDelEstudio()]);
+  const [ventas, tareas] = await Promise.all([leerVentas(), leerTareas()]);
+  const extras = await cosasDelEstudio(yo, ventas);
   const hoy = hoyEcuador();
   const todas = cosasPorHacer({ ventas, tareas, extras });
   const de_ = (q: string) => (q === "todos" ? todas : todas.filter((c) => c.quien === q));

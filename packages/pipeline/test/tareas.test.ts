@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aceptarVenta, cosasPorHacer, crearTarea, crearVenta, editarTarea, finDeSemana, hechasElDia, marcarPaso, marcarTarea, partirSemana, quitarTarea, type ListaTareas, type ListaVentas } from "../src/index.ts";
+import { aceptarVenta, cosasDeVentas, marcarEntregada, registrarCobroVenta, totalesVenta, cosasPorHacer, crearTarea, crearVenta, editarTarea, finDeSemana, hechasElDia, marcarPaso, marcarTarea, partirSemana, quitarTarea, type ListaTareas, type ListaVentas } from "../src/index.ts";
 
 const lt = (): ListaTareas => ({ actualizado: "", tareas: {} });
 const lv = (): ListaVentas => ({ actualizado: "", ventas: {} });
@@ -61,4 +61,26 @@ test("se parte en atrasadas, hoy, los próximos siete días, después y sin fech
   const c = (fecha?: string) => ({ clave: String(fecha), origen: "propia" as const, texto: "x", quien: "jay" as const, fecha, href: "", marcable: true });
   const p = partirSemana([c("2026-12-20"), c("2026-12-28"), c("2026-12-31"), c("2027-01-04"), c("2027-01-05"), c()], "2026-12-28");
   assert.deepEqual([p.atrasadas.length, p.hoy.length, p.semana.length, p.despues.length, p.sinFecha.length], [1, 1, 2, 1, 1]);
+});
+
+test("el estudio pone solo: preguntar por la propuesta, cobrar el anticipo, entregar y cobrar el saldo", () => {
+  const ventas = lv();
+  const v = crearVenta(ventas, { cliente: "Casa Lirio", servicios: [{ id: "fotos" }] }, "luna", AHORA);
+  assert.equal(cosasDeVentas(ventas, "2026-12-29").length, 0, "antes de tres días no molesta");
+  const seguir = cosasDeVentas(ventas, "2026-12-31");
+  assert.deepEqual(seguir.map((c) => [c.origen, c.quien, c.marcable]), [["seguir", "luna", false]]);
+  aceptarVenta(v, "cliente", AHORA);
+  let c = cosasDeVentas(ventas, "2026-12-28");
+  assert.deepEqual(c.map((x) => x.origen), ["cobro"]);
+  assert.match(c[0]!.texto, /anticipo · USD 86,25/);
+  registrarCobroVenta(v, { monto: totalesVenta(v).anticipo }, "luna", AHORA);
+  assert.equal(cosasDeVentas(ventas, "2026-12-28").length, 0, "con el anticipo cobrado no queda nada");
+  for (const p of v.pasos) marcarPaso(v, p.id, true, "luna", AHORA);
+  assert.deepEqual(cosasDeVentas(ventas, "2026-12-30").map((x) => x.origen), ["entrega"]);
+  marcarEntregada(v, "luna", AHORA);
+  c = cosasDeVentas(ventas, "2026-12-30");
+  assert.deepEqual(c.map((x) => x.origen), ["cobro"]);
+  assert.match(c[0]!.texto, /saldo · USD 86,25/);
+  registrarCobroVenta(v, { monto: 86.25 }, "luna", AHORA);
+  assert.equal(cosasDeVentas(ventas, "2026-12-30").length, 0);
 });

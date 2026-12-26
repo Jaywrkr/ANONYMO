@@ -111,7 +111,8 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
   const hoyDia = hoyEcuador();
   let misCosas: Cosa[] = [], misHechas: Cosa[] = [];
   try {
-    const [lv, lt, extras] = await Promise.all([leerVentas(), leerTareas(), cosasDelEstudio()]);
+    const [lv, lt] = await Promise.all([leerVentas(), leerTareas()]);
+    const extras = await cosasDelEstudio(yo, lv);
     misCosas = cosasPorHacer({ ventas: lv, tareas: lt, extras }).filter((c) => c.quien === yo);
     misHechas = hechasElDia({ ventas: lv, tareas: lt }, hoyDia).filter((c) => c.quien === yo);
   } catch (e) { console.error("[semana] no se pudo leer:", (e as Error).message); }

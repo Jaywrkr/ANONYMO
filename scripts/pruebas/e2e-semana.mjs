@@ -1,4 +1,4 @@
-// La semana (sistema/235), con nube.sh recién levantado. Jay anota tareas para él y para Luna, vende una sesión de fotos
+// La semana (sistema/235 y 236), con nube.sh recién levantado. Jay anota tareas para él y para Luna, vende una sesión de fotos
 // que al aceptarse llena la semana de Luna, tacha desde Inicio y desde Semana, y Luna ve lo suyo al entrar.
 // Uso: node scripts/pruebas/e2e-semana.mjs [carpeta-capturas]
 import { mkdirSync } from "node:fs";
@@ -64,6 +64,17 @@ try {
   await p.goto(venta);
   await espera(p.locator("[data-pasos-venta]"));
   exigir(await p.locator("[data-paso][data-hecho=si]").filter({ hasText: texto }).count() === 1, `y queda hecho en su venta («${texto}»)`);
+
+  // 4b · Lo que el estudio pone solo (sistema/236): cobrar el anticipo sale sin anotarlo y se va al cobrar.
+  await p.goto(`${B}/estudio/semana?de=luna`);
+  const cobro = p.locator("[data-cosa][data-origen=cobro]").filter({ hasText: "Cobrar el anticipo" });
+  exigir(await cobro.count() === 1 && /USD 86,25/.test(await cobro.innerText()) && await cobro.locator("[data-tachar]").count() === 0, "cobrar el anticipo aparece solo, con su monto y sin casilla");
+  await cobro.locator("[data-ir-cosa]").click();
+  await p.waitForURL(/estudio\/ventas\/casa-lirio-semana/);
+  await p.locator("[data-anotar-cobro]").click();
+  await espera(p.locator("[role=status]:has-text('Pago anotado')"));
+  await p.goto(`${B}/estudio/semana?de=luna`);
+  exigir(await p.locator("[data-cosa][data-origen=cobro]").filter({ hasText: "Cobrar el anticipo" }).count() === 0, "y desaparece cuando el pago queda anotado");
 
   // 5 · Luna entra y ve lo suyo en Inicio; lo tacha desde el celular.
   const l = await entrar(nav, "luna", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
