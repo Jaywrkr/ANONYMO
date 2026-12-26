@@ -48,7 +48,7 @@ export default async function Propuesta({ params, searchParams }: { params: Prom
                   <div className="fila tema"><b>Necesitamos</b><span>{(s?.necesita ?? []).join(" · ")}</span></div>
                   {!!s?.noIncluye.length && <div className="fila tema"><b>No incluye</b><span style={{ color: "var(--medio)" }}>{s.noIncluye.join(" · ")}</span></div>}
                   {pr?.fecha && <div className="fila tema" data-dia-produccion><b>Día de {NOMBRE_DIA[x.servicio]}</b><span>{cuando}{pr.hora ? `, ${pr.hora}` : ""}{pr.lugar ? ` · ${pr.lugar}` : ""}</span></div>}
-                  {pr?.fecha && pr.cliente.some((c) => !c.listo) && <div className="fila tema" data-ten-listo><b>Ten listo</b><span>{pr.cliente.filter((c) => !c.listo).map((c) => c.texto).join(" · ")}</span></div>}
+                  {pr?.fecha && pr.cliente.some((c) => !c.listo) && <div className="fila tema" data-ten-listo><b>{x.servicio === "evento" ? "Falta que decidas" : "Ten listo"}</b><span>{pr.cliente.filter((c) => !c.listo).map((c) => c.texto).join(" · ")}</span></div>}
                   {pr?.entrega && <div className="fila tema" data-tus-archivos><b>Tus archivos</b><span><a href={pr.entrega} target="_blank" rel="noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>Abrir la carpeta</a></span></div>}
                 </div>
               </div>

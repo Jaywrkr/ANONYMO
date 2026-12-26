@@ -3,7 +3,7 @@
 // las listas se marcan al toque y responden con la lista nueva, sin recargar: en una sesión no hay tiempo de esperar.
 import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
-import { cambiarItem, cambiarVentas, guardarProduccion, type CambioItem, type IdServicioOferta, type ItemProduccion, type ListaProduccion } from "@anonymo/pipeline";
+import { cambiarGuionEvento, cambiarProveedor, type CambioGuionEvento, type CambioProveedor, type MomentoGuion, type Proveedor, cambiarItem, cambiarVentas, guardarProduccion, type CambioItem, type IdServicioOferta, type ItemProduccion, type ListaProduccion } from "@anonymo/pipeline";
 import { exigirEstudio } from "@/lib/estudio";
 
 const texto = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -15,7 +15,7 @@ export async function accionDatosProduccion(f: FormData) {
   const ruta = `/estudio/produccion/${id}/${s}`;
   try {
     const d: Record<string, string> = {};
-    for (const k of ["fecha", "hora", "lugar", "contacto", "notas", "entrega"]) if (f.has(k)) d[k] = String(f.get(k) ?? "");
+    for (const k of ["fecha", "hora", "lugar", "contacto", "notas", "entrega", "presupuesto", "invitados"]) if (f.has(k)) d[k] = String(f.get(k) ?? "");
     await cambiarVentas((l) => guardarProduccion(pedir(l, id), s, d, yo));
   } catch (e) { redirect(`${ruta}?error=${encodeURIComponent((e as Error).message)}`, RedirectType.replace); }
   revalidatePath("/estudio/produccion");
@@ -29,4 +29,14 @@ export async function accionItemProduccion(venta: string, servicio: string, list
     revalidatePath("/estudio/produccion");
     return { items: valor };
   } catch (e) { return { error: (e as Error).message }; }
+}
+
+// Eventos (sistema/238): proveedores y guion del día, también al toque.
+export async function accionProveedor(venta: string, c: CambioProveedor): Promise<{ proveedores?: Proveedor[]; error?: string }> {
+  await exigirEstudio();
+  try { const { valor } = await cambiarVentas((l) => cambiarProveedor(pedir(l, venta), c)); revalidatePath("/estudio/produccion"); return { proveedores: valor }; } catch (e) { return { error: (e as Error).message }; }
+}
+export async function accionGuion(venta: string, c: CambioGuionEvento): Promise<{ guion?: MomentoGuion[]; error?: string }> {
+  await exigirEstudio();
+  try { const { valor } = await cambiarVentas((l) => cambiarGuionEvento(pedir(l, venta), c)); revalidatePath("/estudio/produccion"); return { guion: valor }; } catch (e) { return { error: (e as Error).message }; }
 }

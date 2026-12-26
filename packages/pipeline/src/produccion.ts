@@ -22,12 +22,23 @@ export interface Produccion {
   tomas: ItemProduccion[];
   cliente: ItemProduccion[];
   equipo: ItemProduccion[];
+  /** Solo eventos (sistema/238): quién pone qué, cuánto cobra y si ya confirmó. */
+  proveedores?: Proveedor[];
+  /** Solo eventos: el día, hora por hora. */
+  guion?: MomentoGuion[];
+  /** Solo eventos: lo que el cliente tiene para proveedores, en USD. */
+  presupuesto?: number;
+  invitados?: number;
 }
+export interface Proveedor { id: string; que: string; nombre?: string; celular?: string; /** Lo que cobra, en USD. */ costo?: number; confirmado?: boolean; pagado?: boolean }
+export interface MomentoGuion { id: string; hora: string; que: string }
 
 /** Los servicios que se producen en un día y un lugar, y cuál de sus pasos es ese día. */
-export const PASO_CLAVE: Partial<Record<IdServicioOferta, number>> = { fotos: 4, video: 2 };
+export const PASO_CLAVE: Partial<Record<IdServicioOferta, number>> = { fotos: 4, video: 2, evento: 6 };
 export const tieneProduccion = (s: IdServicioOferta) => s in PASO_CLAVE;
-export const NOMBRE_DIA: Partial<Record<IdServicioOferta, string>> = { fotos: "la sesión", video: "la grabación" };
+export const NOMBRE_DIA: Partial<Record<IdServicioOferta, string>> = { fotos: "la sesión", video: "la grabación", evento: "el evento" };
+/** En un evento las listas se llaman distinto, y no hay lista de tomas. */
+export const nombreLista = (s: IdServicioOferta, l: ListaProduccion) => (s === "evento" ? ({ tomas: "", cliente: "Lo que decide el cliente", equipo: "Lista de producción" } as const)[l] : NOMBRE_LISTA[l]);
 
 const BASE: Partial<Record<IdServicioOferta, Record<ListaProduccion, string[]>>> = {
   fotos: {
@@ -40,11 +51,18 @@ const BASE: Partial<Record<IdServicioOferta, Record<ListaProduccion, string[]>>>
     cliente: ["Qué quiere contar, en dos líneas", "El lugar listo y con buena luz", "Quien va a hablar, con lo que va a decir", "Permiso firmado de quien aparece"],
     equipo: ["Cámara o celular con espacio libre", "Micrófono de solapa", "Estabilizador", "Luz", "Baterías cargadas"],
   },
+  evento: {
+    tomas: [],
+    cliente: ["Qué se celebra y qué debe sentir quien va", "Cuántas personas van", "El presupuesto para proveedores", "La lista de invitados", "Quién habla y cuánto"],
+    equipo: ["Lugar confirmado por escrito", "Permisos del lugar o del municipio", "Sonido y micrófonos probados", "Luces", "Comida y bebida", "Invitación diseñada y enviada", "Decoración y montaje", "Fotos y video del evento", "Plan si llueve", "Quién recibe a la gente"],
+  },
 };
+const PROVEEDORES_BASE = ["Lugar", "Sonido y luces", "Comida y bebida", "Decoración", "Fotos y video"];
+const GUION_BASE: [string, string][] = [["16:00", "Montaje"], ["18:00", "Prueba de sonido"], ["19:00", "Llegan los invitados"], ["19:30", "Palabras de bienvenida"], ["21:30", "Cierre"], ["22:00", "Desmontaje"]];
 const items = (textos: string[], pre: string): ItemProduccion[] => textos.map((texto, i) => ({ id: `${pre}${i + 1}`, texto }));
 export function produccionBase(s: IdServicioOferta): Produccion {
   const b = BASE[s] ?? { tomas: [], cliente: [], equipo: [] };
-  return { tomas: items(b.tomas, "t"), cliente: items(b.cliente, "c"), equipo: items(b.equipo, "e") };
+  return { tomas: items(b.tomas, "t"), cliente: items(b.cliente, "c"), equipo: items(b.equipo, "e"), ...(s === "evento" ? { proveedores: PROVEEDORES_BASE.map((que, i) => ({ id: `p${i + 1}`, que })), guion: GUION_BASE.map(([hora, que], i) => ({ id: `g${i + 1}`, hora, que })) } : {}) };
 }
 type ConProduccion = Venta & { produccion?: Partial<Record<IdServicioOferta, Produccion>> };
 /** La hoja de un servicio de una venta. Si nadie la tocó todavía, la de base (sin guardar). */
@@ -60,7 +78,8 @@ function abrir(v: Venta, s: IdServicioOferta): Produccion {
 }
 const txt = (x: unknown, max: number) => (typeof x === "string" ? x.replace(/[ \t]+/g, " ").trim().slice(0, max) : "");
 
-export interface DatosProduccion { fecha?: string; hora?: string; lugar?: string; contacto?: string; notas?: string; entrega?: string }
+export interface DatosProduccion { fecha?: string; hora?: string; lugar?: string; contacto?: string; notas?: string; entrega?: string; presupuesto?: string; invitados?: string }
+const numero = (x: string, max: number) => { const n = Number(x.replace(",", ".").trim()); if (!Number.isFinite(n) || n < 0 || n > max) throw new Error("Ese número no se entiende."); return Math.round(n * 100) / 100; };
 /** Guarda cuándo, dónde y con quién. Al cambiar la fecha, mueve el paso de ese día y los que vienen después. */
 export function guardarProduccion(v: Venta, s: IdServicioOferta, d: DatosProduccion, por: Socio, ahora = new Date()): Produccion {
   const p = abrir(v, s);
@@ -83,6 +102,8 @@ export function guardarProduccion(v: Venta, s: IdServicioOferta, d: DatosProducc
   if (d.hora !== undefined) { if (d.hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.hora)) throw new Error("La hora va así: 09:30."); if (d.hora) p.hora = d.hora; else delete p.hora; }
   for (const k of ["lugar", "contacto"] as const) if (d[k] !== undefined) { const x = txt(d[k], 160); if (x) p[k] = x; else delete p[k]; }
   if (d.notas !== undefined) { const x = typeof d.notas === "string" ? d.notas.trim().slice(0, 1500) : ""; if (x) p.notas = x; else delete p.notas; }
+  if (d.presupuesto !== undefined) { if (d.presupuesto.trim()) p.presupuesto = numero(d.presupuesto, 1_000_000); else delete p.presupuesto; }
+  if (d.invitados !== undefined) { if (d.invitados.trim()) p.invitados = Math.round(numero(d.invitados, 100_000)); else delete p.invitados; }
   if (d.entrega !== undefined) {
     const x = txt(d.entrega, 400);
     if (x && !/^https:\/\/[^\s]+\.[^\s]+$/.test(x)) throw new Error("El enlace de entrega debe empezar con https://");
@@ -117,7 +138,10 @@ export function faltaProduccion(p: Produccion, s: IdServicioOferta): string[] {
   if (!p.lugar) f.push("el lugar");
   const cliente = p.cliente.filter((x) => !x.listo).length;
   if (cliente) f.push(`${cliente} ${cliente === 1 ? "cosa" : "cosas"} del cliente`);
-  void s;
+  if (s === "evento") {
+    const sin = (p.proveedores ?? []).filter((x) => !x.confirmado).length;
+    if (sin) f.push(`${sin} ${sin === 1 ? "proveedor por confirmar" : "proveedores por confirmar"}`);
+  }
   return f;
 }
 
@@ -134,4 +158,46 @@ export function agendaProduccion(l: ListaVentas, hoy = hoyEcuador()): FilaAgenda
     }
   }
   return filas.sort((a, b) => (a.fecha ?? "0").localeCompare(b.fecha ?? "0") || (a.hora ?? "").localeCompare(b.hora ?? ""));
+}
+
+// ── Eventos (sistema/238): proveedores, guion del día y la cuenta ──────────────────────────────────────────
+export type CambioProveedor = { accion: "agregar"; que: string } | { accion: "editar"; id: string; que?: string; nombre?: string; celular?: string; costo?: string; confirmado?: boolean; pagado?: boolean } | { accion: "quitar"; id: string };
+export function cambiarProveedor(v: Venta, c: CambioProveedor): Proveedor[] {
+  const p = abrir(v, "evento");
+  const l = (p.proveedores ??= []);
+  if (c.accion === "agregar") {
+    const que = txt(c.que, 80);
+    if (que.length < 2) throw new Error("Escribe qué pone ese proveedor.");
+    if (l.length >= 40) throw new Error("Ya son muchos proveedores.");
+    l.push({ id: `p${Date.now().toString(36)}${l.length}`, que });
+  } else if (c.accion === "editar") {
+    const x = l.find((y) => y.id === c.id);
+    if (!x) throw new Error("Ese proveedor ya no está.");
+    if (c.que !== undefined && txt(c.que, 80)) x.que = txt(c.que, 80);
+    for (const k of ["nombre", "celular"] as const) if (c[k] !== undefined) { const t = txt(c[k], 80); if (t) x[k] = t; else delete x[k]; }
+    if (c.costo !== undefined) { if (c.costo.trim()) x.costo = numero(c.costo, 1_000_000); else delete x.costo; }
+    for (const k of ["confirmado", "pagado"] as const) if (c[k] !== undefined) { if (c[k]) x[k] = true; else delete x[k]; }
+  } else p.proveedores = l.filter((y) => y.id !== c.id);
+  return p.proveedores!;
+}
+export type CambioGuionEvento = { accion: "agregar"; hora: string; que: string } | { accion: "quitar"; id: string };
+export function cambiarGuionEvento(v: Venta, c: CambioGuionEvento): MomentoGuion[] {
+  const p = abrir(v, "evento");
+  const l = (p.guion ??= []);
+  if (c.accion === "agregar") {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.hora)) throw new Error("La hora va así: 19:30.");
+    const que = txt(c.que, 140);
+    if (que.length < 2) throw new Error("Escribe qué pasa a esa hora.");
+    if (l.length >= 60) throw new Error("El guion ya es muy largo.");
+    l.push({ id: `g${Date.now().toString(36)}${l.length}`, hora: c.hora, que });
+    l.sort((a, b) => a.hora.localeCompare(b.hora));
+  } else p.guion = l.filter((y) => y.id !== c.id);
+  return p.guion!;
+}
+/** La cuenta de proveedores: cuánto suman, cuánto está pagado y si alcanza el presupuesto del cliente. */
+export function cuentaEvento(p: Produccion) {
+  const l = p.proveedores ?? [];
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const costo = r2(l.reduce((s, x) => s + (x.costo ?? 0), 0)), pagado = r2(l.filter((x) => x.pagado).reduce((s, x) => s + (x.costo ?? 0), 0));
+  return { costo, pagado, porPagar: r2(costo - pagado), confirmados: l.filter((x) => x.confirmado).length, total: l.length, sinPrecio: l.filter((x) => x.costo === undefined).length, ...(p.presupuesto !== undefined ? { sobra: r2(p.presupuesto - costo) } : {}) };
 }

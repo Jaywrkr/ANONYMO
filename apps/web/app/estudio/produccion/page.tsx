@@ -17,11 +17,11 @@ export default async function Produccion() {
     <div data-produccion-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
       <div className="max-w-[980px]">
         <h1 className={titulo}>Producción.</h1>
-        <p className="mt-1 text-[15px] text-medio">{filas.length ? `${conFecha.filter((f) => !f.pasada).length} con fecha por venir${sinFecha.length ? ` · ${sinFecha.length} sin fecha` : ""}.` : "Las sesiones de fotos y los videos vendidos aparecen aquí, con su hoja."}</p>
+        <p className="mt-1 text-[15px] text-medio">{filas.length ? `${conFecha.filter((f) => !f.pasada).length} con fecha por venir${sinFecha.length ? ` · ${sinFecha.length} sin fecha` : ""}.` : "Las sesiones de fotos, los videos y los eventos vendidos aparecen aquí, con su hoja."}</p>
         {filas.length === 0 && (
           <div className="mt-8 max-w-xl bg-white p-6 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
             <p className="text-[17px] font-medium">No hay nada por producir</p>
-            <p className="mt-1.5 text-[14.5px] leading-relaxed text-medio">Cuando un cliente acepta una sesión de fotos o un video, aquí sale su hoja: fecha, lugar, lista de tomas y entrega.</p>
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-medio">Cuando un cliente acepta una sesión de fotos, un video o un evento, aquí sale su hoja: fecha, lugar, listas y entrega.</p>
             <Link href="/estudio/ventas/nueva?servicio=fotos" className={`${botonLleno} mt-5`}>Vender una sesión</Link>
           </div>
         )}
@@ -36,7 +36,7 @@ export default async function Produccion() {
                     <span className="min-w-0"><span className="block truncate text-[16.5px] font-medium">{f.cliente}</span><span className="block truncate text-[13px] text-medio">{f.nombre}{f.lugar ? ` · ${f.lugar}` : ""}</span></span>
                     <span className="min-w-0 text-[13.5px]">
                       {f.falta.length ? <span className="text-[#a33a0b]">Falta {f.falta.join(", ")}</span> : <span className="text-[#17714a]">Todo listo</span>}
-                      <span className="mt-1 flex items-center gap-2 text-[12px] text-medio"><span aria-hidden className="h-1.5 flex-1 bg-[#efeae2]"><span className="block h-full bg-tinta" style={{ width: `${f.tomas ? (f.tomasHechas / f.tomas) * 100 : 0}%` }} /></span><span className="tabular-nums">{f.tomasHechas} de {f.tomas} tomas</span></span>
+                      {f.tomas > 0 && <span className="mt-1 flex items-center gap-2 text-[12px] text-medio"><span aria-hidden className="h-1.5 flex-1 bg-[#efeae2]"><span className="block h-full bg-tinta" style={{ width: `${f.tomas ? (f.tomasHechas / f.tomas) * 100 : 0}%` }} /></span><span className="tabular-nums">{f.tomasHechas} de {f.tomas} tomas</span></span>}
                     </span>
                   </Link>
                 </li>

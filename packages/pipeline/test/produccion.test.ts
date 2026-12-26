@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aceptarVenta, agendaProduccion, cambiarItem, crearVenta, faltaProduccion, guardarProduccion, marcarPaso, produccionDe, tieneProduccion, type ListaVentas } from "../src/index.ts";
+import { cambiarGuionEvento, cambiarProveedor, cuentaEvento, aceptarVenta, agendaProduccion, cambiarItem, crearVenta, faltaProduccion, guardarProduccion, marcarPaso, produccionDe, tieneProduccion, type ListaVentas } from "../src/index.ts";
 
 const lv = (): ListaVentas => ({ actualizado: "", ventas: {} });
 const AHORA = new Date("2026-12-28T15:00:00Z"); // lunes
-function venta(servicios: ("fotos" | "video" | "marca")[] = ["fotos"]) {
+function venta(servicios: ("fotos" | "video" | "marca" | "evento")[] = ["fotos"]) {
   const l = lv();
-  const v = crearVenta(l, { cliente: "Casa Lirio", servicios: servicios.map((id) => ({ id })) }, "luna", AHORA);
+  const v = crearVenta(l, { cliente: "Casa Lirio", servicios: servicios.map((id) => ({ id, ...(id === "evento" ? { precio: 600 } : {}) })) }, "luna", AHORA);
   aceptarVenta(v, "cliente", AHORA);
   return { l, v };
 }
@@ -57,4 +57,27 @@ test("dice qué falta para salir, y la agenda pone primero lo que no tiene fecha
   const a = agendaProduccion(l, "2026-12-28");
   assert.deepEqual(a.map((x) => x.servicio), ["video", "fotos"], "sin marca, y el video sin fecha va primero");
   assert.equal(a[1]!.fecha, "2027-01-09");
+});
+
+test("un evento trae proveedores y guion de base, y la cuenta dice si alcanza", () => {
+  const { l, v } = venta(["evento"]);
+  const p = produccionDe(v, "evento");
+  assert.equal(p.tomas.length, 0);
+  assert.ok(p.proveedores!.length >= 4 && p.guion!.length >= 5);
+  guardarProduccion(v, "evento", { fecha: "2027-02-12", hora: "19:00", lugar: "Casa Patrimonial", presupuesto: "1500", invitados: "80" }, "luna", AHORA);
+  assert.equal(v.pasos.find((x) => x.id === "evento-6")!.fecha, "2027-02-12", "el paso «El evento» cae ese día");
+  assert.ok(v.pasos.find((x) => x.id === "evento-7")!.fecha! > "2027-02-12");
+  let pr = cambiarProveedor(v, { accion: "agregar", que: "Flores" });
+  const id = pr.at(-1)!.id;
+  pr = cambiarProveedor(v, { accion: "editar", id, nombre: "Vivero Sur", costo: "220,50", confirmado: true });
+  cambiarProveedor(v, { accion: "editar", id: pr[0]!.id, costo: "900", confirmado: true, pagado: true });
+  const c = cuentaEvento(produccionDe(v, "evento"));
+  assert.deepEqual([c.costo, c.pagado, c.porPagar, c.confirmados, c.sobra], [1120.5, 900, 220.5, 2, 379.5]);
+  assert.match(faltaProduccion(produccionDe(v, "evento"), "evento").join(" "), /proveedores por confirmar/);
+  assert.throws(() => cambiarProveedor(v, { accion: "editar", id, costo: "mucho" }), /número/);
+  const g = cambiarGuionEvento(v, { accion: "agregar", hora: "20:15", que: "Brindis" });
+  assert.deepEqual(g.map((x) => x.hora), [...g.map((x) => x.hora)].sort(), "el guion queda en orden de hora");
+  assert.throws(() => cambiarGuionEvento(v, { accion: "agregar", hora: "8pm", que: "Brindis" }), /hora/);
+  assert.equal(cambiarGuionEvento(v, { accion: "quitar", id: g[0]!.id }).length, g.length - 1);
+  assert.equal(agendaProduccion(l, "2026-12-28")[0]!.servicio, "evento");
 });
