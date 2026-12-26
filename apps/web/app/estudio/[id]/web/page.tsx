@@ -2,7 +2,7 @@ import Link from "next/link";
 import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
-import { archivosSitio, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { archivosSitio, leerEstrategia, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
 import { accionDominio, accionGoogle, accionMensajeResuelto, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { CobroProyecto, type DatosCobro } from "@/components/estudio/CobroProyecto";
 import { traer } from "@/lib/nube";
@@ -193,6 +193,17 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             Sigue{deEjemplo.length === 1 ? "" : "n"} de ejemplo: <b className="font-medium">{deEjemplo.join(", ")}</b>. Que el cliente ponga lo suyo desde su panel, cámbialo tú en el editor o escóndela{deEjemplo.length === 1 ? "" : "s"}.
           </p>
         )}
+
+        {/* 1c · Su estrategia (sistema/227): se arma con lo que se sabe del negocio; ustedes deciden cuándo la ve. */}
+        {(() => { const est = leerEstrategia(id); return (
+          <section aria-label="Su estrategia" data-su-estrategia className={`mt-4 flex flex-wrap items-center justify-between gap-4 ${tarjeta}`}>
+            <div className="max-w-xl">
+              <p className="text-[15px] font-medium">Su estrategia</p>
+              <p className="mt-1 text-[13.5px] text-medio">{est ? `${est.esencia} ${est.visible ? "El cliente la ve en su panel." : "Todavía solo la ven ustedes."}` : "Qué vende de verdad, a quién le habla, qué decir, dónde y qué hacer primero. Se arma sola con lo que ya sabemos de su negocio."}</p>
+            </div>
+            <Link href={`/estudio/${id}/web/estrategia`} data-ir-estrategia className={`${btnBorde} ${est ? "" : "!bg-tinta !text-white"}`}>{est ? "Abrir su estrategia" : "Armar su estrategia"}</Link>
+          </section>
+        ); })()}
 
         {/* 2 · Lo de todos los días: editarla, su panel y sus números. */}
         <div className="mt-4 grid gap-4 md:grid-cols-3">

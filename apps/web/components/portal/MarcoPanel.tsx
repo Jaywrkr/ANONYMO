@@ -3,13 +3,14 @@
 // Cada parte es una vista (?ver=): Inicio, Editar, Asistente y Reseñas. Nada de una página larga con todo apilado.
 import Link from "next/link";
 
-export type VistaPanel = "inicio" | "editar" | "asistente" | "resenas";
+export type VistaPanel = "inicio" | "editar" | "asistente" | "resenas" | "estrategia";
 
 const ICONOS: Record<VistaPanel, React.ReactNode> = {
   inicio: <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
   editar: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
   asistente: <path d="M4 5h16v11H9l-5 4z M8 10h8 M8 13h5" />,
   resenas: <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z" />,
+  estrategia: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z" />,
 };
 const Icono = ({ v }: { v: VistaPanel }) => (
   <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round">{ICONOS[v]}</svg>
@@ -64,7 +65,7 @@ export function MarcoPanel({ id, t, vista, negocio, direccion, enLinea, plan, pa
 
       <main className="min-w-0 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
 
-      <nav aria-label="Partes de tu panel (celular)" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-borde bg-[#fbfaf7]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav aria-label="Partes de tu panel (celular)" style={{ gridTemplateColumns: `repeat(${partes.length}, minmax(0, 1fr))` }} className="fixed inset-x-0 bottom-0 z-30 grid border-t border-borde bg-[#fbfaf7]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         {partes.map((p) => (
           <Link key={p.id} href={href(p.id)} aria-current={vista === p.id ? "page" : undefined}
             className={`relative grid min-h-[60px] place-items-center content-center gap-1 text-[11px] ${vista === p.id ? "font-medium text-tinta" : "text-suave"}`}>

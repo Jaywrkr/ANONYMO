@@ -462,6 +462,11 @@ Lo que pidió Jay: «que queden todas las interacciones extremadamente claras, q
 
 ---
 
+## Versión 2 (desde sistema/227)
+El plan está en [docs/v2.md](docs/v2.md): cuatro pilares (estrategia, contenido, sus clientes, el mes en decisiones).
+- **Pilar 1, hecho (`sistema/227-estrategia`)**: `packages/pipeline/src/estrategia.ts` guarda `miweb/estrategia.json` en el proyecto del cliente. `armarEstrategia` usa la IA si hay clave (modelo `ANTHROPIC_MODEL`) y, si no o si falla, deja la base de su rubro (`estrategiaBase`, cinco grupos de rubro). `editarEstrategia` y `mostrarEstrategia` son de Jay o Luna; el cliente solo la lee. En el estudio: `/estudio/[id]/web/estrategia`. En el panel del cliente: la parte «Estrategia» (`components/portal/EstrategiaCliente.tsx`), solo si `visible` y completa. Pruebas: `packages/pipeline/test/estrategia.test.ts` y `scripts/pruebas/e2e-estrategia.mjs`.
+- **Sigue el pilar 2**: el banco de piezas del cliente tiene que salir de `textoEstrategia` (sus temas) y de la paleta de su web.
+
 ## Cómo probar
 
 ```bash

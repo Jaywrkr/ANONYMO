@@ -2,6 +2,15 @@
 
 Lo que sigue, en orden. El plan completo está en [docs/mapa-agencia.md](docs/mapa-agencia.md).
 
+## Versión 2 (decidida el 25 dic 2026): el plan vigente es [docs/v2.md](docs/v2.md)
+La versión 1 da una web; la 2, un sistema para conseguir clientes: estrategia, contenido, sus clientes y el mes en decisiones.
+- [x] **Pilar 1 · Estrategia** (`sistema/227-estrategia`): se arma sola, se corrige y se le muestra al cliente en su panel.
+- [ ] **Pilar 2 · Contenido** (`sistema/228` y `229`): su banco de piezas y su planner, desde su estrategia.
+- [ ] **Pilar 3 · Sus clientes** (`sistema/230` y `231`): quién escribió, quién volvió, reseñas.
+- [ ] **Pilar 4 · El mes en decisiones** (`sistema/232`).
+- [ ] **Planes y precios de la versión 2** (`sistema/233`): los deciden Jay y Luna.
+- [ ] Jay: probar la estrategia con un negocio de prueba (armar, corregir, mostrar, verla en su panel desde el celular).
+
 ## Anotado por Jay el 2 dic 2026 (hacer solo cuando diga «hazlo»)
 - [ ] **Barra lateral del estudio, reorganizada según cómo la usamos**: mejorar su UI/UX y mostrar arriba lo importante del día (Inicio, Clientes y lo que espera decisión), lo de producción después, y el Taller y lo raro al fondo. Ya se puede plegar (sistema/156); falta la reorganización.
 

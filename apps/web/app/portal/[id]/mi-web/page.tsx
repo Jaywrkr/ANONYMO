@@ -5,7 +5,7 @@ import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
-import { existe, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
+import { existe, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
@@ -17,6 +17,7 @@ import { AlPublicar } from "@/components/estudio/AlPublicar";
 import QR from "qrcode";
 import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/MarcoPanel";
 import { InicioPanel } from "@/components/portal/InicioPanel";
+import { EstrategiaCliente } from "@/components/portal/EstrategiaCliente";
 import { datosInicio } from "@/lib/inicio-panel";
 import { urlWeb } from "@/lib/web-unmake";
 import { baseUrl } from "@/lib/base";
@@ -45,6 +46,9 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   const turnos = e.plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
   const qr = resena ? await QR.toString(resena, { type: "svg", margin: 1, color: { dark: "#1a1816", light: "#ffffff" } }) : undefined;
   const sinRespuesta = [...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])];
+  // Su estrategia (sistema/227): la ve cuando Jay o Luna deciden mostrársela, y solo si está completa.
+  const est = leerEstrategia(id);
+  const estrategia = est?.visible && estrategiaCompleta(est) ? est : undefined;
 
   // Su web Unmake con plan que la cambia él mismo (sistema/155): el panel es una app con cuatro partes.
   if (plan.editaCliente && e.plantilla) {
@@ -55,6 +59,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
       { id: "editar", nombre: "Editar" },
       ...(plan.asistente ? [{ id: "asistente" as const, nombre: "Asistente", n: sinRespuesta.length || undefined }] : []),
       ...(resena && qr ? [{ id: "resenas" as const, nombre: "Reseñas" }] : []),
+      ...(estrategia ? [{ id: "estrategia" as const, nombre: "Estrategia" }] : []),
     ];
     const vista: VistaPanel = partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
     const ir = (v: VistaPanel) => `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}${v === "inicio" ? "" : `&ver=${v}`}`;
@@ -89,6 +94,10 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
           </>)}
           {vista === "asistente" && (<>
             <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" pro={plan.asistente === "ia"} />
+          </>)}
+          {vista === "estrategia" && estrategia && (<>
+            <TituloVista titulo="Tu estrategia" ayuda={`Lo que ${estrategia.negocio} tiene que decir, a quién y dónde. La armamos con lo que sabemos de tu negocio: si algo no te suena, escríbenos y lo corregimos.`} />
+            <EstrategiaCliente e={estrategia} />
           </>)}
           {vista === "resenas" && resena && qr && (<>
             <TituloVista titulo="Reseñas en Google" ayuda="Son lo que más pesa para que Google y la IA te recomienden. Pídelas a tus clientes contentos." />
@@ -132,6 +141,12 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
           <section className="mt-8 rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
             <p className="text-[15px] font-medium">¿Quieres cambiarla tú mismo?</p>
             <p className="mt-1 text-[14px] text-medio">Con el plan {PLANES.autonomo.nombre} (USD {PLANES.autonomo.precio} al mes) cambias textos, fotos, horario y precios cuando quieras, y tu web tiene un asistente que responde las preguntas de tus clientes. Pídeselo a Jay o a Luna.</p>
+          </section>
+        )}
+        {estrategia && (
+          <section aria-label="Tu estrategia" className="mt-6">
+            <h2 className="mb-3 text-[20px] font-medium">Tu estrategia</h2>
+            <EstrategiaCliente e={estrategia} />
           </section>
         )}
         {e.plantilla && (
