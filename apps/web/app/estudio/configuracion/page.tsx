@@ -28,6 +28,7 @@ export default async function Configuracion() {
     {
       titulo: "Para afinar el estudio",
       opciones: [
+        { href: "/estudio/casos", nombre: "Casos", para: "Lo que Unmake muestra: los que están en la web y los borradores de cada trabajo terminado." },
         { href: "/estudio/oferta", nombre: "La oferta", para: "Lo que vende Unmake: cada servicio con su precio, su alcance y su tiempo." },
         { href: "/estudio/criterio", nombre: "Criterio de la casa", para: "Lo que el equipo debe hacer y evitar siempre." },
         { href: "/estudio/banco", nombre: "Banco de calibración", para: "Ejemplos buenos y malos con los que aprende el equipo." },
