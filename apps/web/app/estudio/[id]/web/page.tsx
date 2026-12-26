@@ -2,7 +2,7 @@ import Link from "next/link";
 import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
-import { archivosSitio, leerEstrategia, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { archivosSitio, leerContenido, leerEstrategia, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
 import { accionDominio, accionGoogle, accionMensajeResuelto, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { CobroProyecto, type DatosCobro } from "@/components/estudio/CobroProyecto";
 import { traer } from "@/lib/nube";
@@ -202,6 +202,17 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               <p className="mt-1 text-[13.5px] text-medio">{est ? `${est.esencia} ${est.visible ? "El cliente la ve en su panel." : "Todavía solo la ven ustedes."}` : "Qué vende de verdad, a quién le habla, qué decir, dónde y qué hacer primero. Se arma sola con lo que ya sabemos de su negocio."}</p>
             </div>
             <Link href={`/estudio/${id}/web/estrategia`} data-ir-estrategia className={`${btnBorde} ${est ? "" : "!bg-tinta !text-white"}`}>{est ? "Abrir su estrategia" : "Armar su estrategia"}</Link>
+          </section>
+        ); })()}
+
+        {/* 1d · Su contenido (sistema/228): el banco de piezas que sale de su estrategia. */}
+        {(() => { const est = leerEstrategia(id); const banco = leerContenido(id); const pub = banco?.piezas.filter((x) => x.publicada).length ?? 0; return (
+          <section aria-label="Su contenido" data-su-contenido className={`mt-4 flex flex-wrap items-center justify-between gap-4 ${tarjeta}`}>
+            <div className="max-w-xl">
+              <p className="text-[15px] font-medium">Su contenido</p>
+              <p className="mt-1 text-[13.5px] text-medio">{banco ? `${banco.piezas.length} piezas con sus colores y su letra. ${banco.visible ? `El cliente las ve en su panel${pub ? ` y ya publicó ${pub}` : ""}.` : "Todavía solo las ven ustedes."}` : est ? "Su banco de piezas para redes: sale de su estrategia y se dibuja con sus colores y su letra." : "Sale de su estrategia: ármala primero."}</p>
+            </div>
+            {(est || banco) && <Link href={`/estudio/${id}/web/contenido`} data-ir-contenido className={`${btnBorde} ${banco ? "" : "!bg-tinta !text-white"}`}>{banco ? "Abrir su contenido" : "Armar su contenido"}</Link>}
           </section>
         ); })()}
 

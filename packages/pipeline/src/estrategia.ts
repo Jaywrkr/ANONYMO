@@ -136,7 +136,7 @@ const BASES: Record<Grupo, (n: string, s: string) => Base> = {
     si: ["Amable y directa", "Explica con palabras simples", "Muestra casos reales"],
     no: ["Fotos que impresionan", "Promociones gritadas", "Tecnicismos sin explicar"],
     temas: [
-      { nombre: "Antes y después", idea: "El cambio real, con permiso del paciente.", ejemplo: "«Cuatro visitas, una sonrisa: el caso de Andrea.»" },
+      { nombre: "Antes y después", idea: "El cambio real, con permiso del paciente.", ejemplo: "«Cuatro visitas, una sonrisa: un caso real.»" },
       { nombre: "Sin miedo", idea: "Explicar qué se siente en cada tratamiento.", ejemplo: "«¿Duele una limpieza? Lo que de verdad se siente.»" },
       { nombre: "Cuidado en casa", idea: "Consejos que se usan hoy.", ejemplo: "«El error más común al cepillarse.»" },
       { nombre: "El consultorio", idea: "Mostrar el lugar y a quién atiende.", ejemplo: "«Así esterilizamos cada instrumento.»" },
@@ -176,7 +176,7 @@ const BASES: Record<Grupo, (n: string, s: string) => Base> = {
     temas: [
       { nombre: "Primera clase", idea: "Quitar el miedo a empezar.", ejemplo: "«Qué traer y qué esperar en tu primera clase.»" },
       { nombre: "Un movimiento", idea: "Enseñar algo que se puede probar en casa.", ejemplo: "«Dos minutos para soltar la espalda después de la oficina.»" },
-      { nombre: "Historias", idea: "Cambios reales de quienes vienen.", ejemplo: "«Empezó a los 58. Hoy no falta un martes.»" },
+      { nombre: "Historias", idea: "Cambios reales de quienes vienen.", ejemplo: "«Su primera clase fue hace un año: qué cambió.»" },
       { nombre: "El estudio", idea: "El lugar, los horarios y quién enseña.", ejemplo: "«Grupos de máximo ocho: por qué.»" },
     ],
     medir: "Cuántas clases de prueba se piden",

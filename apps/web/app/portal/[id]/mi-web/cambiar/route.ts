@@ -1,6 +1,6 @@
 // Lo que guarda el cliente desde «Mi web» (sistema/98). El enlace del portal es el permiso.
 // POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
-import { liberarTurno, vigentes } from "@anonymo/pipeline";
+import { liberarTurno, marcarPublicada, vigentes } from "@anonymo/pipeline";
 import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, guardarPlantilla, tokenValido, type CambiosPagina, type CambiosPlantilla, type PreguntaAsistente } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
@@ -35,6 +35,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     try {
       const l = await liberarTurno(id, String((c as { turno?: unknown }).turno ?? ""));
       return resp({ ok: true, turnos: vigentes(l) });
+    } catch (e) { return resp({ error: (e as Error).message }, 400); }
+  }
+  // Su contenido (sistema/228): marca una pieza como publicada, o le quita la marca.
+  if (c.accion === "publicada") {
+    try {
+      const b = await conNube([id], () => marcarPublicada(id, String((c as { pieza?: unknown }).pieza ?? ""), (c as { si?: unknown }).si !== false, quien));
+      return resp({ ok: true, piezas: b.piezas });
     } catch (e) { return resp({ error: (e as Error).message }, 400); }
   }
   try {

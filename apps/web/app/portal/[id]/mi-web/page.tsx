@@ -5,7 +5,7 @@ import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
-import { existe, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
+import { existe, contenidoCompleto, leerContenido, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
@@ -18,6 +18,8 @@ import QR from "qrcode";
 import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/MarcoPanel";
 import { InicioPanel } from "@/components/portal/InicioPanel";
 import { EstrategiaCliente } from "@/components/portal/EstrategiaCliente";
+import { BancoContenido } from "@/components/contenido/BancoContenido";
+import { marcaBanco } from "@/lib/marca-contenido";
 import { datosInicio } from "@/lib/inicio-panel";
 import { urlWeb } from "@/lib/web-unmake";
 import { baseUrl } from "@/lib/base";
@@ -49,6 +51,9 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   // Su estrategia (sistema/227): la ve cuando Jay o Luna deciden mostrársela, y solo si está completa.
   const est = leerEstrategia(id);
   const estrategia = est?.visible && estrategiaCompleta(est) ? est : undefined;
+  // Su contenido (sistema/228): el banco de piezas para publicar, cuando Jay o Luna deciden mostrárselo.
+  const banco = leerContenido(id);
+  const contenido = e.plantilla && banco?.visible && contenidoCompleto(banco) ? banco : undefined;
 
   // Su web Unmake con plan que la cambia él mismo (sistema/155): el panel es una app con cuatro partes.
   if (plan.editaCliente && e.plantilla) {
@@ -60,6 +65,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
       ...(plan.asistente ? [{ id: "asistente" as const, nombre: "Asistente", n: sinRespuesta.length || undefined }] : []),
       ...(resena && qr ? [{ id: "resenas" as const, nombre: "Reseñas" }] : []),
       ...(estrategia ? [{ id: "estrategia" as const, nombre: "Estrategia" }] : []),
+      ...(contenido ? [{ id: "contenido" as const, nombre: "Contenido" }] : []),
     ];
     const vista: VistaPanel = partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
     const ir = (v: VistaPanel) => `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}${v === "inicio" ? "" : `&ver=${v}`}`;
@@ -76,7 +82,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
     return (
       <MarcoPanel {...marco}>
         <AlPublicar id={id} t={t!} v={e.actualizado} />
-        <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
+        <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" || vista === "contenido" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
           {vista === "inicio" && (<>
             <TituloVista titulo={`Hola, ${w.contenido.nombre || p.pedido.cliente}.`} ayuda={`Tu web está ${e.activa ? "en línea" : "sin publicar"} en ${direccion.replace(/^https?:\/\//, "")}. Así le va y lo que hacemos por ella.`} />
             {/* La mensualidad (sistema/159): 5 días antes de su fecha o si está pendiente, con la cuenta y el botón del comprobante. */}
@@ -98,6 +104,10 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
           {vista === "estrategia" && estrategia && (<>
             <TituloVista titulo="Tu estrategia" ayuda={`Lo que ${estrategia.negocio} tiene que decir, a quién y dónde. La armamos con lo que sabemos de tu negocio: si algo no te suena, escríbenos y lo corregimos.`} />
             <EstrategiaCliente e={estrategia} />
+          </>)}
+          {vista === "contenido" && contenido && (<>
+            <TituloVista titulo="Tu contenido" ayuda="Piezas listas para tus redes, hechas con tu estrategia, tus colores y tu letra. Abre una, guarda la imagen y copia su texto." />
+            <BancoContenido id={id} t={t!} inicial={contenido.piezas} marca={marcaBanco(w.contenido, direccion)} />
           </>)}
           {vista === "resenas" && resena && qr && (<>
             <TituloVista titulo="Reseñas en Google" ayuda="Son lo que más pesa para que Google y la IA te recomienden. Pídelas a tus clientes contentos." />
@@ -147,6 +157,12 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
           <section aria-label="Tu estrategia" className="mt-6">
             <h2 className="mb-3 text-[20px] font-medium">Tu estrategia</h2>
             <EstrategiaCliente e={estrategia} />
+          </section>
+        )}
+        {contenido && e.plantilla && (
+          <section aria-label="Tu contenido" className="mt-6">
+            <h2 className="mb-3 text-[20px] font-medium">Tu contenido</h2>
+            <BancoContenido id={id} t={t!} inicial={contenido.piezas} marca={marcaBanco(e.plantilla.contenido, urlWeb(e, id, await baseUrl()))} />
           </section>
         )}
         {e.plantilla && (

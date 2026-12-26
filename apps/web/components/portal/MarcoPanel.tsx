@@ -3,7 +3,7 @@
 // Cada parte es una vista (?ver=): Inicio, Editar, Asistente y Reseñas. Nada de una página larga con todo apilado.
 import Link from "next/link";
 
-export type VistaPanel = "inicio" | "editar" | "asistente" | "resenas" | "estrategia";
+export type VistaPanel = "inicio" | "editar" | "asistente" | "resenas" | "estrategia" | "contenido";
 
 const ICONOS: Record<VistaPanel, React.ReactNode> = {
   inicio: <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
@@ -11,6 +11,7 @@ const ICONOS: Record<VistaPanel, React.ReactNode> = {
   asistente: <path d="M4 5h16v11H9l-5 4z M8 10h8 M8 13h5" />,
   resenas: <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z" />,
   estrategia: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z" />,
+  contenido: <path d="M4 4h7v9H4z M13 4h7v5h-7z M13 11h7v9h-7z M4 15h7v5H4z" />,
 };
 const Icono = ({ v }: { v: VistaPanel }) => (
   <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round">{ICONOS[v]}</svg>

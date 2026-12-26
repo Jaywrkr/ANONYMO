@@ -5,11 +5,13 @@ Lo que sigue, en orden. El plan completo está en [docs/mapa-agencia.md](docs/ma
 ## Versión 2 (decidida el 25 dic 2026): el plan vigente es [docs/v2.md](docs/v2.md)
 La versión 1 da una web; la 2, un sistema para conseguir clientes: estrategia, contenido, sus clientes y el mes en decisiones.
 - [x] **Pilar 1 · Estrategia** (`sistema/227-estrategia`): se arma sola, se corrige y se le muestra al cliente en su panel.
-- [ ] **Pilar 2 · Contenido** (`sistema/228` y `229`): su banco de piezas y su planner, desde su estrategia.
+- [x] **Pilar 2 · Contenido, primera parte** (`sistema/228-contenido-cliente`): su banco de piezas con sus colores y su letra; el cliente guarda la imagen, copia el texto y marca lo publicado.
+- [ ] **Pilar 2 · Contenido, segunda parte** (`sistema/229-planner-cliente`): la cola (una pieza por día), «me gusta», pedir cambio y descartar.
 - [ ] **Pilar 3 · Sus clientes** (`sistema/230` y `231`): quién escribió, quién volvió, reseñas.
 - [ ] **Pilar 4 · El mes en decisiones** (`sistema/232`).
 - [ ] **Planes y precios de la versión 2** (`sistema/233`): los deciden Jay y Luna.
 - [ ] Jay: probar la estrategia con un negocio de prueba (armar, corregir, mostrar, verla en su panel desde el celular).
+- [ ] Jay: probar el contenido con ese mismo negocio (armar el banco, corregir una pieza, mostrarlo, y en el celular guardar una imagen y marcarla publicada). Falta verlo con la IA real y en un iPhone de verdad.
 
 ## Anotado por Jay el 2 dic 2026 (hacer solo cuando diga «hazlo»)
 - [ ] **Barra lateral del estudio, reorganizada según cómo la usamos**: mejorar su UI/UX y mostrar arriba lo importante del día (Inicio, Clientes y lo que espera decisión), lo de producción después, y el Taller y lo raro al fondo. Ya se puede plegar (sistema/156); falta la reorganización.

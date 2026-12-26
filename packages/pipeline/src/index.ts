@@ -73,6 +73,7 @@ export * from "./consulta-agente.ts";
 export * from "./turnos.ts";
 export * from "./cuidado.ts";
 export * from "./estrategia.ts";
+export * from "./banco-contenido.ts";
 export * from "./mensualidad.ts";
 export * from "./comprobantes.ts";
 export * from "./cobros.ts";

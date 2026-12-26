@@ -3,7 +3,7 @@ import { agregarEnVercel, quitarDeVercel } from "@/lib/vercel-dominios";
 // La web en vivo del cliente (sistema/98): solo Jay o Luna la ponen en vivo, cambian su plan o la sacan de línea.
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { armarEstrategia, editarEstrategia, mostrarEstrategia, guardarEstadoMiWeb, leerMiWeb, activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, resolverPendiente, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
+import { armarContenido, editarPieza, mostrarContenido, quitarPieza, armarEstrategia, editarEstrategia, mostrarEstrategia, guardarEstadoMiWeb, leerMiWeb, activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, resolverPendiente, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
 import { estadoWeb, fotosDeMuestra } from "@/lib/web-unmake";
 import { exigirEstudio } from "@/lib/estudio";
 import { conNube } from "@/lib/nube";
@@ -136,4 +136,29 @@ export async function accionEstrategia(f: FormData) {
   }
   revalidatePath(`/estudio/${id}/web/estrategia`);
   redirect(`/estudio/${id}/web/estrategia?ok=${encodeURIComponent(aviso)}`, RedirectType.replace);
+}
+
+/** El contenido del cliente (sistema/228): armar su banco, corregir o quitar una pieza y decidir si lo ve en su panel. */
+export async function accionContenido(f: FormData) {
+  const yo = await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  const accion = String(f.get("accion") ?? "");
+  const pieza = String(f.get("pieza") ?? "");
+  const campo = (k: string) => (f.has(k) ? String(f.get(k) ?? "") : undefined);
+  let aviso = "";
+  try {
+    aviso = await conNube([id], async () => {
+      if (accion === "armar") { const b = await armarContenido(id, yo); return b.origen === "ia" ? `Banco armado: ${b.piezas.length} piezas, las de sus temas escritas a su medida. Revísalas antes de mostrárselas.` : `Banco armado: ${b.piezas.length} piezas, con las de su rubro. Revísalas y corrige lo que no sea suyo.`; }
+      if (accion === "guardar") { const b = editarPieza(id, pieza, { tema: campo("tema"), formato: campo("formato"), titular: campo("titular"), lineas: campo("lineas"), texto: campo("texto"), guia: campo("guia"), piel: campo("piel") }, yo); return b.visible ? "Pieza guardada. El cliente ya ve el cambio." : "Pieza guardada."; }
+      if (accion === "quitar") { const b = quitarPieza(id, pieza, yo); return `Pieza quitada. Quedan ${b.piezas.length}.`; }
+      if (accion === "mostrar") { mostrarContenido(id, true, yo); return "Listo: el cliente ya lo ve en su panel, en «Contenido»."; }
+      if (accion === "ocultar") { mostrarContenido(id, false, yo); return "El cliente ya no lo ve en su panel."; }
+      throw new Error("Esa acción no existe.");
+    });
+  } catch (e) {
+    redirect(`/estudio/${id}/web/contenido?${accion === "guardar" && pieza ? `pieza=${encodeURIComponent(pieza)}&` : ""}error=${encodeURIComponent((e as Error).message)}`, RedirectType.replace);
+  }
+  revalidatePath(`/estudio/${id}/web/contenido`);
+  redirect(`/estudio/${id}/web/contenido?ok=${encodeURIComponent(aviso)}`, RedirectType.replace);
 }
