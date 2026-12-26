@@ -1,7 +1,7 @@
 // Una venta (sistema/234): su propuesta, sus pasos (quién hace qué y para cuándo) y su cobro, en una pantalla.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { avanceVenta, enlaceWhatsapp, hoyEcuador, leerProspectos, leerVentas, mensajeVenta, NOMBRE_ESTADO_VENTA, servicioOferta, textoVenta, totalesVenta } from "@anonymo/pipeline";
+import { faltaProduccion, produccionDe, tieneProduccion, avanceVenta, enlaceWhatsapp, hoyEcuador, leerProspectos, leerVentas, mensajeVenta, NOMBRE_ESTADO_VENTA, servicioOferta, textoVenta, totalesVenta } from "@anonymo/pipeline";
 import { boton, botonLleno, campo, exigirEstudio, titulo } from "@/lib/estudio";
 import { baseUrl } from "@/lib/base";
 import { atrasada, diaCorto, NOMBRE_SOCIO, usd } from "@/lib/ventas";
@@ -85,6 +85,11 @@ export default async function VentaEstudio({ params, searchParams }: { params: P
               </form>
             </section>
           )}
+          {v.estado !== "propuesta" && v.estado !== "perdida" && v.lineas.filter((x) => tieneProduccion(x.servicio)).map((x) => { const pr = produccionDe(v, x.servicio); const f = faltaProduccion(pr, x.servicio); return (
+            <Link key={x.servicio} href={`/estudio/produccion/${v.id}/${x.servicio}`} data-ir-hoja={x.servicio} className={`${tarjeta} flex items-center justify-between gap-4 transition hover:shadow-[0_0_0_1px_rgba(26,24,22,.25)]`}>
+              <span className="min-w-0"><span className="block text-[15px] font-medium">Hoja de producción · {x.nombre}</span><span className={`block truncate text-[13.5px] ${f.length ? "text-[#a33a0b]" : "text-medio"}`}>{pr.fecha ? `${diaCorto(pr.fecha, hoy)}${pr.hora ? `, ${pr.hora}` : ""}${pr.lugar ? ` · ${pr.lugar}` : ""}` : "Sin fecha todavía"}{f.length ? ` · falta ${f.join(", ")}` : ""}</span></span>
+              <span aria-hidden className="text-[18px]">→</span>
+            </Link>); })}
           <details className={`${tarjeta} group`}>
             <summary className="flex cursor-pointer list-none items-center justify-between text-[15px] font-medium">Qué se vendió y lo que pasó<span aria-hidden className="text-suave transition group-open:rotate-45">+</span></summary>
             <ul className="mt-4 grid gap-2 text-[14.5px]">

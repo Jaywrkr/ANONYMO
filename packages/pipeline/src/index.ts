@@ -77,6 +77,7 @@ export * from "./banco-contenido.ts";
 export * from "./casos-borrador.ts";
 export * from "./ventas.ts";
 export * from "./tareas.ts";
+export * from "./produccion.ts";
 export * from "./mensualidad.ts";
 export * from "./comprobantes.ts";
 export * from "./cobros.ts";

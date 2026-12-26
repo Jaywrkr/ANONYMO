@@ -13,6 +13,7 @@ La versión 1 vende y entrega una web. La 2 hace que Unmake ande como agencia: o
 - [x] **Vender cualquier servicio** (`sistema/234-vender-servicios`): Ventas, propuesta con enlace, pasos por servicio y cobro. Falta que Jay y Luna corrijan los pasos de cada servicio (`PASOS_SERVICIO` en `ventas.ts`) y los precios.
 - [x] **La semana de cada uno** (`sistema/235-la-semana`): tareas a mano y pasos de ventas, en Inicio y en Semana.
 - [x] **Las tareas que se crean solas** (`sistema/236-tareas-solas`). Falta decidir si las de webs (tanda, seguimientos, cobros) tienen dueño fijo: hoy le salen a quien entra.
+- [x] **El trabajo de Luna: fotos y video** (`sistema/237-fotos-y-video`). Falta que Luna corrija las listas de base (`BASE` en `produccion.ts`): son un punto de partida escrito por Claude.
 - [ ] **Barrido nocturno** (pendiente de que Jay decida): que el estudio busque negocios nuevos cada noche. Gasta cupo de Google Places: hace falta que Jay diga cuántos por noche y en qué rubros y ciudades.
 - [ ] Dos pruebas de punta a punta ya fallaban en `main` antes de la versión 2 y siguen igual: `e2e-seguimiento.mjs` («la tabla compara las 16 plantillas», hoy son 23) y `e2e-hoy.mjs` («3 meses de USD 34,50», de cuando el plan costaba otra cosa). Son pruebas desactualizadas, no fallas del estudio; hay que ponerlas al día.
 - [ ] Jay y Luna: corregir los precios y el alcance de la oferta (`docs/oferta.md`); son una propuesta de partida.

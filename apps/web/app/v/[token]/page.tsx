@@ -2,7 +2,7 @@
 // botón para aceptarla. Con la marca de Unmake, pública por enlace, sin indexar y sin nada interno.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { leerVentas, servicioOferta, totalesVenta, ventaPorToken } from "@anonymo/pipeline";
+import { leerVentas, NOMBRE_DIA, produccionDe, servicioOferta, tieneProduccion, totalesVenta, ventaPorToken } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { CSS_DOCUMENTO } from "@/components/estrategia/DocumentoEstrategia";
 import { AceptarPropuesta } from "@/components/ventas/AceptarPropuesta";
@@ -32,6 +32,9 @@ export default async function Propuesta({ params, searchParams }: { params: Prom
         </div>
         {v.lineas.map((x, i) => {
           const s = servicioOferta(x.servicio);
+          // Lo que ya se coordinó (sistema/237): el día, el lugar, lo que debe tener listo y, al final, sus archivos.
+          const pr = v.estado !== "propuesta" && tieneProduccion(x.servicio) ? produccionDe(v, x.servicio) : undefined;
+          const cuando = pr?.fecha ? new Date(`${pr.fecha}T12:00:00Z`).toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";
           return (
             <section className="parte" key={x.servicio} data-linea={x.servicio}>
               <div className="num" aria-hidden>{String(i + 1).padStart(2, "0")}</div>
@@ -44,6 +47,9 @@ export default async function Propuesta({ params, searchParams }: { params: Prom
                   {s?.dias && <div className="fila tema"><b>Tiempo</b><span>{s.dias} días hábiles desde que tenemos lo tuyo{s.rondas ? `, con ${s.rondas} ${s.rondas === 1 ? "ronda" : "rondas"} de cambios` : ""}</span></div>}
                   <div className="fila tema"><b>Necesitamos</b><span>{(s?.necesita ?? []).join(" · ")}</span></div>
                   {!!s?.noIncluye.length && <div className="fila tema"><b>No incluye</b><span style={{ color: "var(--medio)" }}>{s.noIncluye.join(" · ")}</span></div>}
+                  {pr?.fecha && <div className="fila tema" data-dia-produccion><b>Día de {NOMBRE_DIA[x.servicio]}</b><span>{cuando}{pr.hora ? `, ${pr.hora}` : ""}{pr.lugar ? ` · ${pr.lugar}` : ""}</span></div>}
+                  {pr?.fecha && pr.cliente.some((c) => !c.listo) && <div className="fila tema" data-ten-listo><b>Ten listo</b><span>{pr.cliente.filter((c) => !c.listo).map((c) => c.texto).join(" · ")}</span></div>}
+                  {pr?.entrega && <div className="fila tema" data-tus-archivos><b>Tus archivos</b><span><a href={pr.entrega} target="_blank" rel="noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: 4 }}>Abrir la carpeta</a></span></div>}
                 </div>
               </div>
             </section>
