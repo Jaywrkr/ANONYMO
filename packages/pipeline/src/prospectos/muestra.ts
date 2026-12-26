@@ -292,6 +292,25 @@ export function anotarVista(p: Prospecto, ahora = new Date()) {
   return { avisar: nueva, primera };
 }
 
+/** Abrió el adelanto de su estrategia (sistema/233), o tocó «Quiero la estrategia completa». Avisa una vez por visita. */
+export function anotarAdelanto(p: Prospecto, quiere = false, ahora = new Date()) {
+  const a = (p.adelanto ??= { vistas: 0 });
+  if (quiere) {
+    const primera = !a.quiere;
+    a.quiere ??= ahora.toISOString();
+    if (primera) (p.historial ??= []).push({ cuando: ahora.toISOString(), que: "Pidió la estrategia completa" });
+    return { avisar: primera, primera };
+  }
+  const antes = a.ultima ? Date.parse(a.ultima) : 0;
+  const nueva = !antes || ahora.getTime() - antes > PAUSA_VISITA_MS;
+  const primera = !a.primera;
+  a.vistas += 1;
+  a.primera ??= ahora.toISOString();
+  a.ultima = ahora.toISOString();
+  if (nueva) (p.historial ??= []).push({ cuando: ahora.toISOString(), que: primera ? "Abrió el adelanto de su estrategia" : "Volvió a ver el adelanto de su estrategia" });
+  return { avisar: nueva, primera };
+}
+
 /** La versión de la portada de las plantillas (sistema/149: «v2», la portada viva). Las muestras abiertas antes son «v1». */
 export const VERSION_PORTADA = "v2";
 
@@ -347,10 +366,13 @@ export function tocaSeguimiento(p: Prospecto, ahora = new Date()) {
 }
 
 /** El recordatorio: corto, sin presión, con la muestra y la propuesta. */
-export function mensajeSeguimiento(p: Pick<Prospecto, "nombre" | "alias" | "muestra">, firma: string, muestra: string, propuesta: string) {
+export function mensajeSeguimiento(p: Pick<Prospecto, "nombre" | "alias" | "muestra">, firma: string, muestra: string, propuesta: string, adelanto?: string) {
   // Corto (sistema/145): si la vio, se le recuerda que existe; si no, el enlace otra vez. La propuesta, para quien ya está pensando.
   const vio = p.muestra?.vistas ? `Vi que alcanzaron a abrir la idea de web para ${nombreDe(p)}.` : `Hace unos días les mandé una idea de web para ${nombreDe(p)}: ${muestra}`;
-  return `Hola de nuevo. ${vio} Si les interesa, aquí está el precio y lo que incluye: ${propuesta}\n\nSi no es el momento, no hay problema.\n\n${firma}`;
+  // El seguimiento lleva algo nuevo (sistema/233): el adelanto de su estrategia. Volver a escribir con algo útil en la mano
+  // responde mejor que repetir el mismo enlace.
+  const nuevo = adelanto ? `\n\nAdemás les preparé un adelanto de su estrategia: qué decir y a quién, con lo que ya muestran en Google. ${adelanto}` : "";
+  return `Hola de nuevo. ${vio} Si les interesa, aquí está el precio y lo que incluye: ${propuesta}${nuevo}\n\nSi no es el momento, no hay problema.\n\n${firma}`;
 }
 
 // Fotos del negocio (sistema/82): las sube el propio negocio desde su muestra, y la muestra se rehace con ellas.

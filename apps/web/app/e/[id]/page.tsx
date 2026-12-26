@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { buscarPorMuestra, contenidoMuestra, estrategiaBase, idMuestraValido, leerProspectos, numeroInternacional, precioServicio, servicioOferta } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { DocumentoEstrategia } from "@/components/estrategia/DocumentoEstrategia";
+import { VistoAdelanto } from "@/components/estrategia/VistoAdelanto";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }> };
@@ -24,9 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AdelantoEstrategia({ params }: Props) {
-  const d = await cargar((await params).id);
+  const { id } = await params;
+  const d = await cargar(id);
   if (!d) notFound();
   const s = servicioOferta("estrategia")!;
   const texto = encodeURIComponent(`Hola, vi el adelanto de la estrategia de ${d.e.negocio} y quiero la completa.`);
-  return <DocumentoEstrategia e={d.e} corta precio={precioServicio(s)} contacto={d.numero ? `https://wa.me/${d.numero.replace(/\D/g, "")}?text=${texto}` : undefined} />;
+  return (<>
+    <DocumentoEstrategia e={d.e} corta precio={precioServicio(s)} contacto={d.numero ? `https://wa.me/${d.numero.replace(/\D/g, "")}?text=${texto}` : undefined} />
+    <VistoAdelanto id={id} />
+  </>);
 }

@@ -41,6 +41,11 @@ try {
   exigir(!/puntaje|Imán|prospecto/i.test(await a.locator("body").innerText()), "no muestra nada interno");
   exigir(await a.evaluate(() => document.fonts.ready.then(() => [...document.fonts].some((f) => f.family.includes("Instrument Serif") && f.status === "loaded"))), "con la letra de Unmake");
   await a.screenshot({ path: join(capturas, "1-adelanto.png"), fullPage: true });
+  // Abrirlo queda anotado (sistema/233) y el seguimiento ya lo lleva.
+  await a.waitForTimeout(1500);
+  const visto = await p.evaluate(async (id) => (await fetch(`/estudio/clientes/${id}`).then((r) => r.json())).prospecto, pr.id);
+  exigir(visto?.adelantoVistas >= 1, `el estudio sabe que abrió su adelanto (${visto?.adelantoVistas})`);
+  exigir(/adelanto de su estrategia/.test(visto?.mensajeSeguimiento ?? "") && visto.mensajeSeguimiento.includes(visto.adelanto), "y el mensaje de seguimiento lleva el adelanto");
   const cel = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const m = await cel.newPage();
   await m.goto(new URL(adelanto, B).href);

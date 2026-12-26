@@ -33,6 +33,11 @@ test("el mensaje de seguimiento lleva la propuesta y no presiona", () => {
   assert.match(m, /https:\/\/x\/p\/a/);
   assert.match(m, /no es el momento/);
   assert.match(mensajeSeguimiento(base({ muestra: { vistas: 2 } }), "J", "https://x/m/a", "https://x/p/a"), /alcanzaron a abrir/);
+  // Con el adelanto de su estrategia (sistema/233): el seguimiento lleva algo nuevo, en una sola frase.
+  const conAdelanto = mensajeSeguimiento(base(), "J", "https://x/m/a", "https://x/p/a", "https://x/e/a");
+  assert.match(conAdelanto, /adelanto de su estrategia.*https:\/\/x\/e\/a/);
+  assert.ok(conAdelanto.length < 520, `sigue corto (${conAdelanto.length})`);
+  assert.ok(!/adelanto/.test(mensajeSeguimiento(base(), "J", "https://x/m/a", "https://x/p/a")));
 });
 
 test("abrir y aceptar la propuesta queda anotado; aceptar pasa a «Respondió» y avisa una vez", () => {
@@ -268,4 +273,17 @@ test("el marcador cuenta la semana desde el lunes, en hora de Cuenca, y lleva la
   assert.equal(marcadorSemana(finde, 390, new Date("2026-11-16T22:00:00Z")).racha, 2);
   assert.equal(marcadorSemana([], 390, ahora).racha, 0);
   assert.ok(metaValida(50) && !metaValida(2) && !metaValida(500) && !metaValida(12.5) && !metaValida("50"));
+});
+
+test("el adelanto de estrategia anota cuándo lo abren y cuándo piden la completa (sistema/233)", async () => {
+  const { anotarAdelanto } = await import("../src/index.ts");
+  const p = base();
+  const t0 = new Date("2026-12-26T10:00:00Z");
+  assert.deepEqual(anotarAdelanto(p, false, t0), { avisar: true, primera: true });
+  assert.deepEqual(anotarAdelanto(p, false, new Date(t0.getTime() + 60_000)), { avisar: false, primera: false });
+  assert.equal(anotarAdelanto(p, false, new Date(t0.getTime() + 3 * 3600_000)).avisar, true);
+  assert.equal(p.adelanto!.vistas, 3);
+  assert.deepEqual(anotarAdelanto(p, true, t0), { avisar: true, primera: true });
+  assert.equal(anotarAdelanto(p, true, t0).avisar, false);
+  assert.deepEqual(p.historial!.map((h) => h.que).filter((q) => /adelanto|estrategia/.test(q)), ["Abrió el adelanto de su estrategia", "Volvió a ver el adelanto de su estrategia", "Pidió la estrategia completa"]);
 });

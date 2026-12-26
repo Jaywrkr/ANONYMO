@@ -23,7 +23,7 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
   const propuesta = `${base}/p/${idMuestra(p)}`;
   // El adelanto de su estrategia (sistema/232): las tres primeras partes, con la marca de Unmake, en /e/<id>.
   const adelanto = `${base}/e/${idMuestra(p)}`;
-  const seguir = mensajeSeguimiento(p, firma, muestra, propuesta);
+  const seguir = mensajeSeguimiento(p, firma, muestra, propuesta, adelanto);
   const mensaje = p.mensaje ?? mensajeInicial(p, firma, new Date(), muestra);
   const ficha = idFicha(p.nombre);
   const q = new URLSearchParams({ q: pedidoDesdeProspecto(p, new Date(), base), cliente: nombreDe(p).slice(0, 80), ficha, prospecto: p.id });
@@ -64,6 +64,9 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     sonda: p.revision?.estado === "ok" ? p.revision.sonda : undefined,
     muestra,
     adelanto,
+    /** Cuántas veces abrió el adelanto de su estrategia y si pidió la completa (sistema/233). */
+    adelantoVistas: p.adelanto?.vistas ?? 0,
+    quiereEstrategia: !!p.adelanto?.quiere,
     vistas: p.muestra?.vistas ?? 0,
     ultimaVista: p.muestra?.ultima,
     quiere: p.muestra?.quiere,

@@ -9,7 +9,9 @@ La versión 1 vende y entrega una web. La 2 hace que Unmake ande como agencia: o
 - [x] **El material real del cliente** (`sistema/230-material-real`): «Sus fotos» en el banco; portadas con foto y listas como carrusel. Falta: logos y videos en el mismo material, y verlo con fotos de un negocio real.
 - [x] **De proyecto a caso** (`sistema/231-casos`): Configuración → «Casos». Falta: que el caso listo salga solo a la web (hoy es una rama `web/NN` con `codigoCaso`) y sus piezas para el planner de Unmake.
 - [x] **La estrategia como entregable** (`sistema/232-estrategia-entregable`): documento completo del cliente (`/portal/<id>/estrategia`) y adelanto de cada prospecto (`/e/<id>`). Falta: estrategia para un cliente que no tiene web Unmake, y saber si el prospecto abrió su adelanto.
-- [ ] **La venta lista cada mañana** (`sistema/233-venta-diaria`).
+- [x] **La venta diaria con el adelanto** (`sistema/233-venta-diaria`): el seguimiento lleva el adelanto de estrategia y suena el celular cuando lo abren.
+- [ ] **Barrido nocturno** (pendiente de que Jay decida): que el estudio busque negocios nuevos cada noche. Gasta cupo de Google Places: hace falta que Jay diga cuántos por noche y en qué rubros y ciudades.
+- [ ] Dos pruebas de punta a punta ya fallaban en `main` antes de la versión 2 y siguen igual: `e2e-seguimiento.mjs` («la tabla compara las 16 plantillas», hoy son 23) y `e2e-hoy.mjs` («3 meses de USD 34,50», de cuando el plan costaba otra cosa). Son pruebas desactualizadas, no fallas del estudio; hay que ponerlas al día.
 - [ ] Jay y Luna: corregir los precios y el alcance de la oferta (`docs/oferta.md`); son una propuesta de partida.
 - [ ] Jay: probar la estrategia y el contenido con un negocio de prueba. Falta verlo con la IA real y en un iPhone de verdad.
 - Queda quieto hasta tener diez webs en vivo: la cola del planner del cliente, «sus clientes» y pedir reseñas en el panel.

@@ -1,6 +1,6 @@
 // El negocio abrió su muestra o tocó «Quiero esta web» (sistema/72): se anota en su historial y suena el celular de Jay y Luna.
 // Si quien la abre es Jay o Luna con sesión en el estudio, no cuenta.
-import { anotarError, anotarRecorrido, nombreDe, anotarChat, anotarColor, esColorDeMarca, anotarQuiere, anotarVista, buscarPorMuestra, cambiarProspectos, idMuestraValido } from "@anonymo/pipeline";
+import { anotarError, anotarRecorrido, nombreDe, anotarChat, anotarColor, esColorDeMarca, anotarAdelanto, anotarQuiere, anotarVista, buscarPorMuestra, cambiarProspectos, idMuestraValido } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { avisarCelulares } from "@/lib/avisos-celular";
 import { BOT, frenar, nada } from "@/lib/freno";
@@ -34,11 +34,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       // La portada (sistema/149): pasó de ella o jugó con ella. Solo se anota para medir; no suena el celular.
       if (accion === "bajo" || accion === "toco") { anotarRecorrido(p, accion); return { avisar: false, nombre: nombreDe(p), telefono: p.telefono, quiere: false }; }
       if (accion === "color") { const r = anotarColor(p, color); return { avisar: r.avisar, nombre: nombreDe(p), telefono: p.telefono, quiere: false, color: true }; }
+      // El adelanto de su estrategia (sistema/233): lo abrió, o pidió la completa.
+      if (accion === "adelanto" || accion === "quiere-estrategia") { const r = anotarAdelanto(p, accion === "quiere-estrategia"); return { avisar: r.avisar, nombre: nombreDe(p), telefono: p.telefono, quiere: false, adelanto: accion === "quiere-estrategia" ? "quiere" : "vio" }; }
       const r = accion === "quiere" ? anotarQuiere(p) : anotarVista(p);
       return { ...r, nombre: nombreDe(p), telefono: p.telefono, quiere: accion === "quiere" };
     });
     if (valor?.avisar) {
-      await avisarCelulares("color" in valor
+      await avisarCelulares("adelanto" in valor
+        ? (valor.adelanto === "quiere"
+          ? { titulo: `${valor.nombre} quiere su estrategia`, texto: "Tocó «Quiero la estrategia completa». Escríbele ahora.", url: "/estudio/clientes/hoy" }
+          : { titulo: `${valor.nombre} está leyendo su adelanto`, texto: "Abrió el adelanto de su estrategia. Buen momento para escribirle.", url: "/estudio/clientes/hoy" })
+        : "color" in valor
         ? { titulo: `${valor.nombre} eligió su color`, texto: "Probó su muestra con su propio color. Buen momento para escribirle.", url: "/estudio/clientes/hoy" }
         : valor.quiere
         ? { titulo: `${valor.nombre} quiere su web`, texto: "Tocó «Quiero esta web» en su muestra. Escríbele ahora.", url: "/estudio/clientes/hoy?paso=cobrar" }

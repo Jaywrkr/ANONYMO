@@ -66,6 +66,8 @@ export interface Prospecto {
   historial?: { cuando: string; que: string; por?: string }[];
   /** Lo que pasó con su muestra (sistema/72): cuántas veces la abrió y si tocó «Quiero esta web». */
   /** bajo: pasó de la portada; toco: jugó con la portada; portada: la versión de portada que vio primero (sistema/149, sin ella «v1»). */
+  /** Lo que pasó con el adelanto de su estrategia (sistema/233): cuántas veces lo abrió y si pidió la completa. */
+  adelanto?: { vistas: number; primera?: string; ultima?: string; quiere?: string };
   muestra?: { vistas: number; primera?: string; ultima?: string; quiere?: string; chat?: string; bajo?: string; toco?: string; portada?: string };
   /** La plantilla de su muestra (sistema/79). Sin elegir, sale de su id: la se reparten parejo entre las cinco, para comparar cuál responde mejor. */
   plantilla?: PlantillaMuestra;
