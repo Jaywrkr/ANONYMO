@@ -13,7 +13,7 @@ const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const boton = `inline-flex min-h-11 items-center justify-center px-4 text-[14px] ${linea} bg-white disabled:opacity-50`;
 // El color de la mensualidad dice en qué punto del acuerdo está (sistema/159).
 const ETAPA: Record<NonNullable<TareaCuidado["etapa"]>, string> = { pronto: "#17714a", recordar: "#C7811B", pausar: "#d9600b", volvemos: "#b3261e", termina: "#5c0f0a" };
-const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", google: "#1a73e8", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a", publicar: "#F0602A" };
+const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", google: "#1a73e8", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a", publicar: "#F0602A", enlace: "#378ADD" };
 
 export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?: ResumenCobros }) {
   const [clientes, setClientes] = useState(inicial);

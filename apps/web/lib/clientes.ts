@@ -124,6 +124,9 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     proyectoId: p.proyecto,
     /** Arma su web por su cuenta (sistema/243): desde cuándo. */
     sola: p.sola,
+    /** Pidió que le reenvíen su enlace (sistema/248). */
+    pideEnlace: p.pideEnlace,
+    propio: p.propio,
   };
 }
 export type VistaProspecto = ReturnType<typeof vistaProspecto>;

@@ -176,3 +176,30 @@ export function negocioDePrueba(d: { nombre: string; rubro: string; telefono: st
     historial: [{ cuando: iso, que: "Negocio de prueba creado", por }],
   };
 }
+
+/** Un negocio que llega solo por el enlace «Empieza tu web» (sistema/248). Sin reseñas ni dirección inventadas: lo que
+ *  no dijo, lo completa él en su guía. El horario es el de ejemplo hasta que lo confirme. */
+export function negocioPropio(d: { nombre: string; rubro: string; telefono: string; ciudad: string }, ahora = new Date()): Prospecto {
+  const nombre = d.nombre.replace(/\s+/g, " ").trim().slice(0, 60);
+  const rubro = d.rubro.replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40);
+  const telefono = d.telefono.replace(/[^\d+ ]/g, "").trim().slice(0, 20);
+  const ciudad = d.ciudad.replace(/\s+/g, " ").trim().slice(0, 40);
+  if (nombre.length < 3) throw new Error("Pon el nombre de tu negocio.");
+  if (!esSector(rubro)) throw new Error("Elige a qué te dedicas.");
+  if (telefono.replace(/\D/g, "").length < 9) throw new Error("Pon el WhatsApp de tu negocio, con todos sus números.");
+  if (ciudad.length < 3) throw new Error("Pon tu ciudad.");
+  const iso = ahora.toISOString();
+  return {
+    id: `solo-${ahora.getTime().toString(36)}${Math.random().toString(36).slice(2, 5)}`, nombre, rubro, ciudad, direccion: "",
+    resenas: 0, telefono, estado: "nuevo", agregado: iso, actualizado: iso, por: "cliente", propio: true,
+    horario: ["Monday: 9:00 AM – 6:00 PM", "Tuesday: 9:00 AM – 6:00 PM", "Wednesday: 9:00 AM – 6:00 PM", "Thursday: 9:00 AM – 6:00 PM", "Friday: 9:00 AM – 6:00 PM", "Saturday: 9:00 AM – 1:00 PM", "Sunday: Closed"],
+    historial: [{ cuando: iso, que: "Llegó solo por el enlace «Empieza tu web»", por: "cliente" }],
+  };
+}
+/** Cuántos llegaron solos hoy: el enlace se frena si alguien lo usa para llenar la lista. */
+export const propiosDeHoy = (l: ListaProspectos, ahora = new Date()) => Object.values(l.prospectos).filter((p) => p.propio && p.agregado.slice(0, 10) === ahora.toISOString().slice(0, 10)).length;
+/** Los negocios con web cuyo WhatsApp termina igual que el número dado (los últimos nueve dígitos). */
+export function porTelefono(l: ListaProspectos, telefono: string): Prospecto[] {
+  const fin = telefono.replace(/\D/g, "").slice(-9);
+  return fin.length < 9 ? [] : Object.values(l.prospectos).filter((p) => p.proyecto && p.estado !== "descartado" && (p.telefono ?? "").replace(/\D/g, "").slice(-9) === fin);
+}

@@ -45,6 +45,8 @@ export const AYUDAS: TemaAyuda[] = [
     pasos: ["Entra a Editar.", "Toca «Aviso, color y módulo».", "Elige tu color y publica."], ir: { texto: "Ir a mi color", vista: "editar", abrir: ["general"], paso: "color" } },
   { id: "secciones", titulo: "Esconder o mostrar una parte de mi web", palabras: ["esconder", "ocultar", "quitar", "mostrar", "seccion", "secciones", "parte", "borrar una parte", "no quiero que salga"],
     pasos: ["Entra a Editar.", "En la lista, toca «Ocultar» junto a la parte que no quieres mostrar (o «Ver» para que vuelva).", "Publica. La portada y el cierre siempre se ven."], ir: { texto: "Ir a Editar", vista: "editar" } },
+  { id: "orden", titulo: "Cambiar el orden o el diseño de mi web", palabras: ["orden", "ordenar", "mover", "subir una parte", "bajar una parte", "primero", "arriba", "abajo", "diseno", "plantilla", "otro diseno", "cambiar el diseno", "se vea distinta"],
+    pasos: ["Entra a Editar y toca «Cambiar el orden»: sube o baja cada parte con las flechas.", "Para otro diseño, toca «Aviso, color y módulo»: si tu rubro tiene más de uno, eliges ahí.", "Publica. Tus textos y fotos se quedan."], ir: { texto: "Ir a Editar", vista: "editar" } },
   { id: "preguntas", titulo: "Poner preguntas frecuentes", palabras: ["preguntas frecuentes", "faq", "dudas", "preguntas y respuestas"],
     pasos: ["Entra a Editar.", "Toca «Preguntas».", "Escribe cada pregunta con su respuesta y publica. Google y la IA también las leen."], ir: { texto: "Ir a mis preguntas", vista: "editar", abrir: ["preguntas"] } },
   { id: "deshacer", titulo: "Me equivoqué: volver atrás", palabras: ["deshacer", "equivoque", "error", "volver atras", "recuperar", "borre", "dañe", "como estaba", "arrepenti"],

@@ -12,7 +12,7 @@ import { fotosDeMuestra, SUBDOMINIOS_RESERVADOS, urlWeb } from "@/lib/web-unmake
 
 /** El mensaje con su web y su panel (el mismo que manda «Su web» en el estudio). */
 export const mensajePanel = (direccion: string, panel: string) =>
-  `Hola, ya está lista tu web: ${direccion}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.`;
+  `Hola, ya está lista tu web: ${direccion}\n\nDesde aquí la cambias tú mismo desde el celular (fotos, servicios, horario y avisos): ${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano. Si algún día lo pierdes, pídelo en ${panel.replace(/^https?:\/\//, "").replace(/\/.*$/, "")}/mi-panel`;
 
 /**
  * Crea el proyecto de un negocio con su web en borrador, desde la muestra que vio. Devuelve su id. La usan «Ya pagó»

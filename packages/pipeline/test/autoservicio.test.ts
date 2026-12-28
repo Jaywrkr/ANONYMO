@@ -105,3 +105,21 @@ test("con plan que trae asistente, sale encendido al publicar", () => {
   cambiarPlan("sola-4", "atencion", "cliente");
   assert.equal(publicarAutoservicio("sola-4", "jay").asistente.activo, true);
 });
+
+test("un negocio llega solo por el enlace, y el que perdió su panel se encuentra por su WhatsApp (sistema/248)", async () => {
+  const { negocioPropio, porTelefono, propiosDeHoy } = await import("../src/index.ts");
+  const ahora = new Date("2027-01-04T15:00:00Z");
+  const p = negocioPropio({ nombre: "  Estudio   Sol ", rubro: "Estudio de pilates y yoga", telefono: "099-555 0101", ciudad: "Loja" }, ahora);
+  assert.deepEqual([p.nombre, p.rubro, p.ciudad, p.telefono, p.propio, p.prueba, p.resenas, p.direccion, p.por], ["Estudio Sol", "estudio de pilates y yoga", "Loja", "099555 0101", true, undefined, 0, "", "cliente"], "sin reseñas ni dirección inventadas, y no es de prueba");
+  assert.match(p.id, /^solo-[a-z0-9]+$/);
+  assert.throws(() => negocioPropio({ nombre: "Ab", rubro: "gimnasio", telefono: "0995550101", ciudad: "Loja" }), /nombre de tu negocio/);
+  assert.throws(() => negocioPropio({ nombre: "Estudio Sol", rubro: "ropa", telefono: "0995550101", ciudad: "Loja" }), /a qué te dedicas/);
+  assert.throws(() => negocioPropio({ nombre: "Estudio Sol", rubro: "gimnasio", telefono: "0995", ciudad: "Loja" }), /WhatsApp/);
+  assert.throws(() => negocioPropio({ nombre: "Estudio Sol", rubro: "gimnasio", telefono: "0995550101", ciudad: "" }), /ciudad/);
+  const lista = { actualizado: "", firma: "", prospectos: { [p.id]: { ...p, proyecto: "estudio-sol" }, otro: { ...negocioPropio({ nombre: "Otro negocio", rubro: "gimnasio", telefono: "098 111 2222", ciudad: "Loja" }, ahora), id: "otro" } } } as never;
+  assert.equal(propiosDeHoy(lista, ahora), 2);
+  assert.equal(propiosDeHoy(lista, new Date("2027-01-05T15:00:00Z")), 0);
+  assert.deepEqual(porTelefono(lista, "+593 99 555 0101").map((x: { id: string }) => x.id), [p.id], "lo encuentra con o sin el código del país");
+  assert.deepEqual(porTelefono(lista, "098 111 2222"), [], "quien no tiene web todavía no tiene panel que pedir");
+  assert.deepEqual(porTelefono(lista, "0101"), [], "con pocos números no busca");
+});

@@ -187,6 +187,15 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     x.c.secciones = { orden: ids, ocultas: x.c.secciones?.ocultas ?? [] };
   });
   const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(raiz(sid)) + d)));
+  // El cliente ordena lo que ve (sistema/248): salta por encima de lo escondido y nunca pasa la portada ni el cierre.
+  const [ordenando, setOrdenando] = useState(false);
+  const vecina = (sid: string, d: -1 | 1) => {
+    const v = lista.current.filter((s) => !s.oculta);
+    let i = v.findIndex((s) => s.id === sid) + d;
+    while (v[i] && raiz(v[i]!.id) === raiz(sid)) i += d;
+    return v[i] && !seccionFija(v[i]!.id) ? v[i]!.id : undefined;
+  };
+  const moverVisible = (sid: string, d: -1 | 1) => { const otra = vecina(sid, d); if (otra) ordenar(sid, (ids) => ids.indexOf(raiz(otra))); };
   // Esconder o mostrar (sistema/191): cualquier sección menos la portada y el cierre, también el cliente.
   // Lo escondido no se edita: si estaba abierta, el panel vuelve a la lista.
   const alternar = (sid: string) => { if (seccionFija(sid)) return; if (elegida === sid) setAbierta(false); cambiar((x) => {
@@ -271,7 +280,10 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             <>
               {/* Su web parte por parte, en orden (sistema/191): lo que se ve se toca para cambiarlo y cada parte se puede
                   esconder (menos la portada y el cierre). Lo escondido queda abajo, sin nada que editar, para volver a mostrarlo. */}
-              <p className="mb-2 text-[12px] text-suave">Tu web, parte por parte. Toca una para cambiarla, o tócala en tu web.</p>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <p className="text-[12px] text-suave">{ordenando ? "Sube o baja cada parte. La portada y el cierre no se mueven." : "Tu web, parte por parte. Toca una para cambiarla, o tócala en tu web."}</p>
+                <button type="button" data-ordenar aria-pressed={ordenando} onClick={() => setOrdenando((x) => !x)} className={ordenando ? "inline-flex min-h-9 shrink-0 items-center rounded-lg bg-tinta px-3 text-[13px] font-medium text-white" : `${chico} shrink-0 rounded-lg`}>{ordenando ? "Listo" : "Cambiar el orden"}</button>
+              </div>
               <ul data-secciones className="grid gap-1">
                 {secciones.filter((s) => !s.oculta).map((s) => {
                   const ed = editableDe(s.id);
@@ -294,7 +306,13 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                     {ed
                       ? <button type="button" onClick={() => abrir(s.id)} aria-pressed={elegida === s.id} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-[#f6f3ee]">{cuerpo}</button>
                       : <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3 py-2">{cuerpo}</div>}
-                    {seccionFija(s.id)
+                    {ordenando ? (seccionFija(s.id)
+                      ? <span className="flex w-[92px] shrink-0 items-center justify-center text-[11px] text-suave">Fija</span>
+                      : <span className="flex w-[92px] shrink-0 items-center justify-end gap-1 pr-1">
+                          <button type="button" data-subir={s.id} aria-label={`Subir ${nom(s)}`} disabled={!vecina(s.id, -1)} onClick={() => moverVisible(s.id, -1)} className="grid h-11 w-11 place-items-center rounded-lg text-[18px] text-medio hover:bg-[#f6f3ee] disabled:opacity-25">↑</button>
+                          <button type="button" data-bajar={s.id} aria-label={`Bajar ${nom(s)}`} disabled={!vecina(s.id, 1)} onClick={() => moverVisible(s.id, 1)} className="grid h-11 w-11 place-items-center rounded-lg text-[18px] text-medio hover:bg-[#f6f3ee] disabled:opacity-25">↓</button>
+                        </span>)
+                      : seccionFija(s.id)
                       ? <span className="flex w-[72px] shrink-0 items-center justify-center text-[11px] text-suave">Siempre</span>
                       : <Interruptor id={s.id} visible onClick={() => alternar(s.id)} />}
                   </li>
@@ -352,6 +370,15 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                     {b.c.color && <button type="button" data-color-ejemplo onClick={() => cambiar((x) => { x.c.color = undefined; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono); })} className={chico}>Volver al de mi plantilla</button>}
                   </span>
                 </div>
+                {plantillas.filter((p) => p.deSuRubro).length > 1 && (
+                  <div data-disenos className="grid gap-2">
+                    <span className="text-[12px] text-suave">El diseño de tu web. Tus textos y fotos se quedan; el orden de las partes vuelve al de ese diseño.</span>
+                    {plantillas.filter((p) => p.deSuRubro).map((p) => (
+                      <button key={p.id} type="button" data-diseno={p.id} aria-pressed={b.c.plantilla === p.id} onClick={() => { if (b.c.plantilla !== p.id) cambiar((x) => { x.c.plantilla = p.id; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono, x.c.color); x.c.secciones = undefined; }); }}
+                        className={`flex min-h-12 items-center justify-between gap-3 px-3 text-left text-[14px] ${b.c.plantilla === p.id ? "bg-tinta text-white" : `bg-white ${linea}`}`}><span className="font-medium">{p.nombre}</span><span className="text-[12px] opacity-75">{b.c.plantilla === p.id ? "El tuyo" : "Probar"}</span></button>
+                    ))}
+                  </div>
+                )}
                 {modulos === "si" ? <ModulosWeb b={b} cambiar={cambiar} uno />
                   : modulos ? <p data-modulos-plan className="bg-white p-3 text-[13px] leading-snug text-medio shadow-[0_0_0_1px_rgba(26,24,22,.08)]"><b className="block font-medium text-tinta">Turnos, mesas, clases, catálogo o cotizador</b>El módulo de tu negocio viene en el plan {modulos}. Lo cambias en «Tu plan», en el menú de tu panel.</p> : null}
               </div>

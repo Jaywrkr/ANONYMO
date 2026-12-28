@@ -23,7 +23,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!p.prueba && (await quienEsta().catch(() => undefined))) return resp({ error: "Con tu sesión del estudio esto solo se prueba en un negocio de prueba." }, 403);
     const r = await empezarSola(p.id, await baseUrl());
     if ("motivo" in r) {
-      return resp({ error: r.motivo === "publicada" ? "Tu web ya está en línea. Entra desde el enlace de tu panel; si lo perdiste, escríbenos y te lo mandamos." : "Ya estamos armando tu web. Te escribimos apenas esté lista." }, 409);
+      return resp({ error: r.motivo === "publicada" ? `Tu web ya está en línea. Entra desde el enlace de tu panel; si lo perdiste, pídelo en ${(await baseUrl()).replace(/^https?:\/\//, "")}/mi-panel` : "Ya estamos armando tu web. Te escribimos apenas esté lista." }, 409);
     }
     if (r.nueva) await avisarCelulares({ titulo: `${r.nombre} empezó a armar su web`, texto: "Eligió hacerla por su cuenta. Mira cómo va en Hoy → Cuidar.", url: "/estudio/clientes/hoy?paso=cuidar" }).catch(() => undefined);
     return resp({ panel: r.panel });

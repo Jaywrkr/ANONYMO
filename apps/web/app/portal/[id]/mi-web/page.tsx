@@ -4,7 +4,7 @@ import { PagarMensualidad } from "@/components/portal/PagarMensualidad";
 import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { leerTurnos, PALABRAS_RESERVA, leerVentas, pedidosDe, pedidosPara, recorridoDe, reservasPanel } from "@anonymo/pipeline";
+import { leerTurnos, opcionesDe, PLANTILLAS_MUESTRA, PALABRAS_RESERVA, leerVentas, pedidosDe, pedidosPara, recorridoDe, reservasPanel } from "@anonymo/pipeline";
 import { existe, contenidoCompleto, leerContenido, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, ORDEN_PLANES, planCon, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
@@ -45,12 +45,14 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   await traer(id);
   if (!existe(id) || !tokenValido(id, t)) notFound();
   const e = leerMiWeb(id);
+  // Los diseños de su rubro (sistema/248): si hay más de uno, elige él.
+  const disenos = e?.plantilla ? opcionesDe(e.plantilla.contenido.rubro).map((x) => ({ id: x, nombre: PLANTILLAS_MUESTRA[x].nombre, deSuRubro: true })) : [];
   // Quien arma su web él mismo (sistema/243) entra a su guía antes de publicarla: siete pasos y, al final, su plan.
   if (e && !e.activa && e.autoservicio && e.plantilla) {
     const guia = `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}`;
     if (ver === "editar") return (
       <main className="min-h-dvh bg-[#fbfaf7] text-tinta md:h-dvh" data-editor-cliente>
-        <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={e.historia.some((h) => h.antes)} borrador abrirAlEntrar={abrirAlEntrar} volver={{ href: guia, texto: "Volver a mi guía" }}
+        <EditorWeb plantillas={disenos} id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={e.historia.some((h) => h.antes)} borrador abrirAlEntrar={abrirAlEntrar} volver={{ href: guia, texto: "Volver a mi guía" }}
           modulos={PLANES[e.plan].modulo ? "si" : PLANES[planCon("modulo")].nombre} />
       </main>
     );
@@ -113,7 +115,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         <AlPublicar id={id} t={t!} v={e.actualizado} />
         {/* El editor ocupa todo el alto: su web al lado, publica de una vez (sistema/148). */}
         <section aria-label="Editar tu web" data-editor-cliente className="bg-[#fbfaf7] md:h-dvh">
-          <EditorWeb id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} abrirAlEntrar={abrirAlEntrar} modulos={plan.modulo ? "si" : PLANES[planCon("modulo")].nombre} />
+          <EditorWeb plantillas={disenos} id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} abrirAlEntrar={abrirAlEntrar} modulos={plan.modulo ? "si" : PLANES[planCon("modulo")].nombre} />
         </section>
       </MarcoPanel>
     );
@@ -184,7 +186,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
           <>
             {/* El editor con su web en vivo (sistema/148): cambia textos, fotos, precios y horario; publica de una vez. */}
             <section aria-label="Editar tu web" data-editor-cliente className="-mx-5 mt-8 overflow-clip bg-[#fbfaf7] shadow-[0_0_0_1px_rgba(26,24,22,.08)] md:mx-0">
-              <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} />
+              <EditorWeb plantillas={disenos} id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} />
             </section>
             {turnos && <div className="mt-6"><TurnosPedidos id={id} t={t!} inicial={turnos} mas={reservas} titulo={PALABRAS_RESERVA[e.plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} /></div>}
             <div className="mt-6">

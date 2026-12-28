@@ -64,6 +64,10 @@ export interface Prospecto {
   proyecto?: string;
   /** Desde cuándo arma su web por su cuenta (sistema/243). Con esto no entra a «Cobrar»: no paga la web, paga su plan al publicarla. */
   sola?: string;
+  /** Llegó solo (sistema/248): entró por el enlace «Empieza tu web» que comparten Jay o Luna, sin muestra previa. */
+  propio?: boolean;
+  /** Pidió que le reenvíen el enlace de su panel (sistema/248): desde cuándo. Se borra cuando se lo mandan. */
+  pideEnlace?: string;
   /** Lo que pasó con este negocio, en orden (sistema/70): lo muestra su ficha de cliente. */
   historial?: { cuando: string; que: string; por?: string }[];
   /** Lo que pasó con su muestra (sistema/72): cuántas veces la abrió y si tocó «Quiero esta web». */
@@ -149,6 +153,9 @@ export interface ListaProspectos {
   firma: string;
   /** El WhatsApp de Unmake (sistema/72): adonde escribe quien toca «Quiero esta web» en su muestra. */
   numero?: string;
+  /** El enlace «Empieza tu web» (sistema/248): con su código, cualquier negocio arma su web sin que le manden una muestra.
+   *  Nace apagado; Jay o Luna lo encienden y lo comparten donde quieran. Cambiar el código deja sin efecto el anterior. */
+  empezar?: { codigo: string; activo: boolean };
   /** Cuántos mensajes por semana se quiere mandar (sistema/89). Sin poner, 50. */
   meta?: number;
   prospectos: Record<string, Prospecto>;

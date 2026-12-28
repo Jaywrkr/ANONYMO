@@ -10,6 +10,7 @@ import { esPlan, ORDEN_PLANES, planCon, PLANES, planVigente, type PlanMensual } 
 import { numeroInternacional } from "./prospectos/puntaje.ts";
 import { archivosSitio, rutaSitio, versionesSitio } from "./sitio.ts";
 import type { ContenidoMuestra } from "./prospectos/muestra.ts";
+import { opcionesDe } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
 import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
@@ -326,8 +327,9 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   }
   // Lo que solo cambia el estudio (sistema/147): el orden de las secciones y la plantilla. Esconder o mostrar una sección,
   // también el cliente (sistema/191); la portada y el cierre, nadie.
-  if (c.plantilla !== undefined && c.plantilla !== k.plantilla && quien === "cliente") throw new Error("La plantilla la cambiamos nosotros. Escríbenos.");
-  if (c.secciones !== undefined && quien === "cliente" && JSON.stringify((Array.isArray(c.secciones.orden) ? c.secciones.orden : []).map(String)) !== JSON.stringify(k.secciones?.orden ?? [])) throw new Error("El orden de las secciones lo cambiamos nosotros. Escríbenos.");
+  // Desde sistema/248 el cliente también elige entre los diseños de su rubro y ordena sus partes. Un diseño de otro rubro
+  // o retirado, solo el estudio.
+  if (c.plantilla !== undefined && c.plantilla !== k.plantilla && quien === "cliente" && !opcionesDe(k.rubro).includes(c.plantilla)) throw new Error("Ese diseño no es de tu rubro. Si lo quieres, escríbenos.");
   if (c.secciones !== undefined && (Array.isArray(c.secciones.ocultas) ? c.secciones.ocultas : []).some((x) => seccionFija(String(x)))) throw new Error("La portada y el cierre siempre se ven.");
   if (c.preguntas !== undefined) {
     if (!Array.isArray(c.preguntas) || c.preguntas.length > 8) throw new Error("Hasta 8 preguntas.");

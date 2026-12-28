@@ -65,8 +65,18 @@ test("el estudio ordena las secciones y cambia la plantilla; el cliente solo esc
   const id = pedido.id;
   crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
   activarMiWeb(id, "jay", "atencion");
-  assert.throws(() => guardarPlantilla(id, { secciones: { orden: ["ubicacion"], ocultas: [] } }, "cliente"), /orden de las secciones lo cambiamos nosotros/);
-  assert.throws(() => guardarPlantilla(id, { plantilla: contenidoMuestra(p).plantilla === "noche" ? "navaja" : "noche" }, "cliente"), /plantilla la cambiamos nosotros/);
+  // Desde sistema/248 el cliente ordena sus partes y elige entre los diseños de su rubro; uno de otro rubro, solo el estudio.
+  const { opcionesDe, ORDEN_PLANTILLAS } = await import("../src/index.ts");
+  const suyas = opcionesDe(contenidoMuestra(p).rubro);
+  const ajena = ORDEN_PLANTILLAS.find((x: string) => !suyas.includes(x as never))!;
+  assert.throws(() => guardarPlantilla(id, { plantilla: ajena as never }, "cliente"), /no es de tu rubro/);
+  assert.deepEqual(guardarPlantilla(id, { secciones: { orden: ["ubicacion", "servicios"], ocultas: [] } }, "cliente").plantilla?.contenido.secciones, { orden: ["ubicacion", "servicios"], ocultas: [] }, "el cliente ordena sus partes");
+  const otra = suyas.find((x) => x !== contenidoMuestra(p).plantilla);
+  if (otra) {
+    const cambiada = guardarPlantilla(id, { plantilla: otra }, "cliente").plantilla!.contenido;
+    assert.deepEqual([cambiada.plantilla, cambiada.secciones], [otra, undefined], "elige otro diseño de su rubro y el orden vuelve al de ese diseño");
+    guardarPlantilla(id, { plantilla: contenidoMuestra(p).plantilla }, "jay");
+  } else guardarPlantilla(id, { secciones: { orden: [], ocultas: [] } }, "jay");
   // El cliente esconde y vuelve a mostrar una sección; la portada y el cierre no se esconden, ni él ni el estudio.
   let e = guardarPlantilla(id, { secciones: { orden: [], ocultas: ["equipo"] } }, "cliente");
   assert.deepEqual(e.plantilla?.contenido.secciones, { orden: [], ocultas: ["equipo"] });
