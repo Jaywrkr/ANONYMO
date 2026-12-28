@@ -6,7 +6,7 @@ import { useState } from "react";
 
 const campo = "min-h-12 w-full bg-white px-4 text-[16px] outline-none shadow-[inset_0_0_0_1px_rgba(26,24,22,.18)] focus:shadow-[inset_0_0_0_1.5px_var(--color-tinta)]";
 
-export function EmpezarSolo({ codigo, sectores }: { codigo: string; sectores: { rubro: string; nombre: string }[] }) {
+export function EmpezarSolo({ codigo, sectores }: { codigo: string; sectores: { rubro: string; nombre: string; negocio?: string; planes?: { id: string; nombre: string; paraTi: string; precio: string }[] }[] }) {
   const [nombre, setNombre] = useState("");
   const [rubro, setRubro] = useState("");
   const [ciudad, setCiudad] = useState("");
@@ -39,6 +39,20 @@ export function EmpezarSolo({ codigo, sectores }: { codigo: string; sectores: { 
         </div>
         <p className="text-[13px] text-suave">¿No está el tuyo? Elige el más parecido: después cambias todo.</p>
       </fieldset>
+      {/* Lo que hará su web según el plan (sistema/253): aparece al elegir el rubro, con sus palabras. Elige el plan al final. */}
+      {(() => { const s = sectores.find((x) => x.rubro === rubro); return s?.planes?.length ? (
+        <section aria-label="Lo que hace tu web" data-planes-empezar={s.rubro} className="bg-white p-4 shadow-[inset_0_0_0_1px_rgba(26,24,22,.1)]">
+          <p className="text-[13px] text-medio">Lo que hace la web de {s.negocio ?? "tu negocio"}. Eliges el plan al final, y lo cambias cuando quieras.</p>
+          <ol className="mt-3 grid gap-3">
+            {s.planes.map((p, i) => (
+              <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+                <div><div aria-hidden className="mb-1.5 flex gap-1">{s.planes!.map((_, k) => <i key={k} className={`h-1 w-5 ${k <= i ? "bg-tinta" : "bg-[#e6e1d8]"}`} />)}</div><p className="text-[15px] font-medium leading-tight">{p.nombre}</p><p className="mt-0.5 text-[13.5px] leading-snug text-medio">{p.paraTi}</p></div>
+                <p className="text-right text-[14px] tabular-nums">USD {p.precio}<span className="block text-[11.5px] text-suave">al mes, con IVA</span></p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null; })()}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="grid gap-1.5"><span className="text-[13px] text-medio">Ciudad</span>
           <input value={ciudad} onChange={(e) => setCiudad(e.target.value)} maxLength={40} required autoComplete="address-level2" data-campo-empezar="ciudad" className={campo} /></label>

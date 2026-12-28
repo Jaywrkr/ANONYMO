@@ -89,6 +89,7 @@ try {
 
   // 3 · Elige su plan y paga su primer mes.
   exigir(await c.locator("[role=radio]").count() === 4 && await c.locator("[data-plan=tienda]").isDisabled(), "ve los cuatro planes; Tienda todavía no se puede elegir");
+  exigir(/Reuniones agendadas/.test(await c.locator("[data-plan=negocio]").innerText()) && /primera reunión/.test(await c.locator("[data-plan=atencion]").innerText()), "cada plan se explica con las palabras de su rubro (sistema/253)");
   await c.locator("[data-plan=presencia]").click();
   exigir(await espera(c.locator("[data-plan=presencia][data-elegido=si]")) && /USD 23,00/.test(await c.locator("[data-primer-mes]").innerText()), "elige Presencia: su primer mes son USD 23,00 con IVA");
   await c.screenshot({ path: join(capturas, "3-plan-celular.png"), fullPage: true });

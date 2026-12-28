@@ -1,5 +1,5 @@
 // «Mi web» en el portal del cliente (sistema/98): cambia textos, fotos y su asistente; se publica al guardar.
-import { cobroDe, conIva, datosTransferencia, diaBonito, dolaresMes } from "@anonymo/pipeline";
+import { cobroDe, conIva, datosTransferencia, diaBonito, dolaresMes, planesDeRubro, negocioDe } from "@anonymo/pipeline";
 import { PagarMensualidad } from "@/components/portal/PagarMensualidad";
 import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
@@ -69,7 +69,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
     return (
       <Recorrido id={id} t={t!} inicial={e.plantilla} pasos={r.pasos} ayuda={ayudaDe(PLANES[e.plan])} plan={e.plan} esperaPago={r.esperaPago} editar={`${guia}&ver=editar`}
         direccion={urlWeb(e, id, await baseUrl()).replace(/^https?:\/\//, "")} transferencia={datosTransferencia()}
-        planes={ORDEN_PLANES.map((k) => ({ id: k, nombre: PLANES[k].nombre, hace: PLANES[k].hace, precio: dolaresMes(conIva(PLANES[k].precio)), incluye: PLANES[k].incluye, disponible: PLANES[k].disponible, modulo: PLANES[k].modulo }))} />
+        planes={planesDeRubro(e.plantilla.contenido.rubro)} />
     );
   }
   if (!e?.activa) notFound();
@@ -142,8 +142,8 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
             <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" pro={plan.asistente === "ia"} />
           </>)}
           {vista === "plan" && (<>
-            <TituloVista titulo="Tu plan" ayuda="Cuatro planes; cada uno trae lo del anterior. Lo cambias tú cuando quieras y el precio nuevo corre desde tu próxima mensualidad." />
-            <PlanesCliente id={id} t={t!} actual={e.plan} planes={ORDEN_PLANES.map((k) => ({ id: k, nombre: PLANES[k].nombre, hace: PLANES[k].hace, precio: dolaresMes(conIva(PLANES[k].precio)), incluye: PLANES[k].incluye, disponible: PLANES[k].disponible }))} />
+            <TituloVista titulo="Tu plan" ayuda="Cuatro planes, dichos para tu negocio; cada uno trae lo del anterior. Lo cambias tú cuando quieras y el precio nuevo corre desde tu próxima mensualidad." />
+            <PlanesCliente id={id} t={t!} actual={e.plan} negocio={negocioDe(e.plantilla?.contenido.rubro ?? "")} planes={planesDeRubro(e.plantilla?.contenido.rubro ?? "")} />
           </>)}
           {vista === "pedir" && (<>
             <TituloVista titulo="Lo hacemos por ti" ayuda="Si prefieres no hacerlo tú. Cada cosa tiene su precio; pides, te mandamos la propuesta y tú decides. Los precios no incluyen IVA." />

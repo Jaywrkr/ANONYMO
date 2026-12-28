@@ -17,7 +17,7 @@ import { Ayuda } from "./Ayuda";
 
 type Paso = "nombre" | "contacto" | "horario" | "servicios" | "fotos" | "color" | "plan";
 interface PasoVista { id: Paso; nombre: string; titulo: string; porque: string; opcional?: true; listo: boolean }
-interface PlanVista { id: string; nombre: string; hace: string; precio: string; incluye: string[]; disponible: boolean; modulo: boolean }
+interface PlanVista { id: string; nombre: string; hace: string; precio: string; incluye: string[]; disponible: boolean; modulo: boolean; paraTi?: string }
 type Borrador = { c: ContenidoMuestra; fotos: string[] };
 
 const copia = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -305,7 +305,7 @@ export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planIni
                               <span aria-hidden className={`mt-1 grid h-[22px] w-[22px] place-items-center rounded-full ${mio ? "bg-tinta" : "shadow-[inset_0_0_0_1.5px_rgba(26,24,22,.35)]"}`}>{mio && <i className="block h-2 w-2 rounded-full bg-white" />}</span>
                               <span className="min-w-0">
                                 <span className="block text-[17px] font-medium leading-tight">{p.nombre} <span className="font-normal text-medio">· tu web {p.hace}</span></span>
-                                <span className="mt-1 block text-[13.5px] leading-snug text-medio">{p.disponible ? p.incluye.slice(0, 2).join(" · ") : "Disponible pronto"}</span>
+                                <span className="mt-1 block text-[13.5px] leading-snug text-medio">{p.disponible ? (p.paraTi ?? p.incluye.slice(0, 2).join(" · ")) : `Disponible pronto. ${p.paraTi ?? ""}`}</span>
                               </span>
                               <span className="shrink-0 text-right"><span className="block text-[17px] font-medium tabular-nums">USD {p.precio}</span><span className="block text-[11.5px] text-suave">al mes, con IVA</span></span>
                             </button>

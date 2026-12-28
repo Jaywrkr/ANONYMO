@@ -65,7 +65,7 @@ export const PLANES: Record<PlanMensual, PlanWeb> = {
   atencion: { nombre: "Atención", hace: "responde", precio: 30, editaCliente: true, asistente: "respuestas", atencion: true, modulo: false, pago: false, disponible: true,
     incluye: ["Todo lo de Presencia", "Asistente en tu web que responde con tus propias respuestas", "Pedir reseñas en Google con tu enlace y tu código QR", "De dónde llega la gente y qué toca, con el informe de cada mes"] },
   negocio: { nombre: "Negocio", hace: "recibe clientes", precio: 50, editaCliente: true, asistente: "ia", atencion: true, modulo: true, pago: false, disponible: true,
-    incluye: ["Todo lo de Atención", "Los módulos de tu negocio, que activas tú y puedes combinar: Turnos, Reserva de mesa o Cupos por clase, más Catálogo con pedido y Cotizador", "La IA te propone las respuestas a lo que tus clientes preguntan; tú las apruebas con un toque"] },
+    incluye: ["Todo lo de Atención", "Los módulos de tu negocio, que activas tú y puedes combinar: Turnos, Reserva de mesa, Cupos por clase o Reserva por noches, más Catálogo con pedido y Cotizador", "La IA te propone las respuestas a lo que tus clientes preguntan; tú las apruebas con un toque"] },
   tienda: { nombre: "Tienda", hace: "cobra", precio: 85, editaCliente: true, asistente: "ia", atencion: true, modulo: true, pago: true, disponible: false,
     incluye: ["Todo lo de Negocio", "Cobro en línea de pedidos, citas o paquetes", "Pedidos con su comprobante", "Productos con existencias"] },
 };

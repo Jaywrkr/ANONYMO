@@ -1,7 +1,8 @@
 // La oferta de Unmake (sistema/229): todo lo que la agencia vende, con alcance, precio y tiempo, en una pantalla.
 // Sirve para cotizar sin inventar: cada servicio se copia listo para pegarlo en un mensaje o una propuesta.
 import Link from "next/link";
-import { leerProspectos, OFERTA, pedidosPara, PLANES, ORDEN_PLANES, SERVICIOS_OFERTA, precio, precioServicio, textoServicio } from "@anonymo/pipeline";
+import { leerProspectos, OFERTA, pedidosPara, PLANES, ORDEN_PLANES, SERVICIOS_OFERTA, precio, precioServicio, textoServicio, SECTORES, planesDeRubro, negocioDe, textoPlanes } from "@anonymo/pipeline";
+import { PlanesPorRubro } from "@/components/estudio/PlanesPorRubro";
 import { exigirEstudio, titulo } from "@/lib/estudio";
 import { CopiarTexto } from "@/components/estudio/CopiarTexto";
 import { EnlaceEmpezar } from "@/components/estudio/EnlaceEmpezar";
@@ -63,6 +64,13 @@ export default async function OfertaEstudio() {
         <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4" data-planes-oferta>
           {ORDEN_PLANES.map((id, i) => <li key={id} data-plan-oferta={id} className={`rounded-[14px] bg-[#f6f3ee] p-4 ${PLANES[id].disponible ? "" : "opacity-70"}`}><p className="text-[12.5px] text-medio">La web {PLANES[id].hace}</p><p className="flex items-baseline justify-between gap-2"><span className="text-[17px] font-medium">{PLANES[id].nombre}</span><span className="tabular-nums">{precio(PLANES[id].precio)}</span></p><div aria-hidden className="mt-2 grid grid-cols-4 gap-1">{ORDEN_PLANES.map((_, k) => <i key={k} className={`h-1.5 ${k <= i ? "bg-tinta" : "bg-[#e3ddd3]"}`} />)}</div>{!PLANES[id].disponible && <p className="mt-2 text-[12.5px] text-[#a33a0b]">Todavía no se vende: falta el cobro en línea.</p>}{lista(PLANES[id].incluye)}</li>)}
         </ul>
+      </section>
+
+      {/* Los planes, dichos para cada rubro (sistema/253): para vender con las palabras del negocio. */}
+      <section aria-label="Planes por rubro" className={`${tarjeta} mt-4 max-w-5xl`}>
+        <h2 className="text-[17px] font-medium">Planes por rubro</h2>
+        <p className="mt-1 mb-4 text-[14px] text-medio">Los mismos cuatro planes, explicados para cada tipo de negocio. Es lo que el cliente lee en su guía y en su panel.</p>
+        <PlanesPorRubro rubros={SECTORES.map((s) => ({ rubro: s.rubro, nombre: s.nombre, negocio: negocioDe(s.rubro), planes: planesDeRubro(s.rubro).map((p) => ({ id: p.id, nombre: p.nombre, hace: p.hace, paraTi: p.paraTi, precio: p.precio, disponible: p.disponible })), texto: textoPlanes(s.rubro, s.nombre) }))} />
       </section>
 
       {/* «Empieza tu web» (sistema/248): el enlace para que un negocio arme su web sin muestra. */}
