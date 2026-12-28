@@ -81,6 +81,8 @@ export * from "./produccion.ts";
 export * from "./mensualidad.ts";
 export * from "./comprobantes.ts";
 export * from "./autoservicio.ts";
+export * from "./ayuda-panel.ts";
+export * from "./ayuda-ia.ts";
 export * from "./cobros.ts";
 export * from "./conocimiento.ts";
 export * from "./vigilancia.ts";

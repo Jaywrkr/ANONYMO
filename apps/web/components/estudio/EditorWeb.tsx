@@ -34,7 +34,9 @@ const inicialDe = (w: WebPlantilla): Borrador => ({ c: copia(w.contenido), fotos
 
 type Nivel = "estudio" | "cliente";
 
-export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, volver, puedeDeshacerInicial = false, modulos, borrador = false }: {
+export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, volver, puedeDeshacerInicial = false, modulos, borrador = false, abrirAlEntrar }: {
+  /** La parte que se abre al entrar (sistema/244): llega de «Llévame ahí» en la ayuda. «general» es aviso, color y módulo. */
+  abrirAlEntrar?: string[];
   /** Su web todavía no está en línea (sistema/243): el botón guarda, no publica. */
   borrador?: boolean;
   /** Solo para el cliente (sistema/242): "si" si su plan trae el módulo de su negocio; si no, el nombre del plan que lo trae. */
@@ -53,6 +55,16 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
   // Tocar una sección la abre en el panel (sistema/156): la lista se va y queda solo lo de esa sección, con «← Volver».
   const [abierta, setAbierta] = useState(false);
   const abrir = (id: string | null) => { setElegida(id); setAbierta(true); };
+  // Se abre una sola vez, cuando la vista previa ya dijo qué secciones tiene su plantilla.
+  const pedida = useRef(abrirAlEntrar);
+  useEffect(() => {
+    const q = pedida.current;
+    if (!q?.length || !secciones.length) return;
+    pedida.current = undefined;
+    if (q.includes("general")) { abrir(null); return; }
+    const s = q.map((x) => secciones.find((y) => !y.oculta && y.id.replace(/-\d+$/, "") === x)).find(Boolean);
+    if (s) abrir(s.id);
+  }, [secciones]);
   const [aparato, setAparato] = useState<"celular" | "compu">("celular");
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
@@ -300,9 +312,9 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                   ))}
                 </ul>
               </>)}
-              <p className="mb-2 mt-5 text-[12px] text-suave">Por unos días</p>
+              <p className="mb-2 mt-5 text-[12px] text-suave">De toda tu web</p>
               <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
-                <span className="min-w-0"><span className="block">{modulos ? "Aviso y módulo de tu negocio" : "Aviso arriba de tu web"}</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
+                <span className="min-w-0"><span className="block">{modulos ? "Aviso, color y módulo" : "Aviso y color"}</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
               </button>
             </>
           ) : (<>
@@ -328,10 +340,18 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           {abierta && (
           <div data-seccion-abierta={elegida ?? "toda"} className="aparece">
             <button type="button" onClick={() => setAbierta(false)} data-volver-secciones className="-ml-1 mb-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-[13px] text-medio hover:text-tinta">← {cliente ? "Todo lo que puedes cambiar" : "Secciones"}</button>
-            <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nom(secciones.find((s) => s.id === elegida) ?? { id: elegida, oculta: false }) : cliente ? "Aviso arriba de tu web" : "Toda la web"}</p>
+            <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nom(secciones.find((s) => s.id === elegida) ?? { id: elegida, oculta: false }) : cliente ? (modulos ? "Aviso, color y módulo" : "Aviso y color") : "Toda la web"}</p>
             {elegida === null && (cliente ? (
               <div className="grid gap-5">
                 <AvisoWeb b={b} cambiar={cambiar} />
+                {/* Su color (sistema/244): lo cambia él, igual que en su guía. */}
+                <div data-color-cliente>
+                  <p className="mb-1 text-[12px] text-suave">Tu color</p>
+                  <span className="flex flex-wrap items-center gap-3">
+                    <input type="color" aria-label="Tu color" value={b.c.color ?? b.c.paleta.bloque} onChange={(e) => { const v = e.target.value.toUpperCase(); cambiar((x) => { x.c.color = v; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono, v); }); }} className="h-11 w-14 cursor-pointer bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-borde)]" />
+                    {b.c.color && <button type="button" data-color-ejemplo onClick={() => cambiar((x) => { x.c.color = undefined; x.c.paleta = paletaMuestra(x.c.plantilla, x.c.tono); })} className={chico}>Volver al de mi plantilla</button>}
+                  </span>
+                </div>
                 {modulos === "si" ? <ModulosWeb b={b} cambiar={cambiar} uno />
                   : modulos ? <p data-modulos-plan className="bg-white p-3 text-[13px] leading-snug text-medio shadow-[0_0_0_1px_rgba(26,24,22,.08)]"><b className="block font-medium text-tinta">Turnos, catálogo con pedido o cotizador</b>El módulo de tu negocio viene en el plan {modulos}. Lo cambias en «Tu plan», en el menú de tu panel.</p> : null}
               </div>

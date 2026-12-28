@@ -12,6 +12,8 @@ import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
 import { achicar } from "@/lib/achicar";
 import { ElegirColor } from "@/components/muestra/ColorMuestra";
 import type { RespuestaVista } from "@/lib/secciones";
+import type { PideAyuda } from "@anonymo/pipeline";
+import { Ayuda } from "./Ayuda";
 
 type Paso = "nombre" | "contacto" | "horario" | "servicios" | "fotos" | "color" | "plan";
 interface PasoVista { id: Paso; nombre: string; titulo: string; porque: string; opcional?: true; listo: boolean }
@@ -27,8 +29,10 @@ const chico = `inline-flex min-h-11 items-center justify-center rounded-full bg-
 /** A qué parte de su web lleva cada paso, para que la vea cambiar. La primera que exista en su plantilla. */
 const DONDE: Record<Paso, string[]> = { nombre: ["portada"], contacto: ["ubicacion", "cierre"], horario: ["ubicacion"], servicios: ["servicios", "carta"], fotos: ["galeria", "portada"], color: ["portada"], plan: ["turnos", "catalogo-pedido", "cotizador", "portada"] };
 
-export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planInicial, planes, direccion, transferencia, esperaPago, editar }: {
+export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planInicial, planes, direccion, transferencia, esperaPago, editar, ayuda }: {
   id: string; t: string; inicial: WebPlantilla; pasos: PasoVista[]; plan: string; planes: PlanVista[];
+  /** La ayuda (sistema/244), a la mano en toda la guía. */
+  ayuda: { trae: Record<PideAyuda, boolean>; viene: Record<PideAyuda, string> };
   /** Dónde va a quedar: «nombre.unmake.studio». */
   direccion: string;
   transferencia?: string; esperaPago: boolean;
@@ -170,6 +174,14 @@ export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planIni
         <div className="mx-auto flex max-w-[1120px] items-center gap-4 px-4 py-3 md:px-10">
           <p className="min-w-0 flex-1 truncate text-[15px] font-medium">{b.c.nombre || "Tu web"}</p>
           <p className="shrink-0 text-[13px] tabular-nums text-medio" data-avance>{espera ? "Lista" : `Paso ${i + 1} de ${pasos.length}`}</p>
+          <Ayuda id={id} t={t} {...ayuda} guia alPaso={(x) => {
+              // Va al paso si ya puede; si todavía no llega, al que le toca. «Publicar» siempre abre: ahí dice qué falta.
+              const k = pasos.findIndex((p) => p.id === x);
+              if (k < 0) return;
+              if (espera) setEspera(false);
+              ir(x === "plan" || puedeIr(k) ? (x as Paso) : pasos[tope]!.id);
+            }}
+            className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-white px-3.5 text-[13px] shadow-[0_0_0_1px_rgba(26,24,22,.12)]" />
         </div>
         <ol aria-label="Pasos de tu guía" className="mx-auto grid max-w-[1120px] gap-1 px-4 pb-3 md:px-10" style={{ gridTemplateColumns: `repeat(${pasos.length}, minmax(0, 1fr))` }}>
           {pasos.map((p, k) => (

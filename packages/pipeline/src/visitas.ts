@@ -15,6 +15,8 @@ export interface MesVisitas {
   sinRespuesta?: SinRespuesta[];
   /** Respuestas con IA del mes (plan Pro), para el tope. */
   ia?: number;
+  /** La ayuda de su panel (sistema/244): cuántas respondió la IA (para el tope) y lo que preguntó, para medir qué no se entiende. */
+  ayuda?: { ia: number; preguntas: { q: string; dia: string; tema?: string }[] };
   actualizado: string;
 }
 

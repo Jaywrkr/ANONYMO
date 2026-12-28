@@ -97,6 +97,18 @@ http.createServer((req, res) => {
       res.end(JSON.stringify({ stop_reason: "tool_use", content: [{ type: "tool_use", id: "tu_vara", name: "revisar_con_vara", input }], usage: { input_tokens: 2500, output_tokens: 80 } }));
       return;
     }
+    // La ayuda del panel del cliente (sistema/244): tiene que llegar la guía con sus temas; responde corto y dice el tema.
+    if (/^Eres la ayuda del panel/.test(cuerpo.system ?? "")) {
+      const c = cuerpo.messages?.[0]?.content ?? [];
+      const t = Array.isArray(c) ? c.filter((b) => b.type === "text").map((b) => b.text).join("\n") : String(c);
+      if (!/## Guía/.test(t) || !/\[horario\]/.test(t) || !/## Su plan/.test(t)) { res.writeHead(400, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { type: "invalid_request_error", message: "falta la guía de la ayuda" } })); return; }
+      const q = (t.split("## Lo que escribió")[1] ?? "").toLowerCase();
+      const text = /instagram|redes/.test(q) ? "Tus redes van junto a tu contacto: entra a Editar y toca «Ubicación y horario». [tema:contacto]"
+        : "Eso no se cambia desde tu panel. Escríbenos por WhatsApp y lo vemos contigo. [tema:ninguno]";
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ content: [{ type: "text", text }], usage: { input_tokens: 1800, output_tokens: 40 } }));
+      return;
+    }
     // Plan Pro: la IA propone la respuesta del dueño (sistema/162).
     if (/^Propones la respuesta/.test(cuerpo.system ?? "")) {
       res.writeHead(200, { "content-type": "application/json" });

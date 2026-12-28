@@ -29,9 +29,12 @@ import { baseUrl } from "@/lib/base";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mi web — Unmake", robots: { index: false, follow: false } };
 
-export default async function MiWeb({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; ver?: string }> }) {
+export default async function MiWeb({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ t?: string; ver?: string; abrir?: string }> }) {
   const { id } = await params;
-  const { t, ver } = await searchParams;
+  const { t, ver, abrir } = await searchParams;
+  // «Llévame ahí» de la ayuda (sistema/244): la parte del editor que se abre al entrar.
+  const abrirAlEntrar = typeof abrir === "string" ? abrir.split(",").filter((x) => /^[a-z-]{2,30}$/.test(x)).slice(0, 4) : undefined;
+  const ayudaDe = (plan: (typeof PLANES)[keyof typeof PLANES]) => ({ trae: { asistente: !!plan.asistente, atencion: plan.atencion, modulo: plan.modulo }, viene: { asistente: PLANES[planCon("asistente")].nombre, atencion: PLANES[planCon("atencion")].nombre, modulo: PLANES[planCon("modulo")].nombre } });
   if (!/^[a-z0-9-]+$/.test(id) || !portalActivo()) notFound();
   await traer(id);
   if (!existe(id) || !tokenValido(id, t)) notFound();
@@ -41,13 +44,13 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
     const guia = `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}`;
     if (ver === "editar") return (
       <main className="min-h-dvh bg-[#fbfaf7] text-tinta md:h-dvh" data-editor-cliente>
-        <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={e.historia.some((h) => h.antes)} borrador volver={{ href: guia, texto: "Volver a mi guía" }}
+        <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={e.historia.some((h) => h.antes)} borrador abrirAlEntrar={abrirAlEntrar} volver={{ href: guia, texto: "Volver a mi guía" }}
           modulos={PLANES[e.plan].modulo ? "si" : PLANES[planCon("modulo")].nombre} />
       </main>
     );
     const r = recorridoDe(e);
     return (
-      <Recorrido id={id} t={t!} inicial={e.plantilla} pasos={r.pasos} plan={e.plan} esperaPago={r.esperaPago} editar={`${guia}&ver=editar`}
+      <Recorrido id={id} t={t!} inicial={e.plantilla} pasos={r.pasos} ayuda={ayudaDe(PLANES[e.plan])} plan={e.plan} esperaPago={r.esperaPago} editar={`${guia}&ver=editar`}
         direccion={urlWeb(e, id, await baseUrl()).replace(/^https?:\/\//, "")} transferencia={datosTransferencia()}
         planes={ORDEN_PLANES.map((k) => ({ id: k, nombre: PLANES[k].nombre, hace: PLANES[k].hace, precio: dolaresMes(conIva(PLANES[k].precio)), incluye: PLANES[k].incluye, disponible: PLANES[k].disponible, modulo: PLANES[k].modulo }))} />
     );
@@ -87,13 +90,13 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
     ];
     const vista: VistaPanel = ver === "plan" ? "plan" : partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
     const ir = (v: VistaPanel) => `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}${v === "inicio" ? "" : `&ver=${v}`}`;
-    const marco = { id, t: t!, vista, negocio: w.contenido.nombre || p.pedido.cliente, direccion, enLinea: !!e.activa, plan: { nombre: plan.nombre, precio: dolaresMes(conIva(plan.precio)) }, partes };
+    const marco = { id, t: t!, vista, negocio: w.contenido.nombre || p.pedido.cliente, direccion, enLinea: !!e.activa, plan: { nombre: plan.nombre, precio: dolaresMes(conIva(plan.precio)) }, partes, ayuda: ayudaDe(plan) };
     if (vista === "editar") return (
       <MarcoPanel {...marco}>
         <AlPublicar id={id} t={t!} v={e.actualizado} />
         {/* El editor ocupa todo el alto: su web al lado, publica de una vez (sistema/148). */}
         <section aria-label="Editar tu web" data-editor-cliente className="bg-[#fbfaf7] md:h-dvh">
-          <EditorWeb id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} modulos={plan.modulo ? "si" : PLANES[planCon("modulo")].nombre} />
+          <EditorWeb id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} abrirAlEntrar={abrirAlEntrar} modulos={plan.modulo ? "si" : PLANES[planCon("modulo")].nombre} />
         </section>
       </MarcoPanel>
     );

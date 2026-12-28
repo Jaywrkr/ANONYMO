@@ -3,7 +3,7 @@ import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
 import { archivosSitio, leerContenido, leerEstrategia, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
-import { recorridoDe } from "@anonymo/pipeline";
+import { mesAnterior, preguntasDeAyuda, recorridoDe } from "@anonymo/pipeline";
 import { accionDominio, accionGoogle, accionMensajeResuelto, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { CobroProyecto, type DatosCobro } from "@/components/estudio/CobroProyecto";
 import { traer } from "@/lib/nube";
@@ -52,7 +52,10 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
   ].filter(Boolean) as string[] : [];
   // Turnos bloqueados (sistema/151): los pedidos desde su web, con «Liberar».
   const turnos = plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
-  const esteMes = vivo ? resumenVisitas(await leerVisitas(id, mesDe())) : undefined;
+  const [mesAhora, mesAntes] = vivo ? await Promise.all([leerVisitas(id, mesDe()), leerVisitas(id, mesAnterior(mesDe()))]) : [undefined, undefined];
+  const esteMes = mesAhora ? resumenVisitas(mesAhora) : undefined;
+  // Lo que preguntó en la ayuda de su panel (sistema/244): dice qué no se entiende solo.
+  const ayuda = mesAhora && mesAntes ? preguntasDeAyuda(mesAhora, mesAntes).slice(0, 8) : [];
   const v = versiones.includes(Number(vCruda)) ? Number(vCruda) : versiones[0];
   const tarea = (p.plan.tareas.find((t) => t.endsWith(".vector")) ?? "4.vector") as TareaId;
   const e = leerEntrega(id, tarea, v);
@@ -258,6 +261,16 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             {vivo && esteMes && <Link href={`/estudio/${id}/web/informe`} data-ir-informe className={btnBorde}><span className="sr-only">Este mes: {esteMes.visita} {esteMes.visita === 1 ? "visita" : "visitas"} · {esteMes.whatsapp} por WhatsApp · {esteMes.llamada} llamadas. </span>Ver el informe del mes</Link>}
           </section>
         </div>
+
+        {ayuda.length > 0 && (
+          <section aria-label="Lo que preguntó en la ayuda" data-preguntas-ayuda className="mt-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
+            <p className="text-[15px] font-medium">Lo que preguntó en la ayuda de su panel</p>
+            <p className="mt-0.5 text-[13px] text-medio">Solo lo que no encontró a la primera. Si algo se repite, falta explicarlo mejor.</p>
+            <ul className="mt-3 grid gap-2 text-[14px]">
+              {ayuda.map((x, i) => <li key={`${x.dia}-${i}`} className="grid gap-x-3 md:grid-cols-[minmax(0,1fr)_auto]"><span>«{x.q}»</span><span className="text-[13px] text-medio">{x.titulo ? `→ ${x.titulo}` : "Sin respuesta en la ayuda"} · {x.dia.slice(8, 10)}/{x.dia.slice(5, 7)}</span></li>)}
+            </ul>
+          </section>
+        )}
 
         {/* 3 · Lo que falta confirmar con el cliente: una lista, no un párrafo. */}
         {porConfirmar.length > 0 && (
