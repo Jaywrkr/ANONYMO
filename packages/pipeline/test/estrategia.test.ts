@@ -44,7 +44,7 @@ test("armar, corregir y mostrar: se guarda, sube de versión y lo incompleto no 
   const id = "cliente-estrategia";
   mkdirSync(join(dir, id, "miweb"), { recursive: true });
   const ahora = new Date().toISOString();
-  writeFileSync(join(dir, id, "miweb", "estado.json"), JSON.stringify({ base: 0, negocio: "Clínica Sol", activa: true, plan: "autonomo", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { prospecto: "x", fotos: [], contenido: { ...datos, detalles: [], horario: [], plantilla: "sonrisa" } } }));
+  writeFileSync(join(dir, id, "miweb", "estado.json"), JSON.stringify({ base: 0, negocio: "Clínica Sol", activa: true, plan: "atencion", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { prospecto: "x", fotos: [], contenido: { ...datos, detalles: [], horario: [], plantilla: "sonrisa" } } }));
   await assert.rejects(() => armarEstrategia("no-existe", "jay"), /todavía no tiene su web/);
   const e1 = await armarEstrategia(id, "jay");
   assert.equal(e1.version, 1);

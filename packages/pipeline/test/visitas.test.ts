@@ -40,7 +40,7 @@ test("cuenta por día, compara con el mes anterior y arma el texto para el clien
 });
 
 test("la página en vivo lleva lo que mide, una sola vez, antes del último </body>", () => {
-  const e = { activa: true, plan: "cuidado", paginas: {}, asistente: { activo: false, preguntas: [] } } as unknown as EstadoMiWeb;
+  const e = { activa: true, plan: "presencia", paginas: {}, asistente: { activo: false, preguntas: [] } } as unknown as EstadoMiWeb;
   const h = paginaEnVivo("<html><body><p>Hola</p><script>var a='</body>'</script></body></html>", e, "index.html", "/a.js", "/w/x/_registro");
   assert.equal(h.match(/_registro/g)?.length, 1);
   assert.match(h, /mwMedir[\s\S]*<\/script><\/body><\/html>$/);
@@ -55,9 +55,9 @@ test("preguntas sin respuesta y asistente con IA: plan, tope y ritmo", async () 
   await anotarSinRespuesta("sin-resp", "¿hacen envíos?", false, ahora);
   await anotarSinRespuesta("sin-resp", "x", false, ahora);
   assert.deepEqual((await leerVisitas("sin-resp", "2026-11")).sinRespuesta, [{ q: "¿Hacen envíos?", dia: "2026-11-21" }]);
-  const e = { activa: true, plan: "autonomo", negocio: "Luz", paginas: {}, asistente: { activo: true, preguntas: [{ pregunta: "¿Horario?", respuesta: "9 a 6" }] } } as never;
+  const e = { activa: true, plan: "atencion", negocio: "Luz", paginas: {}, asistente: { activo: true, preguntas: [{ pregunta: "¿Horario?", respuesta: "9 a 6" }] } } as never;
   assert.deepEqual(await responderConIA("ia-prueba", e, "¿hacen envíos?", "", ahora), { sin: "plan" });
-  const pro = { ...(e as object), plan: "pro" } as never;
+  const pro = { ...(e as object), plan: "negocio" } as never;
   assert.deepEqual(await responderConIA("ia-prueba", pro, "¿hacen envíos?", "", ahora), { sin: "ia" }, "sin clave de IA no responde, pero no rompe");
   assert.equal((await leerVisitas("ia-prueba", "2026-11")).ia, 1, "cuenta para el tope");
   await cambiarMes("ia-prueba", ahora, (m) => ({ ...m, ia: TOPE_IA_MES }));

@@ -17,8 +17,9 @@ export async function accionWebEnVivo(f: FormData) {
   try {
     aviso = await conNube([id], () => {
       if (accion === "activar" || accion === "plan") {
-        const plan = String(f.get("plan") ?? "cuidado");
+        const plan = String(f.get("plan") ?? "presencia");
         if (!esPlan(plan)) throw new Error("Ese plan no existe.");
+        if (!PLANES[plan].disponible) throw new Error(`El plan ${PLANES[plan].nombre} todavía no se puede contratar: falta el cobro en línea.`);
         tokenPortal(id);
         activarMiWeb(id, yo, plan);
         return accion === "activar" ? `Su web está en vivo con el plan ${PLANES[plan].nombre}.` : `Plan cambiado a ${PLANES[plan].nombre}.`;

@@ -24,7 +24,7 @@ export const OFERTA = {
     precio: 20,
     /** Los meses de plan que ya van en el precio de la web (sistema/159). Después se paga el plan. */
     mesesIncluidos: 3,
-    incluye: ["Hosting, dominio, seguridad y copias", "Un cambio pequeño al mes", "Informe mensual de visitas y clics a WhatsApp", "Cada mes le preguntamos a la IA por tu rubro en tu ciudad y te contamos si te nombra"],
+    incluye: ["Hosting, seguridad y copias", "La cambias tú, con guía, cuando quieras", "Cuánta gente entra y cuántos te escriben", "Cada mes le preguntamos a la IA por tu rubro en tu ciudad y te contamos si te nombra"],
   },
   extras: [
     { nombre: "Sesión de fotos con Luna", precio: 150 },
@@ -34,15 +34,48 @@ export const OFERTA = {
   iva: true,
 } as const;
 
-/** Los planes mensuales de la web (sistema/98). Decididos por Jay el 21 nov 2026. Cuidado es el plan de siempre. */
-export type PlanMensual = "cuidado" | "autonomo" | "pro";
-export const PLANES: Record<PlanMensual, { nombre: string; precio: number; editaCliente: boolean; asistente: false | "respuestas" | "ia"; cambiosNuestros: number; incluye: string[] }> = {
-  cuidado: { nombre: "Cuidado", precio: 20, editaCliente: false, asistente: false, cambiosNuestros: 1, incluye: ["Hosting, dominio, seguridad y copias", "Un cambio pequeño al mes, lo hacemos nosotros", "Informe mensual de visitas y clics a WhatsApp"] },
-  autonomo: { nombre: "Autónomo", precio: 30, editaCliente: true, asistente: "respuestas", cambiosNuestros: 1, incluye: ["Todo lo de Cuidado", "Cambias tú mismo textos, fotos, horario y precios, cuando quieras", "Asistente en tu web que responde con tus propias respuestas"] },
-  pro: { nombre: "Pro", precio: 50, editaCliente: true, asistente: "ia", cambiosNuestros: 2, incluye: ["Todo lo de Autónomo", "Un módulo para tu negocio: Turnos, Catálogo con pedido o Cotizador", "La IA te propone las respuestas a lo que tus clientes preguntan; tú las apruebas con un toque", "Dos cambios al mes hechos por nosotros"] },
+/**
+ * Los cuatro planes mensuales de la web (sistema/242, decididos con Jay el 27 dic 2026). Todos son de autoservicio:
+ * el cliente cambia su web él mismo, con guía, y ningún plan incluye trabajo nuestro. Lo nuestro se cotiza aparte.
+ * Cada plan trae lo del anterior; lo que sube es lo que la web hace por el negocio: informa, responde, recibe, cobra.
+ */
+export type PlanMensual = "presencia" | "atencion" | "negocio" | "tienda";
+export interface PlanWeb {
+  nombre: string;
+  /** En una palabra, lo que hace la web con este plan. */
+  hace: string;
+  /** USD al mes, sin IVA. */
+  precio: number;
+  /** El cliente cambia su web él mismo. Es verdad en todos: queda para lo que ya lo pregunta. */
+  editaCliente: true;
+  asistente: false | "respuestas" | "ia";
+  /** Ve reseñas, de dónde llega la gente y el informe del mes. */
+  atencion: boolean;
+  /** Puede activar el módulo de su rubro: turnos, catálogo con pedido o cotizador. */
+  modulo: boolean;
+  /** Cobra en línea. */
+  pago: boolean;
+  /** Se puede contratar hoy. Tienda todavía no: falta el pago en línea. */
+  disponible: boolean;
+  incluye: string[];
+}
+export const PLANES: Record<PlanMensual, PlanWeb> = {
+  presencia: { nombre: "Presencia", hace: "informa", precio: 20, editaCliente: true, asistente: false, atencion: false, modulo: false, pago: false, disponible: true,
+    incluye: ["Tu web en línea: hosting, seguridad y copias", "La cambias tú, con guía: textos, fotos, horario, precios y qué partes se ven", "Lista para Google y para la IA", "Cuánta gente entra y cuántos te escriben"] },
+  atencion: { nombre: "Atención", hace: "responde", precio: 30, editaCliente: true, asistente: "respuestas", atencion: true, modulo: false, pago: false, disponible: true,
+    incluye: ["Todo lo de Presencia", "Asistente en tu web que responde con tus propias respuestas", "Pedir reseñas en Google con tu enlace y tu código QR", "De dónde llega la gente y qué toca, con el informe de cada mes"] },
+  negocio: { nombre: "Negocio", hace: "recibe clientes", precio: 50, editaCliente: true, asistente: "ia", atencion: true, modulo: true, pago: false, disponible: true,
+    incluye: ["Todo lo de Atención", "El módulo de tu negocio, que activas tú: Turnos, Catálogo con pedido o Cotizador", "La IA te propone las respuestas a lo que tus clientes preguntan; tú las apruebas con un toque"] },
+  tienda: { nombre: "Tienda", hace: "cobra", precio: 85, editaCliente: true, asistente: "ia", atencion: true, modulo: true, pago: true, disponible: false,
+    incluye: ["Todo lo de Negocio", "Cobro en línea de pedidos, citas o paquetes", "Pedidos con su comprobante", "Productos con existencias"] },
 };
 export const ORDEN_PLANES = Object.keys(PLANES) as PlanMensual[];
 export const esPlan = (x: unknown): x is PlanMensual => typeof x === "string" && x in PLANES;
+/** Los planes de antes (sistema/98) y el de hoy que les corresponde. Las webs guardadas con el nombre viejo siguen funcionando. */
+const PLAN_ANTES: Record<string, PlanMensual> = { cuidado: "presencia", autonomo: "atencion", pro: "negocio" };
+export const planVigente = (x: unknown): PlanMensual => (esPlan(x) ? x : (typeof x === "string" && PLAN_ANTES[x]) || "presencia");
+/** El plan más barato que trae algo, para decirle al cliente a cuál subir. */
+export const planCon = (que: "asistente" | "atencion" | "modulo" | "pago"): PlanMensual => ORDEN_PLANES.find((k) => !!PLANES[k][que])!;
 
 /** «USD 400 + IVA». */
 export const precio = (n: number) => `USD ${n}${OFERTA.iva ? " + IVA" : ""}`;

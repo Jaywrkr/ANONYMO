@@ -55,9 +55,9 @@ export default async function OfertaEstudio() {
 
       <section aria-label="Planes mensuales de la web" className={`${tarjeta} mt-4 max-w-5xl`}>
         <h2 className="text-[17px] font-medium">Planes mensuales de la web</h2>
-        <p className="mt-1 text-[14px] text-medio">Los {OFERTA.plan.mesesIncluidos} primeros meses van con la web. Después, el cliente elige.</p>
-        <ul className="mt-4 grid gap-3 md:grid-cols-3">
-          {ORDEN_PLANES.map((id) => <li key={id} className="rounded-[14px] bg-[#f6f3ee] p-4"><p className="flex items-baseline justify-between gap-2"><span className="font-medium">{PLANES[id].nombre}</span><span className="tabular-nums">{precio(PLANES[id].precio)}</span></p>{lista(PLANES[id].incluye)}</li>)}
+        <p className="mt-1 text-[14px] text-medio">Cuatro planes, todos de autoservicio: el cliente cambia su web y su plan él mismo. Cada uno trae lo del anterior. Ninguno incluye trabajo nuestro: eso se vende aparte, en Ventas.</p>
+        <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4" data-planes-oferta>
+          {ORDEN_PLANES.map((id, i) => <li key={id} data-plan-oferta={id} className={`rounded-[14px] bg-[#f6f3ee] p-4 ${PLANES[id].disponible ? "" : "opacity-70"}`}><p className="text-[12.5px] text-medio">La web {PLANES[id].hace}</p><p className="flex items-baseline justify-between gap-2"><span className="text-[17px] font-medium">{PLANES[id].nombre}</span><span className="tabular-nums">{precio(PLANES[id].precio)}</span></p><div aria-hidden className="mt-2 grid grid-cols-4 gap-1">{ORDEN_PLANES.map((_, k) => <i key={k} className={`h-1.5 ${k <= i ? "bg-tinta" : "bg-[#e3ddd3]"}`} />)}</div>{!PLANES[id].disponible && <p className="mt-2 text-[12.5px] text-[#a33a0b]">Todavía no se vende: falta el cobro en línea.</p>}{lista(PLANES[id].incluye)}</li>)}
         </ul>
       </section>
     </div>

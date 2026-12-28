@@ -8,7 +8,7 @@ import { datosNegocio, preguntasFrecuentes, urlWeb } from "@/lib/web-unmake";
 
 export const dynamic = "force-dynamic";
 const resp = (x: unknown, status = 200) => Response.json(x, { status, headers: { "cache-control": "no-store" } });
-const POR_QUE = { plan: "Esto viene con el plan Pro.", tope: "Ya se usaron las propuestas de este mes. Escríbela tú: el mes que viene vuelven.", rapido: "Espera un minuto y vuelve a intentar.", ia: "No pude proponerla ahora. Escríbela tú o vuelve a intentar." } as const;
+const POR_QUE = { plan: "Esto viene con el plan Negocio.", tope: "Ya se usaron las propuestas de este mes. Escríbela tú: el mes que viene vuelven.", rapido: "Espera un minuto y vuelve a intentar.", ia: "No pude proponerla ahora. Escríbela tú o vuelve a intentar." } as const;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

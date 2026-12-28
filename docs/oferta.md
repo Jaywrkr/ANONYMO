@@ -22,15 +22,31 @@ Una sola oferta en el primer contacto. Los extras van en la propuesta, nunca en 
 - Un cambio pequeño al mes (precios, horarios, una foto).
 - Informe mensual de visitas y clics a WhatsApp: es lo que prueba que la web trae clientes.
 
-## Planes mensuales (sistema/98; precios del 2 dic 2026)
+## Planes mensuales (sistema/242; decididos con Jay el 27 dic 2026)
 
-| Plan | Precio + IVA | Qué incluye |
-|---|---|---|
-| Cuidado | USD 20 | Hosting, dominio, seguridad, copias, informe mensual y un cambio pequeño al mes hecho por nosotros. |
-| Autónomo | USD 30 | Lo de Cuidado, más «Mi web»: el cliente cambia textos, fotos, horario y precios cuando quiera, y tiene un asistente en su web que responde con sus propias respuestas. |
-| Pro | USD 50 | Lo de Autónomo, más la IA que le propone las respuestas a lo que sus clientes preguntan (él las aprueba; con tope al mes), un módulo y dos cambios al mes hechos por nosotros. |
+Cuatro planes, todos de **autoservicio**: el cliente cambia su web y su plan él mismo, con guía. **Ningún plan incluye trabajo nuestro.** Cada plan trae lo del anterior; lo que sube es lo que la web hace por el negocio.
 
-En el código: `PLANES` en `packages/pipeline/src/oferta.ts`. La IA del Pro propone respuestas desde el panel (sistema/162).
+| Plan | La web… | Al mes, + IVA | Qué suma |
+|---|---|---|---|
+| Presencia | informa | USD 20 | Web en línea, editor con guía (textos, fotos, horario, precios, esconder partes), lista para Google y la IA, visitas y contactos. |
+| Atención | responde | USD 30 | Asistente con sus respuestas, pedir reseñas (enlace y QR), de dónde llega la gente y el informe del mes. |
+| Negocio | recibe clientes | USD 50 | El módulo de su negocio, que activa él (Turnos, Catálogo con pedido o Cotizador) y la IA que le propone respuestas. |
+| Tienda | cobra | USD 85 | Cobro en línea, pedidos con comprobante, existencias. **Todavía no se vende: falta el cobro en línea.** |
+
+El mismo plan en cada nicho:
+
+| Nicho | Presencia | Atención | Negocio | Tienda |
+|---|---|---|---|---|
+| Restaurante, café | Carta, horario, mapa | Responde horarios y reservas | Pedido por WhatsApp y reserva de mesa | Pedido pagado en línea |
+| Odontología, psicología | Servicios y ubicación | Responde precios y seguros | Turnos | Cita con anticipo pagado |
+| Spa, estética | Servicios y fotos | Responde y pide reseñas | Turnos por servicio | Paquetes y tarjetas de regalo |
+| Yoga, pilates | Clases y horario | Responde dudas de clases | Reserva de cupo por clase | Venta de paquetes de clases |
+| Tienda de productos | Vitrina | Responde envíos y cambios | Catálogo con pedido por WhatsApp | Carrito con pago |
+| Servicios profesionales | Qué hacen y contacto | Responde lo frecuente | Cotizador o agenda de reunión | Consulta pagada |
+
+Lo nuestro («lo hacemos por ti») va aparte, con precio, por Ventas: dejarle la web lista, un cambio puntual, cargar su menú o productos, fotos, video, marca, estrategia.
+
+En el código: `PLANES` en `packages/pipeline/src/oferta.ts` (`planVigente` traduce los de antes: Cuidado → Presencia, Autónomo → Atención, Pro → Negocio). El cliente cambia de plan en su panel, «Tu plan» (`cambiarPlan`). El módulo sale en la web solo si el plan lo trae; al bajar de plan se apaga sin borrarse. Una web que nace con módulo (así la vio en su muestra) nace con el plan Negocio.
 
 ## Extras (en la propuesta)
 

@@ -5,7 +5,7 @@ import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { leerTurnos, vigentes } from "@anonymo/pipeline";
-import { existe, contenidoCompleto, leerContenido, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
+import { existe, contenidoCompleto, leerContenido, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, ORDEN_PLANES, planCon, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
 import { traer } from "@/lib/nube";
@@ -17,6 +17,7 @@ import { AlPublicar } from "@/components/estudio/AlPublicar";
 import QR from "qrcode";
 import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/MarcoPanel";
 import { InicioPanel } from "@/components/portal/InicioPanel";
+import { PlanesCliente } from "@/components/portal/PlanesCliente";
 import { EstrategiaCliente } from "@/components/portal/EstrategiaCliente";
 import { BancoContenido } from "@/components/contenido/BancoContenido";
 import { marcaBanco } from "@/lib/marca-contenido";
@@ -45,7 +46,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   // Pedir reseñas en Google (sistema/141): su enlace directo para dejar una reseña y un código QR para el mostrador.
   const resena = e.plantilla ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(e.plantilla.prospecto)}` : undefined;
   // Turnos bloqueados (sistema/151): los que pidieron desde su web, para liberarlos.
-  const turnos = e.plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
+  const turnos = plan.modulo && e.plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
   const qr = resena ? await QR.toString(resena, { type: "svg", margin: 1, color: { dark: "#1a1816", light: "#ffffff" } }) : undefined;
   const sinRespuesta = [...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])];
   // Su estrategia (sistema/227): la ve cuando Jay o Luna deciden mostrársela, y solo si está completa.
@@ -63,19 +64,19 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
       { id: "inicio", nombre: "Inicio", n: turnos?.length || undefined },
       { id: "editar", nombre: "Editar" },
       ...(plan.asistente ? [{ id: "asistente" as const, nombre: "Asistente", n: sinRespuesta.length || undefined }] : []),
-      ...(resena && qr ? [{ id: "resenas" as const, nombre: "Reseñas" }] : []),
+      ...(resena && qr && plan.atencion ? [{ id: "resenas" as const, nombre: "Reseñas" }] : []),
       ...(estrategia ? [{ id: "estrategia" as const, nombre: "Estrategia" }] : []),
       ...(contenido ? [{ id: "contenido" as const, nombre: "Contenido" }] : []),
     ];
-    const vista: VistaPanel = partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
+    const vista: VistaPanel = ver === "plan" ? "plan" : partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
     const ir = (v: VistaPanel) => `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}${v === "inicio" ? "" : `&ver=${v}`}`;
-    const marco = { id, t: t!, vista, negocio: w.contenido.nombre || p.pedido.cliente, direccion, enLinea: !!e.activa, plan: { nombre: plan.nombre, precio: plan.precio }, partes };
+    const marco = { id, t: t!, vista, negocio: w.contenido.nombre || p.pedido.cliente, direccion, enLinea: !!e.activa, plan: { nombre: plan.nombre, precio: dolaresMes(conIva(plan.precio)) }, partes };
     if (vista === "editar") return (
       <MarcoPanel {...marco}>
         <AlPublicar id={id} t={t!} v={e.actualizado} />
         {/* El editor ocupa todo el alto: su web al lado, publica de una vez (sistema/148). */}
         <section aria-label="Editar tu web" data-editor-cliente className="bg-[#fbfaf7] md:h-dvh">
-          <EditorWeb id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} />
+          <EditorWeb id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} modulos={plan.modulo ? "si" : PLANES[planCon("modulo")].nombre} />
         </section>
       </MarcoPanel>
     );
@@ -95,11 +96,15 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
                 titulo={debe ? "Tu mensualidad está pendiente" : "Tu próxima mensualidad"}
                 detalle={`Plan ${plan.nombre} · ${debe ? `desde el ${diaBonito(c.vence)}` : c.atraso === 0 ? "vence hoy" : `vence el ${diaBonito(c.vence)}`}${c.meses.length > 1 ? ` · ${c.meses.length} meses de USD ${dolaresMes(conIva(plan.precio))}` : ""}`} />;
             })()}
-            <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr ? ir("resenas") : undefined } })} />
+            <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr && plan.atencion ? ir("resenas") : undefined, plan: ir("plan") } })} sube={plan.atencion ? undefined : PLANES[planCon("atencion")].nombre} />
             {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
           </>)}
           {vista === "asistente" && (<>
             <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" pro={plan.asistente === "ia"} />
+          </>)}
+          {vista === "plan" && (<>
+            <TituloVista titulo="Tu plan" ayuda="Cuatro planes; cada uno trae lo del anterior. Lo cambias tú cuando quieras y el precio nuevo corre desde tu próxima mensualidad." />
+            <PlanesCliente id={id} t={t!} actual={e.plan} planes={ORDEN_PLANES.map((k) => ({ id: k, nombre: PLANES[k].nombre, hace: PLANES[k].hace, precio: dolaresMes(conIva(PLANES[k].precio)), incluye: PLANES[k].incluye, disponible: PLANES[k].disponible }))} />
           </>)}
           {vista === "estrategia" && estrategia && (<>
             <TituloVista titulo="Tu estrategia" ayuda={`Lo que ${estrategia.negocio} tiene que decir, a quién y dónde. La armamos con lo que sabemos de tu negocio: si algo no te suena, escríbenos y lo corregimos.`} />
@@ -123,7 +128,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
       <div className={`mx-auto ${e.plantilla && plan.editaCliente ? "max-w-[1400px]" : "max-w-3xl"}`}>
         <Link href={`/portal/${id}?t=${encodeURIComponent(t!)}`} className="inline-flex min-h-11 items-center text-[13px] text-medio hover:text-tinta">← {p.pedido.cliente}</Link>
         <h1 className={`${serif} mt-2 text-[clamp(38px,6vw,56px)] leading-none`}>Mi web</h1>
-        <p className="mt-3 text-[15px] text-medio">Plan {plan.nombre}. {plan.editaCliente && e.plantilla ? "Cambia lo que quieras y míralo al instante en tu web. Nada sale hasta que toques «Publicar cambios»." : plan.editaCliente ? "Cambia lo que quieras: al guardar, se publica al instante. Si te equivocas, deshaces." : "Tu plan incluye cambios hechos por nosotros: escríbenos qué quieres cambiar y lo hacemos."}</p>
+        <p className="mt-3 text-[15px] text-medio">Plan {plan.nombre}. {plan.editaCliente && e.plantilla ? "Cambia lo que quieras y míralo al instante en tu web. Nada sale hasta que toques «Publicar cambios»." : "Cambia lo que quieras: al guardar, se publica al instante. Si te equivocas, deshaces."}</p>
         <p className="mt-3"><a href={e.plantilla ? (e.dominio ? `https://${e.dominio}` : `/web/${id}`) : `/w/${id}/index.html`} target="_blank" rel="noopener" data-ver-web className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)]">Ver mi web ↗</a></p>
         {/* En la web Unmake lo primero es cambiarla; el informe va después (sistema/139). */}
         {!e.plantilla && (
@@ -145,13 +150,8 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
               <ExtrasPlantilla id={id} t={t!} inicial={e.plantilla} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} pro={plan.asistente === "ia"} />
             </div>
           </>
-        ) : plan.editaCliente ? (
-          <EditorMiWeb id={id} t={t!} paginas={paginas} puedeDeshacer={puedeDeshacer} asistente={plan.asistente ? e.asistente : undefined} conIA={plan.asistente === "ia"} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} usoIA={datos.ia ?? 0} topeIA={TOPE_IA_MES} />
         ) : (
-          <section className="mt-8 rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
-            <p className="text-[15px] font-medium">¿Quieres cambiarla tú mismo?</p>
-            <p className="mt-1 text-[14px] text-medio">Con el plan {PLANES.autonomo.nombre} (USD {PLANES.autonomo.precio} al mes) cambias textos, fotos, horario y precios cuando quieras, y tu web tiene un asistente que responde las preguntas de tus clientes. Pídeselo a Jay o a Luna.</p>
-          </section>
+          <EditorMiWeb id={id} t={t!} paginas={paginas} puedeDeshacer={puedeDeshacer} asistente={plan.asistente ? e.asistente : undefined} conIA={plan.asistente === "ia"} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} usoIA={datos.ia ?? 0} topeIA={TOPE_IA_MES} />
         )}
         {estrategia && (
           <section aria-label="Tu estrategia" className="mt-6">

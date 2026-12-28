@@ -111,7 +111,7 @@ export default async function Propuesta({ params }: Props) {
         <section aria-labelledby="despues" className="mt-24 grid gap-14 md:grid-cols-2">
           <div>
             <h2 id="despues" className={mono}>Después</h2>
-            <p className="mt-5 text-[17px] leading-relaxed"><span className="font-medium">Los primeros {OFERTA.plan.mesesIncluidos} meses ya van incluidos.</span> <span className="text-[#F4EFE9]/70">Después, desde {precio(PLANES.cuidado.precio)} al mes, y lo dejas cuando quieras.</span></p>
+            <p className="mt-5 text-[17px] leading-relaxed"><span className="font-medium">Los primeros {OFERTA.plan.mesesIncluidos} meses ya van incluidos.</span> <span className="text-[#F4EFE9]/70">Después, desde {precio(PLANES.presencia.precio)} al mes, y lo dejas cuando quieras.</span></p>
             <ul className="mt-4 grid gap-2 text-[15px] text-[#F4EFE9]/70">{plan.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
           <div>

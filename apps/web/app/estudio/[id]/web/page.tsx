@@ -155,7 +155,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
                 <>
                   <p className={etiqueta}>Su dirección</p>
                   <p className="mt-0.5 truncate text-[18px] font-medium">{direccion.replace(/^https?:\/\//, "")}</p>
-                  <p className="mt-1 text-[13.5px] text-medio">Plan {plan!.nombre} · USD {plan!.precio} al mes · {plan!.editaCliente ? "él la cambia desde su panel" : "los cambios los hacen ustedes"}</p>
+                  <p className="mt-1 text-[13.5px] text-medio">Plan {plan!.nombre} · USD {plan!.precio} al mes · la web {plan!.hace}; él la cambia desde su panel</p>
                 </>
               ) : (
                 <>
@@ -168,8 +168,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               <input type="hidden" name="id" value={id} />
               {vivo?.activa && <a href={direccion} target="_blank" rel="noopener" data-ver-en-vivo className="inline-flex min-h-11 items-center justify-center bg-white px-5 text-[14px] font-medium shadow-[inset_0_0_0_1px_var(--color-tinta)]">Ver su web ↗</a>}
               <label className="sr-only" htmlFor="plan-web">Plan mensual</label>
-              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "autonomo"} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
-                {ORDEN_PLANES.map((k) => <option key={k} value={k}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes</option>)}
+              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "atencion"} key={vivo?.plan} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
+                {ORDEN_PLANES.map((k) => <option key={k} value={k} disabled={!PLANES[k].disponible}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes{PLANES[k].disponible ? "" : " · pronto"}</option>)}
               </select>
               {vivo?.activa ? (
                 <>
@@ -384,8 +384,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             <form action={accionWebEnVivo} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={id} />
               <label className="sr-only" htmlFor="plan-web">Plan mensual</label>
-              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? (plantilla ? "autonomo" : "cuidado")} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
-                {ORDEN_PLANES.map((k) => <option key={k} value={k}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes</option>)}
+              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "atencion"} key={vivo?.plan} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
+                {ORDEN_PLANES.map((k) => <option key={k} value={k} disabled={!PLANES[k].disponible}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes{PLANES[k].disponible ? "" : " · pronto"}</option>)}
               </select>
               {vivo?.activa ? (
                 <>

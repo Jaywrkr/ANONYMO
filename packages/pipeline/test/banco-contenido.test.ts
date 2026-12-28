@@ -66,7 +66,7 @@ const { mkdirSync, writeFileSync } = await import("node:fs");
 function proyecto(id: string) {
   const ahora = new Date().toISOString();
   mkdirSync(join(dir, id, "miweb"), { recursive: true });
-  writeFileSync(join(dir, id, "miweb", "estado.json"), JSON.stringify({ base: 0, negocio: "Clínica Sol", activa: true, plan: "autonomo", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { prospecto: "x", fotos: [], contenido: { ...datos, detalles: [], horario: [], plantilla: "sonrisa", paleta: paletaMuestra("sonrisa", "salud", "#0B5D5A") } } }));
+  writeFileSync(join(dir, id, "miweb", "estado.json"), JSON.stringify({ base: 0, negocio: "Clínica Sol", activa: true, plan: "atencion", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { prospecto: "x", fotos: [], contenido: { ...datos, detalles: [], horario: [], plantilla: "sonrisa", paleta: paletaMuestra("sonrisa", "salud", "#0B5D5A") } } }));
 }
 
 test("sin estrategia no hay contenido; con ella se arma, se corrige, se muestra y el cliente marca lo publicado", async () => {

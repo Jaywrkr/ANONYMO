@@ -24,7 +24,7 @@ export const TEMAS: TemaUnmake[] = [
 9. Hoy → Cuidar: informe del mes, avisos de fechas, preguntas sin responder y mensualidades.`,
   },
   {
-    id: "precios", titulo: "Precios y planes", palabras: ["precio", "precios", "cuanto cuesta", "cuesta", "vale", "plan", "planes", "cuidado", "autonomo", "pro", "iva", "meses incluidos", "gratis", "extras"],
+    id: "precios", titulo: "Precios y planes", palabras: ["precio", "precios", "cuanto cuesta", "cuesta", "vale", "plan", "planes", "presencia", "atencion", "negocio", "tienda", "cuidado", "autonomo", "pro", "iva", "meses incluidos", "gratis", "extras"],
     texto: `Web: USD ${web} + IVA (USD ${dolaresMes(conIva(web))} con IVA). Se paga ${OFERTA.web.pago}: anticipo USD ${dolaresMes(conIva(mitad))} y saldo USD ${dolaresMes(conIva(web) - conIva(mitad))}, con IVA.
 Incluye: ${OFERTA.web.incluye.join("; ")}. Lista en ${OFERTA.web.dias} días con ${OFERTA.web.rondas} rondas de cambios.
 La web trae ${meses} meses de plan incluidos. Después se paga el plan cada mes:

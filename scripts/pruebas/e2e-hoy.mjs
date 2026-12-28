@@ -221,7 +221,7 @@ try {
   await asis.goto(`${urlPanel}&ver=asistente`);
   exigir(await espera(asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')")) && await asis.locator("[data-pro-propone]").count() === 1 && !(await asis.locator("[data-proponer]").count()), "en Autónomo ve lo que no supo y que el Pro se lo propone");
   await p.goto(`${B}/estudio/${idWeb}/web`);
-  await p.selectOption("#plan-web", "pro");
+  await p.selectOption("#plan-web", "negocio");
   await p.click("button[name=accion][value=plan]");
   await p.waitForTimeout(2500);
   await asis.reload();

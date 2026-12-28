@@ -2,7 +2,7 @@
 // Pública cuando Jay o Luna la ponen en vivo; antes, solo ellos la ven como borrador. Lleva lo que leen Google y la IA.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { hoySegun, PLANES } from "@anonymo/pipeline";
+import { hoySegun, PLANES, contenidoSegunPlan } from "@anonymo/pipeline";
 import { MuestraVariante } from "@/components/muestra/MuestraVariante";
 import { quienEsta } from "@/lib/estudio";
 import { baseUrl } from "@/lib/base";
@@ -18,7 +18,8 @@ async function cargar(id: string) {
   if (!e?.plantilla) return;
   // Un borrador solo lo ven Jay y Luna.
   if (!e.activa && !(await quienEsta().catch(() => undefined))) return;
-  return e;
+  // El módulo de su negocio sale si su plan lo trae (sistema/242).
+  return { ...e, plantilla: { ...e.plantilla, contenido: contenidoSegunPlan(e.plantilla.contenido, e.plan) } };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

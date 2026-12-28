@@ -1,6 +1,6 @@
 // Lo que guarda el cliente desde «Mi web» (sistema/98). El enlace del portal es el permiso.
 // POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
-import { agregarFotoContenido, liberarTurno, marcarPublicada, quitarFotoContenido, vigentes } from "@anonymo/pipeline";
+import { agregarFotoContenido, liberarTurno, marcarPublicada, quitarFotoContenido, vigentes, cambiarPlan } from "@anonymo/pipeline";
 import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, guardarPlantilla, tokenValido, type CambiosPagina, type CambiosPlantilla, type PreguntaAsistente } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
@@ -56,6 +56,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const estado = await conNube([id], () => {
       if (c.accion === "textos") return guardarCambios(id, String(c.pagina ?? ""), { textos: (c.textos ?? {}) as Record<string, string>, fotos: (c.fotos ?? {}) as CambiosPagina["fotos"] }, quien);
       if (c.accion === "deshacer") return deshacerMiWeb(id, quien);
+      if (c.accion === "plan") return cambiarPlan(id, String((c as { plan?: unknown }).plan ?? ""), quien);
       if (c.accion === "plantilla") return guardarPlantilla(id, (c.cambios ?? {}) as CambiosPlantilla, quien);
       if (c.accion === "asistente") return guardarAsistente(id, { activo: c.activo === true, preguntas: Array.isArray(c.preguntas) ? (c.preguntas as PreguntaAsistente[]) : [], whatsapp: typeof c.whatsapp === "string" ? c.whatsapp : undefined }, quien);
       throw new Error("Esa acción no existe.");

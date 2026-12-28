@@ -16,7 +16,7 @@ test("la web sale de la muestra, en borrador, y se pone en vivo sin que el equip
   assert.equal(e.activa, false, "queda en borrador");
   assert.equal(e.plantilla?.contenido.plantilla, c.plantilla, "con la misma plantilla que vio");
   assert.throws(() => crearWebDePlantilla(id, { prospecto: p.id, contenido: c, fotos: [] }, "jay"), /ya tiene su web/);
-  const v = activarMiWeb(id, "luna", "autonomo");
+  const v = activarMiWeb(id, "luna", "atencion");
   assert.equal(v.activa, true);
   assert.equal(leerMiWeb(id)?.plantilla?.prospecto, p.id);
   assert.match(v.historia.at(-1)!.que, /Puso su web en vivo/);
@@ -36,9 +36,10 @@ test("el cliente cambia su web por partes, se publica al guardar y se deshace", 
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   const id = pedido.id;
   crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: ["https://images.unsplash.com/a", "https://images.unsplash.com/b"] }, "jay");
-  activarMiWeb(id, "jay", "cuidado");
-  assert.throws(() => guardarPlantilla(id, { aviso: "Hola" }, "cliente"), /incluye cambios hechos por nosotros/, "con Cuidado los cambios los hacen ellos");
-  activarMiWeb(id, "jay", "autonomo");
+  activarMiWeb(id, "jay", "presencia");
+  // Desde sistema/242 todos los planes son de autoservicio: con Presencia el cliente ya cambia su web.
+  assert.equal(guardarPlantilla(id, { aviso: "Hola" }, "cliente").plantilla?.aviso, "Hola");
+  activarMiWeb(id, "jay", "atencion");
   let e = guardarPlantilla(id, { aviso: "Cerrado el lunes por feriado", servicios: [{ nombre: "Corte clásico", detalle: "USD 8" }, { nombre: "Barba", detalle: "USD 5" }] }, "cliente");
   assert.equal(e.plantilla?.aviso, "Cerrado el lunes por feriado");
   assert.deepEqual(e.plantilla?.contenido.servicios, ["Corte clásico", "Barba"]);
@@ -63,7 +64,7 @@ test("el estudio ordena las secciones y cambia la plantilla; el cliente solo esc
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   const id = pedido.id;
   crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
-  activarMiWeb(id, "jay", "autonomo");
+  activarMiWeb(id, "jay", "atencion");
   assert.throws(() => guardarPlantilla(id, { secciones: { orden: ["ubicacion"], ocultas: [] } }, "cliente"), /orden de las secciones lo cambiamos nosotros/);
   assert.throws(() => guardarPlantilla(id, { plantilla: contenidoMuestra(p).plantilla === "noche" ? "navaja" : "noche" }, "cliente"), /plantilla la cambiamos nosotros/);
   // El cliente esconde y vuelve a mostrar una sección; la portada y el cierre no se esconden, ni él ni el estudio.
@@ -92,7 +93,7 @@ test("el asistente de la web Unmake se enciende sin respuestas escritas: ya sabe
   const pedido = { id: "web-plantilla-asistente", cliente: "Barbería El Filo", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   crearWebDePlantilla(pedido.id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
-  activarMiWeb(pedido.id, "jay", "autonomo");
+  activarMiWeb(pedido.id, "jay", "atencion");
   const e = guardarAsistente(pedido.id, { activo: true, preguntas: [] }, "cliente");
   assert.equal(e.asistente.activo, true);
 });
@@ -134,7 +135,7 @@ test("el consultorio sube sus casos de antes y después: solo fotos suyas y siem
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   const id = pedido.id;
   crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: ["https://images.unsplash.com/a"] }, "jay");
-  activarMiWeb(id, "jay", "autonomo");
+  activarMiWeb(id, "jay", "atencion");
   const f = (n: string) => `/w/${id}/img/mw-${n.repeat(16)}.jpg`;
   let e = guardarPlantilla(id, { antesDespues: [[f("a"), f("b")]] }, "cliente");
   assert.deepEqual(e.plantilla?.contenido.antesDespues, [[f("a"), f("b")]]);
@@ -154,7 +155,7 @@ test("las secciones de listas se guardan como bloques: el cliente pone sus preci
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   const id = pedido.id;
   crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
-  activarMiWeb(id, "jay", "autonomo");
+  activarMiWeb(id, "jay", "atencion");
   const planes = { titulo: "Planes", filas: [["Mensual", "USD 40", "al mes", "Todo · Clases"], ["", "", "", ""]], destacado: 0 };
   let e = guardarPlantilla(id, { bloques: { "rubro-1": planes } }, "cliente");
   assert.deepEqual(e.plantilla?.contenido.bloques?.["rubro-1"], { titulo: "Planes", filas: [["Mensual", "USD 40", "al mes", "Todo · Clases"]], destacado: 0 }, "la fila vacía no se guarda y no queda la nota de ejemplo");
@@ -176,7 +177,7 @@ test("«Quién atiende» solo acepta fotos subidas a su propia web (sistema/204)
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   const id = pedido.id;
   crearWebDePlantilla(id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
-  activarMiWeb(id, "jay", "autonomo");
+  activarMiWeb(id, "jay", "atencion");
   const foto = `/w/${id}/img/mw-0123456789abcdef.webp`;
   const e = guardarPlantilla(id, { bloques: { equipo: { titulo: "Quién te atiende", filas: [["Dra. Ana Pérez", "Odontóloga", "Doce años", foto], ["Dr. Luis Mora", "Ortodoncista", "", ""]] } } }, "cliente");
   assert.equal(e.plantilla?.contenido.bloques?.equipo?.filas[0]?.[3], foto);

@@ -42,7 +42,7 @@ test("lo ya hecho del cuidado queda anotado en su web, para no repetirlo", () =>
   const pedido = { id: "web-cuidado", cliente: "Barbería Cuidado", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   crearWebDePlantilla(pedido.id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
-  activarMiWeb(pedido.id, "jay", "autonomo");
+  activarMiWeb(pedido.id, "jay", "atencion");
   marcarCuidado(pedido.id, "informe:2026-11", "luna");
   marcarCuidado(pedido.id, "temporada:navidad-2026", "jay");
   assert.equal(leerMiWeb(pedido.id)?.cuidado?.["informe:2026-11"]?.quien, "luna");

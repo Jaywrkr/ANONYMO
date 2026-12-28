@@ -58,7 +58,7 @@ export default async function Muestra({ params, searchParams }: Props) {
   return (
     <>
       <MuestraVariante c={c} fotos={fotos} creditos={creditos} portada saludo={!previa && !celular} />
-      {!celular && <Visto id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto), mes: { completo: PLANES.pro.precio, sinModulo: PLANES.autonomo.precio } }} />}
+      {!celular && <Visto id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto), mes: { completo: PLANES.negocio.precio, sinModulo: PLANES.atencion.precio } }} />}
     </>
   );
 }

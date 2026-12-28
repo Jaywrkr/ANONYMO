@@ -74,7 +74,7 @@ try {
   exigir(!(await p.locator("[data-guardar-pdf]").isVisible()), "al imprimir, el botón no sale");
   await p.emulateMedia({ media: "screen" });
   await p.goto(`${B}/estudio/${proyecto}/web`);
-  await p.locator("form:has(select[name=plan])").first().locator("select[name=plan]").selectOption("autonomo");
+  await p.locator("form:has(select[name=plan])").first().locator("select[name=plan]").selectOption("atencion");
   const activar = p.getByRole("button", { name: "Poner en vivo" });
   if (await activar.count()) { await activar.click(); await espera(p.locator("[role=status]:has-text('en vivo')")); }
   const enlace = await p.locator("a[href*='/mi-web?t=']").first().getAttribute("href");

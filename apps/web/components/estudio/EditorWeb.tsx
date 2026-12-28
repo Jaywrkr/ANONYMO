@@ -34,7 +34,9 @@ const inicialDe = (w: WebPlantilla): Borrador => ({ c: copia(w.contenido), fotos
 
 type Nivel = "estudio" | "cliente";
 
-export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, volver, puedeDeshacerInicial = false }: {
+export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, volver, puedeDeshacerInicial = false, modulos }: {
+  /** Solo para el cliente (sistema/242): "si" si su plan trae el módulo de su negocio; si no, el nombre del plan que lo trae. */
+  modulos?: string;
   id: string; inicial: WebPlantilla; plantillas?: { id: PlantillaMuestra; nombre: string; deSuRubro: boolean }[];
   nivel?: Nivel; t?: string; volver?: { href: string; texto: string }; puedeDeshacerInicial?: boolean;
 }) {
@@ -76,7 +78,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
 
   // La vista previa: se le manda el borrador cada vez que cambia y responde con sus secciones.
   const mandar = useCallback(() => {
-    marco.current?.contentWindow?.postMessage({ tipo: "web", c: b.c, fotos: b.fotos, creditos: inicial.creditos ?? [], aviso: b.aviso || undefined }, location.origin);
+    marco.current?.contentWindow?.postMessage({ tipo: "web", c: cliente && modulos && modulos !== "si" ? { ...b.c, modulos: undefined } : b.c, fotos: b.fotos, creditos: inicial.creditos ?? [], aviso: b.aviso || undefined }, location.origin);
   }, [b, inicial.creditos]);
   useEffect(() => { mandar(); }, [mandar]);
   // Otra plantilla trae otras secciones: la lista se vacía hasta que la vista previa mande la nueva.
@@ -298,7 +300,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               </>)}
               <p className="mb-2 mt-5 text-[12px] text-suave">Por unos días</p>
               <button type="button" onClick={() => abrir(null)} aria-pressed={elegida === null} data-elegir-aviso className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] transition ${elegida === null ? "bg-[#e6eefb] shadow-[inset_0_0_0_1.5px_#378ADD]" : "bg-white hover:bg-[#f6f3ee]"}`}>
-                <span className="min-w-0"><span className="block">Aviso arriba de tu web</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
+                <span className="min-w-0"><span className="block">{modulos ? "Aviso y módulo de tu negocio" : "Aviso arriba de tu web"}</span><span className="block truncate text-[12px] text-suave">{b.aviso || "Sin aviso"}</span></span><span aria-hidden className="text-suave">›</span>
               </button>
             </>
           ) : (<>
@@ -325,7 +327,13 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
           <div data-seccion-abierta={elegida ?? "toda"} className="aparece">
             <button type="button" onClick={() => setAbierta(false)} data-volver-secciones className="-ml-1 mb-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-[13px] text-medio hover:text-tinta">← {cliente ? "Todo lo que puedes cambiar" : "Secciones"}</button>
             <p className="mb-4 text-[18px] font-medium leading-tight">{elegida ? nom(secciones.find((s) => s.id === elegida) ?? { id: elegida, oculta: false }) : cliente ? "Aviso arriba de tu web" : "Toda la web"}</p>
-            {elegida === null && (cliente ? <AvisoWeb b={b} cambiar={cambiar} /> : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
+            {elegida === null && (cliente ? (
+              <div className="grid gap-5">
+                <AvisoWeb b={b} cambiar={cambiar} />
+                {modulos === "si" ? <ModulosWeb b={b} cambiar={cambiar} uno />
+                  : modulos ? <p data-modulos-plan className="bg-white p-3 text-[13px] leading-snug text-medio shadow-[0_0_0_1px_rgba(26,24,22,.08)]"><b className="block font-medium text-tinta">Turnos, catálogo con pedido o cotizador</b>El módulo de tu negocio viene en el plan {modulos}. Lo cambias en «Tu plan», en el menú de tu panel.</p> : null}
+              </div>
+            ) : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
             {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
             {tipo === "servicios" && <Servicios b={b} cambiar={cambiar} />}
             {tipo === "ubicacion" && <Ubicacion b={b} cambiar={cambiar} />}
@@ -393,24 +401,31 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
       <Etiqueta t="Aviso arriba de la web (vacío para quitarlo)">
         <Limite v={b.aviso} max={70}><input value={b.aviso} maxLength={70} placeholder="Cerrado por feriado" onChange={(e) => { const v = e.target.value; cambiar((x) => { x.aviso = v; }); }} className={campo} /></Limite>
       </Etiqueta>
-      {/* Los módulos (sistema/150): se activan aquí y aparecen como una sección más, antes de «Ubicación». */}
-      <div data-modulos className="grid gap-2">
-        <span className="text-[12px] text-suave">Módulos</span>
-        {TIPOS_MODULO.map((m) => {
-          const activo = !!b.c.modulos?.[m];
-          return (
-            <label key={m} className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
-              <input type="checkbox" data-modulo-activo={m} checked={activo} className="mt-1 h-4 w-4 accent-[var(--color-tinta)]"
-                onChange={() => cambiar((x) => {
-                  const nuevo: Modulos = { ...(x.c.modulos ?? {}) };
-                  if (activo) delete nuevo[m]; else (nuevo as Record<string, unknown>)[m] = moduloInicial(m, x.c);
-                  x.c.modulos = Object.keys(nuevo).length ? nuevo : undefined;
-                })} />
-              <span><span className="block text-[14px] font-medium">{NOMBRE_MODULO[m]}</span><span className="block text-[12px] leading-snug text-medio">{IDEA_MODULO[m]}</span></span>
-            </label>
-          );
-        })}
-      </div>
+      <ModulosWeb b={b} cambiar={cambiar} />
+    </div>
+  );
+}
+
+// Los módulos (sistema/150): se activan aquí y aparecen como una sección más, antes de «Ubicación». El estudio puede
+// encender varios; el cliente enciende el de su negocio, uno a la vez (sistema/242).
+function ModulosWeb({ b, cambiar, uno = false }: Prop & { uno?: boolean }) {
+  return (
+    <div data-modulos className="grid gap-2">
+      <span className="text-[12px] text-suave">{uno ? "El módulo de tu negocio: elige uno. Aparece como una parte más de tu web." : "Módulos"}</span>
+      {TIPOS_MODULO.map((m) => {
+        const activo = !!b.c.modulos?.[m];
+        return (
+          <label key={m} className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
+            <input type="checkbox" data-modulo-activo={m} checked={activo} className="mt-1 h-4 w-4 accent-[var(--color-tinta)]"
+              onChange={() => cambiar((x) => {
+                const nuevo: Modulos = uno ? {} : { ...(x.c.modulos ?? {}) };
+                if (activo) delete nuevo[m]; else (nuevo as Record<string, unknown>)[m] = (uno && x.c.modulos?.[m]) || moduloInicial(m, x.c);
+                x.c.modulos = Object.keys(nuevo).length ? nuevo : undefined;
+              })} />
+            <span><span className="block text-[14px] font-medium">{NOMBRE_MODULO[m]}</span><span className="block text-[12px] leading-snug text-medio">{IDEA_MODULO[m]}</span></span>
+          </label>
+        );
+      })}
     </div>
   );
 }
