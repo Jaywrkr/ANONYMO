@@ -11,7 +11,7 @@ const LUNES = new Date("2027-01-04T15:00:00Z"); // lunes 4 ene, 10:00 en Ecuador
 const HORARIO: [string, string][] = [["Todos los días", "8:00 – 20:00"]];
 
 test("tienda y hospedaje son rubros completos: grupo, fotos, color, diseño vigente y módulo", () => {
-  assert.ok(esSector("tienda") && esSector("hospedaje") && SECTORES.length === 18);
+  assert.ok(esSector("tienda") && esSector("hospedaje") && SECTORES.length === 22);
   const casos: [string, string][] = [["tienda", "tienda"], ["tienda de ropa", "tienda"], ["boutique", "tienda"], ["zapatería", "tienda"], ["ferretería", "tienda"], ["floristería", "tienda"], ["hospedaje", "hospedaje"], ["hotel boutique", "hospedaje"], ["hostal", "hospedaje"], ["cabañas", "hospedaje"], ["hostería", "hospedaje"], ["glamping", "hospedaje"]];
   for (const [rubro, grupo] of casos) assert.equal(grupoFotos(rubro), grupo, rubro);
   // Los que ya existían no cambian de grupo.
@@ -76,4 +76,30 @@ test("en el servidor: las noches se llenan, la estadía en curso sigue vigente y
   assert.ok(ocupadosDe(await leerTurnos("web-cabana"), domingo)["2027-1-10"]?.length === 1);
   await cancelarTurno("web-cabana", a.id, a.llave!, LUNES);
   assert.equal((await pide("2027-1-9", 2)).noches, 2, "cancelada, sus noches vuelven a estar libres");
+});
+
+// sistema/254: veterinaria, inmobiliaria, cursos y arreglos a domicilio.
+test("los cuatro rubros de sistema/254 tienen grupo, fotos, color, módulo y planes propios", async () => {
+  const { grupoFotos, FOTOS_RUBRO } = await import("../src/prospectos/fotos-rubro.ts");
+  const { COLOR_OFICIO } = await import("../src/prospectos/paleta.ts");
+  const { formaRecomendada, modulosDeMuestra } = await import("../src/prospectos/modulos.ts");
+  const { planesDeRubro, negocioDe } = await import("../src/prospectos/planes-rubro.ts");
+  const esperado: Record<string, [string, string]> = { veterinaria: ["veterinaria", "turnos"], inmobiliaria: ["inmobiliaria", "turnos"], academia: ["cursos", "clase"], "técnico a domicilio": ["domicilio", "cotizador"] };
+  for (const [rubro, [grupo, forma]] of Object.entries(esperado)) {
+    assert.ok(esSector(rubro), rubro);
+    assert.equal(grupoFotos(rubro), grupo);
+    assert.equal(FOTOS_RUBRO[grupo]!.length, 10);
+    assert.ok(COLOR_OFICIO[grupo]);
+    assert.equal(formaRecomendada(rubro), forma);
+    assert.notEqual(negocioDe(rubro), "tu negocio");
+    assert.equal(planesDeRubro(rubro).length, 4);
+  }
+  // Los que ya existían no cambian de grupo.
+  assert.equal(grupoFotos("clínica dental"), "odontologia");
+  assert.equal(grupoFotos("hamburguesas a domicilio"), "comida");
+  assert.equal(grupoFotos("taller mecánico"), "taller");
+  assert.equal(grupoFotos("academia de box"), "cursos");
+  assert.equal(grupoFotos("gimnasio"), "gimnasio");
+  assert.equal(modulosDeMuestra("cursos", { servicios: ["Inglés"], detalles: [] }).turnos?.tipo, "clase");
+  assert.ok(modulosDeMuestra("domicilio", { servicios: ["Plomería"], detalles: [] }).cotizador);
 });

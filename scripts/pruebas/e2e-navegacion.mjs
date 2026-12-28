@@ -68,7 +68,11 @@ try {
   exigir(!(await paleta.isVisible().catch(() => false)), "Esc la cierra");
   await p.keyboard.press("a");
   exigir(await p.getByRole("dialog", { name: "Chat con Atlas", exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false), "la tecla A abre a Atlas");
-  // Esc cierra a Atlas cuando el cursor está en su caja: se espera a que la caja esté lista antes de apretar.
+  // Esc cierra a Atlas de inmediato, aunque su caja todavía no esté lista (sistema/254).
+  await p.keyboard.press("Escape");
+  exigir(await p.getByRole("dialog", { name: "Chat con Atlas", exact: true }).waitFor({ state: "hidden", timeout: 5000 }).then(() => true, () => false), "Esc lo cierra sin esperar a que su caja esté lista");
+  await p.keyboard.press("a");
+  await p.getByRole("dialog", { name: "Chat con Atlas", exact: true }).waitFor({ timeout: 5000 });
   await p.locator("#caja-atlas:not([disabled])").focus();
   await p.keyboard.press("Escape");
   exigir(await p.getByRole("dialog", { name: "Chat con Atlas", exact: true }).waitFor({ state: "hidden", timeout: 5000 }).then(() => true, () => false), "y Esc lo cierra");

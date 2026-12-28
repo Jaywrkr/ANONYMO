@@ -40,18 +40,32 @@ try {
     ["Salón Aura Prueba", "salón de belleza", /Reservar turno/i, /piel hoy|Reservar cita/i],
     ["Spa Calma Prueba", "spa facial", /Reservar cita[\s\S]*piel hoy/i, /Reservar mesa/i],
     ["Fisio Centro Prueba", "fisioterapia", /Agendar cita/i, /clase de prueba|Encuentra tu clase|Yoga flow/i],
+    // sistema/254: los cuatro rubros nuevos.
+    ["Casa Clara Prueba", "inmobiliaria", /^(?=[\s\S]*Agendar una visita)(?=[\s\S]*Encuentra tu lugar)/i, /Reservar cita|piel hoy|Tratamientos/],
+    ["Academia Uno Prueba", "academia", /^(?=[\s\S]*Reservar clase de prueba)(?=[\s\S]*Aprende haciendo)/i, /Reservar cita|piel hoy|Tratamientos/],
+    ["Arreglos Ya Prueba", "técnico a domicilio", /^(?=[\s\S]*Pedir presupuesto)(?=[\s\S]*en tu casa)/i, /Reservar cita|piel hoy|Tratamientos/],
+    ["Vet Amigo Prueba", "veterinaria", /^(?=[\s\S]*Agendar)(?=[\s\S]*veterinari)/i, /piel hoy|clase de prueba/i],
     ["Estudio Aire Prueba", "estudio de pilates y yoga", /Reservar clase de prueba[\s\S]*Encuentra tu clase/i, /Agendar cita/i],
   ];
-  let n = 0;
+  let n = 0, propuesta;
   for (const [nombre, rubro, si, no] of casos) {
     const m = await crear(nombre, rubro, `099 555 07${String(10 + n).padStart(2, "0")}`);
     if (!m.muestra) { exigir(false, `${rubro}: tiene muestra (${m.error})`); n++; continue; }
+    if (rubro === "restaurante") propuesta = m.muestra;
     await w.goto(`${B}/m/${m.muestra}`);
     await w.waitForSelector("h1", { timeout: 30000 });
     const texto = await w.locator("body").innerText();
     exigir(si.test(texto) && !no.test(texto), `${rubro}: habla con sus palabras${si.test(texto) ? "" : " (falta lo suyo)"}${no.test(texto) ? ` (sobra: ${no.exec(texto)?.[0]})` : ""}`);
     exigir(await w.evaluate(() => document.documentElement.scrollWidth) <= 392, `${rubro}: cabe en el celular`);
-    if (["restaurante", "taller mecánico", "fisioterapia"].includes(rubro)) { await w.waitForTimeout(5000); await w.screenshot({ path: join(capturas, `${++n}-${rubro.split(" ")[0]}.png`) }); } else n++;
+    if (["restaurante", "taller mecánico", "fisioterapia", "inmobiliaria", "academia", "técnico a domicilio", "veterinaria"].includes(rubro)) { await w.waitForTimeout(5000); await w.screenshot({ path: join(capturas, `${++n}-${rubro.split(" ")[0]}.png`) }); } else n++;
+  }
+
+  // La propuesta también explica los planes con las palabras del rubro (sistema/254).
+  if (propuesta) {
+    await w.goto(`${B}/p/${propuesta}`);
+    const pl = w.locator("[data-planes-propuesta]");
+    exigir(await pl.waitFor({ timeout: 30000 }).then(() => true, () => false) && /Reserva de mesa/.test(await pl.innerText()) && await pl.locator("li").count() === 3, "la propuesta de un restaurante trae sus tres planes, con «Reserva de mesa»");
+    await pl.scrollIntoViewIfNeeded(); await w.screenshot({ path: join(capturas, "8-planes-en-la-propuesta.png") });
   }
 
   // El diente de Sonrisa: en el dentista sí, en el médico no.

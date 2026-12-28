@@ -108,6 +108,10 @@ const EQUIPO_EJEMPLO: Record<Grupo, string[][]> = {
   taller: [["Luis Guamán", "Maestro soldador", "Veinte años de oficio en estructuras, puertas y rejas. Mide dos veces y corta una."]],
   tienda: [["Camila Vega", "Dueña", "Elige cada cosa que entra a la tienda y te dice cuál te conviene, aunque sea la más barata."]],
   hospedaje: [["Rosa y Martín", "Dueños de casa", "Reciben a cada huésped en persona y saben a dónde mandarte según lo que te guste."]],
+  veterinaria: [["Dra. Paula Ordóñez", "Médica veterinaria", "Atiende perros y gatos con paciencia. Te explica todo antes de hacer nada."]],
+  inmobiliaria: [["Andrés Moscoso", "Asesor inmobiliario", "Conoce la ciudad calle por calle. Te muestra solo lo que calza con lo que buscas."]],
+  cursos: [["Daniela Crespo", "Profesora", "Enseña desde cero y con ejemplos. Nadie se queda atrás en su clase."]],
+  domicilio: [["Jorge Pauta", "Técnico", "Quince años arreglando casas. Te dice el precio antes de tocar nada."]],
   general: [["Ana Torres", "Fundadora", "Empezó este negocio para hacer las cosas bien y sigue atendiendo en persona."]],
 };
 

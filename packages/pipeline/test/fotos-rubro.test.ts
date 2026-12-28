@@ -22,7 +22,8 @@ test("cada rubro de la tanda cae en su grupo de fotos", () => {
   assert.equal(grupoFotos("Mecánica automotriz"), "taller");
   // Desde sistema/251 quien vende productos tiene su grupo; lo que no conocemos sigue sin grupo.
   assert.equal(grupoFotos("Floristería"), "tienda");
-  assert.equal(grupoFotos("Veterinaria"), undefined);
+  assert.equal(grupoFotos("Veterinaria"), "veterinaria");
+  assert.equal(grupoFotos("Notaría de mascotas raras"), "legal");
 });
 
 test("diez fotos por rubro, sin repetir, enlazadas a Unsplash y con crédito", () => {

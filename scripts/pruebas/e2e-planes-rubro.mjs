@@ -23,7 +23,7 @@ try {
   await p.goto(`${B}/estudio/oferta`);
   const caja = p.locator("[data-planes-rubro]");
   await caja.scrollIntoViewIfNeeded();
-  exigir(await espera(caja) && await caja.locator("[data-rubro-plan]").count() === 18, "en Oferta están los planes por rubro, con los 18 rubros");
+  exigir(await espera(caja) && await caja.locator("[data-rubro-plan]").count() === 22, "en Oferta están los planes por rubro, con los 22 rubros");
   await caja.locator("[data-buscar-rubro]").fill("hotel");
   exigir(await caja.locator("[data-rubro-plan]").count() === 1 && await espera(caja.locator("[data-planes-del-rubro=hospedaje]")), "al buscar «hotel» queda solo ese rubro, ya elegido");
   exigir(/Reserva por noches/.test(await caja.locator("[data-plan-rubro=negocio]").innerText()) && /USD 57,50/.test(await caja.locator("[data-plan-rubro=negocio]").innerText()), "su plan Negocio dice «Reserva por noches», con el precio con IVA");

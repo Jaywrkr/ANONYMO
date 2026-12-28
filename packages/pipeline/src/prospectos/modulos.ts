@@ -89,6 +89,9 @@ const HORAS_CLASE = ["07:00", "18:30", "09:00", "19:30"];
 export function formaRecomendada(rubro: string): "turnos" | "mesa" | "clase" | "estadia" | "catalogo" | "cotizador" {
   const r = rubro.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   if (/hotel|hostal|hosped|hoster|caban|aloja|glamping|posada|lodge|airbnb|quinta/.test(r)) return "estadia";
+  // sistema/254: quien va a la casa del cliente cotiza; una academia vende cupos por clase (cae abajo, en «academia»).
+  if (/a domicilio|plomer|gasfit|electricista|cerrajer|fumig|jardiner|mudanza|limpieza|tecnico/.test(r)) return "cotizador";
+  if (/\bcursos?\b|capacitaci|instituto|clases de|idiomas|tutori/.test(r)) return "clase";
   if (/yoga|pilates|gimnas|gym|crossfit|funcional|baile|danza|barre|spinning|box|academia|taller de/.test(r)) return "clase";
   if (/hamburgues|burger|pizz|comida rapida|sanduch|alitas|tacos|panader|pasteler|heladeri|tienda|floris|licor|boutique|ropa|zapat|joyer|regalos|libreri|ferreter|papeler|mascotas|bazar/.test(r)) return "catalogo";
   if (/restaurant|bistr|parrilla|marisquer|gourmet|vinoteca|cafe|bar\b|cevich/.test(r)) return "mesa";
@@ -117,10 +120,10 @@ export function moduloInicial<T extends TipoModulo>(tipo: T, c: { servicios: str
  *  más le sirve. Turnos a quien atiende con cita; Catálogo a quien vende comida; Cotizador a quien hace trabajos a medida.
  *  Los precios del catálogo y del cotizador son de ejemplo y la web lo dice. */
 /** Los rubros que dan clases en grupo: su muestra nace con «Cupos por clase» (sistema/246). */
-export const RUBROS_DE_CLASES = ["yoga", "gimnasio"];
+export const RUBROS_DE_CLASES = ["yoga", "gimnasio", "cursos"];
 export function moduloDelRubro(grupo: string | undefined): TipoModulo {
   if (grupo === "comida" || grupo === "restaurante" || grupo === "tienda") return "catalogo";
-  if (grupo === "taller") return "cotizador";
+  if (grupo === "taller" || grupo === "domicilio") return "cotizador";
   return "turnos";
 }
 

@@ -84,6 +84,18 @@ export const EXTRAS: Record<Grupo, Extra[]> = {
     { tipo: "lista", titulo: "Lo que incluye tu estadía", items: ["Desayuno", "Wifi", "Agua caliente", "Parqueadero", "Toallas y sábanas limpias", "Ayuda para moverte por la zona"] },
     { tipo: "tarjetas", titulo: "Qué hacer cerca", intro: "Te contamos a dónde ir, según lo que te guste.", items: [["Caminar", "Senderos y miradores a pocos minutos."], ["Comer", "Los lugares que nosotros recomendamos."], ["Descansar", "Aquí mismo, sin apuro."], ["Conocer", "Pueblos, mercados y artesanos de la zona."]] },
   ],
+  veterinaria: [
+    { tipo: "lista", titulo: "Lo que atendemos", items: ["Consulta general", "Vacunas y desparasitación", "Esterilización", "Cirugía", "Exámenes", "Peluquería y baño"] },
+  ],
+  inmobiliaria: [
+    { tipo: "tarjetas", titulo: "Cómo te ayudamos", intro: "Compres, arriendes o vendas.", items: [["Comprar", "Te mostramos solo lo que calza con tu presupuesto."], ["Arrendar", "Opciones revisadas y contrato claro."], ["Vender", "Avalúo, fotos y visitas a nuestro cargo."], ["Papeles", "Te acompañamos hasta la firma."]] },
+  ],
+  cursos: [
+    { tipo: "tarjetas", titulo: "Cómo son las clases", intro: "Para aprender de verdad.", items: [["Grupos chicos", "El profesor te corrige a ti."], ["Práctica", "Haces desde la primera clase."], ["Horarios", "Tardes y sábados."], ["Certificado", "Al terminar cada nivel."]] },
+  ],
+  domicilio: [
+    { tipo: "tarjetas", titulo: "Por qué llamarnos", intro: "Sin vueltas.", items: [["Precio antes de ir", "Sabes cuánto cuesta antes de que salgamos."], ["Puntuales", "Llegamos a la hora acordada."], ["Limpio", "Dejamos todo como estaba."], ["Garantía", "Si falla, volvemos sin costo."]] },
+  ],
   general: [
     { tipo: "lista", titulo: "Por qué elegirnos", items: ["Trato directo", "Respuesta el mismo día", "Precios claros", "Trabajo garantizado"] },
   ],

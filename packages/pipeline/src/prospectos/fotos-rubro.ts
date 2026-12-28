@@ -75,6 +75,55 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1605217613423-0a61bd725c8a", "Anna Sullivan"],
   ],
   // Hospedaje (sistema/251): habitaciones, balcones y rincones de hoteles chicos y cabañas.
+  // sistema/254: cuatro rubros más, con fotos elegidas por su descripción en Unsplash.
+  veterinaria: [
+    ["1770836037793-95bdbf190f71", "Alexander Mass"],
+    ["1596272875729-ed2ff7d6d9c5", "Werzk Luuuuuuu"],
+    ["1770836037289-e00e5f351d11", "Alexander Mass"],
+    ["1654895716780-b4664497420d", "Anya Prygunova"],
+    ["1628009368231-7bb7cfcb0def", "Parker Coffman"],
+    ["1700665537604-412e89a285c3", "Jonatan Bustos"],
+    ["1725409796872-8b41e8eca929", "Judy Beth Morris"],
+    ["1733783489145-f3d3ee7a9ccf", "Sueda Güzeldere"],
+    ["1700665537650-1bf37979aae0", "Jonatan Bustos"],
+    ["1770836037275-38b44e4b101f", "Alexander Mass"],
+  ],
+  inmobiliaria: [
+    ["1560448204-e02f11c3d0e2", "Francesca Tosolini"],
+    ["1613545325278-f24b0cae1224", "Zac Gudakov"],
+    ["1649083048337-4aeb6dda80bb", "Bailey Alexander"],
+    ["1560185009-dddeb820c7b7", "Francesca Tosolini"],
+    ["1502005229762-cf1b2da7c5d6", "Jason Briscoe"],
+    ["1613545325268-9265e1609167", "Zac Gudakov"],
+    ["1611048267451-e6ed903d4a38", "Huy Nguyen"],
+    ["1560185009-5bf9f2849488", "Francesca Tosolini"],
+    ["1598928506311-c55ded91a20c", "Lotus Design N Print"],
+    ["1560448205-17d3a46c84de", "Francesca Tosolini"],
+  ],
+  cursos: [
+    ["1758270704262-ecc82b23dc37", "Vitaly Gariev"],
+    ["1757085242641-d829ddde7191", "ANYA RICHTER"],
+    ["1638957835514-224c57ffe617", "Juli Kosolapova"],
+    ["1682868067843-11fbc221174a", "Sander Breneman"],
+    ["1755718669790-cf531b19622a", "Frederick Shaw"],
+    ["1649252504196-4aca12ecc644", "Giu Vicente"],
+    ["1758270704925-fa59d93119c1", "Vitaly Gariev"],
+    ["1711636091907-5038a1f4434d", "G + L"],
+    ["1755718669459-a8691dd613de", "Frederick Shaw"],
+    ["1758270704021-361c165d68fd", "Vitaly Gariev"],
+  ],
+  domicilio: [
+    ["1676210133055-eab6ef033ce3", "Timur Shakerzianov"],
+    ["1758101755915-462eddc23f57", "Toolmash Expo"],
+    ["1676210134190-3f2c0d5cf58d", "Timur Shakerzianov"],
+    ["1660330589693-99889d60181e", "Raze Solar"],
+    ["1625148230889-8195e85aae6b", "Kevin Grieve"],
+    ["1676210134050-6f12c6898395", "Timur Shakerzianov"],
+    ["1615774925655-a0e97fc85c14", "colsan ltda"],
+    ["1601462904263-f2fa0c851cb9", "Frames For Your Heart"],
+    ["1660330589827-da8ab7dd3c02", "Raze Solar"],
+    ["1553873002-785d775854c9", "Hobi industri"],
+  ],
   hospedaje: [
     ["1590381105924-c72589b9ef3f", "Rod Long"],
     ["1757417983938-2c2a931d41aa", "Clay Banks"],
@@ -238,6 +287,10 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
 const RUBROS: [RegExp, string][] = [
   // Antes que restaurante («hotel») y que belleza («boutique» no, pero «hotel spa» sí): quien da alojamiento es hospedaje.
   [/hotel|hostal|hosped|hoster|caban|alojamiento|glamping|posada|lodge/, "hospedaje"],
+  // sistema/254. Antes que medicina («clínica veterinaria»), que belleza («peluquería canina») y que gimnasio («academia de box»).
+  [/veterin/, "veterinaria"],
+  [/inmobili|bienes raices|corredor de propiedades|arriendos/, "inmobiliaria"],
+  [/academia|\bcursos?\b|capacitaci|instituto|clases de|idiomas|\bingles\b|tutori/, "cursos"],
   [/tienda|boutique|\bropa\b|zapat|calzado|joyer|bisuter|regalos|libreri|papeler|ferreter|bazar|jugueter|floris/, "tienda"],
   [/odont|dent|ortodon|endodon|implant|sonris/, "odontologia"],
   [/dermat|piel|laser/, "dermatologia"],
@@ -253,6 +306,8 @@ const RUBROS: [RegExp, string][] = [
   [/\bspa\b|facial|estetic|cosmet|masaj|skin ?care|cuidado de la piel/, "spa"],
   [/salon|belleza|peluquer|estetic|cosmet|spa|unas|manicur|maquill|ceja|pestan|estilis/, "belleza"],
   [/abogad|jurid|legal|bufete|notar|contad|contab|tribut|auditor|consultor|seguros/, "legal"],
+  // Quien va a la casa del cliente (sistema/254). Después de comida y restaurante («a domicilio») y antes que taller.
+  [/a domicilio|plomer|gasfit|electricista|cerrajer|fumig|jardiner|mudanza|limpieza|reparacion de|tecnico/, "domicilio"],
   [/mecanic|automotr|taller|carpinter|muebl|ebanist|construc|remodel|arquitect|electric|plomer|gasfit|pint|cerrajer|soldad|vidrier|limpieza/, "taller"],
   [/medic|clinic|doctor|salud|consultorio|ginec|cardio|nutri|laborator|oftalm|optic|optom/, "medicina"],
 ];

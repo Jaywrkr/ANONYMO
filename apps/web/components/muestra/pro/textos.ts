@@ -5,7 +5,7 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 // Directo del archivo (sistema/147): así las plantillas se pueden dibujar también en el navegador, para la vista en vivo del editor.
 import { grupoFotos } from "@anonymo/pipeline/src/prospectos/fotos-rubro.ts";
 
-export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "yoga" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "tienda" | "hospedaje" | "general";
+export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "yoga" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "tienda" | "hospedaje" | "veterinaria" | "inmobiliaria" | "cursos" | "domicilio" | "general";
 
 /** El grupo del rubro: el mismo que elige sus fotos (fotos-rubro.ts), para que fotos y textos nunca se contradigan. */
 export const grupoDe = (rubro: string): Grupo => (grupoFotos(rubro) as Grupo | undefined) ?? "general";
@@ -222,6 +222,42 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     cierre: "Reserva tus noches",
     equipo: { titulo: "Quién te recibe", frase: "Los dueños de casa.", detalle: "Aquí va su historia: cómo empezó el lugar y lo que más les gusta de recibir gente." },
   },
+  veterinaria: {
+    promesa: "Lo cuidamos como si fuera nuestro.",
+    intro: "Una veterinaria que atiende con calma. Revisamos a tu mascota sin apuro, te explicamos qué tiene y qué opciones hay, antes de hacer nada.",
+    motivos: ["Consulta general", "Vacunas", "Desparasitación", "Cirugía", "Peluquería", "Urgencias", "Perros y gatos"],
+    proceso: [["Agenda", "Eliges día y hora, sin llamar."], ["Revisión", "La examinamos y te contamos qué vemos."], ["Tratamiento", "Con precio claro antes de empezar."], ["Seguimiento", "Te escribimos para saber cómo sigue."]],
+    preguntas: [["¿Atienden urgencias?", "Sí. Escríbenos por WhatsApp y te decimos si puedes venir de inmediato."], ["¿Cuánto cuesta la consulta?", "El precio está en la lista de servicios; no cobramos por preguntar."], ["¿Qué vacunas necesita mi cachorro?", "En la primera consulta le armamos su calendario y te lo damos por escrito."], ["¿Atienden gatos?", "Sí, perros y gatos."]],
+    cierre: "Agenda su consulta",
+    equipo: { titulo: "Quién lo atiende", frase: "Las manos que cuidan a tu mascota.", detalle: "Aquí va su foto, su formación y lo que más le gusta de su trabajo." },
+  },
+  inmobiliaria: {
+    promesa: "Encuentra tu lugar, sin perder el tiempo.",
+    intro: "Propiedades revisadas, con precio real y fotos de verdad. Te mostramos solo lo que calza con lo que buscas y te acompañamos hasta la firma.",
+    motivos: ["Casas", "Departamentos", "Terrenos", "Arriendos", "Oficinas y locales", "Avalúos", "Crédito hipotecario"],
+    proceso: [["Cuéntanos qué buscas", "Zona, tamaño y presupuesto."], ["Te mostramos opciones", "Solo las que calzan contigo."], ["Visitas", "Agendamos y te acompañamos."], ["Firma", "Con los papeles en regla."]],
+    preguntas: [["¿Cobran por mostrar propiedades?", "No. Ver opciones y visitar no tiene costo."], ["¿Quiero vender mi casa, qué hago?", "Escríbenos: la visitamos, te decimos cuánto vale y nos encargamos de las fotos y las visitas."], ["¿Ayudan con el crédito?", "Sí, te orientamos con los requisitos del banco."], ["¿Los precios son negociables?", "Depende de cada dueño; nosotros llevamos tu oferta."]],
+    cierre: "Agenda una visita",
+    equipo: { titulo: "Quién te acompaña", frase: "Tu asesor, de la primera visita a la firma.", detalle: "Aquí va su foto, su experiencia y las zonas que mejor conoce." },
+  },
+  cursos: {
+    promesa: "Aprende haciendo, desde la primera clase.",
+    intro: "Grupos chicos, profesores que explican con paciencia y clases donde practicas de verdad. Empiezas desde tu nivel y avanzas a tu ritmo.",
+    motivos: ["Desde cero", "Grupos pequeños", "Horarios de tarde y sábado", "Clases personalizadas", "Certificado", "Niños y adultos", "Clase de prueba"],
+    proceso: [["Clase de prueba", "Vienes, conoces al profesor y ves cómo es."], ["Tu nivel", "Te ubicamos en el grupo que te conviene."], ["Empiezas", "Con horario fijo y cupo asegurado."]],
+    preguntas: [["¿Necesito saber algo antes?", "No. Hay cursos desde cero."], ["¿Cuántas personas hay por clase?", "Pocas, para que el profesor pueda corregirte."], ["¿Dan certificado?", "Sí, al terminar cada nivel."], ["¿Y si falto a una clase?", "Avísanos y la recuperas en otro horario."]],
+    cierre: "Reserva tu clase de prueba",
+    equipo: { titulo: "Quién enseña", frase: "Profesores que hacen lo que enseñan.", detalle: "Aquí va su foto, su experiencia y lo que enseña." },
+  },
+  domicilio: {
+    promesa: "Lo arreglamos hoy, en tu casa.",
+    intro: "Llegamos a la hora, te decimos el precio antes de empezar y dejamos limpio. Trabajo garantizado, hecho por técnicos que saben lo que hacen.",
+    motivos: ["Plomería", "Electricidad", "Calefones", "Cerraduras", "Pintura", "Urgencias", "Garantía por escrito"],
+    proceso: [["Cuéntanos qué pasa", "Con una foto basta."], ["Precio antes de ir", "Sin sorpresas."], ["Vamos a tu casa", "A la hora acordada."], ["Garantía", "Si falla, volvemos sin costo."]],
+    preguntas: [["¿Cuánto cuesta la visita?", "Te lo decimos antes de ir, según el trabajo."], ["¿Atienden el mismo día?", "Casi siempre. En urgencias, en un par de horas."], ["¿Dan garantía?", "Sí, por escrito."], ["¿A qué zonas van?", "A toda la ciudad y los alrededores."]],
+    cierre: "Pide tu presupuesto",
+    equipo: { titulo: "Quién va a tu casa", frase: "Técnicos con nombre y apellido.", detalle: "Aquí va su foto, sus años de oficio y lo que mejor hace." },
+  },
   general: {
     promesa: "Hacemos bien nuestro trabajo, y nuestros clientes vuelven.",
     intro: "Trato directo, respuesta rápida y trabajo bien hecho.",
@@ -276,13 +312,17 @@ const PALABRAS: Record<Grupo, Palabras> = {
   hospedaje: { nav: "El lugar", corta: "Reservar", larga: "Reservar noches", wa: "Reservar por WhatsApp", pedir: "quisiera reservar", visita: "Tu estadía", primera: "Cómo reservar", piel: false },
   taller: { nav: "Servicios", corta: "Cotizar", larga: "Pedir presupuesto", wa: "Pedir presupuesto", pedir: "quisiera un presupuesto de", visita: "Tu trabajo", primera: "Así trabajamos", piel: false },
   legal: { nav: "Áreas", corta: "Consultar", larga: "Agendar una reunión", wa: "Agendar por WhatsApp", pedir: "quisiera una reunión sobre", visita: "Su caso", primera: "Cómo empezamos", piel: false },
+  veterinaria: { ...CITA, corta: "Agendar", larga: "Agendar consulta", pedir: "quisiera una consulta para" },
+  inmobiliaria: { nav: "Propiedades", corta: "Visitar", larga: "Agendar una visita", wa: "Escribir por WhatsApp", pedir: "quisiera saber de", visita: "Tu búsqueda", primera: "Así trabajamos", piel: false },
+  cursos: { nav: "Cursos", corta: "Reservar", larga: "Reservar clase de prueba", wa: "Reservar por WhatsApp", pedir: "quisiera inscribirme en", visita: "Tu primera clase", primera: "Cómo empezar", piel: false },
+  domicilio: { nav: "Servicios", corta: "Cotizar", larga: "Pedir presupuesto", wa: "Pedir presupuesto", pedir: "quisiera un presupuesto de", visita: "Tu arreglo", primera: "Así trabajamos", piel: false },
   general: { nav: "Servicios", corta: "Consultar", larga: "Escríbenos", wa: "Escribir por WhatsApp", pedir: "quisiera saber de", visita: "Cómo trabajamos", primera: "Paso a paso", piel: false },
 };
 /** Las palabras de su rubro. Quien ya escribió su propia parte de la piel la conserva, sea del rubro que sea. */
 export const palabrasDe = (c: Pick<ContenidoMuestra, "rubro"> & { bloques?: Record<string, unknown> }): Palabras => {
   const g = grupoDe(c.rubro);
   const w = PALABRAS[g];
-  return { ...w, piel: w.piel || !!c.bloques?.piel, clase: g === "yoga" || g === "gimnasio" || !!c.bloques?.clase };
+  return { ...w, piel: w.piel || !!c.bloques?.piel, clase: g === "yoga" || g === "gimnasio" || g === "cursos" || !!c.bloques?.clase };
 };
 
 /** El titular de la portada: el suyo o el de su rubro. */
