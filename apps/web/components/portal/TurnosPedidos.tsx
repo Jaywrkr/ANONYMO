@@ -41,7 +41,7 @@ export function TurnosPedidos({ id, t, inicial, mas, tu = true, titulo = "Turnos
           {lista.map((x) => (
             <li key={x.id} data-turno-pedido={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-[#f6f3ee] px-4 py-3">
               <span className="text-[15px] font-medium tabular-nums">{diaBonito(x.dia)} · {x.hora}</span>
-              <span className="text-[14px] text-medio">{x.servicio}{x.personas ? ` para ${x.personas}` : ""}{x.nombre ? ` · ${x.nombre}` : ""}</span>
+              <span className="text-[14px] text-medio">{x.servicio}{x.personas ? ` para ${x.personas}` : ""}{x.con ? ` con ${x.con}` : ""}{x.nombre ? ` · ${x.nombre}` : ""}</span>
               <button type="button" onClick={() => void liberar(x)} disabled={!!ocupado} className={`ml-auto ${boton}`}>{ocupado === x.id ? "Liberando…" : "Liberar"}</button>
             </li>
           ))}

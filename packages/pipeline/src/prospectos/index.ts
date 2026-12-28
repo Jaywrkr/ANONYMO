@@ -15,3 +15,4 @@ export * from "./embudo.ts";
 export * from "./fotos-rubro.ts";
 export * from "./logo.ts";
 export * from "./opiniones.ts";
+export * from "./notas.ts";

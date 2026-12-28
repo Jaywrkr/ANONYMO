@@ -14,6 +14,7 @@ import { opcionesDe } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
 import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
+import { esSeccionNota, limpiarNotas, seccionDeNota } from "./prospectos/notas.ts";
 import { seccionFija } from "./prospectos/secciones.ts";
 import { limpiarBloques, type Bloque } from "./prospectos/bloques.ts";
 
@@ -272,6 +273,8 @@ export interface CambiosPlantilla {
   modulos?: Modulos;
   /** Sus casos de antes y después (sistema/190): pares de fotos que subió (img/mw-…). Hasta 4. */
   antesDespues?: [string, string][];
+  /** Sus partes propias (sistema/250). */
+  notas?: unknown;
   /** Secciones de listas (sistema/194): id → bloque, o null para volver al de ejemplo. */
   bloques?: Record<string, Bloque | null>;
 }
@@ -353,12 +356,22 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   if (c.modulos !== undefined) {
     const m = limpiarModulos(c.modulos);
     const cuales = (x?: Modulos) => Object.keys(x ?? {}).sort().join(",");
-    // Desde sistema/242 el módulo lo activa el propio cliente, si su plan lo trae. Uno a la vez: es «el módulo de tu negocio».
+    // Desde sistema/242 los módulos los activa el propio cliente, si su plan los trae; desde sistema/250, varios a la vez.
     if (quien === "cliente" && cuales(m) !== cuales(k.modulos)) {
       if (!PLANES[e.plan].modulo) throw new Error(`El módulo de tu negocio viene en el plan ${PLANES[planCon("modulo")].nombre}.`);
-      if (Object.keys(m).length > 1) throw new Error("Tu plan trae un módulo. Apaga el que tienes para encender otro.");
     }
     if (JSON.stringify(m) !== JSON.stringify(k.modulos ?? {})) { k.modulos = Object.keys(m).length ? m : undefined; que.push("los módulos"); }
+  }
+  if (c.notas !== undefined) {
+    const suyaN = (x: string) => /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x) && x.startsWith(`/w/${id}/`);
+    const notas = limpiarNotas(c.notas, suyaN);
+    if (JSON.stringify(notas) !== JSON.stringify(k.notas ?? [])) {
+      // Una parte que se quitó deja de estar en el orden y en las escondidas.
+      const vivas = new Set(notas.map(seccionDeNota));
+      const fuera = (ids?: string[]) => (ids ?? []).filter((s) => !esSeccionNota(s) || vivas.has(s));
+      if (k.secciones) k.secciones = { orden: fuera(k.secciones.orden), ocultas: fuera(k.secciones.ocultas) };
+      k.notas = notas.length ? notas : undefined; que.push("sus partes propias");
+    }
   }
   if (c.antesDespues !== undefined) {
     if (!Array.isArray(c.antesDespues) || c.antesDespues.length > 4) throw new Error("Hasta 4 casos de antes y después.");

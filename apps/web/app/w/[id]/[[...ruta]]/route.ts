@@ -123,7 +123,7 @@ async function turno(id: string, c: Record<string, unknown>, req: Request) {
     const e = await estadoDe(id);
     const t = e?.plantilla?.contenido.modulos?.turnos;
     if (!e?.activa || !t?.bloquear) return sin("Los turnos de esta web se confirman por WhatsApp.");
-    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? ""), personas: Number(c.personas) || undefined };
+    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? ""), personas: Number(c.personas) || undefined, con: c.con ? String(c.con) : undefined };
     const listo = async (mas: Record<string, unknown>) => Response.json({ ok: true, ...mas, ocupados: ocupadosDe(await leerTurnos(id)) }, { headers: { "cache-control": "no-store" } });
     // Quien reservó cancela con la llave que le quedó en su navegador (sistema/247).
     if (c.cancelar) {
@@ -135,12 +135,12 @@ async function turno(id: string, c: Record<string, unknown>, req: Request) {
       try { await anotarEspera(id, t, e.plantilla!.contenido.horario, { ...p, telefono: String(c.telefono ?? "") }); return await listo({ espera: true }); }
       catch (x) { return sin((x as Error).message, 409, ocupadosDe(await leerTurnos(id))); }
     }
-    let nuevo: { id: string; llave?: string };
+    let nuevo: { id: string; llave?: string; con?: string };
     try {
       nuevo = await pedirTurno(id, t, e.plantilla!.contenido.horario, p);
     } catch (x) {
       return sin((x as Error).message, 409, ocupadosDe(await leerTurnos(id)));
     }
-    return await listo({ reserva: { id: nuevo.id, llave: nuevo.llave } });
+    return await listo({ reserva: { id: nuevo.id, llave: nuevo.llave, con: nuevo.con } });
   } catch { return sin("No se pudo separar el turno. Inténtalo otra vez.", 503); }
 }

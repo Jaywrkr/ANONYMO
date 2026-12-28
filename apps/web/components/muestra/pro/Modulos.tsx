@@ -5,6 +5,7 @@
 // en la muestra se explica; en la web en vivo, EnVivo lo manda). Las horas libres se calculan en el navegador.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
+import type { Nota } from "@anonymo/pipeline/src/prospectos/notas.ts";
 import { diasConTurnos, dolares, estimarCotizacion, mensajeCotizacion, mensajePedido, mensajeTurno, PALABRAS_RESERVA, type ModuloCatalogo, type ModuloCotizador, type ModuloTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 
 const V = { fondo: "var(--m-fondo)", tinta: "var(--m-tinta)", texto: "var(--m-texto)", linea: "var(--m-linea)", acento: "var(--m-acento)", sobreAcento: "var(--m-sobreAcento)", suave: "var(--m-suave)", bloque: "var(--m-bloque)", sobreBloque: "var(--m-sobreBloque)" };
@@ -29,7 +30,7 @@ function Chip({ activo, children, onClick, ...r }: { activo: boolean; children: 
 }
 
 // Con turnos bloqueados, el botón lleva el turno (data-turno): en la web en vivo, EnVivo lo separa antes de abrir WhatsApp.
-const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string; personas?: number } }) => (
+const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string; personas?: number; con?: string } }) => (
   <button type="button" data-demo data-mensaje={mensaje} data-turno={turno ? JSON.stringify(turno) : undefined} disabled={!listo}
     className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[16px] font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
     style={{ background: V.acento, color: V.sobreAcento }}>{children}</button>
@@ -95,6 +96,9 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   // Mesa o clase (sistema/246): cambian las palabras, lo primero que se elige y cuándo una hora se da por llena.
   const tipo = t.tipo ?? "cita", P = PALABRAS_RESERVA[tipo];
   const [personas, setPersonas] = useState(2);
+  // Con quién (sistema/250): vacío = cualquiera. Solo en turnos con cita y con más de una persona en el equipo.
+  const [con, setCon] = useState("");
+  const equipo = (t.tipo ?? "cita") === "cita" && (t.equipo?.length ?? 0) > 1;
   const s = t.servicios[servicio] ?? t.servicios[0]!;
   // Lo que esta persona reservó desde este navegador (sistema/247): lo puede cancelar ella misma.
   const [mias, setMias] = useState<Guardada[]>([]);
@@ -148,11 +152,11 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   // Con la hora de Cuenca del navegador: hoy no ofrece horas que ya pasaron.
   const pendiente = useRef<{ clave: string; hora: string } | undefined>(undefined);
   useEffect(() => {
-    const ds = diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados, s, personas);
+    const ds = diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados, s, personas, equipo ? con : "");
     setDias(ds); setHora(""); setLlena("");
     if (pendiente.current) { aplicar(ds, pendiente.current); pendiente.current = undefined; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [c.horario, t, s, ocupados, personas]);
+  }, [c.horario, t, s, ocupados, personas, con, equipo]);
   useEffect(() => {
     const f = (e: Event) => {
       const x = (e as CustomEvent<{ clave: string; hora: string }>).detail;
@@ -171,7 +175,7 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
     if (ds[i]!.horas.indexOf(x.hora) >= 8) setTodas(true);
   }
   const d = dias[Math.min(dia, Math.max(0, dias.length - 1))];
-  const mensaje = d && hora ? mensajeTurno(c.nombre, s.nombre, d.etiqueta, hora, nombre, { tipo, personas }) : "";
+  const mensaje = d && hora ? mensajeTurno(c.nombre, s.nombre, d.etiqueta, hora, nombre, { tipo, personas, con: equipo ? con : undefined }) : "";
   const tope = Math.min(12, Math.max(1, t.personas ?? 8));
   return (
     <Caja id="turnos" eyebrow={P.eyebrow} titulo={P.titulo} bloquea={!!t.bloquear}>
@@ -198,6 +202,13 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
       </>) : (<>
         <p className="mb-3 text-[14px]" style={{ color: V.texto }}>1 · {tipo === "clase" ? "Qué clase" : "Qué necesitas"}</p>
         <div className="flex flex-wrap gap-2">{t.servicios.map((x, i) => <Chip key={i} activo={i === servicio} data-servicio-turno={x.nombre} onClick={() => setServicio(i)}>{x.nombre}<span className="ml-2 text-[13px] opacity-70">{x.minutos} min</span></Chip>)}</div>
+      </>)}
+      {equipo && (<>
+        <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>Con quién</p>
+        <div className="flex flex-wrap gap-2" data-con-quien>
+          <Chip activo={!con} data-con="" onClick={() => setCon("")}>Cualquiera</Chip>
+          {t.equipo!.map((p) => <Chip key={p} activo={con === p} data-con={p} onClick={() => setCon(p)}>{p}</Chip>)}
+        </div>
       </>)}
       <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>2 · Qué día</p>
       {dias.length ? (
@@ -230,7 +241,7 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
       {espera && <p role="status" data-aviso-espera className="mt-3 text-[14px] font-medium" style={{ color: espera.ok ? V.tinta : V.acento }}>{espera.texto}</p>}
       <div className={`mt-8 gap-4 sm:items-end ${llena ? "hidden" : "grid sm:flex"}`}>
         <Nombre valor={nombre} poner={setNombre} />
-        <Enviar mensaje={mensaje} listo={!!mensaje} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre, ...(tipo === "mesa" ? { personas } : {}) } : undefined}>{hora && d ? `${tipo === "cita" ? "Pedir" : "Reservar"} ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
+        <Enviar mensaje={mensaje} listo={!!mensaje} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre, ...(tipo === "mesa" ? { personas } : {}), ...(equipo && con ? { con } : {}) } : undefined}>{hora && d ? `${tipo === "cita" ? "Pedir" : "Reservar"} ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
       </div>
       {fallo && <p role="alert" data-turno-fallo className="mt-3 text-[14px] font-medium" style={{ color: V.acento }}>{fallo}</p>}
       <p className="mt-3 text-[13px]" style={{ color: V.texto }}>{!t.bloquear ? "Te llega la confirmación por WhatsApp." : tipo === "mesa" ? "La mesa queda separada para ti; te confirmamos por WhatsApp." : tipo === "clase" ? "Tu cupo queda separado; te confirmamos por WhatsApp." : "La hora queda separada para ti; te confirmamos por WhatsApp."}</p>
@@ -315,5 +326,26 @@ export function Cotizador({ c, k }: { c: ContenidoMuestra; k: ModuloCotizador })
         </div>
       </div>
     </Caja>
+  );
+}
+
+// ——— Una parte propia del negocio (sistema/250): título, texto y, si quiere, foto y botón. Toma la letra y los colores
+// del diseño, como los módulos. El botón de WhatsApp usa el mismo camino que todos (data-demo + data-mensaje). ———
+export function ParteNota({ n }: { n: Nota }) {
+  const parrafos = n.texto.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  return (
+    <section id={`nota-${n.id}`} data-nota={n.id} className="mx-auto max-w-[1180px] scroll-mt-20 px-5 py-16 md:scroll-mt-24 md:px-8 md:py-24" style={{ color: V.tinta }}>
+      <div className={n.foto ? "grid items-center gap-8 md:grid-cols-2 md:gap-14" : "max-w-[720px]"}>
+        <div>
+          <h2 className="text-[clamp(30px,4.6vw,52px)] leading-[1.02] tracking-[-0.02em]" style={{ fontFamily: "var(--m-fuente-titulo, inherit)", fontStyle: "var(--m-estilo-titulo, normal)", fontWeight: "var(--m-peso-titulo, inherit)" as unknown as number }}>{n.titulo}</h2>
+          {parrafos.map((p, i) => <p key={i} className="mt-5 whitespace-pre-line text-[16px] leading-relaxed md:text-[17px]" style={{ color: V.texto }}>{p}</p>)}
+          {n.boton && (n.boton.tipo === "enlace"
+            ? <a href={n.boton.valor} target="_blank" rel="noopener noreferrer" data-boton-nota className="mt-8 inline-flex min-h-14 items-center justify-center rounded-full px-8 text-[16px] font-medium" style={{ background: V.acento, color: V.sobreAcento }}>{n.boton.texto}</a>
+            : <button type="button" data-demo data-boton-nota data-mensaje={n.boton.valor || `Hola, vi «${n.titulo}» en su web y quiero saber más.`} className="mt-8 inline-flex min-h-14 items-center justify-center rounded-full px-8 text-[16px] font-medium" style={{ background: V.acento, color: V.sobreAcento }}>{n.boton.texto}</button>)}
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {n.foto && <img src={n.foto} alt={n.titulo} loading="lazy" className="aspect-[4/3] w-full rounded-[22px] object-cover" style={marco} />}
+      </div>
+    </section>
   );
 }

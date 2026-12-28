@@ -16,6 +16,7 @@ import { acentoDe, paletaMuestra, variacionesDe } from "@anonymo/pipeline/src/pr
 import { ColorAcento } from "./ColorAcento";
 import { DIAS_SEMANA, formaRecomendada, IDEA_MODULO, IDEA_RESERVA, moduloInicial, NOMBRE_MODULO, NOMBRE_RESERVA, reservaInicial, TIPOS_MODULO, type Modulos, type TipoReserva } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
+import { esSeccionNota, notaNueva, seccionDeNota, TOPE_NOTAS, type Nota } from "@anonymo/pipeline/src/prospectos/notas.ts";
 import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
 import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
 import { bloqueEditable, esquemaDe, sigueDeEjemplo, type Esquema } from "@/components/muestra/pro/bloques";
@@ -106,7 +107,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
       if (e.data?.tipo === "tocada") {
         const base = e.data.id.replace(/-\d+$/, "");
         // El cliente solo abre lo que puede cambiar; el estudio abre cualquier sección (para moverla u ocultarla).
-        if (!cliente || (EDITABLE[base] && (base !== "antesdespues" || CON_CASOS.has(plantillaAntes.current)))) { setElegida(e.data.id); setAbierta(true); setPanel("editar"); }
+        if (!cliente || esSeccionNota(e.data.id) || (EDITABLE[base] && (base !== "antesdespues" || CON_CASOS.has(plantillaAntes.current)))) { setElegida(e.data.id); setAbierta(true); setPanel("editar"); }
       }
     };
     addEventListener("message", f);
@@ -142,6 +143,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     if (b.aviso !== publicado.aviso) x.aviso = b.aviso;
     if (dif(n.modulos, a.modulos)) x.modulos = n.modulos ?? {};
     if (dif(n.antesDespues, a.antesDespues)) x.antesDespues = n.antesDespues ?? [];
+    if (dif(n.notas, a.notas)) x.notas = n.notas ?? [];
     // Secciones de listas (sistema/194): manda las que cambiaron; null = volvió a la de ejemplo.
     if (dif(n.bloques, a.bloques)) x.bloques = Object.fromEntries([...new Set([...Object.keys(n.bloques ?? {}), ...Object.keys(a.bloques ?? {})])]
       .filter((k) => dif(n.bloques?.[k], a.bloques?.[k])).map((k) => [k, n.bloques?.[k] ?? null]));
@@ -187,6 +189,8 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     x.c.secciones = { orden: ids, ocultas: x.c.secciones?.ocultas ?? [] };
   });
   const mover = (sid: string, d: -1 | 1) => ordenar(sid, (ids) => Math.max(0, Math.min(ids.length - 1, ids.indexOf(raiz(sid)) + d)));
+  // Una parte propia (sistema/250): nace con un título y se abre de una para escribirla.
+  const agregarParte = () => { const n = notaNueva(); cambiar((x) => { x.c.notas = [...(x.c.notas ?? []), n]; }); setElegida(seccionDeNota(n)); setAbierta(true); setPanel("editar"); };
   // El cliente ordena lo que ve (sistema/248): salta por encima de lo escondido y nunca pasa la portada ni el cierre.
   const [ordenando, setOrdenando] = useState(false);
   const vecina = (sid: string, d: -1 | 1) => {
@@ -209,6 +213,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
   }); };
   // «Antes y después» se edita solo donde sale de sus casos (Sonrisa); en otra plantilla lo arma ella.
   const editableDe = (sid: string) => {
+    if (esSeccionNota(sid)) return b.c.notas?.some((n) => seccionDeNota(n) === sid) ? "nota" as const : undefined;
     const t = EDITABLE[sid.replace(/-\d+$/, "")];
     if (t === "antesdespues" && !CON_CASOS.has(b.c.plantilla)) return undefined;
     // Una sección de listas se edita si su plantilla y su rubro la tienen (sistema/194).
@@ -319,6 +324,9 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                   );
                 })}
               </ul>
+              {(b.c.notas?.length ?? 0) < TOPE_NOTAS && !ordenando && (
+                <button type="button" data-agregar-parte onClick={agregarParte} className="mt-2 flex min-h-12 w-full items-center gap-2 rounded-lg px-3 text-left text-[14px] text-medio shadow-[inset_0_0_0_1px_rgba(26,24,22,.14)] hover:bg-white"><span aria-hidden className="text-[18px] leading-none">+</span> Agregar una parte propia<span className="ml-auto text-[12px] text-suave">novedad, promoción…</span></button>
+              )}
               {secciones.some((s) => s.oculta) && (<>
                 <p className="mb-2 mt-5 text-[12px] text-suave">Escondidas: no salen en tu web</p>
                 <ul data-escondidas className="grid gap-1">
@@ -352,6 +360,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               </li>
             ))}
           </ul>
+          {(b.c.notas?.length ?? 0) < TOPE_NOTAS && <button type="button" data-agregar-parte onClick={agregarParte} className={`${chico} mt-2`}>+ Agregar una parte propia</button>}
           </>)}
           </>)}
 
@@ -392,6 +401,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
             {tipo === "catalogo" && <PanelCatalogo b={b} cambiar={cambiar} />}
             {tipo === "cotizador" && <PanelCotizador b={b} cambiar={cambiar} />}
             {tipo === "antesdespues" && <PanelCasos id={id} t={t} b={b} cambiar={cambiar} />}
+            {tipo === "nota" && elegida && <PanelNota sid={elegida} id={id} t={t} b={b} cambiar={cambiar} alQuitar={() => setElegida(null)} tu={cliente} />}
             {tipo === "bloque" && elegida && <PanelBloque sid={elegida} id={id} t={t} b={b} cambiar={cambiar} />}
             {elegida && !tipo && <p className="text-[13px] text-medio">Este bloque se arma solo con lo que sabemos del negocio. Aquí puedes moverlo u ocultarlo.</p>}
           </div>
@@ -456,7 +466,7 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
 }
 
 // Los módulos (sistema/150): se activan aquí y aparecen como una sección más, antes de «Ubicación». El estudio puede
-// encender varios; el cliente enciende el de su negocio, uno a la vez (sistema/242).
+// encender varios; el cliente también (sistema/250); solo las formas de reservar se reemplazan entre sí.
 /** Lo que se puede encender (sistema/246): las reservas vienen en tres formas (cita, mesa, clase) y son el mismo módulo. */
 const OPCIONES_MODULO: { id: string; m: keyof Modulos; reserva?: TipoReserva; nombre: string; idea: string }[] = [
   ...(["cita", "mesa", "clase"] as const).map((r) => ({ id: r === "cita" ? "turnos" : r, m: "turnos" as const, reserva: r, nombre: NOMBRE_RESERVA[r], idea: IDEA_RESERVA[r] })),
@@ -466,7 +476,7 @@ function ModulosWeb({ b, cambiar, uno = false }: Prop & { uno?: boolean }) {
   const recomendado = formaRecomendada(b.c.rubro ?? "");
   return (
     <div data-modulos className="grid gap-2">
-      <span className="text-[12px] text-suave">{uno ? "El módulo de tu negocio: elige uno. Aparece como una parte más de tu web." : "Módulos"}</span>
+      <span className="text-[12px] text-suave">{uno ? "Los módulos de tu negocio: enciende los que uses. Cada uno es una parte más de tu web. Para reservar, una sola forma a la vez." : "Módulos"}</span>
       {OPCIONES_MODULO.map((o) => {
         const actual = b.c.modulos?.[o.m];
         const activo = !!actual && (!o.reserva || (b.c.modulos?.turnos?.tipo ?? "cita") === o.reserva);
@@ -474,11 +484,12 @@ function ModulosWeb({ b, cambiar, uno = false }: Prop & { uno?: boolean }) {
           <label key={o.id} className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
             <input type="checkbox" data-modulo-activo={o.id} checked={activo} className="mt-1 h-4 w-4 accent-[var(--color-tinta)]"
               onChange={() => cambiar((x) => {
-                const nuevo: Modulos = uno ? {} : { ...(x.c.modulos ?? {}) };
+                // Desde sistema/250 se pueden tener varios a la vez; solo las formas de reservar se reemplazan entre sí.
+                const nuevo: Modulos = { ...(x.c.modulos ?? {}) };
                 if (activo) delete nuevo[o.m];
                 // Otra forma de reserva reemplaza a la que había: son el mismo módulo.
-                else if (o.reserva) nuevo.turnos = (uno && x.c.modulos?.turnos && (x.c.modulos.turnos.tipo ?? "cita") === o.reserva ? x.c.modulos.turnos : reservaInicial(o.reserva, x.c));
-                else (nuevo as Record<string, unknown>)[o.m] = (uno && x.c.modulos?.[o.m]) || moduloInicial(o.m, x.c);
+                else if (o.reserva) nuevo.turnos = reservaInicial(o.reserva, x.c);
+                else (nuevo as Record<string, unknown>)[o.m] = moduloInicial(o.m, x.c);
                 x.c.modulos = Object.keys(nuevo).length ? nuevo : undefined;
               })} />
             <span><span className="flex flex-wrap items-center gap-2 text-[14px] font-medium">{o.nombre}{o.id === recomendado && <span data-recomendado={o.id} className="rounded-full bg-[#e3f3ea] px-2 py-0.5 text-[11.5px] font-medium text-[#17714a]">Va con {uno ? "tu" : "su"} rubro</span>}</span><span className="block text-[12px] leading-snug text-medio">{o.idea}</span></span>
@@ -614,7 +625,73 @@ function PanelTurnos({ b, cambiar }: Prop) {
       ))}
       {t.servicios.length < 12 && <button type="button" onClick={() => poner((y) => { y.servicios.push({ nombre: "Nuevo servicio", minutos: 30 }); })} className={chico}>+ Agregar servicio</button>}
       <div className="grid grid-cols-2 gap-3">{cada}{adelante}</div>
+      <div data-equipo className={`grid gap-2 bg-white p-3 ${linea}`}>
+        <span className="text-[14px] font-medium">Quiénes atienden</span>
+        <span className="text-[12px] leading-snug text-medio">Si son varios, pon sus nombres: en tu web se elige con quién, y cada uno tiene su propia agenda. Con uno solo, déjalo vacío.</span>
+        {(t.equipo ?? []).map((p, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <input value={p} maxLength={30} aria-label={`Persona ${i + 1}`} data-persona={i} onChange={(e) => { const v = e.target.value; poner((y) => { y.equipo![i] = v; }); }} className={campo} />
+            <button type="button" aria-label={`Quitar a ${p || "esta persona"}`} onClick={() => poner((y) => { y.equipo!.splice(i, 1); if (!y.equipo!.length) delete y.equipo; })} className={quitarBtn}>Quitar</button>
+          </div>
+        ))}
+        {(t.equipo?.length ?? 0) < 12 && <button type="button" data-otra-persona onClick={() => poner((y) => { y.equipo = [...(y.equipo ?? []), ""]; })} className={`${chico} justify-self-start`}>+ Agregar persona</button>}
+        {(t.equipo?.filter((p) => p.trim()).length ?? 0) > 1 && !t.bloquear && <span className="text-[12px] leading-snug text-[#a33a0b]">Enciende «contar» arriba para que la agenda de cada uno se llene sola.</span>}
+      </div>
       {cerrado}
+    </div>
+  );
+}
+
+/** Una parte propia (sistema/250): la escribe el negocio. Título, texto, y si quiere una foto, un botón y hasta cuándo sale. */
+function PanelNota({ sid, id, t, b, cambiar, alQuitar, tu }: Prop & { sid: string; id: string; t?: string; alQuitar: () => void; tu: boolean }) {
+  const i = (b.c.notas ?? []).findIndex((n) => seccionDeNota(n) === sid);
+  const n = b.c.notas?.[i];
+  const [subiendo, setSubiendo] = useState(false);
+  const [fallo, setFallo] = useState("");
+  if (!n) return null;
+  const poner = (f: (x: Nota) => void) => cambiar((x) => { const y = x.c.notas?.[i]; if (y) f(y); });
+  async function foto(f?: File) {
+    if (!f) return;
+    setSubiendo(true); setFallo("");
+    try { const url = await subirFoto(id, t, f); poner((x) => { x.foto = url; }); }
+    catch (e) { setFallo((e as Error).message); }
+    finally { setSubiendo(false); }
+  }
+  const tipoBoton = n.boton ? n.boton.tipo : "";
+  return (
+    <div className="grid gap-3" data-panel-nota={n.id}>
+      <Etiqueta t="Título"><input value={n.titulo} maxLength={70} data-nota-titulo onChange={(e) => { const v = e.target.value; poner((x) => { x.titulo = v; }); }} className={campo} /></Etiqueta>
+      <Etiqueta t="Texto"><textarea value={n.texto} maxLength={900} rows={5} data-nota-texto onChange={(e) => { const v = e.target.value; poner((x) => { x.texto = v; }); }} className={`${campo} min-h-[120px] py-2 leading-relaxed`} placeholder="Cuenta lo que quieras: una promoción, una novedad, cómo trabajas." /></Etiqueta>
+      <div className={`grid gap-2 bg-white p-3 ${linea}`}>
+        <span className="text-[14px] font-medium">Foto (opcional)</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {n.foto && <img src={n.foto} alt="" className="aspect-[4/3] w-full max-w-[220px] object-cover" />}
+        <div className="flex flex-wrap gap-2">
+          <label className={`${chico} cursor-pointer`}>{subiendo ? "Subiendo…" : n.foto ? "Cambiar la foto" : "Subir una foto"}<input type="file" accept="image/*" data-nota-foto className="sr-only" disabled={subiendo} onChange={(e) => { void foto(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          {n.foto && <button type="button" onClick={() => poner((x) => { delete x.foto; })} className={quitarBtn}>Quitar la foto</button>}
+        </div>
+        {fallo && <span role="alert" className="text-[12.5px] text-[#a33a0b]">{fallo}</span>}
+      </div>
+      <div className={`grid gap-2 bg-white p-3 ${linea}`}>
+        <span className="text-[14px] font-medium">Botón (opcional)</span>
+        <div className="flex flex-wrap gap-1.5" data-nota-boton>
+          {([["", "Sin botón"], ["whatsapp", `A ${tu ? "tu" : "su"} WhatsApp`], ["enlace", "A una dirección"]] as const).map(([v, nombre]) => (
+            <button key={v} type="button" aria-pressed={tipoBoton === v} data-tipo-boton={v} onClick={() => poner((x) => { if (!v) delete x.boton; else x.boton = { texto: x.boton?.texto || (v === "whatsapp" ? "Escríbenos" : "Ver más"), tipo: v, ...(x.boton?.tipo === v && x.boton.valor ? { valor: x.boton.valor } : {}) }; })} className={tipoBoton === v ? "inline-flex min-h-9 items-center rounded-lg bg-tinta px-3 text-[13px] font-medium text-white" : chico}>{nombre}</button>
+          ))}
+        </div>
+        {n.boton && <Etiqueta t="Qué dice el botón"><input value={n.boton.texto} maxLength={32} onChange={(e) => { const v = e.target.value; poner((x) => { x.boton!.texto = v; }); }} className={campo} /></Etiqueta>}
+        {n.boton?.tipo === "whatsapp" && <Etiqueta t="Mensaje que llega ya escrito (opcional)"><input value={n.boton.valor ?? ""} maxLength={300} onChange={(e) => { const v = e.target.value; poner((x) => { if (v) x.boton!.valor = v; else delete x.boton!.valor; }); }} className={campo} placeholder={`Hola, vi «${n.titulo}» en su web y quiero saber más.`} /></Etiqueta>}
+        {n.boton?.tipo === "enlace" && <Etiqueta t="Dirección (empieza con https://)"><input value={n.boton.valor ?? ""} maxLength={300} inputMode="url" data-nota-enlace onChange={(e) => { const v = e.target.value; poner((x) => { x.boton!.valor = v; }); }} className={campo} placeholder="https://" /></Etiqueta>}
+      </div>
+      <div className={`grid gap-2 bg-white p-3 ${linea}`}>
+        <span className="text-[14px] font-medium">Mostrar hasta (opcional)</span>
+        <span className="text-[12px] leading-snug text-medio">Para una promoción con fecha: pasado ese día deja de salir sola.</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="date" aria-label="Mostrar hasta" data-nota-hasta value={n.hasta ? n.hasta.split("-").map((x, k) => (k ? x.padStart(2, "0") : x)).join("-") : ""} onChange={(e) => { const v = e.target.value; poner((x) => { if (/^\d{4}-\d\d-\d\d$/.test(v)) x.hasta = v.split("-").map(Number).join("-"); else delete x.hasta; }); }} className={`${campo} w-[170px]`} />
+          {n.hasta && <button type="button" onClick={() => poner((x) => { delete x.hasta; })} className={chico}>Sin fecha</button>}
+        </div>
+      </div>
+      <button type="button" data-quitar-nota onClick={() => { cambiar((x) => { x.c.notas = (x.c.notas ?? []).filter((y) => y.id !== n.id); if (!x.c.notas.length) delete x.c.notas; if (x.c.secciones) { const f = (l?: string[]) => (l ?? []).filter((s) => s !== sid); const s2 = { orden: f(x.c.secciones.orden), ocultas: f(x.c.secciones.ocultas) }; x.c.secciones = s2.orden.length || s2.ocultas.length ? s2 : undefined; } }); alQuitar(); }} className={quitarBtn}>Quitar esta parte</button>
     </div>
   );
 }
@@ -803,6 +880,7 @@ function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador, sid 
     }
     case "preguntas": return c.preguntas?.length ? { texto: n(c.preguntas.length, "pregunta", "preguntas") } : { texto: "Salen las de tu rubro", falta: "De ejemplo" };
     case "galeria": return { texto: n(b.fotos.length, "foto", "fotos"), fotos: b.fotos, falta: b.fotos.length && b.fotos.every(deEjemplo) ? "De ejemplo" : undefined };
+    case "nota": { const nt = c.notas?.find((x) => seccionDeNota(x) === sid); return nt ? { texto: nt.texto.slice(0, 60) || (nt.foto ? "Con foto" : undefined), falta: !nt.texto && !nt.foto ? "Está vacía" : undefined } : {}; }
     case "turnos": {
       const t = c.modulos?.turnos;
       if (!t) return {};

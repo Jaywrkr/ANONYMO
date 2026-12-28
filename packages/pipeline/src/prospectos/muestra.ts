@@ -1,5 +1,6 @@
 // La muestra de cada prospecto (sistema/72): una idea de su web, armada sin IA con lo que ya se sabe del negocio.
 // Se abre en /m/<id>. Cada vez que el negocio la abre, queda anotado y Jay recibe un aviso.
+import type { Nota } from "./notas.ts";
 import { hoySegun as hoySegunH } from "./horario.ts";
 import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
@@ -191,6 +192,8 @@ export interface ContenidoMuestra {
   secciones?: { orden?: string[]; ocultas?: string[] };
   /** Turnos, Catálogo con pedido y Cotizador (sistema/150): los que tiene activos su web. */
   modulos?: Modulos;
+  /** Sus partes propias (sistema/250): novedades, promociones, lo que quiera contar. Ver `notas.ts`. */
+  notas?: Nota[];
   /** Sus casos reales de antes y después (sistema/190): [foto de antes, foto de después]. Sin esto, va la ilustración. */
   antesDespues?: [string, string][];
   /** Las secciones hechas de listas que el cliente ya escribió (sistema/194): precios, horario de clases, estilos, temas…

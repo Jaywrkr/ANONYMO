@@ -3,7 +3,8 @@
 // Sec no agrega ninguna caja (display: contents): la plantilla se ve igual que antes.
 import { Children, isValidElement, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
-import { Catalogo, Cotizador, Turnos } from "./Modulos";
+import { Catalogo, Cotizador, ParteNota, Turnos } from "./Modulos";
+import { notaVigente } from "@anonymo/pipeline/src/prospectos/notas.ts";
 import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
 
 /** `grupo`: la caja solo junta secciones (la del rubro: cada bloque es su propia sección adentro); se ordena como una, pero
@@ -26,6 +27,11 @@ export function Orden({ c, children }: { c: ContenidoMuestra; children?: ReactNo
     m.turnos && <Sec key="turnos" id="turnos" c={c} nombre={m.turnos.tipo === "mesa" ? "Reserva de mesa" : m.turnos.tipo === "clase" ? "Cupos por clase" : undefined}><Turnos c={c} t={m.turnos} /></Sec>,
     m.catalogo && <Sec key="catalogo" id="catalogo-pedido" c={c}><Catalogo c={c} k={m.catalogo} /></Sec>,
     m.cotizador && <Sec key="cotizador" id="cotizador" c={c}><Cotizador c={c} k={m.cotizador} /></Sec>,
+    // Sus partes propias (sistema/250): una sección cada una, con su título como nombre. Las vencidas ya no salen.
+    ...(c.notas ?? []).map((n) => (notaVigente(n)
+      ? <Sec key={`nota-${n.id}`} id={`nota-${n.id}`} c={c} nombre={n.titulo}><ParteNota n={n} /></Sec>
+      // Vencida: no sale, pero deja su marca para que el editor la siga viendo y pueda cambiarle la fecha.
+      : <Sec key={`nota-${n.id}`} id={`nota-${n.id}`} c={{ ...c, secciones: { ocultas: [`nota-${n.id}`] } }} nombre={`${n.titulo} (ya venció)`} />)),
   ].filter(Boolean) as typeof lista;
   if (modulos.length) {
     const antes = ["ubicacion", "cierre"].map((x) => lista.findIndex((el) => idDe(el) === x)).find((i) => i >= 0) ?? lista.length;

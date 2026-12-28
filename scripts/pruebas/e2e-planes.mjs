@@ -93,10 +93,10 @@ try {
   await c.locator("[data-elegir-aviso]").click();
   exigir(await espera(c.locator("[data-modulo-activo=turnos]")) && await c.locator("[data-modulo-activo]").count() === 5 && await c.locator("[data-modulo-activo]:checked").count() === 1 && await c.locator("[data-modulo-activo=turnos]").isChecked(), "con Negocio elige el módulo de su negocio entre cinco; trae encendido el suyo y solo ese");
   await c.locator("[data-modulo-activo=catalogo]").check();
-  exigir(!(await c.locator("[data-modulo-activo=turnos]").isChecked()) && await c.locator("[data-modulo-activo=catalogo]").isChecked(), "uno a la vez: al encender otro, el anterior se apaga");
+  exigir(await c.locator("[data-modulo-activo=turnos]").isChecked() && await c.locator("[data-modulo-activo=catalogo]").isChecked(), "enciende otro y el que tenía sigue (sistema/250: varios a la vez)");
   await c.locator("[data-publicar-cambios]:visible").first().click();
   exigir(await espera(c.locator("[data-aviso-editor]")) && !/No se pudo|viene en el plan/i.test(await c.locator("[data-aviso-editor]").first().innerText()), "publica el cambio de módulo él mismo");
-  exigir(/data-modulo="catalogo"/.test(await web()) && !/data-modulo="turnos"/.test(await web()), "su web ya muestra el catálogo en vez de los turnos");
+  exigir(/data-modulo="catalogo"/.test(await web()) && /data-modulo="turnos"/.test(await web()), "su web ya muestra el catálogo además de los turnos");
   await c.screenshot({ path: join(capturas, "2-modulo.png") });
 
   // 5 · El estudio ve su plan nuevo; el cliente baja y el módulo se apaga sin borrarse.

@@ -58,7 +58,9 @@ test("en su web: el módulo lo activa el cliente si su plan lo trae, uno a la ve
   assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 8, "el cliente enciende su módulo");
   e = guardarPlantilla(pedido.id, { modulos: { catalogo: { ...catalogo, items: [{ nombre: "Corte", precio: 9 }] } } }, "cliente");
   assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 9, "y cambia su precio");
-  assert.throws(() => guardarPlantilla(pedido.id, { modulos: { catalogo, turnos } as never }, "cliente"), /Apaga el que tienes/, "uno a la vez");
+  // Desde sistema/250 enciende varios a la vez.
+  e = guardarPlantilla(pedido.id, { modulos: { catalogo, turnos } as never }, "cliente");
+  assert.deepEqual(Object.keys(e.plantilla?.contenido.modulos ?? {}).sort(), ["catalogo", "turnos"], "catálogo y turnos, juntos");
   e = guardarPlantilla(pedido.id, { modulos: {} }, "cliente");
   assert.equal(e.plantilla?.contenido.modulos, undefined, "y lo apaga");
   // El estudio puede encender lo que haga falta, con cualquier plan: eso se cotiza aparte.

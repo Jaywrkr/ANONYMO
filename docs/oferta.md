@@ -30,7 +30,7 @@ Cuatro planes, todos de **autoservicio**: el cliente cambia su web y su plan él
 |---|---|---|---|
 | Presencia | informa | USD 20 | Web en línea, editor con guía (textos, fotos, horario, precios, esconder partes), lista para Google y la IA, visitas y contactos. |
 | Atención | responde | USD 30 | Asistente con sus respuestas, pedir reseñas (enlace y QR), de dónde llega la gente y el informe del mes. |
-| Negocio | recibe clientes | USD 50 | El módulo de su negocio, que activa él (Turnos, Reserva de mesa, Cupos por clase, Catálogo con pedido o Cotizador) y la IA que le propone respuestas. |
+| Negocio | recibe clientes | USD 50 | El módulo de su negocio, que activa él (Turnos, Reserva de mesa o Cupos por clase, y además Catálogo con pedido y Cotizador: se pueden tener varios a la vez) y la IA que le propone respuestas. |
 | Tienda | cobra | USD 85 | Cobro en línea, pedidos con comprobante, existencias. **Todavía no se vende: falta el cobro en línea.** |
 
 El mismo plan en cada nicho:
