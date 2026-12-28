@@ -68,7 +68,10 @@ try {
   exigir(!(await paleta.isVisible().catch(() => false)), "Esc la cierra");
   await p.keyboard.press("a");
   exigir(await p.getByRole("dialog", { name: "Chat con Atlas", exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false), "la tecla A abre a Atlas");
+  // Esc cierra a Atlas cuando el cursor está en su caja: se espera a que la caja esté lista antes de apretar.
+  await p.locator("#caja-atlas:not([disabled])").focus();
   await p.keyboard.press("Escape");
+  exigir(await p.getByRole("dialog", { name: "Chat con Atlas", exact: true }).waitFor({ state: "hidden", timeout: 5000 }).then(() => true, () => false), "y Esc lo cierra");
 
   // 4 · Configuración (sistema/175): el menú solo tiene lo de cada día; lo demás, en una pantalla.
   await p.goto(`${B}/estudio`);

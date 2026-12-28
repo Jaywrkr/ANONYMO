@@ -31,9 +31,10 @@ const p = await ctx.newPage();
 p.on("pageerror", (e) => fallas.push(`error en la página: ${e.message}`));
 await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="luna"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-luna"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
 
-await p.click("nav >> text=Video");
+// Video salió del menú en sistema/175: se entra por su dirección.
+await p.goto(`${B}/estudio/video`);
 await p.waitForURL(/estudio\/video$/);
-exigir(await espera(p.locator("h1", { hasText: "Video." }), 15000), "la página de video abre desde la barra");
+exigir(await espera(p.locator("h1", { hasText: "Video." }), 15000), "la página de video abre");
 exigir(!/transcri|Whisper|OPENAI/i.test(await p.locator("body").innerText()), "no se habla de transcripción");
 await p.setInputFiles('input[type="file"]', entrada);
 await p.fill('input[placeholder^="Por ejemplo"]', "Marca de prueba");
@@ -60,7 +61,7 @@ exigir(/pausas/.test(resumen), `quita las pausas solo: «${resumen}»`);
 // Quitar la parte 2 tocándola.
 await partes.nth(1).click();
 exigir((await partes.nth(1).getAttribute("aria-pressed")) === "true", "tocar una parte la quita");
-await p.locator("text=Guardado").waitFor({ timeout: 10000 });
+await p.locator("text=Guardado").first().waitFor({ timeout: 10000 });
 exigir(/partes que quitaste/.test(await p.locator("text=/Queda .* de 0:09/").innerText()), "el resumen cuenta la parte quitada");
 await p.evaluate(() => { const v = document.querySelector("video"); v.muted = true; });
 await p.click("button[aria-label=Reproducir]");

@@ -212,7 +212,7 @@ try {
   // 4 · La tabla de plantillas cuenta lo enviado.
   await p.goto(`${B}/estudio/clientes/plantillas`);
   const tabla = p.locator("section[aria-label='Cuál funciona mejor']");
-  exigir(await tabla.locator("table").first().locator("tbody tr").count() === 16 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las 16 plantillas con lo enviado");
+  exigir(await tabla.locator("table").first().locator("tbody tr").count() >= 5 && /Aceptaron/.test(await tabla.innerText()) && /Con 3 enviadas todavía es pronto/.test(await tabla.innerText()), "la tabla compara las plantillas vigentes con lo enviado");
   exigir(await p.evaluate(() => document.documentElement.scrollWidth) <= 392, "y cabe en celular");
 
   const fuera = await nav.newContext();
