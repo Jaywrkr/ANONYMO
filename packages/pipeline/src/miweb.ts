@@ -57,6 +57,11 @@ export interface EstadoMiWeb {
   pagos?: Record<string, { cuando: string; quien: QuienMiWeb; monto: number; fecha?: string; nota?: string }>;
   /** El comprobante de transferencia que subió el cliente y espera aprobación (sistema/159). */
   comprobante?: { cuando: string; archivo: string; meses: string[]; huella?: string };
+  /**
+   * La armó el propio negocio desde su muestra (sistema/243): no trae meses incluidos y sale en vivo cuando se confirma
+   * su primer mes. `pasos` son los del recorrido que ya confirmó.
+   */
+  autoservicio?: { desde: string; pasos: string[] };
   creado: string;
   actualizado: string;
 }
@@ -65,9 +70,18 @@ const dir = (id: string) => join(carpeta(), id, "miweb");
 const archivo = (id: string) => join(dir(id), "estado.json");
 export const REL_MIWEB = "miweb/estado.json";
 
+/**
+ * El estado de una web tal como está en su archivo, con el plan en su nombre de hoy (sistema/242): cuidado → presencia,
+ * autónomo → atención, pro → negocio. Todo lo que lee un estado.json pasa por aquí, también la web pública, que lo lee
+ * directo de la nube (sistema/243): si no, una web vieja llega con un plan que ya no existe.
+ */
+export function estadoDeTexto(texto: string): EstadoMiWeb {
+  const e = JSON.parse(texto) as EstadoMiWeb;
+  e.plan = planVigente(e.plan);
+  return e;
+}
 export function leerMiWeb(id: string): EstadoMiWeb | undefined {
-  // El plan se lee con su nombre de hoy (sistema/242): cuidado → presencia, autónomo → atención, pro → negocio.
-  try { if (!existsSync(archivo(id))) return undefined; const e = JSON.parse(readFileSync(archivo(id), "utf8")) as EstadoMiWeb; e.plan = planVigente(e.plan); return e; } catch { return; }
+  try { return existsSync(archivo(id)) ? estadoDeTexto(readFileSync(archivo(id), "utf8")) : undefined; } catch { return; }
 }
 /** Para lo que cambia el estado sin pasar por un cambio del cliente (el cuidado mensual, sistema/152). */
 export const guardarEstadoMiWeb = (id: string, e: EstadoMiWeb) => guardar(id, e);
@@ -98,7 +112,7 @@ export function activarMiWeb(id: string, quien: "jay" | "luna", plan: PlanMensua
 }
 
 /** Crea la web Unmake desde la muestra (sistema/138). Queda en borrador: no sale hasta que Jay o Luna la ponen en vivo. */
-export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: "jay" | "luna"): EstadoMiWeb {
+export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: QuienMiWeb, autoservicio = false): EstadoMiWeb {
   const ya = leerMiWeb(id);
   if (ya?.plantilla) throw new Error("Este proyecto ya tiene su web hecha desde la muestra.");
   if (ya?.activa) throw new Error("Este proyecto ya tiene una web en vivo hecha por el equipo.");
@@ -106,8 +120,8 @@ export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: "jay" | 
   // Lo que era de ejemplo en la muestra ya no lo es: la web dice lo que el cliente confirme (se cambia en su panel).
   const contenido: ContenidoMuestra = { ...w.contenido };
   // La web Unmake es para que el cliente la cuide él mismo: por eso nace con un plan que le deja editarla (sistema/139).
-  const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: planDeNacimiento(contenido), paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido } };
-  paso(e, quien, `Creó su web desde la muestra (plantilla «${contenido.plantilla}»)`);
+  const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: planDeNacimiento(contenido), paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido }, ...(autoservicio ? { autoservicio: { desde: ahora, pasos: [] } } : {}) };
+  paso(e, quien, autoservicio ? "Empezó a armar su web desde su muestra" : `Creó su web desde la muestra (plantilla «${contenido.plantilla}»)`);
   return guardar(id, e);
 }
 
@@ -140,14 +154,14 @@ export function contenidoSegunPlan<T extends { modulos?: Modulos }>(c: T, plan: 
  */
 export function cambiarPlan(id: string, plan: string, quien: QuienMiWeb): EstadoMiWeb {
   const e = leerMiWeb(id);
-  if (!e?.activa) throw new Error("Tu web todavía no está en vivo.");
+  if (!e || (!e.activa && !e.autoservicio)) throw new Error("Tu web todavía no está en vivo.");
   if (!esPlan(plan)) throw new Error("Ese plan no existe.");
   if (!PLANES[plan].disponible) throw new Error(`El plan ${PLANES[plan].nombre} todavía no se puede contratar.`);
   if (plan === e.plan) return e;
   const sube = ORDEN_PLANES.indexOf(plan) > ORDEN_PLANES.indexOf(e.plan);
   const antes = PLANES[e.plan].nombre;
   e.plan = plan;
-  paso(e, quien, `${sube ? "Subió" : "Bajó"} su plan de ${antes} a ${PLANES[plan].nombre}`);
+  paso(e, quien, e.activa ? `${sube ? "Subió" : "Bajó"} su plan de ${antes} a ${PLANES[plan].nombre}` : `Eligió el plan ${PLANES[plan].nombre}`);
   return guardar(id, e);
 }
 

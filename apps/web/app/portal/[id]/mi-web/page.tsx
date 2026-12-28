@@ -4,7 +4,7 @@ import { PagarMensualidad } from "@/components/portal/PagarMensualidad";
 import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { leerTurnos, vigentes } from "@anonymo/pipeline";
+import { leerTurnos, recorridoDe, vigentes } from "@anonymo/pipeline";
 import { existe, contenidoCompleto, leerContenido, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, ORDEN_PLANES, planCon, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
@@ -18,6 +18,7 @@ import QR from "qrcode";
 import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/MarcoPanel";
 import { InicioPanel } from "@/components/portal/InicioPanel";
 import { PlanesCliente } from "@/components/portal/PlanesCliente";
+import { Recorrido } from "@/components/portal/Recorrido";
 import { EstrategiaCliente } from "@/components/portal/EstrategiaCliente";
 import { BancoContenido } from "@/components/contenido/BancoContenido";
 import { marcaBanco } from "@/lib/marca-contenido";
@@ -35,6 +36,22 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   await traer(id);
   if (!existe(id) || !tokenValido(id, t)) notFound();
   const e = leerMiWeb(id);
+  // Quien arma su web él mismo (sistema/243) entra a su guía antes de publicarla: siete pasos y, al final, su plan.
+  if (e && !e.activa && e.autoservicio && e.plantilla) {
+    const guia = `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}`;
+    if (ver === "editar") return (
+      <main className="min-h-dvh bg-[#fbfaf7] text-tinta md:h-dvh" data-editor-cliente>
+        <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={e.historia.some((h) => h.antes)} borrador volver={{ href: guia, texto: "Volver a mi guía" }}
+          modulos={PLANES[e.plan].modulo ? "si" : PLANES[planCon("modulo")].nombre} />
+      </main>
+    );
+    const r = recorridoDe(e);
+    return (
+      <Recorrido id={id} t={t!} inicial={e.plantilla} pasos={r.pasos} plan={e.plan} esperaPago={r.esperaPago} editar={`${guia}&ver=editar`}
+        direccion={urlWeb(e, id, await baseUrl()).replace(/^https?:\/\//, "")} transferencia={datosTransferencia()}
+        planes={ORDEN_PLANES.map((k) => ({ id: k, nombre: PLANES[k].nombre, hace: PLANES[k].hace, precio: dolaresMes(conIva(PLANES[k].precio)), incluye: PLANES[k].incluye, disponible: PLANES[k].disponible, modulo: PLANES[k].modulo }))} />
+    );
+  }
   if (!e?.activa) notFound();
   const p = leerProyecto(id);
   const plan = PLANES[e.plan];

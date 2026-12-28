@@ -31,13 +31,16 @@ export function ejemploIA(c: Pick<ContenidoMuestra, "nombre" | "rubro" | "ciudad
   return { pregunta, respuesta };
 }
 
-export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string; mes?: { completo: number; sinModulo: number } }; fotos?: number; fotosMax?: number }) {
+export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string; mes?: { completo: number; sinModulo: number; desde: number } }; fotos?: number; fotosMax?: number }) {
   const [aviso, setAviso] = useState("");
   const [subiendo, setSubiendo] = useState("");
   const [hoja, setHoja] = useState(false);
   const [asistente, setAsistente] = useState(false);
   const [globo, setGlobo] = useState(false);
   const [yendo, setYendo] = useState(false);
+  // «La quiero» abre dos caminos (sistema/243): armarla él mismo, o que se la dejemos lista.
+  const [caminos, setCaminos] = useState(false);
+  const [empezando, setEmpezando] = useState(false);
   const [compacta, setCompacta] = useState(false);
   const [color, setColor] = useColorMuestra(id, c.plantilla, c.tono, c.color);
   const entrada = useRef<HTMLInputElement>(null);
@@ -144,23 +147,42 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
 
   // La hoja se cierra con Escape y no deja mover la página de atrás.
   useEffect(() => {
-    if (!hoja) return;
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") cerrar(); };
+    if (!hoja && !caminos) return;
+    const tecla = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (caminos) { if (!empezando) setCaminos(false); } else cerrar(); };
     const antes = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", tecla);
     return () => { window.removeEventListener("keydown", tecla); document.documentElement.style.overflow = antes; };
-  }, [hoja]);
+  }, [hoja, caminos, empezando]);
 
   function abrir() { setGlobo(false); setHoja(true); }
   function cerrar() { setHoja(false); abrirHoja.current?.focus({ preventScroll: true }); }
 
-  async function quiero() {
+  // Tocar «La quiero» ya es la señal (suena el celular del equipo, como siempre); el camino lo elige después.
+  function quiero() { setGlobo(false); setHoja(false); setAsistente(false); setCaminos(true); void marcar(id, { accion: "quiere" }); }
+
+  // «Armarla yo»: se crea su web en borrador y entra a su guía. No paga nada hasta publicarla.
+  async function armarla() {
+    if (empezando) return;
+    setEmpezando(true);
+    try {
+      const r = await fetch(`/m/${id}/empezar`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      const j = (await r.json().catch(() => ({}))) as { panel?: string; error?: string };
+      if (!r.ok || !j.panel) throw new Error(j.error ?? "No se pudo empezar. Vuelve a intentarlo.");
+      window.location.href = j.panel;
+    } catch (e) {
+      setCaminos(false);
+      decir((e as Error).message, 7000);
+      setEmpezando(false);
+    }
+  }
+
+  // «Que me la dejen lista»: como siempre, a nuestro WhatsApp.
+  async function lista() {
     if (yendo) return;
     setYendo(true);
-    await marcar(id, { accion: "quiere" });
     if (numero) window.location.href = `https://wa.me/${numero}?text=${encodeURIComponent(`Hola, quiero la web de ${nombre}. ¿Cómo seguimos?`)}`;
-    else { decir("¡Gracias! Responde al WhatsApp en el que te llegó este enlace y lo conversamos.", 5000); setYendo(false); }
+    else { setCaminos(false); decir("¡Gracias! Responde al WhatsApp en el que te llegó este enlace y lo conversamos.", 5000); setYendo(false); }
   }
 
   const fondoColor = color ? color : "linear-gradient(135deg,#fff 50%,#141414 50%)";
@@ -175,7 +197,7 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
         <button ref={abrirHoja} type="button" onClick={abrir} data-abrir-unmake aria-haspopup="dialog" aria-label="Sobre esta web: hecha por Unmake"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full px-2.5 text-left">
           <LogoUnmake className="h-[13px] w-auto shrink-0" titulo="Unmake" />
-          {!compacta && <span className="min-w-0 truncate text-[13px] text-white/70">{/* Primero el deseo, después el precio (sistema/145): el precio va en la hoja y en la propuesta. */}Lista en {oferta.dias} días</span>}
+          {!compacta && <span className="min-w-0 truncate text-[13px] text-white/70">{/* Primero el deseo, después el precio (sistema/145): el precio va en la hoja y en la propuesta. */}Ármala hoy mismo</span>}
         </button>
         {!compacta && (
           <span className="relative shrink-0">
@@ -190,8 +212,8 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
             )}
           </span>
         )}
-        <button type="button" onClick={quiero} disabled={yendo} className="min-h-11 shrink-0 rounded-full bg-[#25d366] px-4 text-[14px] font-medium text-[#062b14] disabled:opacity-60">
-          {yendo ? "Abriendo…" : "La quiero"}
+        <button type="button" onClick={quiero} data-la-quiero className="min-h-11 shrink-0 rounded-full bg-[#25d366] px-4 text-[14px] font-medium text-[#062b14]">
+          La quiero
         </button>
       </aside>
       <style>{`@keyframes globo { from { opacity: 0; transform: translateY(6px); } }`}</style>
@@ -209,7 +231,7 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
             </div>
             <h2 className="mt-3 text-[22px] font-medium leading-tight tracking-[-0.02em]">Un boceto de la web de {nombre}</h2>
             <p className="mt-1.5 text-[14px] leading-snug text-black/60">
-              Lo hizo <a href="/jay" target="_blank" rel="noreferrer" className="underline underline-offset-2">Jay Jaramillo</a>, de Unmake, con lo que se ve de ustedes en Google. El final lo hacemos contigo.{c.horarioReal ? "" : " El horario es de ejemplo."}
+              Lo hizo <a href="/jay" target="_blank" rel="noreferrer" className="underline underline-offset-2">Jay Jaramillo</a>, de Unmake, con lo que se ve de ustedes en Google. Lo que falta lo completas tú, con una guía.{c.horarioReal ? "" : " El horario es de ejemplo."}
             </p>
 
             <h3 className="mt-6 text-[13px] font-medium text-black/55">Tu color</h3>
@@ -239,23 +261,52 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
               </button>
             </div>
 
-            {/* La web completa, como la ve (sistema/151): con su módulo; y debajo, la opción sin él. */}
+            {/* Cuánto cuesta (sistema/243): el plan al mes, que es lo único que paga si la arma él; y aparte, que se la dejemos lista. */}
             {oferta.mes && (
               <div data-precios className="mt-4 rounded-2xl bg-black/[.04] p-4">
-                <p className="text-[15px] font-medium">Tu web completa, como la ves</p>
-                <p className="mt-0.5 text-[15px]">{oferta.precio} una vez · <b className="font-medium">USD {oferta.mes.completo} al mes</b></p>
-                <p className="mt-1 text-[13px] text-black/55">{modulo ? `Con ${modulo}, ` : "Con "}el asistente con IA y cambios hechos por nosotros.</p>
-                {modulo && <>
-                  <div className="my-3 h-px bg-black/10" />
-                  <p className="text-[13.5px] text-black/70">Sin {modulo}: {oferta.precio} una vez · USD {oferta.mes.sinModulo} al mes. Tú cambias textos, fotos y precios.</p>
-                </>}
+                <p className="text-[15px] font-medium">Tu web, como la ves</p>
+                <p className="mt-0.5 text-[15px]"><b className="font-medium">USD {modulo ? oferta.mes.completo : oferta.mes.sinModulo} al mes</b>{modulo ? `, con ${modulo} y asistente con IA` : ", con asistente"}</p>
+                <p className="mt-1 text-[13px] text-black/55">La armas tú con una guía y la cambias cuando quieras. Sin permanencia.</p>
+                <div className="my-3 h-px bg-black/10" />
+                <p className="text-[13.5px] text-black/70">Más simple, desde USD {oferta.mes.desde} al mes. Si prefieres que te la dejemos lista: {oferta.precio} una vez.</p>
               </div>
             )}
 
-            <button type="button" onClick={quiero} disabled={yendo} className="mt-4 flex min-h-14 w-full flex-col items-center justify-center rounded-full bg-[#25d366] px-5 text-[#062b14] disabled:opacity-60">
-              <span className="text-[16px] font-medium">{yendo ? "Abriendo WhatsApp…" : "Quiero esta web"}</span>
-              <span className="text-[12px] opacity-75">Lista en {oferta.dias} días · {oferta.precio}</span>
+            <button type="button" onClick={quiero} className="mt-4 flex min-h-14 w-full flex-col items-center justify-center rounded-full bg-[#25d366] px-5 text-[#062b14]">
+              <span className="text-[16px] font-medium">Quiero esta web</span>
+              <span className="text-[12px] opacity-75">Ármala hoy · desde USD {oferta.mes?.desde ?? 20} al mes</span>
             </button>
+          </section>
+        </div>
+      )}
+
+      {/* Los dos caminos (sistema/243): armarla él mismo con la guía, o que se la dejemos lista. Uno solo va primero. */}
+      {caminos && (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 sm:items-center" onClick={() => { if (!empezando) setCaminos(false); }}>
+          <section role="dialog" aria-modal="true" aria-label="Cómo quieres tu web" data-caminos onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[480px] rounded-t-[28px] bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 text-[#141414] shadow-[0_-12px_50px_rgba(0,0,0,.25)] motion-safe:animate-[hoja_.28s_cubic-bezier(.2,.8,.2,1)] sm:rounded-[28px] sm:pb-5">
+            <style>{`@keyframes hoja { from { transform: translateY(40px); opacity: .4; } }`}</style>
+            <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 sm:hidden" />
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[22px] font-medium leading-tight tracking-[-0.02em]">¿Cómo la quieres?</h2>
+              <button type="button" onClick={() => setCaminos(false)} disabled={empezando} aria-label="Cerrar" className="grid h-11 w-11 place-items-center rounded-full text-[22px] leading-none text-black/60 disabled:opacity-40">×</button>
+            </div>
+            <button type="button" onClick={() => void armarla()} disabled={empezando || yendo} data-armarla
+              className="mt-3 flex w-full items-center gap-4 rounded-[22px] bg-[#25d366] p-4 text-left text-[#062b14] disabled:opacity-70">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[18px] font-medium leading-tight">{empezando ? "Preparando tu web…" : "Armarla yo"}</span>
+                <span className="mt-1 block text-[14px] leading-snug opacity-80">Paso a paso, con una guía. Empiezas gratis y pagas solo al publicarla: desde USD {oferta.mes?.desde ?? 20} al mes.</span>
+              </span>
+              <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#062b14] text-[18px] text-white">→</span>
+            </button>
+            <button type="button" onClick={() => void lista()} disabled={empezando || yendo} data-dejenla
+              className="mt-2 flex w-full items-center gap-4 rounded-[22px] p-4 text-left shadow-[inset_0_0_0_1px_rgba(0,0,0,.18)] disabled:opacity-60">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[18px] font-medium leading-tight">{yendo ? "Abriendo WhatsApp…" : "Que me la dejen lista"}</span>
+                <span className="mt-1 block text-[14px] leading-snug text-black/60">La armamos nosotros contigo, en {oferta.dias} días. {oferta.precio} una vez, y después tu plan al mes.</span>
+              </span>
+            </button>
+            <p className="mt-3 text-center text-[12px] text-black/45">Precios más IVA. Sin permanencia.</p>
           </section>
         </div>
       )}

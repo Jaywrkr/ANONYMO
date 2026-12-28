@@ -2,7 +2,7 @@
 // Aquí vive lo que comparten la muestra, la web en vivo y el estudio: sus fotos, leer su estado y lo que leen Google y la IA.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { leerMiWeb, carpeta, fotosDeRubro, fotosDePlantilla, plantillaDe, fotosLibres, avisarUso, FOTOS_MAX, idMuestra, leerRemotoBytes, nubeActiva, REL_MIWEB, rotar, type ContenidoMuestra, type EstadoMiWeb, type Prospecto } from "@anonymo/pipeline";
+import { estadoDeTexto, leerMiWeb, carpeta, fotosDeRubro, fotosDePlantilla, plantillaDe, fotosLibres, avisarUso, FOTOS_MAX, idMuestra, leerRemotoBytes, nubeActiva, REL_MIWEB, rotar, type ContenidoMuestra, type EstadoMiWeb, type Prospecto } from "@anonymo/pipeline";
 import { nota } from "@/components/muestra/Cielo";
 
 export interface Credito { fuente: string; autores: string[]; enlace: string }
@@ -34,7 +34,7 @@ export async function estadoWeb(id: string): Promise<EstadoMiWeb | undefined> {
   const [b, proyecto] = await Promise.all([leer(id, REL_MIWEB), leer(id, "estado.json").catch(() => undefined)]);
   // Un proyecto en la papelera (sistema/143) deja de mostrar su web; si se restaura, vuelve sola.
   if (proyecto && (JSON.parse(Buffer.from(proyecto).toString("utf8")) as { papelera?: unknown }).papelera) return undefined;
-  return b ? (JSON.parse(Buffer.from(b).toString("utf8")) as EstadoMiWeb) : undefined;
+  return b ? estadoDeTexto(Buffer.from(b).toString("utf8")) : undefined;
 }
 
 /** Su WhatsApp, listo para wa.me: «099 123 4567» → «593991234567». */

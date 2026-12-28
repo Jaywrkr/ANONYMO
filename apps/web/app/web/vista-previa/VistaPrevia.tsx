@@ -33,7 +33,9 @@ export function VistaPrevia() {
     if (!senal) return;
     const hijos = [...document.querySelectorAll<HTMLElement>(`[data-sec="${CSS.escape(senal)}"] > *`)];
     hijos.forEach((x) => x.setAttribute("data-senalada", ""));
-    hijos[0]?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Se mueve solo esta vista: `scrollIntoView` también arrastraba la página de afuera (sistema/243), y en el celular
+    // la guía saltaba hasta el marco cada vez que cambiaba de paso.
+    if (hijos[0]) scrollTo({ top: hijos[0].getBoundingClientRect().top + scrollY, behavior: "smooth" });
   }, [senal, d]);
 
   // Tocar una parte de la web la elige en el editor (sistema/148). Los enlaces no se abren dentro de la vista previa.

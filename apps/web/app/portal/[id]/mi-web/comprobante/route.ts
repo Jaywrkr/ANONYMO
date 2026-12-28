@@ -1,6 +1,6 @@
 // El cliente sube el comprobante de la transferencia de su mensualidad desde su panel (sistema/159).
 // POST ?t=<enlace del portal> con el archivo en el cuerpo. Suena el celular del equipo y llega un correo a hola@unmake.studio.
-import { anotarComprobanteMiWeb, anotarError, cobroDe, huellaComprobante, existe, leerMiWeb, rutaComprobante, subirSuelto, tokenValido, validarComprobante } from "@anonymo/pipeline";
+import { anotarComprobanteMiWeb, anotarError, cobroDe, dolaresMes, huellaComprobante, existe, leerMiWeb, PLANES, primerMes, recorridoDe, rutaComprobante, subirSuelto, tokenValido, validarComprobante } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
 import { avisarCelulares } from "@/lib/avisos-celular";
@@ -24,9 +24,30 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   let ext: string;
   try { ext = validarComprobante(datos, mime); } catch (e) { return resp({ error: (e as Error).message }, 400); }
   const e = leerMiWeb(id);
+  const huella = huellaComprobante(datos);
+  // Quien arma su web (sistema/243) sube aquí el comprobante de su primer mes: con eso se publica.
+  if (e?.autoservicio && !e.activa) {
+    if (!recorridoDe(e).puedePagar) return resp({ error: "Antes de pagar, termina los pasos de tu guía." }, 400);
+    if (e.comprobante?.huella === huella) return resp({ ok: true });
+    try {
+      const archivo = rutaComprobante(id, ext);
+      await subirSuelto(archivo, datos, mime.split(";")[0]!);
+      const { mes, monto } = primerMes(e, hoy());
+      await conNube([id], () => anotarComprobanteMiWeb(id, archivo, [mes], huella, "Subió el comprobante de su primer mes"));
+      const nombre = e.plantilla?.contenido.nombre ?? e.negocio;
+      const enlace = "/estudio/clientes/hoy?paso=cuidar";
+      await Promise.all([
+        avisarCelulares({ titulo: `${nombre} armó su web y pagó su primer mes`, texto: "Revisa que llegó la transferencia y toca «Aprobar y publicar».", url: enlace }).catch(() => undefined),
+        correoEquipo({ asunto: `Primer mes de ${nombre}: armó su web`, texto: `${nombre} armó su web por su cuenta y subió el comprobante de su primer mes (plan ${PLANES[e.plan].nombre}, USD ${dolaresMes(monto)} con IVA). Revisa que llegó a la cuenta y toca «Aprobar y publicar» en Hoy → Cuidar: su web sale en vivo en ese momento.`, enlace, adjunto: { nombre: `comprobante-${id}.${ext}`, datos } }).catch(() => undefined),
+      ]);
+      return resp({ ok: true });
+    } catch (x) {
+      await anotarError("Comprobante", (x as Error).message);
+      return resp({ error: "No se pudo subir. Vuelve a intentarlo o mándanos la foto por WhatsApp." }, 500);
+    }
+  }
   const cobro = e ? cobroDe(e, hoy(), 40) : undefined;
   if (!e || !cobro) return resp({ error: "No tienes mensualidades pendientes." }, 400);
-  const huella = huellaComprobante(datos);
   if (e.comprobante?.huella === huella) return resp({ ok: true });
   try {
     const archivo = rutaComprobante(id, ext);

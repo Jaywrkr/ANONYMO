@@ -80,6 +80,7 @@ export * from "./tareas.ts";
 export * from "./produccion.ts";
 export * from "./mensualidad.ts";
 export * from "./comprobantes.ts";
+export * from "./autoservicio.ts";
 export * from "./cobros.ts";
 export * from "./conocimiento.ts";
 export * from "./vigilancia.ts";

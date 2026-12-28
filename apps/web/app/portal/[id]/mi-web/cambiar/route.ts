@@ -1,6 +1,6 @@
 // Lo que guarda el cliente desde «Mi web» (sistema/98). El enlace del portal es el permiso.
-// POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
-import { agregarFotoContenido, liberarTurno, marcarPublicada, quitarFotoContenido, vigentes, cambiarPlan } from "@anonymo/pipeline";
+// POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla" | "plan" | "paso", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
+import { agregarFotoContenido, liberarTurno, marcarPublicada, quitarFotoContenido, vigentes, cambiarPlan, confirmarPaso, recorridoDe } from "@anonymo/pipeline";
 import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, guardarPlantilla, tokenValido, type CambiosPagina, type CambiosPlantilla, type PreguntaAsistente } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
@@ -52,6 +52,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return resp({ ok: true, piezas: b.piezas, fotos: b.fotos });
     } catch (e) { return resp({ error: (e as Error).message }, 400); }
   }
+  // Su guía (sistema/243): confirma un paso con lo que escribió. Devuelve cómo va su recorrido.
+  if (c.accion === "paso") {
+    try {
+      const e = await conNube([id], () => confirmarPaso(id, String((c as { paso?: unknown }).paso ?? ""), (c.cambios ?? {}) as CambiosPlantilla));
+      return resp({ ok: true, plantilla: e.plantilla, recorrido: recorridoDe(e) });
+    } catch (e) { return resp({ error: (e as Error).message }, 400); }
+  }
   try {
     const estado = await conNube([id], () => {
       if (c.accion === "textos") return guardarCambios(id, String(c.pagina ?? ""), { textos: (c.textos ?? {}) as Record<string, string>, fotos: (c.fotos ?? {}) as CambiosPagina["fotos"] }, quien);
@@ -61,7 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (c.accion === "asistente") return guardarAsistente(id, { activo: c.activo === true, preguntas: Array.isArray(c.preguntas) ? (c.preguntas as PreguntaAsistente[]) : [], whatsapp: typeof c.whatsapp === "string" ? c.whatsapp : undefined }, quien);
       throw new Error("Esa acción no existe.");
     });
-    return resp({ ok: true, paginas: estado.paginas, plantilla: estado.plantilla, puedeDeshacer: estado.historia.some((h) => h.antes), ultimo: estado.historia.at(-1)?.que });
+    return resp({ ok: true, plan: estado.plan, paginas: estado.paginas, plantilla: estado.plantilla, puedeDeshacer: estado.historia.some((h) => h.antes), ultimo: estado.historia.at(-1)?.que });
   } catch (e) {
     return resp({ error: (e as Error).message }, 400);
   }

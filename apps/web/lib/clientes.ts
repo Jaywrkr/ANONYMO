@@ -122,6 +122,8 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     /** Su cuenta (sistema/159): total con IVA, anticipo, saldo, lo pagado y lo que falta. */
     cuenta: cuentaWeb(p),
     proyectoId: p.proyecto,
+    /** Arma su web por su cuenta (sistema/243): desde cuándo. */
+    sola: p.sola,
   };
 }
 export type VistaProspecto = ReturnType<typeof vistaProspecto>;

@@ -62,6 +62,8 @@ export interface Prospecto {
   por?: string;
   /** Si ya se convirtió en pedido, el id del proyecto. */
   proyecto?: string;
+  /** Desde cuándo arma su web por su cuenta (sistema/243). Con esto no entra a «Cobrar»: no paga la web, paga su plan al publicarla. */
+  sola?: string;
   /** Lo que pasó con este negocio, en orden (sistema/70): lo muestra su ficha de cliente. */
   historial?: { cuando: string; que: string; por?: string }[];
   /** Lo que pasó con su muestra (sistema/72): cuántas veces la abrió y si tocó «Quiero esta web». */

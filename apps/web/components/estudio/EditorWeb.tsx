@@ -34,7 +34,9 @@ const inicialDe = (w: WebPlantilla): Borrador => ({ c: copia(w.contenido), fotos
 
 type Nivel = "estudio" | "cliente";
 
-export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, volver, puedeDeshacerInicial = false, modulos }: {
+export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, volver, puedeDeshacerInicial = false, modulos, borrador = false }: {
+  /** Su web todavía no está en línea (sistema/243): el botón guarda, no publica. */
+  borrador?: boolean;
   /** Solo para el cliente (sistema/242): "si" si su plan trae el módulo de su negocio; si no, el nombre del plan que lo trae. */
   modulos?: string;
   id: string; inicial: WebPlantilla; plantillas?: { id: PlantillaMuestra; nombre: string; deSuRubro: boolean }[];
@@ -150,7 +152,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
     } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
     finally { setOcupado(""); }
   }
-  const publicar = () => nCambios ? mandarAlServidor({ accion: "plantilla", cambios }, "Publicando", (u) => `Publicado: ya está en ${cliente ? "tu" : "su"} web. ${u ?? ""}`.trim()) : undefined;
+  const publicar = () => nCambios ? mandarAlServidor({ accion: "plantilla", cambios }, borrador ? "Guardando" : "Publicando", (u) => (borrador ? `Guardado. Se verá cuando tu web salga en línea. ${u ?? ""}` : `Publicado: ya está en ${cliente ? "tu" : "su"} web. ${u ?? ""}`).trim()) : undefined;
   const volverAtras = () => mandarAlServidor({ accion: "deshacer" }, "Volviendo a como estaba", () => "Listo: volvió como estaba.");
 
   // Ordenar: parte del orden del borrador más reciente (no de la lista que llegó del marco,
@@ -238,7 +240,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
               <button key={a} type="button" aria-pressed={aparato === a} onClick={() => setAparato(a)} className={`min-h-9 px-3 text-[13px] ${aparato === a ? "bg-tinta text-white" : "bg-white"}`}>{a === "celular" ? "Celular" : "Computadora"}</button>
             ))}
           </div>
-          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-11 flex-1 whitespace-nowrap bg-tinta md:min-h-9 md:flex-none px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? `${ocupado}…` : "Publicar cambios"}</button>
+          <button type="button" data-publicar-cambios onClick={() => void publicar()} disabled={!nCambios || !!ocupado} className="min-h-11 flex-1 whitespace-nowrap bg-tinta md:min-h-9 md:flex-none px-4 text-[13px] font-medium text-white disabled:opacity-40">{ocupado ? `${ocupado}…` : borrador ? "Guardar cambios" : "Publicar cambios"}</button>
         </div>
         {aviso && (
           <p role="status" data-aviso-editor className={`flex w-full flex-wrap items-center gap-x-3 text-[13px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>

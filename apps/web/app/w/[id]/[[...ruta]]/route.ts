@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { frenar } from "@/lib/freno";
 import { leerTurnos, ocupadosDe, pedirTurno } from "@anonymo/pipeline";
-import { anotarSinRespuesta, aplicarCambios, carpeta, editablesDe, esRobot, responderConIA, leerRemotoBytes, nubeActiva, origenDe, paginaEnVivo, registrarVisita, REL_MIWEB, rutaSegura, scriptAsistente, asistenteVisible, TIPOS_SITIO, type EstadoMiWeb } from "@anonymo/pipeline";
+import { estadoDeTexto, anotarSinRespuesta, aplicarCambios, carpeta, editablesDe, esRobot, responderConIA, leerRemotoBytes, nubeActiva, origenDe, paginaEnVivo, registrarVisita, REL_MIWEB, rutaSegura, scriptAsistente, asistenteVisible, TIPOS_SITIO, type EstadoMiWeb } from "@anonymo/pipeline";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ async function leer(id: string, rel: string): Promise<Uint8Array | undefined> {
 
 async function estadoDe(id: string) {
   const b = await leer(id, REL_MIWEB);
-  return b ? (JSON.parse(Buffer.from(b).toString("utf8")) as EstadoMiWeb) : undefined;
+  return b ? estadoDeTexto(Buffer.from(b).toString("utf8")) : undefined;
 }
 
 const no = () => new Response("No encontrado", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });

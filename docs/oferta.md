@@ -48,6 +48,19 @@ Lo nuestro («lo hacemos por ti») va aparte, con precio, por Ventas: dejarle la
 
 En el código: `PLANES` en `packages/pipeline/src/oferta.ts` (`planVigente` traduce los de antes: Cuidado → Presencia, Autónomo → Atención, Pro → Negocio). El cliente cambia de plan en su panel, «Tu plan» (`cambiarPlan`). El módulo sale en la web solo si el plan lo trae; al bajar de plan se apaga sin borrarse. Una web que nace con módulo (así la vio en su muestra) nace con el plan Negocio.
 
+## Dos caminos para tener la web (sistema/243)
+
+| | La arma el negocio | Se la dejamos lista |
+|---|---|---|
+| Cómo empieza | En su muestra: «La quiero» → «Armarla yo» | En su muestra: «La quiero» → «Que me la dejen lista» (WhatsApp) |
+| Qué paga | Solo su plan al mes, desde el primero | USD 400 + IVA una vez, con 3 meses de plan incluidos |
+| Quién la arma | Él, con una guía de siete pasos | Nosotros, en 7 días hábiles |
+| Cuándo sale en vivo | Cuando se confirma su primer mes | Cuando paga el saldo |
+| Dirección | `nombre.unmake.studio` | Su dominio .com |
+
+En los dos casos, después la cambia él mismo desde su panel. Mientras el pago sea por transferencia, el único paso nuestro
+en el primer camino es confirmar que llegó su primer mes.
+
 ## Extras (en la propuesta)
 
 - Sesión de fotos con Luna: USD 150 + IVA.

@@ -35,7 +35,10 @@ export function AhoraMismo({ inicial, soloViendo = false }: { inicial: VistaPros
       <p className="min-w-0 basis-full text-[14px] sm:flex-1 sm:basis-0"><span className="font-medium">{p.nombre}</span> <span className="text-white/70">{texto}</span></p>
       {p.telefono && <a href={`tel:${p.telefono.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-11 md:min-h-9 items-center rounded-full bg-white px-4 text-[13px] font-medium text-tinta">Llamar</a>}
       {/* Quien la quiere se cobra en Hoy (sistema/144): un solo lugar para escribirle, confirmar el pago y crear su web. */}
-      {(p.quiere || p.acepto) && !p.pago && p.estado !== "cliente"
+      {/* Quien arma su web por su cuenta (sistema/243) no se cobra: se ve cómo va en Cuidar. */}
+      {p.sola && !p.pago
+        ? <a href="/estudio/clientes/hoy?paso=cuidar" data-ver-guia className="inline-flex min-h-11 md:min-h-9 items-center rounded-full bg-[#25d366] px-4 text-[13px] font-medium text-black">Ver cómo va</a>
+        : (p.quiere || p.acepto) && !p.pago && p.estado !== "cliente"
         ? <a href="/estudio/clientes/hoy?paso=cobrar" className="inline-flex min-h-11 md:min-h-9 items-center rounded-full bg-[#25d366] px-4 text-[13px] font-medium text-black">Cobrarle</a>
         : sinTexto(p.whatsapp) && <a href={sinTexto(p.whatsapp)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 md:min-h-9 items-center rounded-full bg-[#25d366] px-4 text-[13px] font-medium text-black">WhatsApp</a>}
     </li>
@@ -44,7 +47,7 @@ export function AhoraMismo({ inicial, soloViendo = false }: { inicial: VistaPros
     <section aria-label="Ahora mismo" className="grid gap-3 rounded-2xl bg-[#ff4d2e] p-4 text-white">
       <p className="text-[12px] uppercase tracking-[.12em] text-white/80">Ahora mismo</p>
       <ul className="grid gap-2">
-        {lista.map((p) => fila(p, p.acepto ? "aceptó la propuesta: escríbele para el pago" : "quiere su web: tocó «Quiero esta web»"))}
+        {lista.map((p) => fila(p, p.sola && !p.pago ? "está armando su web por su cuenta" : p.acepto ? "aceptó la propuesta: escríbele para el pago" : "quiere su web: tocó «Quiero esta web»"))}
         {viendo.map((p) => fila(p, `está viendo su muestra (${hace(p.ultimaVista!)})`))}
       </ul>
     </section>

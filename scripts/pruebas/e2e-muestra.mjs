@@ -153,7 +153,7 @@ try {
   await j.close();
   exigir(await m.locator("text=Calle Larga 7-41, Cuenca").count() >= 1 && await m.getByText(/4,9/).count() >= 1, "con su dirección y su fama");
   exigir(await m.getByText("Lunes a domingo").count() === 1 && await m.getByText("10:00 – 20:00").count() >= 1 && !(await m.getByText(/El horario es de ejemplo/).count()), "lleva su horario real de Google y no lo da por ejemplo");
-  exigir(/Lista en \d+ días/.test(await m.locator("[data-barra-muestra]").innerText()) && !(await m.locator("[data-hoja-unmake]").count()), "la barra mínima dice en cuánto está lista (el precio va en la hoja) y no tapa la web");
+  exigir(/Ármala hoy mismo/.test(await m.locator("[data-barra-muestra]").innerText()) && !(await m.locator("[data-hoja-unmake]").count()), "la barra mínima invita a armarla hoy (el precio va en la hoja) y no tapa la web");
   exigir((await m.locator("meta[name=robots]").getAttribute("content"))?.includes("noindex"), "Google no la indexa");
   // 4b · La portada viva (sistema/149): con su horario real dice si está abierto ahora; se anota si pasa de la portada y si juega con ella.
   exigir(/^(Abierto ahora|Cerrado ·|Abre hoy)/i.test(await m.locator("[data-vivo]").first().innerText({ timeout: 8000 }).catch(() => "")), "la portada dice si está abierto ahora, con su horario real");
@@ -189,12 +189,12 @@ try {
   const tHoja = await hojaU.innerText();
   // El precio de la web completa y, debajo, sin el módulo (sistema/151).
   const precios = await hojaU.locator("[data-precios]").innerText().catch(() => "");
-  exigir(/Tu web completa/.test(precios) && /USD 50 al mes/.test(precios) && /Sin Turnos: .*USD 30 al mes/.test(precios), "la hoja da el precio de la web completa (con Turnos) y el de sin Turnos");
+  exigir(/Tu web, como la ves/.test(precios) && /USD 50 al mes, con Turnos/.test(precios) && /desde USD 20 al mes/.test(precios) && /dejemos lista: USD 400/.test(precios) && !/hechos por nosotros/.test(precios), "la hoja da el precio al mes de su web como la ve (con Turnos), el más simple y, aparte, que se la dejemos lista");
   await hojaU.locator("[data-precios]").scrollIntoViewIfNeeded().catch(() => {});
   await m.waitForTimeout(700);
   await m.screenshot({ path: join(capturas, "0c-precios.png") });
   exigir(/Un boceto de la web de Barbería Don Bigote/.test(tHoja) && /Lo hizo Jay Jaramillo, de Unmake/.test(tHoja) && await hojaU.locator("a[href='/jay']").count() === 1, "la hoja dice que es un boceto, quién la hizo y enlaza a su página");
-  exigir(/Lista en 7 días · USD 400 \+ IVA/.test(tHoja), "y el plazo y el precio, junto a «Quiero esta web»");
+  exigir(/Ármala hoy · desde USD 20 al mes/.test(tHoja), "y desde cuánto, junto a «Quiero esta web»");
   exigir(/a quién me recomiendas/.test(tHoja) && /Te recomiendo Barbería Don Bigote/.test(tHoja) && /Es un ejemplo/.test(tHoja), "enseña cómo la IA podría recomendarlo, dicho como ejemplo");
   exigir(await m.evaluate(() => document.documentElement.scrollWidth) <= 392, "la hoja cabe en celular");
   await m.screenshot({ path: join(capturas, "0b-hoja.png") });
@@ -269,9 +269,11 @@ try {
   // 5 · «Quiero esta web», desde la hoja de Unmake.
   await m.locator("[data-abrir-unmake]").click();
   await m.locator("[data-hoja-unmake] button:has-text('Quiero esta web')").click();
+  // Desde sistema/243 abre los dos caminos; «Que me la dejen lista» es el de siempre, a WhatsApp.
+  await m.locator("[data-caminos] [data-dejenla]").click();
   await m.waitForURL(/wa\.me/, { timeout: 10000 }).catch(() => {});
   const aAnonymo = wa.find((u) => u.includes("wa.me/593995550000"));
-  exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("quiero la web de Barbería Don Bigote"), "«Quiero esta web» abre el WhatsApp de Unmake con el mensaje listo");
+  exigir(!!aAnonymo && decodeURIComponent(aAnonymo).includes("quiero la web de Barbería Don Bigote"), "«Quiero esta web» → «Que me la dejen lista» abre el WhatsApp de Unmake con el mensaje listo");
   exigir(await esperarAvisos(4), "y vuelve a sonar el celular");
   await negocio.close();
   // El inicio lo pone primero (sistema/153); la Lista de Imán lo marca en su tarjeta.

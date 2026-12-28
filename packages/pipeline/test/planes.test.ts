@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const dir = mkdtempSync(join(tmpdir(), "anonymo-planes-"));
 process.env.ANONYMO_PROYECTOS = dir;
-const { activarMiWeb, cambiarPlan, contenidoSegunPlan, planDeNacimiento, contenidoMuestra, crear, crearWebDePlantilla, guardarAsistente, leerMiWeb, ORDEN_PLANES, planCon, PLANES, planificar, planVigente } = await import("../src/index.ts");
+const { estadoDeTexto, activarMiWeb, cambiarPlan, contenidoSegunPlan, planDeNacimiento, contenidoMuestra, crear, crearWebDePlantilla, guardarAsistente, leerMiWeb, ORDEN_PLANES, planCon, PLANES, planificar, planVigente } = await import("../src/index.ts");
 
 test("son cuatro planes, cada uno trae lo del anterior y ninguno incluye trabajo nuestro", () => {
   assert.deepEqual(ORDEN_PLANES, ["presencia", "atencion", "negocio", "tienda"]);
@@ -28,6 +28,9 @@ test("los planes de antes se leen con su nombre de hoy", () => {
   mkdirSync(join(dir, id, "miweb"), { recursive: true });
   writeFileSync(join(dir, id, "miweb", "estado.json"), JSON.stringify({ base: 0, negocio: "Vieja", activa: true, plan: "autonomo", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: "", actualizado: "" }));
   assert.equal(leerMiWeb(id)?.plan, "atencion");
+  // La web pública lee el archivo directo de la nube: pasa por la misma traducción, o un plan viejo la rompería.
+  assert.equal(estadoDeTexto(JSON.stringify({ plan: "pro", historia: [] })).plan, "negocio");
+  assert.ok(PLANES[estadoDeTexto(JSON.stringify({ plan: "cuidado" })).plan]);
 });
 
 test("el cliente cambia su plan él mismo: sube, baja y nada se borra", () => {

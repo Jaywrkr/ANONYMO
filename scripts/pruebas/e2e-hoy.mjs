@@ -142,6 +142,11 @@ try {
   const r = await v.goto(web);
   exigir(r?.status() === 200 && await v.locator("h1").count() > 0, `su web está en vivo (${web})`);
   await v.context().close();
+  // Su muestra traía Turnos, así que su web nace con Negocio (sistema/242). Lo que sigue se prueba con Atención y sube después.
+  await p.goto(`${B}/estudio/${web.split("/web/")[1]}/web`);
+  await p.selectOption("#plan-web", "atencion");
+  await p.click("button[name=accion][value=plan]");
+  await p.waitForTimeout(2500);
 
   // La mensualidad por transferencia (sistema/159): el servidor de prueba vive el 3 de mayo de 2027, así que ya le toca.
   const urlPanel = panel.match(/https?:\/\/\S+\/mi-web\?t=[A-Za-z0-9_-]+/)?.[0];
@@ -172,16 +177,21 @@ try {
   await mes.scrollIntoViewIfNeeded();
   await p.screenshot({ path: join(capturas, "5c-cuidar-comprobante.png") });
   await mes.locator("[data-ya-pago]").click();
-  exigir(await espera(mes.locator("[data-registrar-pago]")) && (await mes.locator("[data-monto]").inputValue()) === "103,50", "aprobarla pide el monto (3 meses de USD 34,50)");
+  // Cuántos meses debe depende del día en que corre la prueba (se publica hoy; el servidor vive el 3 de mayo de 2027):
+  // lo que no cambia es que son meses enteros de USD 34,50 (Atención con IVA).
+  await espera(mes.locator("[data-registrar-pago]"));
+  const debe = await mes.locator("[data-monto]").inputValue();
+  const meses = Number(debe.replace(",", ".")) / 34.5;
+  exigir(Number.isInteger(meses) && meses >= 1, `aprobarla pide el monto (${meses} meses de USD 34,50: ${debe})`);
   await mes.locator("[data-confirmar-pago]").click();
-  exigir(await espera(p.locator("[data-cuidar] [role=status]:has-text('pagó USD 103,50')")), "aprobarlo anota el pago con su monto");
+  exigir(await espera(p.locator(`[data-cuidar] [role=status]:has-text('pagó USD ${debe}')`)), "aprobarlo anota el pago con su monto");
 
   // Cobros (sistema/159): todo lo que entró, con su monto, y para el contador.
   const mesHoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", year: "numeric", month: "2-digit" }).format(new Date());
   await p.goto(`${B}/estudio/clientes/cobros?mes=${mesHoy}`);
   exigir(await espera(p.locator("[data-cobros-resumen]")), "Cobros abre con el resumen");
   const filas = await p.locator("[data-recibidos] tbody tr", { hasText: "Barberia Hoy Prueba" }).allInnerTexts();
-  exigir(filas.some((f) => /Mensualidad/.test(f) && /103,50|34,50/.test(f)), "las mensualidades aprobadas salen en lo que entró");
+  exigir(filas.some((f) => /Mensualidad/.test(f) && (f.includes(debe) || /34,50/.test(f))), "las mensualidades aprobadas salen en lo que entró");
   await p.screenshot({ path: join(capturas, "6-cobros.png"), fullPage: true });
   const csv = await p.evaluate(async (u) => (await fetch(u)).text(), `/estudio/clientes/cobros/csv?mes=${mesHoy}`);
   exigir(/Fecha;Cliente;Concepto/.test(csv) && /Barberia Hoy Prueba;Anticipo de la web;50 % para empezar;100,00/.test(csv) && /Pichincha ref 1/.test(csv) && /Saldo de la web/.test(csv), "el CSV del mes tiene el abono, el resto del anticipo y el saldo, con su referencia");
@@ -219,14 +229,14 @@ try {
   await asis.goto(web);
   await asis.evaluate(async (u) => { await fetch(u, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ e: "sin-respuesta", p: "inicio", q: "¿Atienden con cita previa?" }) }); }, `/w/${idWeb}/_registro`);
   await asis.goto(`${urlPanel}&ver=asistente`);
-  exigir(await espera(asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')")) && await asis.locator("[data-pro-propone]").count() === 1 && !(await asis.locator("[data-proponer]").count()), "en Autónomo ve lo que no supo y que el Pro se lo propone");
+  exigir(await espera(asis.locator("[data-sin-respuesta]:has-text('Atienden con cita previa')")) && await asis.locator("[data-pro-propone]").count() === 1 && !(await asis.locator("[data-proponer]").count()), "en Atención ve lo que no supo y que Negocio se lo propone");
   await p.goto(`${B}/estudio/${idWeb}/web`);
   await p.selectOption("#plan-web", "negocio");
   await p.click("button[name=accion][value=plan]");
   await p.waitForTimeout(2500);
   await asis.reload();
   await asis.locator("[data-sin-respuesta] [data-proponer]").first().click();
-  exigir(await espera(asis.locator("[data-aviso-ia]:has-text('Propuesta lista')")), "con Pro, «Que la IA la proponga» la escribe");
+  exigir(await espera(asis.locator("[data-aviso-ia]:has-text('Propuesta lista')")), "con Negocio, «Que la IA la proponga» la escribe");
   exigir((await asis.locator("textarea[aria-label^='Respuesta']").last().inputValue()).includes("cita previa"), "y queda escrita para revisarla");
   await asis.screenshot({ path: join(capturas, "8-ia-propone.png"), fullPage: true });
   await asis.locator("[data-guardar-asistente]").click();

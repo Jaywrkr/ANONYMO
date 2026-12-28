@@ -3,6 +3,7 @@ import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
 import { archivosSitio, leerContenido, leerEstrategia, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { recorridoDe } from "@anonymo/pipeline";
 import { accionDominio, accionGoogle, accionMensajeResuelto, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { CobroProyecto, type DatosCobro } from "@/components/estudio/CobroProyecto";
 import { traer } from "@/lib/nube";
@@ -143,7 +144,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             <h1 className={`${titulo} mt-1`}>{plantilla.contenido.nombre}</h1>
           </div>
           <p data-estado-web className={`inline-flex min-h-9 items-center gap-2 px-3 text-[13px] ${vivo?.activa ? "bg-[#e6f6ee] text-[#17714a]" : "bg-[#fff1d6] text-[#8a5a00]"}`}>
-            <i className={`h-2 w-2 rounded-full ${vivo?.activa ? "bg-[#17714a]" : "bg-[#c7811b]"}`} />{vivo?.activa ? "En línea" : "Borrador: solo la ven ustedes"}
+            <i className={`h-2 w-2 rounded-full ${vivo?.activa ? "bg-[#17714a]" : "bg-[#c7811b]"}`} />{vivo?.activa ? "En línea" : vivo?.autoservicio ? `La arma el negocio: ${recorridoDe(vivo).hechos} de ${recorridoDe(vivo).total} pasos` : "Borrador: solo la ven ustedes"}
           </p>
         </div>
 

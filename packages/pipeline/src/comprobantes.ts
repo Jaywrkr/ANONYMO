@@ -37,11 +37,11 @@ export function datosTransferencia(): string | undefined {
 }
 
 /** El cliente subió el comprobante de su mensualidad: queda esperando que el equipo lo apruebe. */
-export function anotarComprobanteMiWeb(id: string, archivo: string, meses: string[], huella?: string): EstadoMiWeb {
+export function anotarComprobanteMiWeb(id: string, archivo: string, meses: string[], huella?: string, que = "Subió el comprobante de su mensualidad"): EstadoMiWeb {
   const e = leerMiWeb(id);
   if (!e) throw new Error("Esta web no existe.");
   e.comprobante = { cuando: new Date().toISOString(), archivo, meses, ...(huella ? { huella } : {}) };
-  e.historia.push({ cuando: e.comprobante.cuando, quien: "cliente", que: "Subió el comprobante de su mensualidad" });
+  e.historia.push({ cuando: e.comprobante.cuando, quien: "cliente", que });
   guardarEstadoMiWeb(id, e);
   return e;
 }
