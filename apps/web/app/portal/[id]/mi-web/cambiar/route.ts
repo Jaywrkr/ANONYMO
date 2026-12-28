@@ -1,6 +1,6 @@
 // Lo que guarda el cliente desde «Mi web» (sistema/98). El enlace del portal es el permiso.
 // POST JSON: { t, accion: "textos" | "deshacer" | "asistente" | "plantilla" | "plan" | "paso", ... }. Jay y Luna también pueden, con su sesión. POST con ?t=…&foto=1 y el archivo en el cuerpo: sube una foto.
-import { agregarFotoContenido, liberarTurno, marcarPublicada, quitarFotoContenido, vigentes, cambiarPlan, confirmarPaso, recorridoDe } from "@anonymo/pipeline";
+import { agregarFotoContenido, liberarTurno, quitarEspera, reservasPanel, leerMiWeb, marcarPublicada, quitarFotoContenido, vigentes, cambiarPlan, confirmarPaso, recorridoDe } from "@anonymo/pipeline";
 import { deshacerMiWeb, existe, guardarAsistente, guardarCambios, guardarFotoMiWeb, guardarPlantilla, tokenValido, type CambiosPagina, type CambiosPlantilla, type PreguntaAsistente } from "@anonymo/pipeline";
 import { portalActivo, quienEsta } from "@/lib/estudio";
 import { conNube, traer } from "@/lib/nube";
@@ -31,10 +31,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!existe(id) || (!socio && !tokenValido(id, typeof c.t === "string" ? c.t : undefined))) return resp({ error: "Este enlace ya no es válido. Pide uno nuevo a Jay o a Luna." }, 403);
   const quien = socio ?? "cliente";
   // Liberar un turno pedido (sistema/151): la hora vuelve a estar libre en su web.
-  if (c.accion === "liberar-turno") {
+  if (c.accion === "liberar-turno" || c.accion === "quitar-espera") {
     try {
-      const l = await liberarTurno(id, String((c as { turno?: unknown }).turno ?? ""));
-      return resp({ ok: true, turnos: vigentes(l) });
+      const l = c.accion === "liberar-turno" ? await liberarTurno(id, String((c as { turno?: unknown }).turno ?? "")) : await quitarEspera(id, String((c as { quien?: unknown }).quien ?? ""));
+      const k = leerMiWeb(id)?.plantilla?.contenido;
+      const panel = reservasPanel(l, k?.modulos?.turnos, k?.horario ?? [], k?.nombre ?? "");
+      return resp({ ok: true, ...panel });
     } catch (e) { return resp({ error: (e as Error).message }, 400); }
   }
   // Su contenido (sistema/228): marca una pieza como publicada, o le quita la marca.

@@ -8,7 +8,7 @@ import { accionDominio, accionGoogle, accionMensajeResuelto, accionNuevoEnlace, 
 import { CobroProyecto, type DatosCobro } from "@/components/estudio/CobroProyecto";
 import { traer } from "@/lib/nube";
 import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
-import { leerTurnos, vigentes } from "@anonymo/pipeline";
+import { leerTurnos, PALABRAS_RESERVA, reservasPanel } from "@anonymo/pipeline";
 import { baseUrl } from "@/lib/base";
 import { urlWeb } from "@/lib/web-unmake";
 import { AlPublicar } from "@/components/estudio/AlPublicar";
@@ -52,7 +52,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
     plantilla.contenido.modulos?.turnos?.ejemplo && "los días y las horas de sus clases (son de ejemplo: cámbialos en el editor)",
   ].filter(Boolean) as string[] : [];
   // Turnos bloqueados (sistema/151): los pedidos desde su web, con «Liberar».
-  const turnos = plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
+  const reservas = plantilla?.contenido.modulos?.turnos?.bloquear ? reservasPanel(await leerTurnos(id), plantilla.contenido.modulos.turnos, plantilla.contenido.horario, plantilla.contenido.nombre) : undefined;
+  const turnos = reservas?.turnos;
   const [mesAhora, mesAntes] = vivo ? await Promise.all([leerVisitas(id, mesDe()), leerVisitas(id, mesAnterior(mesDe()))]) : [undefined, undefined];
   const esteMes = mesAhora ? resumenVisitas(mesAhora) : undefined;
   // Lo que preguntó en la ayuda de su panel (sistema/244): dice qué no se entiende solo.
@@ -322,7 +323,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
         {/* 4 · Turnos pedidos y su dominio, lado a lado. */}
         {(turnos || vivo?.activa) && (
           <div className={`mt-4 grid items-start gap-4 ${turnos && vivo?.activa ? "lg:grid-cols-2" : ""}`}>
-            {turnos && <TurnosPedidos id={id} inicial={turnos} tu={false} />}
+            {turnos && <TurnosPedidos id={id} inicial={turnos} mas={reservas} tu={false} titulo={PALABRAS_RESERVA[plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} />}
             {vivo?.activa && DOMINIO}
           </div>
         )}

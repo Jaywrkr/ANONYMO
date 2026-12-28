@@ -45,6 +45,7 @@ try {
   await c.goto(`${enlace}&ver=editar&abrir=general`);
   const opciones = async () => c.locator("[data-modulo-activo]").evaluateAll((e) => e.map((x) => x.dataset.moduloActivo));
   exigir(await espera(c.locator("[data-modulos]")) && (await opciones()).join() === "turnos,mesa,clase,catalogo,cotizador", `puede elegir entre cinco módulos (${(await opciones()).join()})`);
+  exigir(await c.locator("[data-recomendado=mesa]").count() === 1 && await c.locator("[data-recomendado]").count() === 1, "a un restaurante le marca «Reserva de mesa» como la que va con su rubro");
   await c.locator("[data-modulo-activo=mesa]").check();
   exigir(await c.locator("[data-modulo-activo]:checked").count() === 1, "encender «Reserva de mesa» deja uno solo encendido");
   await c.screenshot({ path: join(capturas, "1-elegir-modulo.png") });
@@ -82,6 +83,7 @@ try {
   await w.locator(`#turnos [data-dia="${dia}"]`).click();
   await w.waitForTimeout(1200);
   exigir(await w.locator(`#turnos [data-hora="${hora}"]`).count() === 0 && await w.locator("#turnos [data-hora]").count() > 0, "con su única mesa tomada, esa hora ya no se ofrece (las que no se cruzan, sí)");
+  exigir(await w.locator("#turnos [data-mi-reserva]").count() === 1 && /Mesa para 4/.test(await w.locator("#turnos [data-mis-reservas]").innerText()), "quien reservó ve su reserva en la misma web, con «Cancelar»");
 
   // 3 · En su panel se ve la mesa reservada, con cuántos son.
   await c.goto(enlace);
@@ -131,6 +133,88 @@ try {
   exigir(await clasesMuestra.locator("[data-servicio-turno]").count() >= 2 && await clasesMuestra.locator("[data-hora]").count() >= 1, "con sus clases y la hora de cada una");
   await clasesMuestra.scrollIntoViewIfNeeded();
   await w.screenshot({ path: join(capturas, "7-muestra-de-clases.png") });
+
+  // 7 · Mesas de distinto tamaño, un día cerrado y una clase de un solo día, desde el editor.
+  await c.goto(`${enlace}&ver=editar&abrir=turnos`);
+  await espera(clases);
+  await clases.locator("[data-clase='0'] [data-clase-de-un-dia]").click();
+  exigir(await clases.locator("[data-clase='0'] [data-clase-suelta]").count() === 1, "a una clase se le suma una fecha suelta");
+  const cerrar = await c.evaluate(() => { const d = new Date(Date.now() + 3 * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+  await clases.locator("[data-agregar-cerrado]").fill(cerrar);
+  exigir(await espera(clases.locator("[data-dia-cerrado]")), "y un día que no atiende");
+  exigir(await publicar(), "lo publica");
+
+  // 8 · Se llena la clase: queda «lista de espera». Alguien se anota, otro cancela desde la web, y el panel lo dice.
+  await w.goto(`${B}/web/${proyecto}`);
+  await w.locator("#turnos").scrollIntoViewIfNeeded();
+  await espera(w.locator("#turnos [data-dia]"));
+  const claveCerrada = cerrar.split("-").map(Number).join("-");
+  exigir(await w.locator(`#turnos [data-dia="${claveCerrada}"]`).count() === 0, `el día cerrado (${claveCerrada}) ya no se ofrece`);
+  const diaClase = await w.locator("#turnos [data-dia]").evaluateAll((l) => l.map((x) => x.dataset.dia));
+  // Busca el día donde ya hay un cupo tomado (queda 1) y toma el último.
+  let lleno = "";
+  for (const d of diaClase) {
+    await w.locator(`#turnos [data-dia="${d}"]`).click();
+    if (await w.locator(`#turnos [data-hora="${horaClase}"] [data-quedan='1']`).count()) { lleno = d; break; }
+  }
+  exigir(!!lleno, `encuentra la clase a la que le queda un cupo (${lleno})`);
+  await w.locator(`#turnos [data-hora="${horaClase}"]`).click();
+  await w.locator("#turnos input[autocomplete=given-name]").first().fill("Beto");
+  const [r3] = await Promise.all([w.waitForResponse((r) => r.url().endsWith("/_turno")), w.locator("#turnos button[data-demo]").click()]);
+  exigir(r3.ok(), "el último cupo queda separado");
+  await w.reload();
+  await w.locator("#turnos").scrollIntoViewIfNeeded();
+  await w.locator(`#turnos [data-dia="${lleno}"]`).click();
+  exigir(await espera(w.locator(`#turnos [data-llena="${horaClase}"]`)) && await w.locator(`#turnos [data-hora="${horaClase}"]`).count() === 0, "la clase llena ya no se reserva: ofrece lista de espera");
+  await w.locator(`#turnos [data-llena="${horaClase}"]`).click();
+  await w.locator("#turnos [data-lista-espera] input[autocomplete=given-name]").fill("Caro");
+  await w.locator("#turnos [data-telefono-espera]").fill("099 555 0300");
+  await w.screenshot({ path: join(capturas, "8-lista-de-espera-celular.png") });
+  await w.locator("#turnos [data-anotarme]").click();
+  exigir(await espera(w.locator("#turnos [data-aviso-espera]:has-text('Anotado')")), "Caro queda anotada en la lista de espera");
+  await c.goto(enlace);
+  exigir(await espera(c.locator("[data-en-espera] [data-espera]")) && /Caro · 0995550300/.test(await c.locator("[data-en-espera]").innerText()) && await c.locator("[data-hay-lugar]").count() === 0, "en su panel ve quién espera, con su número, y que todavía no hay lugar");
+  // Beto cancela desde la web.
+  const mias = w.locator("#turnos [data-mi-reserva]");
+  exigir(await mias.count() >= 2, `la web recuerda las reservas hechas desde este celular (${await mias.count()})`);
+  await mias.last().locator("[data-cancelar-reserva]").click();
+  await mias.last().locator("[data-si-cancelar]").click();
+  exigir(await espera(w.locator("#turnos [data-aviso-reserva]:has-text('cancelamos tu cupo')")), "cancela su cupo desde la misma web, en dos toques");
+  await w.locator(`#turnos [data-dia="${lleno}"]`).click();
+  exigir(await espera(w.locator(`#turnos [data-hora="${horaClase}"] [data-quedan='1']`)), "y el cupo vuelve a ofrecerse al instante");
+  await c.goto(enlace);
+  exigir(await espera(c.locator("[data-hay-lugar]")) && /Cancelaron desde la web/.test(await c.locator("[data-turnos-pedidos]").innerText()) && /Beto/.test(await c.locator("[data-cancelaron]").innerText()), "su panel dice quién canceló y que ya hay lugar para Caro");
+  exigir(/wa\.me\/593995550300\?text=Hola%20Caro/.test(await c.locator("[data-avisarle]").getAttribute("href") ?? ""), "«Avisarle por WhatsApp» lleva el mensaje armado a su número");
+  await c.locator("[data-turnos-pedidos]").scrollIntoViewIfNeeded();
+  await c.screenshot({ path: join(capturas, "9-panel-espera-y-cancelados.png") });
+  await c.locator("[data-quitar-espera]").click();
+  exigir(await espera(c.locator("[role=status]:has-text('ya no está en la lista de espera')")), "y la quita de la lista cuando ya le avisó");
+
+  // 9 · Mesas de distinto tamaño: dos personas no ocupan la mesa grande.
+  await c.goto(`${enlace}&ver=editar&abrir=general`);
+  await c.locator("[data-modulo-activo=mesa]").check();
+  await publicar();
+  await c.goto(`${enlace}&ver=editar&abrir=turnos`);
+  await espera(panel);
+  await panel.locator("[data-mesas-distintas]").check();
+  await panel.locator("[data-mesas-de='2']").fill("1");
+  await panel.locator("[data-mesas-de='4']").fill("0");
+  await panel.locator("[data-mesas-de='8']").fill("1");
+  await panel.locator("[data-bloquear-turnos]").check();
+  await c.screenshot({ path: join(capturas, "10-mesas-por-tamano.png") });
+  exigir(await publicar(), "pone una mesa de dos y una de ocho, y lo publica");
+  const reservar = (personas) => w.evaluate(async ([web, personas, hora]) => {
+    const dias = [...document.querySelectorAll("#turnos [data-dia]")].map((x) => x.dataset.dia);
+    const r = await fetch(`/w/${web}/_turno`, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ dia: dias.at(-1), hora, servicio: "Mesa", personas }) });
+    return { ok: r.ok, ...(await r.json()) };
+  }, [proyecto, personas, horaMesa]);
+  await w.goto(`${B}/web/${proyecto}`);
+  await espera(w.locator("#turnos [data-dia]"));
+  await w.locator("#turnos [data-dia]").last().click();
+  const horaMesa = await w.locator("#turnos [data-hora]").first().getAttribute("data-hora");
+  await w.waitForTimeout(61_000); // el freno deja cuatro pedidos por minuto desde una misma conexión
+  const a2 = await reservar(2), b2 = await reservar(2), c7 = await reservar(7);
+  exigir(a2.ok && b2.ok && !c7.ok && /ya no queda una mesa para 7/.test(c7.error ?? ""), `dos parejas ocupan la de dos y la de ocho; un grupo de siete ya no entra (${a2.ok} ${a2.error ?? ""} · ${b2.ok} ${b2.error ?? ""} · ${c7.error})`);
   await cel.close();
 } finally { await nav.close(); }
 console.log(fallas.length ? `\nFallas (${fallas.length}):\n- ${fallas.join("\n- ")}` : "\nTodo bien.");

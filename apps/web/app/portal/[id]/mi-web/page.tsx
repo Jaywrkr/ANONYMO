@@ -4,7 +4,7 @@ import { PagarMensualidad } from "@/components/portal/PagarMensualidad";
 import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { leerTurnos, PALABRAS_RESERVA, leerVentas, pedidosDe, pedidosPara, recorridoDe, vigentes } from "@anonymo/pipeline";
+import { leerTurnos, PALABRAS_RESERVA, leerVentas, pedidosDe, pedidosPara, recorridoDe, reservasPanel } from "@anonymo/pipeline";
 import { existe, contenidoCompleto, leerContenido, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, ORDEN_PLANES, planCon, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
@@ -81,7 +81,9 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   // Pedir reseñas en Google (sistema/141): su enlace directo para dejar una reseña y un código QR para el mostrador.
   const resena = e.plantilla ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(e.plantilla.prospecto)}` : undefined;
   // Turnos bloqueados (sistema/151): los que pidieron desde su web, para liberarlos.
-  const turnos = plan.modulo && e.plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
+  const kReserva = e.plantilla?.contenido;
+  const reservas = plan.modulo && kReserva?.modulos?.turnos?.bloquear ? reservasPanel(await leerTurnos(id), kReserva.modulos.turnos, kReserva.horario, kReserva.nombre) : undefined;
+  const turnos = reservas?.turnos;
   const qr = resena ? await QR.toString(resena, { type: "svg", margin: 1, color: { dark: "#1a1816", light: "#ffffff" } }) : undefined;
   const sinRespuesta = [...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])];
   // Su estrategia (sistema/227): la ve cuando Jay o Luna deciden mostrársela, y solo si está completa.
@@ -132,7 +134,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
                 detalle={`Plan ${plan.nombre} · ${debe ? `desde el ${diaBonito(c.vence)}` : c.atraso === 0 ? "vence hoy" : `vence el ${diaBonito(c.vence)}`}${c.meses.length > 1 ? ` · ${c.meses.length} meses de USD ${dolaresMes(conIva(plan.precio))}` : ""}`} />;
             })()}
             <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr && plan.atencion ? ir("resenas") : undefined, plan: ir("plan") , pedir: ir("pedir") } })} sube={plan.atencion ? undefined : PLANES[planCon("atencion")].nombre} />
-            {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} titulo={PALABRAS_RESERVA[e.plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} /></div>}
+            {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} mas={reservas} titulo={PALABRAS_RESERVA[e.plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} /></div>}
           </>)}
           {vista === "asistente" && (<>
             <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" pro={plan.asistente === "ia"} />
@@ -184,7 +186,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
             <section aria-label="Editar tu web" data-editor-cliente className="-mx-5 mt-8 overflow-clip bg-[#fbfaf7] shadow-[0_0_0_1px_rgba(26,24,22,.08)] md:mx-0">
               <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={puedeDeshacer} />
             </section>
-            {turnos && <div className="mt-6"><TurnosPedidos id={id} t={t!} inicial={turnos} titulo={PALABRAS_RESERVA[e.plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} /></div>}
+            {turnos && <div className="mt-6"><TurnosPedidos id={id} t={t!} inicial={turnos} mas={reservas} titulo={PALABRAS_RESERVA[e.plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} /></div>}
             <div className="mt-6">
               <ExtrasPlantilla id={id} t={t!} inicial={e.plantilla} resena={resena && qr ? { url: resena, qr } : undefined} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={[...(antes.sinRespuesta ?? []), ...(datos.sinRespuesta ?? [])]} pro={plan.asistente === "ia"} />
             </div>

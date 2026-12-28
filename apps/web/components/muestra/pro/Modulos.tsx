@@ -38,9 +38,9 @@ const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: b
 // Los precios de ejemplo de la muestra se dicen como tales: nada inventado sobre el negocio.
 const Ejemplo = ({ que = "Precios" }: { que?: string }) => <p data-precios-ejemplo className="-mt-4 mb-8 inline-flex rounded-full px-4 py-1.5 text-[13px]" style={{ ...marco, color: V.texto }}>{que} de ejemplo: los pones tú.</p>;
 
-const Nombre = ({ valor, poner }: { valor: string; poner: (v: string) => void }) => (
+const Nombre = ({ valor, poner, etiqueta = "Tu nombre (opcional)" }: { valor: string; poner: (v: string) => void; etiqueta?: string }) => (
   <label className="block max-w-sm">
-    <span className="text-[13px]" style={{ color: V.texto }}>Tu nombre (opcional)</span>
+    <span className="text-[13px]" style={{ color: V.texto }}>{etiqueta}</span>
     <input value={valor} maxLength={40} onChange={(e) => poner(e.target.value)} autoComplete="given-name"
       className="mt-1 min-h-12 w-full rounded-full bg-transparent px-5 text-[16px] outline-none focus:shadow-[inset_0_0_0_2px_var(--m-acento)]" style={marco} />
   </label>
@@ -49,9 +49,26 @@ const Nombre = ({ valor, poner }: { valor: string; poner: (v: string) => void })
 /** Con turnos bloqueados (sistema/151), la web en vivo avisa qué horas ya están tomadas (EnVivo las trae). */
 export const EVENTO_OCUPADOS = "unmake:ocupados";
 export const EVENTO_TURNO_FALLO = "unmake:turno-fallo";
+/** La web en vivo separó la reserva (sistema/247): el módulo guarda su llave en este navegador para poder cancelarla. */
+export const EVENTO_RESERVADA = "unmake:reservada";
+type Guardada = { id: string; llave: string; dia: string; hora: string; servicio: string; personas?: number };
+const DIAS_C = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const diaBonito = (clave: string) => { const [a, m, d] = clave.split("-").map(Number); return `${DIAS_C[new Date(a!, m! - 1, d!).getDay()]} ${d} ${MESES_C[m! - 1]}`; };
+const noPaso = (clave: string) => { const [a, m, d] = clave.split("-").map(Number); const h = new Date(); return new Date(a!, m! - 1, d!).getTime() >= new Date(h.getFullYear(), h.getMonth(), h.getDate()).getTime(); };
+/** La web en vivo deja su dirección aquí (EnVivo): en la muestra no hay, y cancelar o anotarse solo se explican. */
+const webEnVivo = () => (window as unknown as { __webUnmake?: string }).__webUnmake;
+const llaveGuardado = (web: string) => `unmake:reservas:${web}`;
+function leerGuardadas(web: string): Guardada[] { try { return (JSON.parse(localStorage.getItem(llaveGuardado(web)) ?? "[]") as Guardada[]).filter((g) => g?.id && g.llave && noPaso(g.dia)); } catch { return []; } }
+function guardarGuardadas(web: string, l: Guardada[]) { try { localStorage.setItem(llaveGuardado(web), JSON.stringify(l.slice(-6))); } catch { /* sin almacenamiento, solo no se recuerda */ } }
+async function mandar(web: string, cuerpo: Record<string, unknown>) {
+  const r = await fetch(`/w/${web}/_turno`, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(cuerpo) });
+  const j = (await r.json().catch(() => ({}))) as { error?: string; ocupados?: Ocupados };
+  if (j.ocupados) { (window as unknown as { __ocupados?: Ocupados }).__ocupados = j.ocupados; dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados })); }
+  if (!r.ok) throw new Error(j.error ?? "No se pudo. Inténtalo otra vez o escríbenos por WhatsApp.");
+}
 /** La portada pide un día y una hora (HorasLibres, sistema/189): Turnos los deja elegidos. */
 export const EVENTO_ELEGIR_TURNO = "unmake:elegir-turno";
-type Ocupados = Record<string, [number, number, string?][]>;
+type Ocupados = Record<string, [number, number, string?, number?][]>;
 
 export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const [servicio, setServicio] = useState(0);
@@ -79,14 +96,63 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const tipo = t.tipo ?? "cita", P = PALABRAS_RESERVA[tipo];
   const [personas, setPersonas] = useState(2);
   const s = t.servicios[servicio] ?? t.servicios[0]!;
+  // Lo que esta persona reservó desde este navegador (sistema/247): lo puede cancelar ella misma.
+  const [mias, setMias] = useState<Guardada[]>([]);
+  const [porCancelar, setPorCancelar] = useState("");
+  const [avisoMio, setAvisoMio] = useState("");
+  // Lista de espera de una clase llena.
+  const [llena, setLlena] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [espera, setEspera] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  useEffect(() => {
+    // EnVivo deja la dirección de la web al montarse, un instante después que este módulo.
+    const espera0 = setTimeout(() => { const web = webEnVivo(); if (web) setMias(leerGuardadas(web)); }, 0);
+    const f = (e: Event) => {
+      const x = (e as CustomEvent<{ id: string; llave: string; pedido?: string }>).detail;
+      const w = webEnVivo();
+      if (!w || !x?.llave) return;
+      try {
+        const p = JSON.parse(x.pedido ?? "{}") as { dia: string; hora: string; servicio: string; personas?: number };
+        const l = [...leerGuardadas(w), { id: x.id, llave: x.llave, dia: p.dia, hora: p.hora, servicio: p.servicio, ...(p.personas ? { personas: p.personas } : {}) }];
+        guardarGuardadas(w, l); setMias(l); setAvisoMio(""); setHora("");
+      } catch { /* no se recuerda */ }
+    };
+    addEventListener(EVENTO_RESERVADA, f);
+    return () => { clearTimeout(espera0); removeEventListener(EVENTO_RESERVADA, f); };
+  }, []);
+  async function cancelar(g: Guardada) {
+    const web = webEnVivo();
+    if (!web || enviando) return;
+    setEnviando(true);
+    try {
+      await mandar(web, { cancelar: g.id, llave: g.llave });
+      const l = leerGuardadas(web).filter((x) => x.id !== g.id);
+      guardarGuardadas(web, l); setMias(l); setPorCancelar("");
+      setAvisoMio(`Listo: cancelamos tu ${P.uno} del ${diaBonito(g.dia)} a las ${g.hora}.`);
+    } catch (e) { setAvisoMio((e as Error).message); }
+    finally { setEnviando(false); }
+  }
+  async function anotarme(d0: { clave: string; etiqueta: string }) {
+    const web = webEnVivo();
+    if (!web) { setEspera({ ok: true, texto: "En tu web, esto anota a la persona en la lista de espera y tú la ves en tu panel." }); return; }
+    if (enviando) return;
+    setEnviando(true); setEspera(null);
+    try {
+      await mandar(web, { espera: true, dia: d0.clave, hora: llena, servicio: s.nombre, nombre, telefono });
+      setEspera({ ok: true, texto: `Anotado. Si se libera un lugar en ${s.nombre}, ${d0.etiqueta.toLowerCase()} a las ${llena}, te escribimos por WhatsApp.` });
+      setLlena("");
+    } catch (e) { setEspera({ ok: false, texto: (e as Error).message }); }
+    finally { setEnviando(false); }
+  }
   // Con la hora de Cuenca del navegador: hoy no ofrece horas que ya pasaron.
   const pendiente = useRef<{ clave: string; hora: string } | undefined>(undefined);
   useEffect(() => {
-    const ds = diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados, s);
-    setDias(ds); setHora("");
+    const ds = diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados, s, personas);
+    setDias(ds); setHora(""); setLlena("");
     if (pendiente.current) { aplicar(ds, pendiente.current); pendiente.current = undefined; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [c.horario, t, s, ocupados]);
+  }, [c.horario, t, s, ocupados, personas]);
   useEffect(() => {
     const f = (e: Event) => {
       const x = (e as CustomEvent<{ clave: string; hora: string }>).detail;
@@ -109,6 +175,21 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const tope = Math.min(12, Math.max(1, t.personas ?? 8));
   return (
     <Caja id="turnos" eyebrow={P.eyebrow} titulo={P.titulo} bloquea={!!t.bloquear}>
+      {(mias.length > 0 || avisoMio) && (
+        <div data-mis-reservas className="mb-8 grid gap-2 rounded-[22px] p-4" style={marco}>
+          {mias.length > 0 && <p className="text-[13px]" style={{ color: V.texto }}>{mias.length === 1 ? "Tienes una reserva" : "Tus reservas"}</p>}
+          {mias.map((g) => (
+            <div key={g.id} data-mi-reserva={g.id} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="text-[15px] font-medium">{diaBonito(g.dia)} · {g.hora}</span>
+              <span className="text-[14px]" style={{ color: V.texto }}>{g.servicio}{g.personas ? ` para ${g.personas}` : ""}</span>
+              {porCancelar === g.id
+                ? <span className="ml-auto flex gap-2"><button type="button" data-si-cancelar disabled={enviando} onClick={() => void cancelar(g)} className="min-h-11 rounded-full px-4 text-[14px] font-medium disabled:opacity-60" style={{ background: V.acento, color: V.sobreAcento }}>{enviando ? "Cancelando…" : "Sí, cancelar"}</button><button type="button" onClick={() => setPorCancelar("")} className="min-h-11 rounded-full px-4 text-[14px]" style={marco}>No</button></span>
+                : <button type="button" data-cancelar-reserva onClick={() => { setPorCancelar(g.id); setAvisoMio(""); }} className="ml-auto min-h-11 rounded-full px-4 text-[14px]" style={marco}>Cancelar</button>}
+            </div>
+          ))}
+          {avisoMio && <p role="status" data-aviso-reserva className="text-[14px]" style={{ color: V.texto }}>{avisoMio}</p>}
+        </div>
+      )}
       {t.ejemplo && <Ejemplo que="Días y horas" />}
       {tipo === "mesa" ? (<>
         <p className="mb-3 text-[14px]" style={{ color: V.texto }}>1 · Cuántos son</p>
@@ -127,11 +208,27 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
           <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>3 · A qué hora</p>
           {/* Ocho horas a la vista y el resto con «Más horas» (sistema/188): así no es una pared de botones. En una clase
               se ve cuántos lugares quedan (sistema/246). */}
-          <div className={tipo === "clase" ? "flex flex-wrap gap-2" : "grid grid-cols-4 gap-2 sm:grid-cols-8"}>{(todas ? d.horas : d.horas.slice(0, 8)).map((h) => { const q = d.quedan?.[d.horas.indexOf(h)]; return <Chip key={h} activo={h === hora} data-hora={h} onClick={() => { setHora(h); setFallo(""); }}>{h}{tipo === "clase" && q !== undefined && <span data-quedan={String(q)} className="ml-2 text-[13px] opacity-70">{q === 1 ? "queda 1" : `quedan ${q}`}</span>}</Chip>; })}</div>
+          <div className={tipo === "clase" ? "flex flex-wrap gap-2" : "grid grid-cols-4 gap-2 sm:grid-cols-8"}>{(todas ? d.horas : d.horas.slice(0, 8)).map((h) => { const q = d.quedan?.[d.horas.indexOf(h)]; return <Chip key={h} activo={h === hora} data-hora={h} onClick={() => { setHora(h); setFallo(""); setLlena(""); setEspera(null); }}>{h}{tipo === "clase" && q !== undefined && <span data-quedan={String(q)} className="ml-2 text-[13px] opacity-70">{q === 1 ? "queda 1" : `quedan ${q}`}</span>}</Chip>; })}</div>
+          {tipo === "clase" && !!t.bloquear && !!d.llenas?.length && (
+            <div className="mt-2 flex flex-wrap gap-2">{d.llenas.map((h) => <Chip key={h} activo={h === llena} data-llena={h} onClick={() => { setLlena(h === llena ? "" : h); setHora(""); setEspera(null); }}>{h}<span className="ml-2 text-[13px] opacity-70">llena · lista de espera</span></Chip>)}</div>
+          )}
           {d.horas.length > 8 && <button type="button" data-mas-horas onClick={() => setTodas((x) => !x)} className="mt-3 min-h-11 text-[14px] font-medium underline underline-offset-4" style={{ color: V.tinta }}>{todas ? "Menos horas" : `Más horas (${d.horas.length - 8})`}</button>}
         </>
       )}
-      <div className="mt-8 grid gap-4 sm:flex sm:items-end">
+      {llena && d && (
+        <div data-lista-espera className="mt-8 grid gap-4 rounded-[22px] p-4 sm:flex sm:items-end" style={marco}>
+          <p className="text-[14px] sm:max-w-[220px]" style={{ color: V.texto }}>{s.nombre}, {d.etiqueta.toLowerCase()} a las {llena}, está llena. Déjanos tu WhatsApp y te avisamos si se libera un lugar.</p>
+          <Nombre valor={nombre} poner={setNombre} etiqueta="Tu nombre" />
+          <label className="block max-w-sm">
+            <span className="text-[13px]" style={{ color: V.texto }}>Tu WhatsApp</span>
+            <input value={telefono} maxLength={16} inputMode="tel" autoComplete="tel" data-telefono-espera onChange={(e) => setTelefono(e.target.value)} placeholder="099 123 4567"
+              className="mt-1 min-h-12 w-full rounded-full bg-transparent px-5 text-[16px] outline-none focus:shadow-[inset_0_0_0_2px_var(--m-acento)]" style={marco} />
+          </label>
+          <button type="button" data-anotarme disabled={enviando} onClick={() => void anotarme(d)} className="inline-flex min-h-14 w-full items-center justify-center rounded-full px-8 text-[16px] font-medium disabled:opacity-60 sm:w-auto" style={{ background: V.acento, color: V.sobreAcento }}>{enviando ? "Anotando…" : "Avísenme"}</button>
+        </div>
+      )}
+      {espera && <p role="status" data-aviso-espera className="mt-3 text-[14px] font-medium" style={{ color: espera.ok ? V.tinta : V.acento }}>{espera.texto}</p>}
+      <div className={`mt-8 gap-4 sm:items-end ${llena ? "hidden" : "grid sm:flex"}`}>
         <Nombre valor={nombre} poner={setNombre} />
         <Enviar mensaje={mensaje} listo={!!mensaje} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre, ...(tipo === "mesa" ? { personas } : {}) } : undefined}>{hora && d ? `${tipo === "cita" ? "Pedir" : "Reservar"} ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
       </div>
