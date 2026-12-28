@@ -106,6 +106,8 @@ const EQUIPO_EJEMPLO: Record<Grupo, string[][]> = {
   belleza: [["Gabriela Sarmiento", "Estilista · Color", "Formada en colorimetría. Encuentra el tono que te queda, no el que está de moda."], ["Camila Ruiz", "Uñas y cejas", "Detalle, paciencia y diseños a tu medida."]],
   legal: [["Ab. Juan Pablo Vega", "Socio · Familia y herencias", "Quince años llevando casos de familia. Honorarios claros desde la primera reunión."], ["Ab. Lucía Arévalo", "Laboral y contratos", "Revisa su caso con usted, sin términos que no se entienden."]],
   taller: [["Luis Guamán", "Maestro soldador", "Veinte años de oficio en estructuras, puertas y rejas. Mide dos veces y corta una."]],
+  tienda: [["Camila Vega", "Dueña", "Elige cada cosa que entra a la tienda y te dice cuál te conviene, aunque sea la más barata."]],
+  hospedaje: [["Rosa y Martín", "Dueños de casa", "Reciben a cada huésped en persona y saben a dónde mandarte según lo que te guste."]],
   general: [["Ana Torres", "Fundadora", "Empezó este negocio para hacer las cosas bien y sigue atendiendo en persona."]],
 };
 

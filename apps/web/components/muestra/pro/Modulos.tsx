@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import type { Nota } from "@anonymo/pipeline/src/prospectos/notas.ts";
-import { diasConTurnos, dolares, estimarCotizacion, mensajeCotizacion, mensajePedido, mensajeTurno, PALABRAS_RESERVA, type ModuloCatalogo, type ModuloCotizador, type ModuloTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
+import { diasConTurnos, estadiaNoSePuede, fechaCorta, hoyClave, nochesEntre, dolares, estimarCotizacion, mensajeCotizacion, mensajePedido, mensajeTurno, PALABRAS_RESERVA, type ModuloCatalogo, type ModuloCotizador, type ModuloTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 
 const V = { fondo: "var(--m-fondo)", tinta: "var(--m-tinta)", texto: "var(--m-texto)", linea: "var(--m-linea)", acento: "var(--m-acento)", sobreAcento: "var(--m-sobreAcento)", suave: "var(--m-suave)", bloque: "var(--m-bloque)", sobreBloque: "var(--m-sobreBloque)" };
 const marco: CSSProperties = { boxShadow: `inset 0 0 0 1px ${V.linea}` };
@@ -30,7 +30,7 @@ function Chip({ activo, children, onClick, ...r }: { activo: boolean; children: 
 }
 
 // Con turnos bloqueados, el botón lleva el turno (data-turno): en la web en vivo, EnVivo lo separa antes de abrir WhatsApp.
-const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string; personas?: number; con?: string } }) => (
+const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string; personas?: number; con?: string; noches?: number } }) => (
   <button type="button" data-demo data-mensaje={mensaje} data-turno={turno ? JSON.stringify(turno) : undefined} disabled={!listo}
     className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[16px] font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
     style={{ background: V.acento, color: V.sobreAcento }}>{children}</button>
@@ -52,7 +52,7 @@ export const EVENTO_OCUPADOS = "unmake:ocupados";
 export const EVENTO_TURNO_FALLO = "unmake:turno-fallo";
 /** La web en vivo separó la reserva (sistema/247): el módulo guarda su llave en este navegador para poder cancelarla. */
 export const EVENTO_RESERVADA = "unmake:reservada";
-type Guardada = { id: string; llave: string; dia: string; hora: string; servicio: string; personas?: number };
+type Guardada = { id: string; llave: string; dia: string; hora: string; servicio: string; personas?: number; noches?: number };
 const DIAS_C = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const diaBonito = (clave: string) => { const [a, m, d] = clave.split("-").map(Number); return `${DIAS_C[new Date(a!, m! - 1, d!).getDay()]} ${d} ${MESES_C[m! - 1]}`; };
 const noPaso = (clave: string) => { const [a, m, d] = clave.split("-").map(Number); const h = new Date(); return new Date(a!, m! - 1, d!).getTime() >= new Date(h.getFullYear(), h.getMonth(), h.getDate()).getTime(); };
@@ -347,5 +347,115 @@ export function ParteNota({ n }: { n: Nota }) {
         {n.foto && <img src={n.foto} alt={n.titulo} loading="lazy" className="aspect-[4/3] w-full rounded-[22px] object-cover" style={marco} />}
       </div>
     </section>
+  );
+}
+
+// ——— Reserva por noches (sistema/251): hoteles, hostales, cabañas. Se elige habitación, llegada, salida y cuántos son.
+// Con «contar» encendido, las noches tomadas ya no se pueden pedir y quien reservó cancela desde aquí mismo. ———
+const aCampo = (clave: string) => clave.split("-").map((x, i) => (i ? x.padStart(2, "0") : x)).join("-");
+const deCampo = (v: string) => (/^\d{4}-\d\d-\d\d$/.test(v) ? v.split("-").map(Number).join("-") : "");
+const sumar = (clave: string, dias: number) => { const [a, m, d] = clave.split("-").map(Number); const f = new Date(a!, m! - 1, d! + dias); return `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`; };
+
+export function Estadia({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
+  const P = PALABRAS_RESERVA.estadia;
+  const [cual, setCual] = useState(0);
+  const s = t.servicios[cual] ?? t.servicios[0]!;
+  const [hoy, setHoy] = useState("");
+  const [llegada, setLlegada] = useState("");
+  const [salida, setSalida] = useState("");
+  const [personas, setPersonas] = useState(2);
+  const [nombre, setNombre] = useState("");
+  const [ocupados, setOcupados] = useState<Ocupados>({});
+  const [fallo, setFallo] = useState("");
+  const [mias, setMias] = useState<Guardada[]>([]);
+  const [porCancelar, setPorCancelar] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  // Las fechas se ponen en el navegador (no al dibujar en el servidor): así «hoy» es el de quien mira.
+  useEffect(() => { const h = hoyClave(); setHoy(h); setLlegada(sumar(h, 1)); setSalida(sumar(h, 2)); }, []);
+  useEffect(() => { if (personas > (s.capacidad ?? 2)) setPersonas(s.capacidad ?? 2); }, [s, personas]);
+  useEffect(() => {
+    const f = (e: Event) => setFallo(String((e as CustomEvent<string>).detail ?? ""));
+    const o = (e: Event) => setOcupados((e as CustomEvent<Ocupados>).detail ?? {});
+    const r = (e: Event) => {
+      const x = (e as CustomEvent<{ id: string; llave: string; pedido?: string }>).detail;
+      const w = webEnVivo();
+      if (!w || !x?.llave) return;
+      try {
+        const p = JSON.parse(x.pedido ?? "{}") as Guardada;
+        const l = [...leerGuardadas(w), { id: x.id, llave: x.llave, dia: p.dia, hora: p.hora, servicio: p.servicio, personas: p.personas, noches: p.noches }];
+        guardarGuardadas(w, l); setMias(l); setAviso("");
+      } catch { /* no se recuerda */ }
+    };
+    addEventListener(EVENTO_TURNO_FALLO, f); addEventListener(EVENTO_OCUPADOS, o); addEventListener(EVENTO_RESERVADA, r);
+    const ya = (window as unknown as { __ocupados?: Ocupados }).__ocupados;
+    if (ya) setOcupados(ya);
+    const t0 = setTimeout(() => { const w = webEnVivo(); if (w) setMias(leerGuardadas(w)); }, 0);
+    return () => { clearTimeout(t0); removeEventListener(EVENTO_TURNO_FALLO, f); removeEventListener(EVENTO_OCUPADOS, o); removeEventListener(EVENTO_RESERVADA, r); };
+  }, []);
+  const noches = llegada && salida ? nochesEntre(llegada, salida) : 0;
+  const no = !hoy ? "" : noches < 1 ? "La salida va después de la llegada." : estadiaNoSePuede(t, s, llegada, noches, personas, t.bloquear ? ocupados : {}) ?? "";
+  const listo = !!hoy && !no;
+  const total = listo && s.precio ? s.precio * noches : 0;
+  const mensaje = listo ? mensajeTurno(c.nombre, s.nombre, fechaCorta(llegada), "", nombre, { tipo: "estadia", personas, noches, salida: fechaCorta(salida) }) : "";
+  async function cancelar(g: Guardada) {
+    const web = webEnVivo();
+    if (!web || enviando) return;
+    setEnviando(true);
+    try {
+      await mandar(web, { cancelar: g.id, llave: g.llave });
+      const l = leerGuardadas(web).filter((x) => x.id !== g.id);
+      guardarGuardadas(web, l); setMias(l); setPorCancelar("");
+      setAviso(`Listo: cancelamos tu reserva del ${fechaCorta(g.dia)}.`);
+    } catch (e) { setAviso((e as Error).message); }
+    finally { setEnviando(false); }
+  }
+  const fecha = "mt-1 min-h-12 w-full rounded-full bg-transparent px-5 text-[16px] outline-none focus:shadow-[inset_0_0_0_2px_var(--m-acento)]";
+  return (
+    <Caja id="turnos" eyebrow={P.eyebrow} titulo={P.titulo} bloquea={!!t.bloquear}>
+      {t.ejemplo && <Ejemplo que="Habitaciones" />}
+      {(mias.length > 0 || aviso) && (
+        <div data-mis-reservas className="mb-8 grid gap-2 rounded-[22px] p-4" style={marco}>
+          {mias.length > 0 && <p className="text-[13px]" style={{ color: V.texto }}>{mias.length === 1 ? "Tienes una reserva" : "Tus reservas"}</p>}
+          {mias.map((g) => (
+            <div key={g.id} data-mi-reserva={g.id} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="text-[15px] font-medium">{g.noches ? `${fechaCorta(g.dia)} → ${fechaCorta(sumar(g.dia, g.noches))}` : `${fechaCorta(g.dia)} · ${g.hora}`}</span>
+              <span className="text-[14px]" style={{ color: V.texto }}>{g.servicio}{g.personas ? ` para ${g.personas}` : ""}</span>
+              {porCancelar === g.id
+                ? <span className="ml-auto flex gap-2"><button type="button" data-si-cancelar disabled={enviando} onClick={() => void cancelar(g)} className="min-h-11 rounded-full px-4 text-[14px] font-medium disabled:opacity-60" style={{ background: V.acento, color: V.sobreAcento }}>{enviando ? "Cancelando…" : "Sí, cancelar"}</button><button type="button" onClick={() => setPorCancelar("")} className="min-h-11 rounded-full px-4 text-[14px]" style={marco}>No</button></span>
+                : <button type="button" data-cancelar-reserva onClick={() => { setPorCancelar(g.id); setAviso(""); }} className="ml-auto min-h-11 rounded-full px-4 text-[14px]" style={marco}>Cancelar</button>}
+            </div>
+          ))}
+          {aviso && <p role="status" data-aviso-reserva className="text-[14px]" style={{ color: V.texto }}>{aviso}</p>}
+        </div>
+      )}
+      <p className="mb-3 text-[14px]" style={{ color: V.texto }}>1 · Qué habitación</p>
+      <div className="grid gap-2 sm:grid-cols-2" data-habitaciones>
+        {t.servicios.map((x, i) => (
+          <button key={i} type="button" aria-pressed={i === cual} data-habitacion={x.nombre} onClick={() => { setCual(i); setFallo(""); }}
+            className="flex min-h-16 items-center justify-between gap-4 rounded-[22px] px-5 py-3 text-left transition" style={i === cual ? { background: V.acento, color: V.sobreAcento } : marco}>
+            <span><span className="block text-[16px] font-medium">{x.nombre}</span><span className="block text-[13px] opacity-75">Para {x.capacidad ?? 2} {(x.capacidad ?? 2) === 1 ? "persona" : "personas"}</span></span>
+            {!!x.precio && <span className="shrink-0 text-right text-[15px] font-medium" data-precio-noche>{dolares(x.precio)}<span className="block text-[12px] font-normal opacity-75">por noche</span></span>}
+          </button>
+        ))}
+      </div>
+      <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>2 · Cuándo</p>
+      <div className="grid max-w-xl gap-4 sm:grid-cols-2">
+        <label className="block"><span className="text-[13px]" style={{ color: V.texto }}>Llegada</span>
+          <input type="date" data-llegada value={llegada ? aCampo(llegada) : ""} min={hoy ? aCampo(hoy) : undefined} onChange={(e) => { const v = deCampo(e.target.value); if (!v) return; setLlegada(v); setFallo(""); if (!salida || nochesEntre(v, salida) < 1) setSalida(sumar(v, 1)); }} className={fecha} style={marco} /></label>
+        <label className="block"><span className="text-[13px]" style={{ color: V.texto }}>Salida</span>
+          <input type="date" data-salida value={salida ? aCampo(salida) : ""} min={llegada ? aCampo(sumar(llegada, 1)) : undefined} onChange={(e) => { const v = deCampo(e.target.value); if (!v) return; setSalida(v); setFallo(""); }} className={fecha} style={marco} /></label>
+      </div>
+      <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>3 · Cuántos son</p>
+      <div className="flex flex-wrap gap-2" data-personas>{Array.from({ length: s.capacidad ?? 2 }, (_, i) => i + 1).map((n) => <Chip key={n} activo={n === personas} data-personas-n={String(n)} onClick={() => setPersonas(n)}>{n}</Chip>)}</div>
+      <p role="status" data-estado-estadia className="mt-6 text-[15px] font-medium" style={{ color: no ? V.acento : V.tinta }}>
+        {!hoy ? "" : no ? no : `${noches === 1 ? "1 noche" : `${noches} noches`}${t.bloquear ? " · hay lugar" : ""}${total ? ` · ${dolares(total)} en total` : ""}`}
+      </p>
+      {fallo && <p role="alert" data-turno-fallo className="mt-2 text-[14px] font-medium" style={{ color: V.acento }}>{fallo}</p>}
+      <div className="mt-6 grid gap-4 sm:flex sm:items-end">
+        <Nombre valor={nombre} poner={setNombre} />
+        <Enviar mensaje={mensaje} listo={listo} turno={t.bloquear && listo ? { dia: llegada, hora: "15:00", servicio: s.nombre, nombre, personas, noches } : undefined}>{listo ? `Reservar ${noches === 1 ? "1 noche" : `${noches} noches`}` : "Elige tus fechas"}</Enviar>
+      </div>
+    </Caja>
   );
 }

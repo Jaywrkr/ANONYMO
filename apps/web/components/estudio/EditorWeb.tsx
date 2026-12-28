@@ -469,7 +469,7 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
 // encender varios; el cliente también (sistema/250); solo las formas de reservar se reemplazan entre sí.
 /** Lo que se puede encender (sistema/246): las reservas vienen en tres formas (cita, mesa, clase) y son el mismo módulo. */
 const OPCIONES_MODULO: { id: string; m: keyof Modulos; reserva?: TipoReserva; nombre: string; idea: string }[] = [
-  ...(["cita", "mesa", "clase"] as const).map((r) => ({ id: r === "cita" ? "turnos" : r, m: "turnos" as const, reserva: r, nombre: NOMBRE_RESERVA[r], idea: IDEA_RESERVA[r] })),
+  ...(["cita", "mesa", "clase", "estadia"] as const).map((r) => ({ id: r === "cita" ? "turnos" : r, m: "turnos" as const, reserva: r, nombre: NOMBRE_RESERVA[r], idea: IDEA_RESERVA[r] })),
   ...TIPOS_MODULO.filter((m) => m !== "turnos").map((m) => ({ id: m, m, nombre: NOMBRE_MODULO[m], idea: IDEA_MODULO[m] })),
 ];
 function ModulosWeb({ b, cambiar, uno = false }: Prop & { uno?: boolean }) {
@@ -514,7 +514,7 @@ function PanelTurnos({ b, cambiar }: Prop) {
   const bloquear = (
     <label className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
       <input type="checkbox" data-bloquear-turnos checked={!!t.bloquear} className="mt-1 h-4 w-4" onChange={(e) => { const v = e.target.checked; poner((y) => { if (v) y.bloquear = true; else delete y.bloquear; }); }} />
-      <span><span className="block text-[14px] font-medium">{tipo === "mesa" ? "Dejar de ofrecer una hora cuando se llenan las mesas" : tipo === "clase" ? "Contar los cupos: una clase llena pasa a lista de espera" : "Bloquear los turnos ya pedidos"}</span>
+      <span><span className="block text-[14px] font-medium">{tipo === "estadia" ? "Contar las habitaciones: las noches tomadas ya no se ofrecen" : tipo === "mesa" ? "Dejar de ofrecer una hora cuando se llenan las mesas" : tipo === "clase" ? "Contar los cupos: una clase llena pasa a lista de espera" : "Bloquear los turnos ya pedidos"}</span>
         <span className="block text-[12px] leading-snug text-medio">{tipo === "cita" ? "Una hora pedida ya no se le ofrece a nadie más. " : ""}Sin esto, cada reserva se confirma por WhatsApp y la web no lleva la cuenta. Lo reservado se ve en el panel y se puede liberar.</span></span>
     </label>
   );
@@ -530,6 +530,31 @@ function PanelTurnos({ b, cambiar }: Prop) {
   );
   const adelante = <Etiqueta t="Se puede pedir con"><select value={t.dias} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.dias = v; }); }} className={campo}>{[3, 7, 14, 21].map((m) => <option key={m} value={m}>{m} días</option>)}</select></Etiqueta>;
   const cada = <Etiqueta t={tipo === "mesa" ? "Una reserva cada" : "Un turno cada"}><select value={t.cada} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.cada = v; }); }} className={campo}>{[15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select></Etiqueta>;
+
+  // Por noches (sistema/251): cada tipo de habitación, cuántas hay, para cuántos es y su precio por noche.
+  if (tipo === "estadia") {
+    return (
+      <div className="grid gap-4" data-panel-reserva="estadia">
+        <p className="text-[13px] text-medio">Tus habitaciones o cabañas, por tipo. Quien reserva elige cuál, su llegada, su salida y cuántos son.</p>
+        {t.ejemplo && <p className="bg-[#fff4e5] p-3 text-[13px] text-[#8a4b00]">Estas habitaciones son de ejemplo: pon las tuyas.</p>}
+        {t.servicios.map((s, i) => (
+          <div key={i} data-habitacion-editor={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
+            <input value={s.nombre} maxLength={50} aria-label={`Nombre de la habitación ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.servicios[i]!.nombre = v; }); }} className={campo} />
+            <div className="grid grid-cols-3 gap-2">
+              <Etiqueta t="Cuántas hay">{numero(s.cupos ?? 1, 1, 200, 1, `Cuántas hay de ${s.nombre}`, (n) => poner((y) => { y.servicios[i]!.cupos = n; }), `cuantas-${i}`)}</Etiqueta>
+              <Etiqueta t="Para cuántos">{numero(s.capacidad ?? 2, 1, 30, 1, `Para cuántos es ${s.nombre}`, (n) => poner((y) => { y.servicios[i]!.capacidad = n; }), `capacidad-${i}`)}</Etiqueta>
+              <Etiqueta t="USD por noche"><input type="number" min={0} max={100000} step={1} value={s.precio ?? ""} placeholder="—" aria-label={`Precio por noche de ${s.nombre}`} data-campo-reserva={`precio-${i}`} onChange={(e) => { const n = Math.max(0, Number(e.target.value) || 0); poner((y) => { if (n) y.servicios[i]!.precio = n; else delete y.servicios[i]!.precio; }); }} className={campo} /></Etiqueta>
+            </div>
+            {t.servicios.length > 1 && <button type="button" onClick={() => poner((y) => { y.servicios.splice(i, 1); })} className={quitarBtn}>Quitar</button>}
+          </div>
+        ))}
+        {t.servicios.length < 12 && <button type="button" data-otra-habitacion onClick={() => poner((y) => { y.servicios.push({ nombre: "Otra habitación", minutos: 1440, cupos: 1, capacidad: 2 }); })} className={`${chico} justify-self-start`}>+ Agregar otro tipo</button>}
+        <Etiqueta t="Se puede reservar con hasta"><select value={t.dias} aria-label="Con cuánta anticipación se puede reservar" onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.dias = v; }); }} className={campo}>{[[30, "1 mes"], [60, "2 meses"], [90, "3 meses"], [180, "6 meses"], [365, "1 año"]].map(([d, n]) => <option key={d} value={d}>{n} de anticipación</option>)}</select></Etiqueta>
+        {cerrado}
+        {bloquear}
+      </div>
+    );
+  }
 
   // Mesa (sistema/246): cuántas mesas hay, hasta cuántos por reserva y cuánto dura una mesa.
   if (tipo === "mesa") {
@@ -884,6 +909,7 @@ function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador, sid 
     case "turnos": {
       const t = c.modulos?.turnos;
       if (!t) return {};
+      if (t.tipo === "estadia") return { texto: `${n(t.servicios.length, "tipo de habitación", "tipos de habitación")} · ${n(t.servicios.reduce((s, x) => s + (x.cupos ?? 1), 0), "en total", "en total")}`, falta: t.ejemplo ? "Habitaciones de ejemplo" : undefined };
       if (t.tipo === "mesa") return { texto: `${n(t.mesas?.length ?? t.servicios[0]?.cupos ?? 1, "mesa", "mesas")} · hasta ${t.personas ?? 8} personas` };
       if (t.tipo === "clase") return { texto: `${n(t.servicios.length, "clase", "clases")} · ${n(t.servicios.reduce((s, x) => s + (x.horas?.length ?? 0), 0), "horario", "horarios")} a la semana`, falta: t.ejemplo ? "Horarios de ejemplo" : undefined };
       return { texto: `${n(t.servicios.length, "servicio", "servicios")} · un turno cada ${t.cada} min` };

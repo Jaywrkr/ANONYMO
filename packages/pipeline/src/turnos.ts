@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { carpeta } from "./almacen.ts";
 import { leerSuelto, nubeActiva, subirSuelto } from "./nube.ts";
-import { diasConTurnos, type ModuloTurnos, type HoraOcupada, libresDelEquipo } from "./prospectos/modulos.ts";
+import { claveDe, diasConTurnos, estadiaNoSePuede, libresDelEquipo, nochesDe, type ModuloTurnos, type HoraOcupada } from "./prospectos/modulos.ts";
 
 export interface TurnoPedido {
-  id: string; dia: string; hora: string; minutos: number; servicio: string; nombre?: string; /** Mesa (sistema/246): cuántos son. */ personas?: number; /** Con quién (sistema/250). */ con?: string; creado: string; libre?: string;
+  id: string; dia: string; hora: string; minutos: number; servicio: string; nombre?: string; /** Mesa (sistema/246): cuántos son. */ personas?: number; /** Con quién (sistema/250). */ con?: string; /** Por noches (sistema/251): cuántas; `dia` es la llegada. */ noches?: number; creado: string; libre?: string;
   /** La llave con la que quien reservó puede cancelar desde la misma web (sistema/247). Nunca sale del servidor salvo a él. */
   llave?: string;
   /** Lo canceló quien lo reservó (no el negocio). */
@@ -57,12 +57,17 @@ export function vigentes(l: ListaTurnos, ahora = new Date()) {
   const hoy = new Date(ahora.toLocaleString("en-US", { timeZone: "America/Guayaquil" }));
   const n = (d: string) => { const [a, m, x] = d.split("-").map(Number); return a! * 10000 + m! * 100 + x!; };
   const desde = hoy.getFullYear() * 10000 + (hoy.getMonth() + 1) * 100 + hoy.getDate();
-  return paraPanel(l.pedidos.filter((p) => !p.libre && n(p.dia) >= desde).sort((a, b) => n(a.dia) - n(b.dia) || minutosDe(a.hora) - minutosDe(b.hora)));
+  // Una estadía sigue vigente hasta su última noche, aunque la llegada ya haya pasado.
+  const ultima = (p: TurnoPedido) => (p.noches ? n(nochesDe(p.dia, p.noches).at(-1)!) : n(p.dia));
+  return paraPanel(l.pedidos.filter((p) => !p.libre && ultima(p) >= desde).sort((a, b) => n(a.dia) - n(b.dia) || minutosDe(a.hora) - minutosDe(b.hora)));
 }
 
 /** Las horas ocupadas por día, en minutos [desde, hasta): lo único que ve la web pública. */
 export const ocupadosDe = (l: ListaTurnos, ahora = new Date()) =>
-  vigentes(l, ahora).reduce<Record<string, HoraOcupada[]>>((o, p) => { (o[p.dia] ??= []).push(p.con ? [minutosDe(p.hora), minutosDe(p.hora) + p.minutos, p.servicio, p.personas, p.con] : p.personas ? [minutosDe(p.hora), minutosDe(p.hora) + p.minutos, p.servicio, p.personas] : [minutosDe(p.hora), minutosDe(p.hora) + p.minutos, p.servicio]); return o; }, {});
+  vigentes(l, ahora).reduce<Record<string, HoraOcupada[]>>((o, p) => {
+    // Por noches: una entrada por cada noche, con su habitación.
+    if (p.noches) { for (const noche of nochesDe(p.dia, p.noches)) (o[noche] ??= []).push([0, 1440, p.servicio]); return o; }
+    (o[p.dia] ??= []).push(p.con ? [minutosDe(p.hora), minutosDe(p.hora) + p.minutos, p.servicio, p.personas, p.con] : p.personas ? [minutosDe(p.hora), minutosDe(p.hora) + p.minutos, p.servicio, p.personas] : [minutosDe(p.hora), minutosDe(p.hora) + p.minutos, p.servicio]); return o; }, {});
 
 const numDia = (d: string) => { const [a, m, x] = d.split("-").map(Number); return a! * 10000 + m! * 100 + x!; };
 const hoyNum = (ahora: Date) => { const h = new Date(ahora.toLocaleString("en-US", { timeZone: "America/Guayaquil" })); return h.getFullYear() * 10000 + (h.getMonth() + 1) * 100 + h.getDate(); };
@@ -84,11 +89,22 @@ export function esperaDe(l: ListaTurnos, t: ModuloTurnos | undefined, horario: [
 export const mensajeEspera = (negocio: string, e: Pick<EnEspera, "nombre" | "servicio" | "hora">, dia: string) => `Hola ${e.nombre}, te escribimos de ${negocio}: se liberó un lugar en ${e.servicio}, ${dia} a las ${e.hora}. ¿Lo quieres? Te lo separo.`;
 
 /** Pide un turno. Tiene que ser una hora que la web ofrece de verdad y que nadie tomó. */
-export function pedirTurno(id: string, t: ModuloTurnos, horario: [string, string][], pedido: { dia: string; hora: string; servicio: string; nombre?: string; personas?: number; con?: string }, ahora = new Date()): Promise<TurnoPedido> {
+export function pedirTurno(id: string, t: ModuloTurnos, horario: [string, string][], pedido: { dia: string; hora: string; servicio: string; nombre?: string; personas?: number; con?: string; noches?: number }, ahora = new Date()): Promise<TurnoPedido> {
   return enFila(id, async () => {
     const s = t.servicios.find((x) => x.nombre === pedido.servicio);
     if (!s) throw new Error("Ese servicio no está en la lista.");
     const l = await leerTurnos(id);
+    // Por noches (sistema/251): llegada, cuántas noches y cuántos son. Cada noche tiene que tener esa habitación libre.
+    if (t.tipo === "estadia") {
+      const noches = Math.round(Number(pedido.noches)), cuantos = Math.round(Number(pedido.personas));
+      const no = estadiaNoSePuede(t, s, pedido.dia, noches, cuantos, ocupadosDe(l, ahora), ahora);
+      if (no) throw new Error(no);
+      const nuevo: TurnoPedido = { id: Math.random().toString(36).slice(2, 10), dia: claveDe(pedido.dia), hora: "15:00", minutos: 0, servicio: s.nombre, nombre: String(pedido.nombre ?? "").trim().slice(0, 40) || undefined, personas: cuantos, noches, creado: ahora.toISOString(), llave: randomBytes(9).toString("base64url") };
+      const corte = ahora.getTime() - 60 * 86_400_000;
+      l.pedidos = [...l.pedidos.filter((p) => Date.parse(p.creado) > corte || !p.libre), nuevo];
+      await guardar(id, l);
+      return nuevo;
+    }
     const personas = t.tipo === "mesa" ? Math.round(Number(pedido.personas)) : undefined;
     if (personas !== undefined && !(personas >= 1 && personas <= (t.personas ?? 8))) throw new Error(`Las reservas son de hasta ${t.personas ?? 8} personas. Para más, escríbenos.`);
     // Con equipo (sistema/250): si pidió a alguien, tiene que estar libre; si no, le toca el primero libre.

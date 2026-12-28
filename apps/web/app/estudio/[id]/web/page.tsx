@@ -49,7 +49,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
     !plantilla.fotos.some((f) => f.includes("/fotos/")) && "las fotos (son de ejemplo)",
     !plantilla.contenido.telefono && "su WhatsApp (no lo tenemos: los botones no llevan a ningún lado)",
     (plantilla.contenido.modulos?.catalogo?.ejemplo || plantilla.contenido.modulos?.cotizador?.ejemplo) && "los precios del catálogo o del cotizador (son de ejemplo: cámbialos en el editor o quita el módulo si no tomó el plan Pro)",
-    plantilla.contenido.modulos?.turnos?.ejemplo && "los días y las horas de sus clases (son de ejemplo: cámbialos en el editor)",
+    plantilla.contenido.modulos?.turnos?.ejemplo && (plantilla.contenido.modulos.turnos.tipo === "estadia" ? "sus habitaciones (son de ejemplo: cámbialas en el editor)" : "los días y las horas de sus clases (son de ejemplo: cámbialos en el editor)"),
   ].filter(Boolean) as string[] : [];
   // Turnos bloqueados (sistema/151): los pedidos desde su web, con «Liberar».
   const reservas = plantilla?.contenido.modulos?.turnos?.bloquear ? reservasPanel(await leerTurnos(id), plantilla.contenido.modulos.turnos, plantilla.contenido.horario, plantilla.contenido.nombre) : undefined;

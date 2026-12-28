@@ -3,7 +3,7 @@
 // Sec no agrega ninguna caja (display: contents): la plantilla se ve igual que antes.
 import { Children, isValidElement, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
-import { Catalogo, Cotizador, ParteNota, Turnos } from "./Modulos";
+import { Catalogo, Cotizador, Estadia, ParteNota, Turnos } from "./Modulos";
 import { notaVigente } from "@anonymo/pipeline/src/prospectos/notas.ts";
 import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
 
@@ -24,7 +24,7 @@ export function Orden({ c, children }: { c: ContenidoMuestra; children?: ReactNo
   // Los módulos (sistema/150) entran como una sección más, antes de «Ubicación» (o del cierre) si nadie eligió otro lugar.
   const m = c.modulos ?? {};
   const modulos = [
-    m.turnos && <Sec key="turnos" id="turnos" c={c} nombre={m.turnos.tipo === "mesa" ? "Reserva de mesa" : m.turnos.tipo === "clase" ? "Cupos por clase" : undefined}><Turnos c={c} t={m.turnos} /></Sec>,
+    m.turnos && <Sec key="turnos" id="turnos" c={c} nombre={m.turnos.tipo === "mesa" ? "Reserva de mesa" : m.turnos.tipo === "clase" ? "Cupos por clase" : m.turnos.tipo === "estadia" ? "Reserva por noches" : undefined}>{m.turnos.tipo === "estadia" ? <Estadia c={c} t={m.turnos} /> : <Turnos c={c} t={m.turnos} />}</Sec>,
     m.catalogo && <Sec key="catalogo" id="catalogo-pedido" c={c}><Catalogo c={c} k={m.catalogo} /></Sec>,
     m.cotizador && <Sec key="cotizador" id="cotizador" c={c}><Cotizador c={c} k={m.cotizador} /></Sec>,
     // Sus partes propias (sistema/250): una sección cada una, con su título como nombre. Las vencidas ya no salen.

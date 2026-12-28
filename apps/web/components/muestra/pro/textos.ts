@@ -5,7 +5,7 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 // Directo del archivo (sistema/147): así las plantillas se pueden dibujar también en el navegador, para la vista en vivo del editor.
 import { grupoFotos } from "@anonymo/pipeline/src/prospectos/fotos-rubro.ts";
 
-export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "yoga" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
+export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "yoga" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "tienda" | "hospedaje" | "general";
 
 /** El grupo del rubro: el mismo que elige sus fotos (fotos-rubro.ts), para que fotos y textos nunca se contradigan. */
 export const grupoDe = (rubro: string): Grupo => (grupoFotos(rubro) as Grupo | undefined) ?? "general";
@@ -203,6 +203,24 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     preguntas: [["¿El presupuesto tiene costo?", "No, la visita y el presupuesto son gratis."], ["¿Dan garantía?", "Sí, por escrito en cada trabajo."], ["¿Trabajan fuera de la ciudad?", "Sí, en toda la provincia."]],
     cierre: "Pide tu presupuesto",
     equipo: { titulo: "Quién hace el trabajo", frase: "Tu equipo, con sus años de oficio.", detalle: "La gente contrata a quien le da confianza. Aquí van sus fotos, su experiencia y los trabajos que más les enorgullecen." },
+  },
+  tienda: {
+    promesa: "Lo que buscas, elegido con cuidado.",
+    intro: "Una tienda chica, atendida por quienes la armaron. Te ayudamos a elegir, te decimos la verdad sobre cada cosa y te lo llevamos a donde estés.",
+    motivos: ["Novedades cada semana", "Tallas y medidas", "Regalos", "Envíos a todo el país", "Cambios fáciles", "Pago contra entrega", "Atención por WhatsApp"],
+    proceso: [["Mira lo que hay", "Aquí o en la tienda."], ["Escríbenos tu pedido", "Te confirmamos si hay y cuánto cuesta el envío."], ["Lo recibes", "En tu casa o lo retiras aquí."]],
+    preguntas: [["¿Hacen envíos?", "Sí, en la ciudad el mismo día y al resto del país en dos o tres días."], ["¿Puedo cambiar algo?", "Sí, dentro de los primeros días y con la etiqueta puesta."], ["¿Cómo pago?", "Transferencia, tarjeta en la tienda o contra entrega en la ciudad."], ["¿Tienen tienda física?", "Sí, la dirección y el horario están más abajo."]],
+    cierre: "Escríbenos tu pedido",
+    equipo: { titulo: "Quién te atiende", frase: "Las personas detrás del mostrador.", detalle: "Aquí va su historia: cómo empezó la tienda, qué eligen traer y por qué." },
+  },
+  hospedaje: {
+    promesa: "Llega, deja las maletas y descansa.",
+    intro: "Un lugar tranquilo y bien cuidado, atendido por sus dueños. Habitaciones cómodas, desayuno hecho aquí y alguien que te cuenta qué hacer cerca.",
+    motivos: ["Desayuno incluido", "Wifi", "Agua caliente", "Parqueadero", "Vista", "Familias", "Mascotas", "Cerca de todo"],
+    proceso: [["Elige tus fechas", "Aquí mismo ves si hay lugar."], ["Te confirmamos", "Por WhatsApp, el mismo día."], ["Llegas y descansas", "Te esperamos con todo listo."]],
+    preguntas: [["¿A qué hora es la entrada y la salida?", "Entrada desde las 15:00 y salida hasta las 12:00. Si necesitas otro horario, lo vemos."], ["¿El desayuno está incluido?", "Sí, todos los días."], ["¿Tienen parqueadero?", "Sí, dentro del lugar."], ["¿Puedo cancelar?", "Sí, avísanos con tiempo y no hay problema."]],
+    cierre: "Reserva tus noches",
+    equipo: { titulo: "Quién te recibe", frase: "Los dueños de casa.", detalle: "Aquí va su historia: cómo empezó el lugar y lo que más les gusta de recibir gente." },
   },
   general: {
     promesa: "Hacemos bien nuestro trabajo, y nuestros clientes vuelven.",

@@ -77,6 +77,13 @@ export const EXTRAS: Record<Grupo, Extra[]> = {
     { tipo: "tarjetas", titulo: "Tipos de trabajo", items: [["Urgencias", "Vamos el mismo día cuando algo no da más."], ["Proyectos", "Obra o fabricación completa, con cronograma."], ["Mantenimiento", "Visitas programadas para que nada se dañe."], ["Asesoría", "Te decimos qué conviene antes de gastar."]] },
     { tipo: "lista", titulo: "La garantía cubre", items: ["Materiales defectuosos", "Fallas de instalación", "Ajustes en el primer mes", "Visita de revisión sin costo", "Todo por escrito"] },
   ],
+  tienda: [
+    { tipo: "tarjetas", titulo: "Comprar es fácil", intro: "Sin filas ni vueltas.", items: [["Envío en la ciudad", "El mismo día si pides en la mañana."], ["A todo el país", "Por encomienda, en dos o tres días."], ["Cambios", "Si no te quedó, lo cambias."], ["Regalos", "Lo envolvemos y lo mandamos con tu nota."]] },
+  ],
+  hospedaje: [
+    { tipo: "lista", titulo: "Lo que incluye tu estadía", items: ["Desayuno", "Wifi", "Agua caliente", "Parqueadero", "Toallas y sábanas limpias", "Ayuda para moverte por la zona"] },
+    { tipo: "tarjetas", titulo: "Qué hacer cerca", intro: "Te contamos a dónde ir, según lo que te guste.", items: [["Caminar", "Senderos y miradores a pocos minutos."], ["Comer", "Los lugares que nosotros recomendamos."], ["Descansar", "Aquí mismo, sin apuro."], ["Conocer", "Pueblos, mercados y artesanos de la zona."]] },
+  ],
   general: [
     { tipo: "lista", titulo: "Por qué elegirnos", items: ["Trato directo", "Respuesta el mismo día", "Precios claros", "Trabajo garantizado"] },
   ],

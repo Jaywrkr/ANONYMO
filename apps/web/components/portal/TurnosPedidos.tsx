@@ -9,6 +9,7 @@ import type { ReservasPanel, TurnoPedido } from "@anonymo/pipeline";
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const diaBonito = (clave: string) => { const [a, m, d] = clave.split("-").map(Number); const f = new Date(a!, m! - 1, d!); return `${DIAS[f.getDay()]} ${d} ${MESES[m! - 1]}`; };
+const masDias = (clave: string, n: number) => { const [a, m, d] = clave.split("-").map(Number); const f = new Date(a!, m! - 1, d! + n); return `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`; };
 type Turno = Omit<TurnoPedido, "llave">;
 const boton = "inline-flex min-h-11 items-center rounded-full px-4 text-[14px] shadow-[inset_0_0_0_1px_rgba(26,24,22,.18)] transition hover:bg-white disabled:opacity-50";
 
@@ -30,7 +31,7 @@ export function TurnosPedidos({ id, t, inicial, mas, tu = true, titulo = "Turnos
     } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
     finally { setOcupado(""); }
   }
-  const liberar = (x: Turno) => pedir(x.id, { accion: "liberar-turno", turno: x.id }, `Listo: ${diaBonito(x.dia)} a las ${x.hora} vuelve a estar libre en ${tu ? "tu" : "su"} web.`);
+  const liberar = (x: Turno) => pedir(x.id, { accion: "liberar-turno", turno: x.id }, `Listo: ${x.noches ? `del ${diaBonito(x.dia)} al ${diaBonito(masDias(x.dia, x.noches))}` : `${diaBonito(x.dia)} a las ${x.hora}`} vuelve a estar libre en ${tu ? "tu" : "su"} web.`);
   return (
     <section aria-label={titulo} data-turnos-pedidos className="rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
       <h2 className="text-[17px] font-medium">{titulo}</h2>
@@ -40,7 +41,7 @@ export function TurnosPedidos({ id, t, inicial, mas, tu = true, titulo = "Turnos
         <ul className="mt-4 grid gap-2">
           {lista.map((x) => (
             <li key={x.id} data-turno-pedido={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-[#f6f3ee] px-4 py-3">
-              <span className="text-[15px] font-medium tabular-nums">{diaBonito(x.dia)} · {x.hora}</span>
+              <span className="text-[15px] font-medium tabular-nums">{x.noches ? `${diaBonito(x.dia)} → ${diaBonito(masDias(x.dia, x.noches))} · ${x.noches === 1 ? "1 noche" : `${x.noches} noches`}` : `${diaBonito(x.dia)} · ${x.hora}`}</span>
               <span className="text-[14px] text-medio">{x.servicio}{x.personas ? ` para ${x.personas}` : ""}{x.con ? ` con ${x.con}` : ""}{x.nombre ? ` · ${x.nombre}` : ""}</span>
               <button type="button" onClick={() => void liberar(x)} disabled={!!ocupado} className={`ml-auto ${boton}`}>{ocupado === x.id ? "Liberando…" : "Liberar"}</button>
             </li>

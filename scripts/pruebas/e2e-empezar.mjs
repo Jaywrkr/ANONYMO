@@ -38,7 +38,7 @@ try {
   n.on("pageerror", (e) => fallas.push(`error en el celular: ${e.message}`));
   exigir((await n.goto(`${B}/empezar/codigo-inventado-123`)).status() === 404, "con un código inventado no hay nada");
   await n.goto(enlace);
-  exigir(await espera(n.locator("[data-empezar-solo]")) && await n.locator("[data-rubro]").count() === 16 && await n.evaluate(() => document.documentElement.scrollWidth) <= 392, "la página pide nombre, rubro (16 para tocar), ciudad y WhatsApp, y cabe en el celular");
+  exigir(await espera(n.locator("[data-empezar-solo]")) && await n.locator("[data-rubro]").count() === 18 && await n.evaluate(() => document.documentElement.scrollWidth) <= 392, "la página pide nombre, rubro (18 para tocar), ciudad y WhatsApp, y cabe en el celular");
   await n.locator("[data-campo-empezar=nombre]").fill("Estudio Sol Prueba");
   await n.locator("[data-campo-empezar=ciudad]").fill("Loja");
   await n.locator("[data-campo-empezar=telefono]").fill("099 555 0411");

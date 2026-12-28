@@ -190,6 +190,9 @@ export const SECTORES = [
   { rubro: "hamburguesas", nombre: "Comida rápida" },
   { rubro: "abogado", nombre: "Abogados" },
   { rubro: "taller mecánico", nombre: "Taller mecánico" },
+  // Desde sistema/251: quien vende productos y quien da alojamiento.
+  { rubro: "tienda", nombre: "Tienda" },
+  { rubro: "hospedaje", nombre: "Hotel, hostal o cabañas" },
 ] as const;
 export const esSector = (r: unknown): r is (typeof SECTORES)[number]["rubro"] => SECTORES.some((s) => s.rubro === r);
 

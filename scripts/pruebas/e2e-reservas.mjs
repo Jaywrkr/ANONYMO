@@ -44,7 +44,7 @@ try {
   const publicar = async () => { await c.locator("[data-publicar-cambios]").click(); return espera(c.locator("[data-aviso-editor]:has-text('Publicado')")); };
   await c.goto(`${enlace}&ver=editar&abrir=general`);
   const opciones = async () => c.locator("[data-modulo-activo]").evaluateAll((e) => e.map((x) => x.dataset.moduloActivo));
-  exigir(await espera(c.locator("[data-modulos]")) && (await opciones()).join() === "turnos,mesa,clase,catalogo,cotizador", `puede elegir entre cinco módulos (${(await opciones()).join()})`);
+  exigir(await espera(c.locator("[data-modulos]")) && (await opciones()).join() === "turnos,mesa,clase,estadia,catalogo,cotizador", `puede elegir entre seis módulos (${(await opciones()).join()})`);
   exigir(await c.locator("[data-recomendado=mesa]").count() === 1 && await c.locator("[data-recomendado]").count() === 1, "a un restaurante le marca «Reserva de mesa» como la que va con su rubro");
   await c.locator("[data-modulo-activo=mesa]").check();
   exigir(await c.locator("[data-modulo-activo]:checked").count() === 1, "encender «Reserva de mesa» deja uno solo encendido");

@@ -61,6 +61,32 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
     ["1675773051474-55c4b7d2cf53", "omid armin"],
     ["1581182815808-b6eb627a8798", "Fleur Kaan"],
   ],
+  // Tienda (sistema/251): interiores de tiendas y percheros, elegidas por su descripción en Unsplash.
+  tienda: [
+    ["1441986300917-64674bd600d8", "Clark Street Mercantile"],
+    ["1441984904996-e0b6ba687e04", "Clark Street Mercantile"],
+    ["1718985342149-7178154e0aee", "Laura Peruchi"],
+    ["1567958451986-2de427a4a0be", "Alexander Faé"],
+    ["1573612664822-d7d347da7b80", "Social Cut"],
+    ["1767968037382-8eb9c564339f", "Polina Kuzovkova"],
+    ["1573879500655-98f2012dd1db", "Highlight ID"],
+    ["1771033834141-023d630b3965", "Zooey Li"],
+    ["1780798464793-be53ffd37b79", "Kamara Rahmat"],
+    ["1605217613423-0a61bd725c8a", "Anna Sullivan"],
+  ],
+  // Hospedaje (sistema/251): habitaciones, balcones y rincones de hoteles chicos y cabañas.
+  hospedaje: [
+    ["1590381105924-c72589b9ef3f", "Rod Long"],
+    ["1757417983938-2c2a931d41aa", "Clay Banks"],
+    ["1761591671997-b0e2eb24a53b", "Caroline Badran"],
+    ["1578683010236-d716f9a3f461", "Roberto Nickson"],
+    ["1621293954908-907159247fc8", "Frames For Your Heart"],
+    ["1761897190177-2a911c0c76a6", "Benjamin Chambon"],
+    ["1782226796423-8d72656a332c", "Jonathan Adams"],
+    ["1595526051245-4506e0005bd0", "Lotus Design N Print"],
+    ["1757851704368-3ae8d337943d", "Clay Banks"],
+    ["1549294413-26f195200c16", "Christian Lambert"],
+  ],
   guarderia: [
     ["1588075592446-265fd1e6e76f", "CDC"],
     ["1761208663281-619e6532aff3", "Rewired Digital"],
@@ -210,6 +236,9 @@ export const FOTOS_RUBRO: Record<string, [string, string][]> = {
 
 /** El orden importa: «psicóloga infantil» es de guardería antes que de psicología; «dermatólogo» antes que estética. */
 const RUBROS: [RegExp, string][] = [
+  // Antes que restaurante («hotel») y que belleza («boutique» no, pero «hotel spa» sí): quien da alojamiento es hospedaje.
+  [/hotel|hostal|hosped|hoster|caban|alojamiento|glamping|posada|lodge/, "hospedaje"],
+  [/tienda|boutique|\bropa\b|zapat|calzado|joyer|bisuter|regalos|libreri|papeler|ferreter|bazar|jugueter|floris/, "tienda"],
   [/odont|dent|ortodon|endodon|implant|sonris/, "odontologia"],
   [/dermat|piel|laser/, "dermatologia"],
   [/guarder|kinder|parvul|preescolar|estimulaci|infantil/, "guarderia"],
@@ -218,7 +247,7 @@ const RUBROS: [RegExp, string][] = [
   [/fisio|rehabil|kinesi|quiropr|osteop/, "fisioterapia"],
   [/gimnas|gym|crossfit|entrenad|fitness|funcional|box|deport/, "gimnasio"],
   [/hamburgues|burger|pizz|food ?truck|comida rapida|sanduch|alitas|hot ?dog|cervecer|tacos/, "comida"],
-  [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|hotel|catering/, "restaurante"],
+  [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|catering/, "restaurante"],
   [/barber|tatu/, "barberia"],
   [/yoga|pilates|meditaci|mindful|barre|stretch/, "yoga"],
   [/\bspa\b|facial|estetic|cosmet|masaj|skin ?care|cuidado de la piel/, "spa"],

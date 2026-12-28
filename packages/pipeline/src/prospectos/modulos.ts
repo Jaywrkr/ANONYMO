@@ -3,11 +3,14 @@
 import { franjas, hoySegun, diaCuenca } from "./horario.ts";
 
 /** Qué se reserva (sistema/246): una cita (lo de siempre), una mesa (con cuántas personas) o un cupo en una clase. */
-export type TipoReserva = "cita" | "mesa" | "clase";
+export type TipoReserva = "cita" | "mesa" | "clase" | "estadia";
 /** Lo que se puede reservar. `cupos`: cuántos caben a la misma hora (mesas del local, lugares de la clase); sin esto, uno.
  *  `horas`: si tiene horario fijo (una clase), sus días y horas, [día 0 = lunes … 6 = domingo, «18:30»]; sin esto, sale del horario del negocio. */
 export interface ServicioTurno {
   nombre: string; minutos: number; cupos?: number; horas?: [number, string][];
+  /** Reserva por noches (sistema/251): para cuántas personas es esta habitación, y su precio por noche (0 = no se dice). */
+  capacidad?: number;
+  precio?: number;
   /** Una clase suelta, de una sola fecha (sistema/247): [«2027-1-9», «10:00»]. Se suma a las de cada semana. */
   sueltas?: [string, string][];
 }
@@ -66,25 +69,28 @@ export const IDEA_MODULO: Record<TipoModulo, string> = {
 const precioDe = (s: string) => { const m = s.replace(",", ".").match(/(\d+(?:\.\d{1,2})?)/); return m ? Number(m[1]) : 0; };
 
 /** Un módulo nuevo, armado con lo que ya se sabe del negocio. */
-export const NOMBRE_RESERVA: Record<TipoReserva, string> = { cita: "Turnos", mesa: "Reserva de mesa", clase: "Cupos por clase" };
+export const NOMBRE_RESERVA: Record<TipoReserva, string> = { cita: "Turnos", mesa: "Reserva de mesa", clase: "Cupos por clase", estadia: "Reserva por noches" };
 export const IDEA_RESERVA: Record<TipoReserva, string> = {
   cita: "Elige servicio, día y hora según su horario, y le llega por WhatsApp. Barberías, consultorios, talleres.",
   mesa: "Elige cuántos son, día y hora, y le llega por WhatsApp. Con el número de mesas, una hora llena ya no se ofrece. Restaurantes y cafés.",
   clase: "Sus clases con día, hora y cupos: cada quien reserva su lugar y se ve cuántos quedan. Yoga, pilates, gimnasios, talleres.",
+  estadia: "Sus habitaciones o cabañas: elige llegada, salida y cuántos son, y le llega por WhatsApp. Las fechas tomadas ya no se ofrecen. Hoteles, hostales, cabañas.",
 };
 /** Las palabras de cada tipo, para la web y para su panel. */
 export const PALABRAS_RESERVA: Record<TipoReserva, { eyebrow: string; titulo: string; uno: string; pedidos: string }> = {
   cita: { eyebrow: "Turnos", titulo: "Pide tu turno en un minuto.", uno: "turno", pedidos: "Turnos pedidos" },
   mesa: { eyebrow: "Reservas", titulo: "Reserva tu mesa.", uno: "mesa", pedidos: "Mesas reservadas" },
   clase: { eyebrow: "Clases", titulo: "Reserva tu cupo.", uno: "cupo", pedidos: "Cupos reservados" },
+  estadia: { eyebrow: "Reservas", titulo: "Reserva tus noches.", uno: "reserva", pedidos: "Noches reservadas" },
 };
 
 const HORAS_CLASE = ["07:00", "18:30", "09:00", "19:30"];
 /** La forma que mejor le calza a un rubro (sistema/247): el editor la marca como recomendada. Es una sugerencia; elige él. */
-export function formaRecomendada(rubro: string): "turnos" | "mesa" | "clase" | "catalogo" | "cotizador" {
+export function formaRecomendada(rubro: string): "turnos" | "mesa" | "clase" | "estadia" | "catalogo" | "cotizador" {
   const r = rubro.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/hotel|hostal|hosped|hoster|caban|aloja|glamping|posada|lodge|airbnb|quinta/.test(r)) return "estadia";
   if (/yoga|pilates|gimnas|gym|crossfit|funcional|baile|danza|barre|spinning|box|academia|taller de/.test(r)) return "clase";
-  if (/hamburgues|burger|pizz|comida rapida|sanduch|alitas|tacos|panader|pasteler|heladeri|tienda|floris|licor/.test(r)) return "catalogo";
+  if (/hamburgues|burger|pizz|comida rapida|sanduch|alitas|tacos|panader|pasteler|heladeri|tienda|floris|licor|boutique|ropa|zapat|joyer|regalos|libreri|ferreter|papeler|mascotas|bazar/.test(r)) return "catalogo";
   if (/restaurant|bistr|parrilla|marisquer|gourmet|vinoteca|cafe|bar\b|cevich/.test(r)) return "mesa";
   if (/mecanic|automotr|taller|carpinter|muebl|construc|remodel|arquitect|electric|plomer|pint|cerrajer|imprenta|fotograf|eventos/.test(r)) return "cotizador";
   return "turnos";
@@ -93,6 +99,8 @@ export function formaRecomendada(rubro: string): "turnos" | "mesa" | "clase" | "
 /** Un módulo de reservas nuevo, del tipo que elija, armado con lo que ya se sabe del negocio (sistema/246). */
 export function reservaInicial(tipo: TipoReserva, c: { servicios: string[]; detalles: string[] }): ModuloTurnos {
   if (tipo === "mesa") return { tipo, personas: 8, servicios: [{ nombre: "Mesa", minutos: 90, cupos: 6 }], cada: 30, dias: 14 };
+  // Por noches: cada tipo de habitación con cuántas hay y para cuántos es. Los precios los pone el negocio.
+  if (tipo === "estadia") return { tipo, servicios: [{ nombre: "Habitación doble", minutos: 1440, cupos: 3, capacidad: 2 }, { nombre: "Habitación familiar", minutos: 1440, capacidad: 4 }], cada: 60, dias: 180 };
   // Cada clase nace con tres días y una hora distinta, para que la semana no se vea calcada: el negocio pone las suyas.
   if (tipo === "clase") return { tipo, servicios: (c.servicios.length ? c.servicios : ["Clase"]).slice(0, 4).map((nombre, i) => ({ nombre, minutos: 60, cupos: 10, horas: (i % 2 ? [1, 3, 5] : [0, 2, 4]).map((d) => [d, HORAS_CLASE[i % HORAS_CLASE.length]!] as [number, string]) })), cada: 60, dias: 7 };
   return moduloInicial("turnos", c);
@@ -111,7 +119,7 @@ export function moduloInicial<T extends TipoModulo>(tipo: T, c: { servicios: str
 /** Los rubros que dan clases en grupo: su muestra nace con «Cupos por clase» (sistema/246). */
 export const RUBROS_DE_CLASES = ["yoga", "gimnasio"];
 export function moduloDelRubro(grupo: string | undefined): TipoModulo {
-  if (grupo === "comida" || grupo === "restaurante") return "catalogo";
+  if (grupo === "comida" || grupo === "restaurante" || grupo === "tienda") return "catalogo";
   if (grupo === "taller") return "cotizador";
   return "turnos";
 }
@@ -123,7 +131,7 @@ export function modulosDeMuestra(grupo: string | undefined, c: { servicios: stri
   const servicios = c.servicios.length ? c.servicios : ["Consulta"];
   if (tipo === "catalogo") {
     // Precios de ejemplo que suenan a su rubro (sistema/188): un restaurante fino no vende su menú degustación a USD 6,50.
-    const PRECIOS = grupo === "restaurante" ? [45, 28, 32, 12, 18, 9] : [6.5, 8.9, 4.5, 2.5, 12, 3.5];
+    const PRECIOS = grupo === "restaurante" ? [45, 28, 32, 12, 18, 9] : grupo === "tienda" ? [39, 59, 24, 85, 18, 45] : [6.5, 8.9, 4.5, 2.5, 12, 3.5];
     return { catalogo: { titulo: "Pide aquí", ejemplo: true, items: servicios.slice(0, 6).map((nombre, i) => ({ nombre, precio: precioDe(c.detalles[i] ?? "") || PRECIOS[i % PRECIOS.length]! })) } };
   }
   if (tipo === "cotizador") {
@@ -133,6 +141,8 @@ export function modulosDeMuestra(grupo: string | undefined, c: { servicios: stri
       { texto: "¿Para cuándo?", opciones: [{ nombre: "Sin apuro", precio: 0 }, { nombre: "Este mes", precio: 50 }, { nombre: "Urgente", precio: 150 }] },
     ] } };
   }
+  // Un hotel, un hostal o unas cabañas reservan por noches (sistema/251). Los tipos de habitación son de ejemplo.
+  if (grupo === "hospedaje") return { turnos: { ...reservaInicial("estadia", c), ejemplo: true } };
   // Un estudio de yoga o un gimnasio no da citas: llena clases. Los días y las horas son de ejemplo y la web lo dice.
   if (grupo && RUBROS_DE_CLASES.includes(grupo)) return { turnos: { ...reservaInicial("clase", { servicios, detalles: c.detalles }), ejemplo: true } };
   return { turnos: moduloInicial("turnos", { servicios, detalles: c.detalles }) };
@@ -173,6 +183,37 @@ export function mesasLibresPara(mesas: number[], yaSentados: number[], personas:
   return libres.filter((m) => m >= personas).length;
 }
 
+// ——— Reserva por noches (sistema/251) ———
+const DIA_C = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], MES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+/** «2027-1-9» → «sáb 9 ene». */
+export const fechaCorta = (clave: string) => { const [a, m, d] = clave.split("-").map(Number); return `${DIA_C[new Date(a!, m! - 1, d!).getDay()]} ${d} ${MES_C[m! - 1]}`; };
+/** Las noches de una estadía, como claves: llegar el 9 y quedarse 2 noches = el 9 y el 10. */
+export function nochesDe(llegada: string, noches: number): string[] {
+  const [a, m, d] = llegada.split("-").map(Number);
+  return Array.from({ length: noches }, (_, i) => { const f = new Date(a!, m! - 1, d! + i); return `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`; });
+}
+/** Cuántas noches hay entre dos fechas («2027-1-9» → «2027-1-11» = 2). Negativo o cero si están al revés. */
+export function nochesEntre(llegada: string, salida: string): number {
+  const f = (c: string) => { const [a, m, d] = c.split("-").map(Number); return Date.UTC(a!, m! - 1, d!); };
+  return Math.round((f(salida) - f(llegada)) / 86_400_000);
+}
+export const hoyClave = (ahora = new Date()) => { const h = new Date(ahora.toLocaleString("en-US", { timeZone: "America/Guayaquil" })); return `${h.getFullYear()}-${h.getMonth() + 1}-${h.getDate()}`; };
+export const TOPE_NOCHES = 30;
+/** ¿Se puede esa estadía? Devuelve por qué no, o nada si se puede. `ocupados`: una entrada por noche tomada, con su habitación. */
+export function estadiaNoSePuede(t: Pick<ModuloTurnos, "dias" | "cerrado">, s: Pick<ServicioTurno, "nombre" | "cupos" | "capacidad">, llegada: string, noches: number, personas: number, ocupados: Record<string, HoraOcupada[]> = {}, ahora = new Date()): string | undefined {
+  if (!esFecha(llegada) || !Number.isInteger(noches) || noches < 1) return "Elige tu llegada y tu salida.";
+  if (noches > TOPE_NOCHES) return `Por aquí se reservan hasta ${TOPE_NOCHES} noches. Para más, escríbenos.`;
+  const desde = nochesEntre(hoyClave(ahora), llegada);
+  if (desde < 0) return "Esa fecha de llegada ya pasó.";
+  if (desde + noches > t.dias) return `Por aquí se reserva hasta con ${t.dias} días de anticipación. Para más adelante, escríbenos.`;
+  if (!(personas >= 1 && personas <= (s.capacidad ?? 2))) return `${s.nombre} es para hasta ${s.capacidad ?? 2} ${(s.capacidad ?? 2) === 1 ? "persona" : "personas"}.`;
+  for (const n of nochesDe(llegada, noches)) {
+    if (t.cerrado?.includes(n)) return `El ${fechaCorta(n)} no recibimos huéspedes. Prueba otras fechas.`;
+    if ((ocupados[n] ?? []).filter((o) => o[2] === s.nombre).length >= Math.max(1, s.cupos ?? 1)) return `${s.nombre} ya no está libre la noche del ${fechaCorta(n)}. Prueba otras fechas u otra habitación.`;
+  }
+  return undefined;
+}
+
 /** Quiénes del equipo siguen libres a una hora (sistema/250). `tomados`: con quién es cada reserva que se cruza (una vieja,
  *  sin persona, le quita el lugar a alguien igual). `con`: si piden a una persona, solo ella cuenta. */
 export function libresDelEquipo(equipo: string[], tomados: (string | undefined)[], con = ""): string[] {
@@ -187,7 +228,7 @@ export function limpiarModulos(m: unknown): Modulos {
   const x = (m ?? {}) as Record<string, Record<string, unknown> | undefined>;
   const out: Modulos = {};
   if (x.turnos) {
-    const tipo: TipoReserva = x.turnos.tipo === "mesa" || x.turnos.tipo === "clase" ? x.turnos.tipo : "cita";
+    const tipo: TipoReserva = x.turnos.tipo === "mesa" || x.turnos.tipo === "clase" || x.turnos.tipo === "estadia" ? x.turnos.tipo : "cita";
     const servicios = lista(x.turnos.servicios, 12, "Servicios del turno", (s, i): ServicioTurno => {
       const horas = Array.isArray(s.horas) ? (s.horas as unknown[]).slice(0, 28).map((h) => {
         const [d, hh] = Array.isArray(h) ? h : [];
@@ -202,7 +243,8 @@ export function limpiarModulos(m: unknown): Modulos {
       // Sin repetidas y en orden: lunes primero, la más temprana primero.
       const unicas = [...new Map(horas.map((h) => [`${h[0]} ${h[1]}`, h])).values()].sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
       return {
-        nombre: texto(s.nombre, 50, `Servicio ${i + 1}`), minutos: numero(s.minutos, 5, 480, `Minutos del servicio ${i + 1}`),
+        nombre: texto(s.nombre, 50, `Servicio ${i + 1}`), minutos: tipo === "estadia" ? 1440 : numero(s.minutos, 5, 480, `Minutos del servicio ${i + 1}`),
+        ...(tipo === "estadia" ? { capacidad: Math.round(numero(s.capacidad ?? 2, 1, 30, `Para cuántos es ${String(s.nombre ?? i + 1)}`)), ...(Number(s.precio) > 0 ? { precio: numero(s.precio, 0, 100000, `Precio por noche de ${String(s.nombre ?? i + 1)}`) } : {}) } : {}),
         ...(s.cupos !== undefined && Number(s.cupos) > 1 ? { cupos: Math.round(numero(s.cupos, 1, 200, `Cupos de ${String(s.nombre ?? i + 1)}`)) } : {}),
         ...(tipo === "clase" && unicas.length ? { horas: unicas } : {}),
         ...(tipo === "clase" && sueltas.length ? { sueltas } : {}),
@@ -223,8 +265,8 @@ export function limpiarModulos(m: unknown): Modulos {
       ...(equipo.length > 1 ? { equipo } : {}),
       ...(cerrados.length ? { cerrado: cerrados } : {}),
       // Con las mesas una por una, «cuántas hay» sale de la lista: así lo viejo que lee `cupos` sigue diciendo la verdad.
-      servicios: tipo === "mesa" ? servicios.slice(0, 1).map((s) => (mesas.length ? { ...s, cupos: mesas.length } : s)) : servicios, cada, dias: Math.round(numero(x.turnos.dias, 1, 21, "Días hacia adelante")), ...(x.turnos.bloquear === true ? { bloquear: true } : {}),
-      ...(tipo === "clase" && x.turnos.ejemplo === true ? { ejemplo: true } : {}),
+      servicios: tipo === "mesa" ? servicios.slice(0, 1).map((s) => (mesas.length ? { ...s, cupos: mesas.length } : s)) : servicios, cada, dias: Math.round(numero(x.turnos.dias, 1, tipo === "estadia" ? 365 : 21, "Días hacia adelante")), ...(x.turnos.bloquear === true ? { bloquear: true } : {}),
+      ...((tipo === "clase" || tipo === "estadia") && x.turnos.ejemplo === true ? { ejemplo: true } : {}),
     };
   }
   if (x.catalogo) {
@@ -259,6 +301,8 @@ export type HoraOcupada = [number, number, string?, number?, string?];
  * `quedan` dice cuántos lugares hay en cada hora (solo cuando hay más de un cupo).
  */
 export function diasConTurnos(horario: [string, string][], t: Pick<ModuloTurnos, "cada" | "dias" | "tipo" | "mesas" | "cerrado" | "equipo">, minutos: number, ahora = new Date(), ocupados: Record<string, HoraOcupada[]> = {}, de?: Pick<ServicioTurno, "nombre" | "cupos" | "horas" | "sueltas">, personas = 2, /** Con quién (sistema/250); vacío = cualquiera. */ con = "") {
+  // Por noches no hay horas que ofrecer: su disponibilidad va por `estadiaLibre`.
+  if (t.tipo === "estadia") return [];
   const local = new Date(ahora.toLocaleString("en-US", { timeZone: "America/Guayaquil" }));
   const ya = local.getHours() * 60 + local.getMinutes() + 30;
   const cupos = Math.max(1, de?.cupos ?? 1), soloSuyos = t.tipo === "clase";
@@ -291,7 +335,8 @@ export function diasConTurnos(horario: [string, string][], t: Pick<ModuloTurnos,
   return out;
 }
 
-export const mensajeTurno = (negocio: string, servicio: string, dia: string, hora: string, nombre: string, extra?: { tipo?: TipoReserva; personas?: number; con?: string }) => {
+export const mensajeTurno = (negocio: string, servicio: string, dia: string, hora: string, nombre: string, extra?: { tipo?: TipoReserva; personas?: number; con?: string; noches?: number; salida?: string }) => {
+  if (extra?.tipo === "estadia") return `Hola ${negocio}, quiero reservar: ${servicio}, del ${dia.toLowerCase()} al ${(extra.salida ?? "").toLowerCase()} (${extra.noches === 1 ? "1 noche" : `${extra.noches ?? 1} noches`}), para ${extra.personas === 1 ? "1 persona" : `${extra.personas ?? 2} personas`}.${nombre.trim() ? ` Soy ${nombre.trim()}.` : ""} ¿Me la confirman?`;
   const soy = nombre.trim() ? ` Soy ${nombre.trim()}.` : "", cuando = `${dia.toLowerCase()} a las ${hora}`;
   if (extra?.tipo === "mesa") return `Hola ${negocio}, quiero reservar una mesa para ${extra.personas === 1 ? "1 persona" : `${extra.personas ?? 2} personas`}, ${cuando}.${soy} ¿Me la confirman?`;
   if (extra?.tipo === "clase") return `Hola ${negocio}, quiero un cupo en ${servicio}, ${cuando}.${soy} ¿Me lo confirman?`;
