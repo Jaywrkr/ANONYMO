@@ -8,14 +8,14 @@ import { diasConTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 import { EVENTO_ELEGIR_TURNO, EVENTO_OCUPADOS } from "./Modulos";
 
 type Hora = { clave: string; etiqueta: string; hora: string };
-type Ocupados = Record<string, [number, number][]>;
+type Ocupados = Record<string, [number, number, string?][]>;
 
 export function proximasHoras(c: Pick<ContenidoMuestra, "horario" | "modulos">, cuantas = 3, ahora = new Date(), ocupados: Ocupados = {}): Hora[] {
   const t = c.modulos?.turnos;
   const s = t?.servicios[0];
   if (!t || !s) return [];
   const out: Hora[] = [];
-  for (const d of diasConTurnos(c.horario, t, s.minutos, ahora, ocupados)) {
+  for (const d of diasConTurnos(c.horario, t, s.minutos, ahora, ocupados, s)) {
     // Una por día y otra más tarde el mismo día si hace falta: así se ven opciones distintas, no 9:00, 9:30 y 10:00.
     const paso = Math.max(1, Math.floor(d.horas.length / 2));
     for (let i = 0; i < d.horas.length && out.length < cuantas; i += paso) {

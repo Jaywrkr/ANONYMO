@@ -5,7 +5,7 @@
 // en la muestra se explica; en la web en vivo, EnVivo lo manda). Las horas libres se calculan en el navegador.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
-import { diasConTurnos, dolares, estimarCotizacion, mensajeCotizacion, mensajePedido, mensajeTurno, type ModuloCatalogo, type ModuloCotizador, type ModuloTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
+import { diasConTurnos, dolares, estimarCotizacion, mensajeCotizacion, mensajePedido, mensajeTurno, PALABRAS_RESERVA, type ModuloCatalogo, type ModuloCotizador, type ModuloTurnos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 
 const V = { fondo: "var(--m-fondo)", tinta: "var(--m-tinta)", texto: "var(--m-texto)", linea: "var(--m-linea)", acento: "var(--m-acento)", sobreAcento: "var(--m-sobreAcento)", suave: "var(--m-suave)", bloque: "var(--m-bloque)", sobreBloque: "var(--m-sobreBloque)" };
 const marco: CSSProperties = { boxShadow: `inset 0 0 0 1px ${V.linea}` };
@@ -29,14 +29,14 @@ function Chip({ activo, children, onClick, ...r }: { activo: boolean; children: 
 }
 
 // Con turnos bloqueados, el botón lleva el turno (data-turno): en la web en vivo, EnVivo lo separa antes de abrir WhatsApp.
-const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string } }) => (
+const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string; personas?: number } }) => (
   <button type="button" data-demo data-mensaje={mensaje} data-turno={turno ? JSON.stringify(turno) : undefined} disabled={!listo}
     className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[16px] font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
     style={{ background: V.acento, color: V.sobreAcento }}>{children}</button>
 );
 
 // Los precios de ejemplo de la muestra se dicen como tales: nada inventado sobre el negocio.
-const Ejemplo = () => <p data-precios-ejemplo className="-mt-4 mb-8 inline-flex rounded-full px-4 py-1.5 text-[13px]" style={{ ...marco, color: V.texto }}>Precios de ejemplo: los pones tú.</p>;
+const Ejemplo = ({ que = "Precios" }: { que?: string }) => <p data-precios-ejemplo className="-mt-4 mb-8 inline-flex rounded-full px-4 py-1.5 text-[13px]" style={{ ...marco, color: V.texto }}>{que} de ejemplo: los pones tú.</p>;
 
 const Nombre = ({ valor, poner }: { valor: string; poner: (v: string) => void }) => (
   <label className="block max-w-sm">
@@ -51,7 +51,7 @@ export const EVENTO_OCUPADOS = "unmake:ocupados";
 export const EVENTO_TURNO_FALLO = "unmake:turno-fallo";
 /** La portada pide un día y una hora (HorasLibres, sistema/189): Turnos los deja elegidos. */
 export const EVENTO_ELEGIR_TURNO = "unmake:elegir-turno";
-type Ocupados = Record<string, [number, number][]>;
+type Ocupados = Record<string, [number, number, string?][]>;
 
 export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const [servicio, setServicio] = useState(0);
@@ -75,15 +75,18 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const [hora, setHora] = useState("");
   const [todas, setTodas] = useState(false);
   const [nombre, setNombre] = useState("");
+  // Mesa o clase (sistema/246): cambian las palabras, lo primero que se elige y cuándo una hora se da por llena.
+  const tipo = t.tipo ?? "cita", P = PALABRAS_RESERVA[tipo];
+  const [personas, setPersonas] = useState(2);
   const s = t.servicios[servicio] ?? t.servicios[0]!;
   // Con la hora de Cuenca del navegador: hoy no ofrece horas que ya pasaron.
   const pendiente = useRef<{ clave: string; hora: string } | undefined>(undefined);
   useEffect(() => {
-    const ds = diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados);
+    const ds = diasConTurnos(c.horario, t, s.minutos, new Date(), ocupados, s);
     setDias(ds); setHora("");
     if (pendiente.current) { aplicar(ds, pendiente.current); pendiente.current = undefined; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [c.horario, t, s.minutos, ocupados]);
+  }, [c.horario, t, s, ocupados]);
   useEffect(() => {
     const f = (e: Event) => {
       const x = (e as CustomEvent<{ clave: string; hora: string }>).detail;
@@ -102,29 +105,38 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
     if (ds[i]!.horas.indexOf(x.hora) >= 8) setTodas(true);
   }
   const d = dias[Math.min(dia, Math.max(0, dias.length - 1))];
-  const mensaje = d && hora ? mensajeTurno(c.nombre, s.nombre, d.etiqueta, hora, nombre) : "";
+  const mensaje = d && hora ? mensajeTurno(c.nombre, s.nombre, d.etiqueta, hora, nombre, { tipo, personas }) : "";
+  const tope = Math.min(12, Math.max(1, t.personas ?? 8));
   return (
-    <Caja id="turnos" eyebrow="Turnos" titulo="Pide tu turno en un minuto." bloquea={!!t.bloquear}>
-      <p className="mb-3 text-[14px]" style={{ color: V.texto }}>1 · Qué necesitas</p>
-      <div className="flex flex-wrap gap-2">{t.servicios.map((x, i) => <Chip key={i} activo={i === servicio} onClick={() => setServicio(i)}>{x.nombre}<span className="ml-2 text-[13px] opacity-70">{x.minutos} min</span></Chip>)}</div>
+    <Caja id="turnos" eyebrow={P.eyebrow} titulo={P.titulo} bloquea={!!t.bloquear}>
+      {t.ejemplo && <Ejemplo que="Días y horas" />}
+      {tipo === "mesa" ? (<>
+        <p className="mb-3 text-[14px]" style={{ color: V.texto }}>1 · Cuántos son</p>
+        <div className="flex flex-wrap gap-2" data-personas>{Array.from({ length: tope }, (_, i) => i + 1).map((n) => <Chip key={n} activo={n === personas} data-personas-n={String(n)} onClick={() => setPersonas(n)}>{n}</Chip>)}</div>
+        {(t.personas ?? 8) > tope && <p className="mt-2 text-[13px]" style={{ color: V.texto }}>¿Son más? Escríbenos y lo armamos.</p>}
+      </>) : (<>
+        <p className="mb-3 text-[14px]" style={{ color: V.texto }}>1 · {tipo === "clase" ? "Qué clase" : "Qué necesitas"}</p>
+        <div className="flex flex-wrap gap-2">{t.servicios.map((x, i) => <Chip key={i} activo={i === servicio} data-servicio-turno={x.nombre} onClick={() => setServicio(i)}>{x.nombre}<span className="ml-2 text-[13px] opacity-70">{x.minutos} min</span></Chip>)}</div>
+      </>)}
       <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>2 · Qué día</p>
       {dias.length ? (
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">{dias.map((x, i) => <Chip key={x.clave} activo={i === dia} data-dia={x.clave} onClick={() => { setDia(i); setHora(""); }}>{x.etiqueta}</Chip>)}</div>
-      ) : <p className="text-[15px]" style={{ color: V.texto }}>No hay turnos libres en estos días. Escríbenos y te buscamos uno.</p>}
+      ) : <p className="text-[15px]" style={{ color: V.texto }}>{tipo === "clase" ? "No quedan cupos en estos días. Escríbenos y te avisamos." : tipo === "mesa" ? "No hay mesas libres en estos días. Escríbenos y te buscamos una." : "No hay turnos libres en estos días. Escríbenos y te buscamos uno."}</p>}
       {d && (
         <>
           <p className="mb-3 mt-8 text-[14px]" style={{ color: V.texto }}>3 · A qué hora</p>
-          {/* Ocho horas a la vista y el resto con «Más horas» (sistema/188): así no es una pared de botones. */}
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">{(todas ? d.horas : d.horas.slice(0, 8)).map((h) => <Chip key={h} activo={h === hora} data-hora={h} onClick={() => { setHora(h); setFallo(""); }}>{h}</Chip>)}</div>
+          {/* Ocho horas a la vista y el resto con «Más horas» (sistema/188): así no es una pared de botones. En una clase
+              se ve cuántos lugares quedan (sistema/246). */}
+          <div className={tipo === "clase" ? "flex flex-wrap gap-2" : "grid grid-cols-4 gap-2 sm:grid-cols-8"}>{(todas ? d.horas : d.horas.slice(0, 8)).map((h) => { const q = d.quedan?.[d.horas.indexOf(h)]; return <Chip key={h} activo={h === hora} data-hora={h} onClick={() => { setHora(h); setFallo(""); }}>{h}{tipo === "clase" && q !== undefined && <span data-quedan={String(q)} className="ml-2 text-[13px] opacity-70">{q === 1 ? "queda 1" : `quedan ${q}`}</span>}</Chip>; })}</div>
           {d.horas.length > 8 && <button type="button" data-mas-horas onClick={() => setTodas((x) => !x)} className="mt-3 min-h-11 text-[14px] font-medium underline underline-offset-4" style={{ color: V.tinta }}>{todas ? "Menos horas" : `Más horas (${d.horas.length - 8})`}</button>}
         </>
       )}
       <div className="mt-8 grid gap-4 sm:flex sm:items-end">
         <Nombre valor={nombre} poner={setNombre} />
-        <Enviar mensaje={mensaje} listo={!!mensaje} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre } : undefined}>{hora && d ? `Pedir ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
+        <Enviar mensaje={mensaje} listo={!!mensaje} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre, ...(tipo === "mesa" ? { personas } : {}) } : undefined}>{hora && d ? `${tipo === "cita" ? "Pedir" : "Reservar"} ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
       </div>
       {fallo && <p role="alert" data-turno-fallo className="mt-3 text-[14px] font-medium" style={{ color: V.acento }}>{fallo}</p>}
-      <p className="mt-3 text-[13px]" style={{ color: V.texto }}>{t.bloquear ? "La hora queda separada para ti; te confirmamos por WhatsApp." : "Te llega la confirmación por WhatsApp."}</p>
+      <p className="mt-3 text-[13px]" style={{ color: V.texto }}>{!t.bloquear ? "Te llega la confirmación por WhatsApp." : tipo === "mesa" ? "La mesa queda separada para ti; te confirmamos por WhatsApp." : tipo === "clase" ? "Tu cupo queda separado; te confirmamos por WhatsApp." : "La hora queda separada para ti; te confirmamos por WhatsApp."}</p>
     </Caja>
   );
 }

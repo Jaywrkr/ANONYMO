@@ -91,7 +91,7 @@ try {
   await c.goto(`${enlace}&ver=editar`);
   await espera(c.locator("[data-editor-cliente]"));
   await c.locator("[data-elegir-aviso]").click();
-  exigir(await espera(c.locator("[data-modulo-activo=turnos]")) && await c.locator("[data-modulo-activo]").count() === 3 && await c.locator("[data-modulo-activo=turnos]").isChecked(), "con Negocio elige el módulo de su negocio; trae encendido el suyo");
+  exigir(await espera(c.locator("[data-modulo-activo=turnos]")) && await c.locator("[data-modulo-activo]").count() === 5 && await c.locator("[data-modulo-activo]:checked").count() === 1 && await c.locator("[data-modulo-activo=turnos]").isChecked(), "con Negocio elige el módulo de su negocio entre cinco; trae encendido el suyo y solo ese");
   await c.locator("[data-modulo-activo=catalogo]").check();
   exigir(!(await c.locator("[data-modulo-activo=turnos]").isChecked()) && await c.locator("[data-modulo-activo=catalogo]").isChecked(), "uno a la vez: al encender otro, el anterior se apaga");
   await c.locator("[data-publicar-cambios]:visible").first().click();

@@ -32,7 +32,7 @@ export const TEMAS: TemaUnmake[] = [
 Incluye: ${OFERTA.web.incluye.join("; ")}. Lista en ${OFERTA.web.dias} días con ${OFERTA.web.rondas} rondas de cambios.
 La web trae ${meses} meses de plan incluidos. Después se paga el plan cada mes:
 ${planes}
-Una web nace con el plan Negocio si su muestra traía un módulo (turnos, catálogo o cotizador) y con Atención si no. En todos los planes el cliente la cambia él mismo. Los ${meses} meses incluidos valen para el plan con el que arranca.
+Una web nace con el plan Negocio si su muestra traía un módulo (turnos, reserva de mesa, cupos por clase, catálogo o cotizador; el negocio elige uno en su panel y lo cambia cuando quiera) y con Atención si no. En todos los planes el cliente la cambia él mismo. Los ${meses} meses incluidos valen para el plan con el que arranca.
 Si el negocio arma su web él mismo, no paga los USD ${web}: paga solo su plan, desde el primer mes.
 Extras: ${OFERTA.extras.map((x) => `${x.nombre} USD ${x.precio} + IVA`).join("; ")}.
 Pago anual: 10 mensualidades pagan 12 meses.`,

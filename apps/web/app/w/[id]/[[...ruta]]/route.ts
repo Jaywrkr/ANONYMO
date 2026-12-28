@@ -114,14 +114,14 @@ async function asistente(id: string, q: string) {
 /** Separa un turno (sistema/151): solo en una web en vivo con turnos bloqueados, y una hora que la web ofrece de verdad.
  *  Con freno: una misma conexión no puede llenar la agenda. */
 async function turno(id: string, c: Record<string, unknown>, req: Request) {
-  const sin = (error: string, status = 400, ocupados?: Record<string, [number, number][]>) => Response.json({ error, ...(ocupados ? { ocupados } : {}) }, { status, headers: { "cache-control": "no-store" } });
+  const sin = (error: string, status = 400, ocupados?: Record<string, unknown[]>) => Response.json({ error, ...(ocupados ? { ocupados } : {}) }, { status, headers: { "cache-control": "no-store" } });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
   if (frenar(`turno:${ip}`, 4) || frenar(`turno-web:${id}`, 30)) return sin("Muchos pedidos seguidos. Espera un minuto o escríbenos por WhatsApp.", 429);
   try {
     const e = await estadoDe(id);
     const t = e?.plantilla?.contenido.modulos?.turnos;
     if (!e?.activa || !t?.bloquear) return sin("Los turnos de esta web se confirman por WhatsApp.");
-    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? "") };
+    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? ""), personas: Number(c.personas) || undefined };
     try {
       await pedirTurno(id, t, e.plantilla!.contenido.horario, p);
     } catch (x) {

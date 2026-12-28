@@ -14,7 +14,7 @@ import Link from "next/link";
 import type { ContenidoMuestra, PlantillaMuestra, WebPlantilla } from "@anonymo/pipeline";
 import { acentoDe, paletaMuestra, variacionesDe } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { ColorAcento } from "./ColorAcento";
-import { IDEA_MODULO, moduloInicial, NOMBRE_MODULO, TIPOS_MODULO, type Modulos } from "@anonymo/pipeline/src/prospectos/modulos.ts";
+import { DIAS_SEMANA, IDEA_MODULO, IDEA_RESERVA, moduloInicial, NOMBRE_MODULO, NOMBRE_RESERVA, reservaInicial, TIPOS_MODULO, type Modulos, type TipoReserva } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 import { CON_CASOS, EDITABLE, nombreSeccion, type RespuestaVista } from "@/lib/secciones";
 import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
 import { seccionFija } from "@anonymo/pipeline/src/prospectos/secciones.ts";
@@ -353,7 +353,7 @@ export function EditorWeb({ id, inicial, plantillas = [], nivel = "estudio", t, 
                   </span>
                 </div>
                 {modulos === "si" ? <ModulosWeb b={b} cambiar={cambiar} uno />
-                  : modulos ? <p data-modulos-plan className="bg-white p-3 text-[13px] leading-snug text-medio shadow-[0_0_0_1px_rgba(26,24,22,.08)]"><b className="block font-medium text-tinta">Turnos, catálogo con pedido o cotizador</b>El módulo de tu negocio viene en el plan {modulos}. Lo cambias en «Tu plan», en el menú de tu panel.</p> : null}
+                  : modulos ? <p data-modulos-plan className="bg-white p-3 text-[13px] leading-snug text-medio shadow-[0_0_0_1px_rgba(26,24,22,.08)]"><b className="block font-medium text-tinta">Turnos, mesas, clases, catálogo o cotizador</b>El módulo de tu negocio viene en el plan {modulos}. Lo cambias en «Tu plan», en el menú de tu panel.</p> : null}
               </div>
             ) : <TodaLaWeb b={b} cambiar={cambiar} plantillas={plantillas} />)}
             {tipo === "portada" && <Portada b={b} cambiar={cambiar} />}
@@ -430,21 +430,30 @@ function TodaLaWeb({ b, cambiar, plantillas }: Prop & { plantillas: { id: Planti
 
 // Los módulos (sistema/150): se activan aquí y aparecen como una sección más, antes de «Ubicación». El estudio puede
 // encender varios; el cliente enciende el de su negocio, uno a la vez (sistema/242).
+/** Lo que se puede encender (sistema/246): las reservas vienen en tres formas (cita, mesa, clase) y son el mismo módulo. */
+const OPCIONES_MODULO: { id: string; m: keyof Modulos; reserva?: TipoReserva; nombre: string; idea: string }[] = [
+  ...(["cita", "mesa", "clase"] as const).map((r) => ({ id: r === "cita" ? "turnos" : r, m: "turnos" as const, reserva: r, nombre: NOMBRE_RESERVA[r], idea: IDEA_RESERVA[r] })),
+  ...TIPOS_MODULO.filter((m) => m !== "turnos").map((m) => ({ id: m, m, nombre: NOMBRE_MODULO[m], idea: IDEA_MODULO[m] })),
+];
 function ModulosWeb({ b, cambiar, uno = false }: Prop & { uno?: boolean }) {
   return (
     <div data-modulos className="grid gap-2">
       <span className="text-[12px] text-suave">{uno ? "El módulo de tu negocio: elige uno. Aparece como una parte más de tu web." : "Módulos"}</span>
-      {TIPOS_MODULO.map((m) => {
-        const activo = !!b.c.modulos?.[m];
+      {OPCIONES_MODULO.map((o) => {
+        const actual = b.c.modulos?.[o.m];
+        const activo = !!actual && (!o.reserva || (b.c.modulos?.turnos?.tipo ?? "cita") === o.reserva);
         return (
-          <label key={m} className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
-            <input type="checkbox" data-modulo-activo={m} checked={activo} className="mt-1 h-4 w-4 accent-[var(--color-tinta)]"
+          <label key={o.id} className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
+            <input type="checkbox" data-modulo-activo={o.id} checked={activo} className="mt-1 h-4 w-4 accent-[var(--color-tinta)]"
               onChange={() => cambiar((x) => {
                 const nuevo: Modulos = uno ? {} : { ...(x.c.modulos ?? {}) };
-                if (activo) delete nuevo[m]; else (nuevo as Record<string, unknown>)[m] = (uno && x.c.modulos?.[m]) || moduloInicial(m, x.c);
+                if (activo) delete nuevo[o.m];
+                // Otra forma de reserva reemplaza a la que había: son el mismo módulo.
+                else if (o.reserva) nuevo.turnos = (uno && x.c.modulos?.turnos && (x.c.modulos.turnos.tipo ?? "cita") === o.reserva ? x.c.modulos.turnos : reservaInicial(o.reserva, x.c));
+                else (nuevo as Record<string, unknown>)[o.m] = (uno && x.c.modulos?.[o.m]) || moduloInicial(o.m, x.c);
                 x.c.modulos = Object.keys(nuevo).length ? nuevo : undefined;
               })} />
-            <span><span className="block text-[14px] font-medium">{NOMBRE_MODULO[m]}</span><span className="block text-[12px] leading-snug text-medio">{IDEA_MODULO[m]}</span></span>
+            <span><span className="block text-[14px] font-medium">{o.nombre}</span><span className="block text-[12px] leading-snug text-medio">{o.idea}</span></span>
           </label>
         );
       })}
@@ -459,14 +468,80 @@ const quitarBtn = "inline-flex min-h-9 items-center justify-self-start rounded-f
 function PanelTurnos({ b, cambiar }: Prop) {
   const t = b.c.modulos?.turnos;
   if (!t) return null;
-  const poner = (f: (x: NonNullable<Modulos["turnos"]>) => void) => cambiar((x) => { if (x.c.modulos?.turnos) f(x.c.modulos.turnos); });
+  const poner = (f: (x: NonNullable<Modulos["turnos"]>) => void) => cambiar((x) => { if (x.c.modulos?.turnos) { f(x.c.modulos.turnos); delete x.c.modulos.turnos.ejemplo; } });
+  const tipo = t.tipo ?? "cita";
+  const numero = (v: number, min: number, max: number, paso: number, etiqueta: string, alCambiar: (n: number) => void, dato?: string) =>
+    <input type="number" min={min} max={max} step={paso} value={v} aria-label={etiqueta} data-campo-reserva={dato} onChange={(e) => alCambiar(Math.min(max, Math.max(min, Number(e.target.value) || min)))} className={campo} />;
+  const bloquear = (
+    <label className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
+      <input type="checkbox" data-bloquear-turnos checked={!!t.bloquear} className="mt-1 h-4 w-4" onChange={(e) => { const v = e.target.checked; poner((y) => { if (v) y.bloquear = true; else delete y.bloquear; }); }} />
+      <span><span className="block text-[14px] font-medium">{tipo === "mesa" ? "Dejar de ofrecer una hora cuando se llenan las mesas" : tipo === "clase" ? "Contar los cupos: una clase llena ya no se ofrece" : "Bloquear los turnos ya pedidos"}</span>
+        <span className="block text-[12px] leading-snug text-medio">{tipo === "cita" ? "Una hora pedida ya no se le ofrece a nadie más. " : ""}Sin esto, cada reserva se confirma por WhatsApp y la web no lleva la cuenta. Lo reservado se ve en el panel y se puede liberar.</span></span>
+    </label>
+  );
+  const adelante = <Etiqueta t="Se puede pedir con"><select value={t.dias} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.dias = v; }); }} className={campo}>{[3, 7, 14, 21].map((m) => <option key={m} value={m}>{m} días</option>)}</select></Etiqueta>;
+  const cada = <Etiqueta t={tipo === "mesa" ? "Una reserva cada" : "Un turno cada"}><select value={t.cada} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.cada = v; }); }} className={campo}>{[15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select></Etiqueta>;
+
+  // Mesa (sistema/246): cuántas mesas hay, hasta cuántos por reserva y cuánto dura una mesa.
+  if (tipo === "mesa") {
+    const s = t.servicios[0]!;
+    return (
+      <div className="grid gap-4" data-panel-reserva="mesa">
+        <p className="text-[13px] text-medio">Las horas salen de tu horario (en «Ubicación y horario»). Quien reserva elige cuántos son, el día y la hora.</p>
+        <div className="grid grid-cols-2 gap-3">
+          <Etiqueta t="Mesas a la misma hora">{numero(s.cupos ?? 1, 1, 200, 1, "Mesas a la misma hora", (n) => poner((y) => { y.servicios[0]!.cupos = n; }), "mesas")}</Etiqueta>
+          <Etiqueta t="Hasta cuántos por reserva">{numero(t.personas ?? 8, 1, 40, 1, "Hasta cuántas personas por reserva", (n) => poner((y) => { y.personas = n; }), "personas")}</Etiqueta>
+          <Etiqueta t="Una mesa dura (min)">{numero(s.minutos, 30, 300, 15, "Cuánto dura una mesa, en minutos", (n) => poner((y) => { y.servicios[0]!.minutos = n; }))}</Etiqueta>
+          {cada}
+          {adelante}
+        </div>
+        {bloquear}
+      </div>
+    );
+  }
+
+  // Clase (sistema/246): cada clase con sus cupos y su horario fijo. Una fila por hora, con los días en que se da.
+  if (tipo === "clase") {
+    return (
+      <div className="grid gap-4" data-panel-reserva="clase">
+        <p className="text-[13px] text-medio">Cada clase tiene sus días, su hora y sus cupos. En tu web se ve cuántos lugares quedan.</p>
+        {t.servicios.map((s, i) => {
+          const horas = [...new Set((s.horas ?? []).map(([, h]) => h))].sort();
+          return (
+            <div key={i} data-clase={i} className={`grid gap-2 bg-white p-3 ${linea}`}>
+              <Limite v={s.nombre} max={40}><input value={s.nombre} maxLength={40} aria-label={`Nombre de la clase ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.servicios[i]!.nombre = v; }); }} className={`${campo} font-medium`} /></Limite>
+              <div className="grid grid-cols-2 gap-2">
+                <Etiqueta t="Cupos">{numero(s.cupos ?? 1, 1, 200, 1, `Cupos de ${s.nombre}`, (n) => poner((y) => { y.servicios[i]!.cupos = n; }), `cupos-${i}`)}</Etiqueta>
+                <Etiqueta t="Dura (min)">{numero(s.minutos, 15, 300, 5, `Minutos de ${s.nombre}`, (n) => poner((y) => { y.servicios[i]!.minutos = n; }))}</Etiqueta>
+              </div>
+              {horas.map((h) => (
+                <div key={h} className="flex flex-wrap items-center gap-1.5" data-hora-clase={h}>
+                  <input type="time" value={h} aria-label={`Hora de ${s.nombre}`} onChange={(e) => { const v = e.target.value; if (!/^\d\d:\d\d$/.test(v)) return; poner((y) => { y.servicios[i]!.horas = (y.servicios[i]!.horas ?? []).map(([d, x]) => [d, x === h ? v : x] as [number, string]); }); }} className={`${campo} w-[118px]`} />
+                  {DIAS_SEMANA.map((nombre, d) => {
+                    const va = (s.horas ?? []).some(([x, y]) => x === d && y === h);
+                    return <button key={d} type="button" aria-pressed={va} aria-label={`${nombre} a las ${h}`} data-dia-clase={d} onClick={() => poner((y) => { const hs = y.servicios[i]!.horas ?? []; y.servicios[i]!.horas = va ? hs.filter(([x, z]) => !(x === d && z === h)) : [...hs, [d, h]]; })}
+                      className={`h-10 w-10 text-[13px] ${va ? "bg-tinta text-white" : `bg-white text-medio ${linea}`}`}>{nombre.slice(0, 2)}</button>;
+                  })}
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2">
+                {horas.length < 4 && <button type="button" data-otra-hora onClick={() => poner((y) => { const hs = y.servicios[i]!.horas ?? []; const libre = ["18:00", "19:00", "09:00", "08:00", "17:00"].find((x) => !hs.some(([, z]) => z === x)) ?? "12:00"; y.servicios[i]!.horas = [...hs, [0, libre]]; })} className={chico}>+ Otra hora</button>}
+                {t.servicios.length > 1 && <button type="button" onClick={() => poner((y) => { y.servicios.splice(i, 1); })} className={quitarBtn}>Quitar la clase</button>}
+              </div>
+            </div>
+          );
+        })}
+        {t.servicios.length < 12 && <button type="button" data-otra-clase onClick={() => poner((y) => { y.servicios.push({ nombre: "Nueva clase", minutos: 60, cupos: 10, horas: [[0, "18:00"]] }); })} className={chico}>+ Agregar clase</button>}
+        <div className="grid grid-cols-2 gap-3">{adelante}</div>
+        {bloquear}
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       <p className="text-[13px] text-medio">Las horas salen de su horario (en «Ubicación y horario»). Hoy no se ofrecen horas que ya pasaron.</p>
-      <label className={`flex cursor-pointer items-start gap-3 bg-white p-3 ${linea}`}>
-        <input type="checkbox" data-bloquear-turnos checked={!!t.bloquear} className="mt-1 h-4 w-4" onChange={(e) => { const v = e.target.checked; poner((y) => { if (v) y.bloquear = true; else delete y.bloquear; }); }} />
-        <span><span className="block text-[14px] font-medium">Bloquear los turnos ya pedidos</span><span className="block text-[12px] leading-snug text-medio">Una hora pedida ya no se le ofrece a nadie más. Sin esto, el negocio confirma cada turno por WhatsApp. Los pedidos se ven en «Su web» y se pueden liberar.</span></span>
-      </label>
+      {bloquear}
       {t.servicios.map((s, i) => (
         <div key={i} className={`grid grid-cols-[1fr_88px] gap-2 bg-white p-3 ${linea}`}>
           <Limite v={s.nombre} max={40}><input value={s.nombre} maxLength={40} aria-label={`Servicio del turno ${i + 1}`} onChange={(e) => { const v = e.target.value; poner((y) => { y.servicios[i]!.nombre = v; }); }} className={campo} /></Limite>
@@ -475,10 +550,7 @@ function PanelTurnos({ b, cambiar }: Prop) {
         </div>
       ))}
       {t.servicios.length < 12 && <button type="button" onClick={() => poner((y) => { y.servicios.push({ nombre: "Nuevo servicio", minutos: 30 }); })} className={chico}>+ Agregar servicio</button>}
-      <div className="grid grid-cols-2 gap-3">
-        <Etiqueta t="Un turno cada"><select value={t.cada} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.cada = v; }); }} className={campo}>{[15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} min</option>)}</select></Etiqueta>
-        <Etiqueta t="Se puede pedir con"><select value={t.dias} onChange={(e) => { const v = Number(e.target.value); poner((y) => { y.dias = v; }); }} className={campo}>{[3, 7, 14, 21].map((m) => <option key={m} value={m}>{m} días</option>)}</select></Etiqueta>
-      </div>
+      <div className="grid grid-cols-2 gap-3">{cada}{adelante}</div>
     </div>
   );
 }
@@ -667,7 +739,13 @@ function resumen(tipo: NonNullable<(typeof EDITABLE)[string]>, b: Borrador, sid 
     }
     case "preguntas": return c.preguntas?.length ? { texto: n(c.preguntas.length, "pregunta", "preguntas") } : { texto: "Salen las de tu rubro", falta: "De ejemplo" };
     case "galeria": return { texto: n(b.fotos.length, "foto", "fotos"), fotos: b.fotos, falta: b.fotos.length && b.fotos.every(deEjemplo) ? "De ejemplo" : undefined };
-    case "turnos": { const t = c.modulos?.turnos; return { texto: t ? `${n(t.servicios.length, "servicio", "servicios")} · un turno cada ${t.cada} min` : undefined }; }
+    case "turnos": {
+      const t = c.modulos?.turnos;
+      if (!t) return {};
+      if (t.tipo === "mesa") return { texto: `${n(t.servicios[0]?.cupos ?? 1, "mesa", "mesas")} · hasta ${t.personas ?? 8} personas` };
+      if (t.tipo === "clase") return { texto: `${n(t.servicios.length, "clase", "clases")} · ${n(t.servicios.reduce((s, x) => s + (x.horas?.length ?? 0), 0), "horario", "horarios")} a la semana`, falta: t.ejemplo ? "Horarios de ejemplo" : undefined };
+      return { texto: `${n(t.servicios.length, "servicio", "servicios")} · un turno cada ${t.cada} min` };
+    }
     case "catalogo": { const k = c.modulos?.catalogo; return { texto: k ? n(k.items.length, "producto", "productos") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
     case "cotizador": { const k = c.modulos?.cotizador; return { texto: k ? n(k.preguntas.length, "pregunta", "preguntas") : undefined, falta: k?.ejemplo ? "Precios de ejemplo" : undefined }; }
     case "bloque": {
