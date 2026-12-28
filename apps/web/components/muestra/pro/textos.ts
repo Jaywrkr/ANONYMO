@@ -238,6 +238,53 @@ export const textosDe = (c: ContenidoMuestra) => {
   // El titular de la portada lo puede escribir el cliente (sistema/205); si no, va el de su rubro.
   return c.titular ? { ...t, promesa: c.titular } : t;
 };
+/** Las palabras de los botones y títulos fijos de un diseño, según el rubro (sistema/252). Un diseño que nació para un
+ *  rubro (Rocío, para spa) también le toca a otros: un restaurante no «reserva cita» ni tiene «tratamientos». */
+export interface Palabras {
+  /** Cómo se llama lo que ofrece, en el menú de arriba. */
+  nav: string;
+  /** El botón chico (arriba y en cada servicio). */
+  corta: string;
+  /** El botón de la portada. */
+  larga: string;
+  /** El botón del cierre. */
+  wa: string;
+  /** Cómo empieza el mensaje al tocar un servicio: «Hola X, {pedir}: servicio.» */
+  pedir: string;
+  /** El título y el subtítulo de los pasos. */
+  visita: string;
+  primera: string;
+  /** Si le sirve «¿Cómo está tu piel hoy?» (Rocío) y «Encuentra tu clase» (Arcilla). */
+  piel: boolean;
+  clase?: boolean;
+}
+const CITA: Palabras = { nav: "Servicios", corta: "Agendar", larga: "Agendar cita", wa: "Agendar por WhatsApp", pedir: "quisiera una cita para", visita: "Tu visita", primera: "Tu primera vez", piel: false };
+const PIEL: Palabras = { nav: "Tratamientos", corta: "Reservar", larga: "Reservar cita", wa: "Reservar por WhatsApp", pedir: "quisiera reservar", visita: "Tu visita", primera: "Tu primera vez", piel: true };
+const PALABRAS: Record<Grupo, Palabras> = {
+  spa: PIEL,
+  dermatologia: { ...PIEL, corta: "Agendar", larga: "Agendar cita", wa: "Agendar por WhatsApp", pedir: "quisiera una cita para" },
+  belleza: { ...PIEL, nav: "Servicios", larga: "Reservar turno", piel: false },
+  barberia: { ...PIEL, nav: "Servicios", larga: "Reservar turno", piel: false },
+  odontologia: { ...CITA, nav: "Tratamientos" }, medicina: CITA, psicologia: { ...CITA, nav: "Cómo ayudo", larga: "Agendar sesión", pedir: "quisiera una sesión de" }, fisioterapia: { ...CITA, nav: "Tratamientos" },
+  pediatria: CITA,
+  yoga: { ...CITA, nav: "Clases", corta: "Reservar", larga: "Reservar una clase", wa: "Reservar por WhatsApp", pedir: "quisiera reservar", visita: "Tu primera clase", primera: "Cómo empezar" },
+  gimnasio: { ...CITA, nav: "Planes", corta: "Probar", larga: "Probar una clase", wa: "Probar una clase", pedir: "quisiera probar", visita: "Tu plan", primera: "Cómo empezar" },
+  guarderia: { ...CITA, nav: "Lo que ofrecemos", corta: "Visitar", larga: "Agendar una visita", wa: "Agendar una visita", pedir: "quisiera saber de", primera: "Cómo empezar" },
+  restaurante: { nav: "La carta", corta: "Reservar", larga: "Reservar mesa", wa: "Reservar por WhatsApp", pedir: "quisiera reservar una mesa. Me interesa", visita: "Tu mesa", primera: "Cómo reservar", piel: false },
+  comida: { nav: "El menú", corta: "Pedir", larga: "Hacer un pedido", wa: "Pedir por WhatsApp", pedir: "quisiera pedir", visita: "Tu pedido", primera: "Así funciona", piel: false },
+  tienda: { nav: "Productos", corta: "Pedir", larga: "Hacer un pedido", wa: "Pedir por WhatsApp", pedir: "quisiera pedir", visita: "Tu compra", primera: "Cómo comprar", piel: false },
+  hospedaje: { nav: "El lugar", corta: "Reservar", larga: "Reservar noches", wa: "Reservar por WhatsApp", pedir: "quisiera reservar", visita: "Tu estadía", primera: "Cómo reservar", piel: false },
+  taller: { nav: "Servicios", corta: "Cotizar", larga: "Pedir presupuesto", wa: "Pedir presupuesto", pedir: "quisiera un presupuesto de", visita: "Tu trabajo", primera: "Así trabajamos", piel: false },
+  legal: { nav: "Áreas", corta: "Consultar", larga: "Agendar una reunión", wa: "Agendar por WhatsApp", pedir: "quisiera una reunión sobre", visita: "Su caso", primera: "Cómo empezamos", piel: false },
+  general: { nav: "Servicios", corta: "Consultar", larga: "Escríbenos", wa: "Escribir por WhatsApp", pedir: "quisiera saber de", visita: "Cómo trabajamos", primera: "Paso a paso", piel: false },
+};
+/** Las palabras de su rubro. Quien ya escribió su propia parte de la piel la conserva, sea del rubro que sea. */
+export const palabrasDe = (c: Pick<ContenidoMuestra, "rubro"> & { bloques?: Record<string, unknown> }): Palabras => {
+  const g = grupoDe(c.rubro);
+  const w = PALABRAS[g];
+  return { ...w, piel: w.piel || !!c.bloques?.piel, clase: g === "yoga" || g === "gimnasio" || !!c.bloques?.clase };
+};
+
 /** El titular de la portada: el suyo o el de su rubro. */
 export const titularDe = (c: Pick<ContenidoMuestra, "rubro" | "titular">) => c.titular || TEXTOS[grupoDe(c.rubro)].promesa;
 

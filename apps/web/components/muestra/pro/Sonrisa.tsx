@@ -12,7 +12,7 @@ import { Diagonal } from "./comun";
 import { Diente } from "./Diente";
 import type { Paleta } from "../estilos";
 import { Estrella, nota } from "../Cielo";
-import { textosDe, mapaInsertado, grupoDe } from "./textos";
+import { palabrasDe, textosDe, mapaInsertado, grupoDe } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
@@ -88,7 +88,7 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:h-20 md:px-10">
           <a href="#inicio" className="truncate text-[18px] leading-none" style={grueso}>{c.nombre}</a>
           <nav className="hidden items-center gap-1 rounded-full p-1 text-[13px] lg:flex" style={{ boxShadow: `inset 0 0 0 1px ${k.linea}` }}>
-            {[["#tratamientos", "Tratamientos"], ["#recorrido", "Tu visita"], ["#visitanos", "Dónde"]].map(([h, n]) => <a key={h} href={h} className="rounded-full px-4 py-1.5 hover:bg-black/5">{n}</a>)}
+            {[["#tratamientos", palabrasDe(c).nav], ["#recorrido", "Tu visita"], ["#visitanos", "Dónde"]].map(([h, n]) => <a key={h} href={h} className="rounded-full px-4 py-1.5 hover:bg-black/5">{n}</a>)}
           </nav>
           <div className="col-start-3 flex justify-end"><button type="button" data-demo className={`${pill} min-h-10 text-[13px]`} style={{ background: k.bloque, color: k.sobreBloque }}>Agendar cita</button></div>
         </div>
@@ -155,10 +155,11 @@ export function Sonrisa({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
               <div><p style={grueso} className="text-[30px] leading-none">{c.resenas}+</p><p className="mt-1 text-[11px]" style={{ color: k.texto }}>pacientes opinaron</p><div className="mt-2 h-8 w-20 overflow-hidden rounded-full" style={{ background: k.suave }}><Img src={f(4)} alt="" /></div></div>
             </div>
           ) : <span />}
-          <div data-rev className="relative min-h-[360px] md:min-h-[440px]">
-            <Diente className="so-diente pointer-events-none absolute left-1/2 top-1/2 h-[min(78vw,420px)] w-auto -translate-x-1/2 -translate-y-1/2" tono={k.bloque} />
+          <div data-rev className={`relative ${grupoDe(c.rubro) === "odontologia" ? "min-h-[360px] md:min-h-[440px]" : ""}`}>
+            {/* El diente solo en odontología (sistema/252): Sonrisa también le toca a médicos y pediatras. */}
+            {grupoDe(c.rubro) === "odontologia" && <Diente className="so-diente pointer-events-none absolute left-1/2 top-1/2 h-[min(78vw,420px)] w-auto -translate-x-1/2 -translate-y-1/2" tono={k.bloque} />}
             <p className="relative text-[clamp(30px,4.4vw,64px)] uppercase leading-[1]"><span style={fino}>Te explicamos </span><span style={grueso}>todo</span><br /><span style={grueso}>antes de empezar</span></p>
-            <p className="relative mt-[clamp(120px,16vw,200px)] text-right text-[clamp(30px,4.4vw,64px)] uppercase leading-[1]"><span style={fino}>Tu plan </span><span style={grueso}>por escrito</span><br /><span style={grueso}>sin sorpresas +</span></p>
+            <p className={`relative ${grupoDe(c.rubro) === "odontologia" ? "mt-[clamp(120px,16vw,200px)]" : "mt-[clamp(48px,7vw,96px)]"} text-right text-[clamp(30px,4.4vw,64px)] uppercase leading-[1]`}><span style={fino}>Tu plan </span><span style={grueso}>por escrito</span><br /><span style={grueso}>sin sorpresas +</span></p>
             <div className="relative mt-8 flex flex-wrap justify-between gap-6 text-[12px] leading-snug" style={{ color: k.texto }}>
               <p className="max-w-[34ch]">{t.proceso[1]?.[1] ?? c.bajada}</p>
               <p className="max-w-[24ch] text-right uppercase tracking-[.08em]">{c.nombre}</p>

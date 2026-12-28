@@ -12,7 +12,7 @@ import { Orden, Sec } from "./Sec";
 import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
-import { grupoDe, textosDe, mapaInsertado } from "./textos";
+import { palabrasDe, textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
@@ -34,11 +34,10 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
   // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
   const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
-  // Rocío nació para spa, pero también es el diseño de quien vende productos o da alojamiento (sistema/251): ahí cambian
-  // las palabras y no va «¿Cómo está tu piel hoy?».
-  const g = grupoDe(c.rubro);
-  const sinPiel = g === "tienda" || g === "hospedaje";
-  const W = g === "tienda" ? { nav: "Productos", corta: "Pedir", larga: "Hacer un pedido", wa: "Pedir por WhatsApp" } : g === "hospedaje" ? { nav: "El lugar", corta: "Reservar", larga: "Reservar noches", wa: "Reservar por WhatsApp" } : { nav: "Tratamientos", corta: "Reservar", larga: "Reservar cita", wa: "Reservar por WhatsApp" };
+  // Rocío nació para spa, pero le toca a muchos rubros (sistema/252): las palabras salen del rubro y «¿Cómo está tu piel
+  // hoy?» solo va donde tiene sentido.
+  const W = palabrasDe(c);
+  const sinPiel = !W.piel;
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   // La promesa en dos tonos: la primera parte recta y el resto en cursiva, como «Actually, you can / have it all».
   const corte = t.promesa.indexOf(",");
@@ -128,7 +127,7 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <section id="tratamientos" className="px-3 md:px-6">
         <div className="mx-auto grid max-w-[1440px] grid-cols-2 md:grid-cols-3" style={{ borderLeft: linea, borderTop: linea }}>
           {celdas.map((x, i) => x.tipo === "texto" ? (
-            <button key={`t${i}`} type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${x.s}.`} data-rev className="flex aspect-square flex-col items-center justify-center gap-4 p-5 text-center transition-colors duration-500 hover:bg-[color-mix(in_srgb,var(--m-suave)_60%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 md:p-10" style={{ borderRight: linea, borderBottom: linea, background: k.fondo }}>
+            <button key={`t${i}`} type="button" data-demo data-mensaje={`Hola ${c.nombre}, ${W.pedir}: ${x.s}.`} data-rev className="flex aspect-square flex-col items-center justify-center gap-4 p-5 text-center transition-colors duration-500 hover:bg-[color-mix(in_srgb,var(--m-suave)_60%,transparent)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 md:p-10" style={{ borderRight: linea, borderBottom: linea, background: k.fondo }}>
               <span style={cursiva} className="text-[clamp(30px,3.6vw,56px)] leading-[1]">{x.s}</span>
               {x.d ? <span className="max-w-[26ch] text-[13px] leading-relaxed md:text-[14px]" style={{ color: k.texto }}>{x.d}</span> : null}
               <span className="text-[12px] tracking-[.04em]" style={{ color: ac.vivoTexto }}>{W.corta}</span>
@@ -158,9 +157,9 @@ export function Rocio({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; fo
       <Sec id="pasos" c={c}>{/* Tu visita como un programa, sobre el color hondo de la marca: el título en cursiva y una tabla con líneas finas. */}
       <section className="px-3 md:px-6">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 py-16 md:grid-cols-[1fr_1.3fr] md:px-14 md:py-24" style={{ background: k.bloque, color: k.sobreBloque }}>
-          <h2 data-rev style={cursiva} className="text-center text-[clamp(52px,6vw,96px)] leading-[1]">Tu visita</h2>
+          <h2 data-rev style={cursiva} className="text-center text-[clamp(52px,6vw,96px)] leading-[1]">{W.visita}</h2>
           <div data-rev style={{ border: "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" }}>
-            <p className="py-5 text-center text-[18px] tracking-[.06em]" style={{ borderBottom: "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" }}>Tu primera vez</p>
+            <p className="py-5 text-center text-[18px] tracking-[.06em]" style={{ borderBottom: "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" }}>{W.primera}</p>
             {t.proceso.map(([a, b], i) => (
               <div key={a} className="grid grid-cols-[88px_1fr] md:grid-cols-[120px_1fr]" style={{ borderBottom: i < t.proceso.length - 1 ? "1px solid color-mix(in srgb, var(--m-sobreBloque) 40%, transparent)" : undefined }}>
                 <p style={fina} className="grid place-items-center py-5 text-[22px]" >{["Uno", "Dos", "Tres", "Cuatro"][i] ?? i + 1}</p>
