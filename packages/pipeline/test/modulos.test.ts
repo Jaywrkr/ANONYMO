@@ -42,21 +42,33 @@ test("los módulos se revisan: sin servicios no hay turnos, y lo vacío no se gu
   assert.equal(moduloInicial("catalogo", { servicios: ["Corte"], detalles: ["Desde USD 8,50"] }).items[0]!.precio, 8.5, "el precio sale del detalle si lo tiene");
 });
 
-test("en su web: el estudio activa los módulos; el cliente cambia precios pero no los activa ni los quita", () => {
+test("en su web: el módulo lo activa el cliente si su plan lo trae, uno a la vez; el estudio puede siempre", () => {
   const p = { id: "mod-prueba", nombre: "Barbería Módulos", rubro: "barbería", ciudad: "Cuenca", direccion: "Calle 1", estado: "cliente", agregado: "", actualizado: "", telefono: "099 555 0009" } as Prospecto;
   const pedido = { id: "web-modulos", cliente: "Barbería Módulos", tipo: "web" as const, descripcion: "x", creado: new Date().toISOString() };
   crear(pedido, planificar(pedido, { tareas: ["4.vector"], preguntas: [] }));
   crearWebDePlantilla(pedido.id, { prospecto: p.id, contenido: contenidoMuestra(p), fotos: [] }, "jay");
-  activarMiWeb(pedido.id, "jay", "pro");
   const catalogo = { titulo: "Precios", items: [{ nombre: "Corte", precio: 8 }] };
-  assert.throws(() => guardarPlantilla(pedido.id, { modulos: { catalogo } }, "cliente"), /los activamos nosotros/);
-  let e = guardarPlantilla(pedido.id, { modulos: { catalogo } }, "luna");
-  assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 8);
+  const turnos = { servicios: [{ nombre: "Corte", minutos: 30 }], cada: 30, dias: 7 };
+  // Con Atención no hay módulo: le dice en qué plan viene.
+  activarMiWeb(pedido.id, "jay", "atencion");
+  assert.throws(() => guardarPlantilla(pedido.id, { modulos: { catalogo } }, "cliente"), /viene en el plan Negocio/);
+  // Con Negocio lo enciende él mismo, cambia sus precios y lo apaga.
+  activarMiWeb(pedido.id, "jay", "negocio");
+  let e = guardarPlantilla(pedido.id, { modulos: { catalogo } }, "cliente");
+  assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 8, "el cliente enciende su módulo");
   e = guardarPlantilla(pedido.id, { modulos: { catalogo: { ...catalogo, items: [{ nombre: "Corte", precio: 9 }] } } }, "cliente");
-  assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 9, "el cliente cambia su precio");
-  assert.throws(() => guardarPlantilla(pedido.id, { modulos: {} }, "cliente"), /los activamos nosotros/, "y no lo puede quitar");
-  e = guardarPlantilla(pedido.id, { modulos: {} }, "jay");
-  assert.equal(e.plantilla?.contenido.modulos, undefined);
+  assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 9, "y cambia su precio");
+  // Desde sistema/250 enciende varios a la vez.
+  e = guardarPlantilla(pedido.id, { modulos: { catalogo, turnos } as never }, "cliente");
+  assert.deepEqual(Object.keys(e.plantilla?.contenido.modulos ?? {}).sort(), ["catalogo", "turnos"], "catálogo y turnos, juntos");
+  e = guardarPlantilla(pedido.id, { modulos: {} }, "cliente");
+  assert.equal(e.plantilla?.contenido.modulos, undefined, "y lo apaga");
+  // El estudio puede encender lo que haga falta, con cualquier plan: eso se cotiza aparte.
+  activarMiWeb(pedido.id, "jay", "presencia");
+  e = guardarPlantilla(pedido.id, { modulos: { catalogo } }, "luna");
+  assert.ok(e.plantilla?.contenido.modulos?.catalogo);
+  e = guardarPlantilla(pedido.id, { modulos: { catalogo: { ...catalogo, items: [{ nombre: "Corte", precio: 10 }] } } }, "cliente");
+  assert.equal(e.plantilla?.contenido.modulos?.catalogo?.items[0]?.precio, 10, "lo que ya tiene encendido lo sigue editando, aunque su plan no lo traiga");
 });
 
 test("turnos bloqueados: una hora pedida no se ofrece a nadie más, ni las que se cruzan, hasta liberarla", async () => {

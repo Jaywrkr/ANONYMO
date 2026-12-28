@@ -6,13 +6,15 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { join } from "node:path";
 import { carpeta, leerProyecto } from "./almacen.ts";
 import { aplicarCambios, editablesDe, fotosDe, type CambiosPagina, type PreguntaAsistente } from "./miweb-html.ts";
-import { PLANES, type PlanMensual } from "./oferta.ts";
+import { esPlan, ORDEN_PLANES, planCon, PLANES, planVigente, type PlanMensual } from "./oferta.ts";
 import { numeroInternacional } from "./prospectos/puntaje.ts";
 import { archivosSitio, rutaSitio, versionesSitio } from "./sitio.ts";
 import type { ContenidoMuestra } from "./prospectos/muestra.ts";
+import { opcionesDe } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
 import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
+import { esSeccionNota, limpiarNotas, seccionDeNota } from "./prospectos/notas.ts";
 import { seccionFija } from "./prospectos/secciones.ts";
 import { limpiarBloques, type Bloque } from "./prospectos/bloques.ts";
 
@@ -57,6 +59,11 @@ export interface EstadoMiWeb {
   pagos?: Record<string, { cuando: string; quien: QuienMiWeb; monto: number; fecha?: string; nota?: string }>;
   /** El comprobante de transferencia que subió el cliente y espera aprobación (sistema/159). */
   comprobante?: { cuando: string; archivo: string; meses: string[]; huella?: string };
+  /**
+   * La armó el propio negocio desde su muestra (sistema/243): no trae meses incluidos y sale en vivo cuando se confirma
+   * su primer mes. `pasos` son los del recorrido que ya confirmó.
+   */
+  autoservicio?: { desde: string; pasos: string[] };
   creado: string;
   actualizado: string;
 }
@@ -65,8 +72,18 @@ const dir = (id: string) => join(carpeta(), id, "miweb");
 const archivo = (id: string) => join(dir(id), "estado.json");
 export const REL_MIWEB = "miweb/estado.json";
 
+/**
+ * El estado de una web tal como está en su archivo, con el plan en su nombre de hoy (sistema/242): cuidado → presencia,
+ * autónomo → atención, pro → negocio. Todo lo que lee un estado.json pasa por aquí, también la web pública, que lo lee
+ * directo de la nube (sistema/243): si no, una web vieja llega con un plan que ya no existe.
+ */
+export function estadoDeTexto(texto: string): EstadoMiWeb {
+  const e = JSON.parse(texto) as EstadoMiWeb;
+  e.plan = planVigente(e.plan);
+  return e;
+}
 export function leerMiWeb(id: string): EstadoMiWeb | undefined {
-  try { return existsSync(archivo(id)) ? (JSON.parse(readFileSync(archivo(id), "utf8")) as EstadoMiWeb) : undefined; } catch { return; }
+  try { return existsSync(archivo(id)) ? estadoDeTexto(readFileSync(archivo(id), "utf8")) : undefined; } catch { return; }
 }
 /** Para lo que cambia el estado sin pasar por un cambio del cliente (el cuidado mensual, sistema/152). */
 export const guardarEstadoMiWeb = (id: string, e: EstadoMiWeb) => guardar(id, e);
@@ -83,7 +100,7 @@ const paso = (e: EstadoMiWeb, quien: QuienMiWeb, que: string, conAntes = false) 
   e.historia.push({ cuando: new Date().toISOString(), quien, que, ...(conAntes ? { antes: JSON.parse(JSON.stringify({ paginas: e.paginas, ...(e.plantilla ? { plantilla: e.plantilla } : {}) })) } : {}) });
 
 /** Pone la web en vivo con la versión más nueva del equipo. Solo Jay o Luna: publicar es decisión de ellos. */
-export function activarMiWeb(id: string, quien: "jay" | "luna", plan: PlanMensual = "cuidado"): EstadoMiWeb {
+export function activarMiWeb(id: string, quien: "jay" | "luna", plan: PlanMensual = "presencia"): EstadoMiWeb {
   const v = versionesSitio(id)[0] ?? (leerMiWeb(id)?.plantilla ? 0 : undefined);
   if (v === undefined) throw new Error("Este proyecto todavía no tiene web: el equipo tiene que construirla primero.");
   const ahora = new Date().toISOString();
@@ -97,7 +114,7 @@ export function activarMiWeb(id: string, quien: "jay" | "luna", plan: PlanMensua
 }
 
 /** Crea la web Unmake desde la muestra (sistema/138). Queda en borrador: no sale hasta que Jay o Luna la ponen en vivo. */
-export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: "jay" | "luna"): EstadoMiWeb {
+export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: QuienMiWeb, autoservicio = false): EstadoMiWeb {
   const ya = leerMiWeb(id);
   if (ya?.plantilla) throw new Error("Este proyecto ya tiene su web hecha desde la muestra.");
   if (ya?.activa) throw new Error("Este proyecto ya tiene una web en vivo hecha por el equipo.");
@@ -105,8 +122,8 @@ export function crearWebDePlantilla(id: string, w: WebPlantilla, quien: "jay" | 
   // Lo que era de ejemplo en la muestra ya no lo es: la web dice lo que el cliente confirme (se cambia en su panel).
   const contenido: ContenidoMuestra = { ...w.contenido };
   // La web Unmake es para que el cliente la cuide él mismo: por eso nace con un plan que le deja editarla (sistema/139).
-  const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: "autonomo", paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido } };
-  paso(e, quien, `Creó su web desde la muestra (plantilla «${contenido.plantilla}»)`);
+  const e: EstadoMiWeb = { base: 0, negocio: contenido.nombre, activa: false, plan: planDeNacimiento(contenido), paginas: {}, asistente: { activo: false, preguntas: [] }, historia: [], creado: ahora, actualizado: ahora, plantilla: { ...w, contenido }, ...(autoservicio ? { autoservicio: { desde: ahora, pasos: [] } } : {}) };
+  paso(e, quien, autoservicio ? "Empezó a armar su web desde su muestra" : `Creó su web desde la muestra (plantilla «${contenido.plantilla}»)`);
   return guardar(id, e);
 }
 
@@ -117,6 +134,36 @@ export function ponerDominio(id: string, dominio: string | undefined, quien: "ja
   if ((e.dominio ?? "") === (dominio ?? "")) return e;
   e.dominio = dominio;
   paso(e, quien, dominio ? `Su web pasó a su dominio ${dominio}` : "Su web dejó de usar su dominio propio");
+  return guardar(id, e);
+}
+
+/** Una web que nace con el módulo de su rubro (así la vio en su muestra) nace con el plan que lo trae; si no, con Atención. */
+export const planDeNacimiento = (c: { modulos?: Modulos }): PlanMensual => (c.modulos && Object.keys(c.modulos).length ? planCon("modulo") : "atencion");
+/**
+ * Su contenido como sale en su web según su plan (sistema/242): sin el módulo si su plan no lo trae. No se borra nada:
+ * si sube de plan, vuelve tal como lo dejó.
+ */
+export function contenidoSegunPlan<T extends { modulos?: Modulos }>(c: T, plan: PlanMensual): T {
+  if (PLANES[plan].modulo || !c.modulos) return c;
+  const { modulos: _sin, ...resto } = c;
+  return resto as T;
+}
+
+/**
+ * Cambia el plan de una web en vivo (sistema/242). Lo hace el propio cliente desde su panel, o Jay y Luna. Se aplica al
+ * instante; el precio nuevo corre desde la próxima mensualidad. Bajar de plan no borra nada: lo que el plan no trae deja
+ * de verse en su panel y vuelve si sube otra vez.
+ */
+export function cambiarPlan(id: string, plan: string, quien: QuienMiWeb): EstadoMiWeb {
+  const e = leerMiWeb(id);
+  if (!e || (!e.activa && !e.autoservicio)) throw new Error("Tu web todavía no está en vivo.");
+  if (!esPlan(plan)) throw new Error("Ese plan no existe.");
+  if (!PLANES[plan].disponible) throw new Error(`El plan ${PLANES[plan].nombre} todavía no se puede contratar.`);
+  if (plan === e.plan) return e;
+  const sube = ORDEN_PLANES.indexOf(plan) > ORDEN_PLANES.indexOf(e.plan);
+  const antes = PLANES[e.plan].nombre;
+  e.plan = plan;
+  paso(e, quien, e.activa ? `${sube ? "Subió" : "Bajó"} su plan de ${antes} a ${PLANES[plan].nombre}` : `Eligió el plan ${PLANES[plan].nombre}`);
   return guardar(id, e);
 }
 
@@ -156,7 +203,6 @@ const MAX_TEXTO = 600;
 export function guardarCambios(id: string, pagina: string, c: CambiosPagina, quien: QuienMiWeb): EstadoMiWeb {
   const e = leerMiWeb(id);
   if (!e?.activa) throw new Error("Esta web no está en vivo.");
-  if (quien === "cliente" && !PLANES[e.plan].editaCliente) throw new Error(`Tu plan ${PLANES[e.plan].nombre} incluye cambios hechos por nosotros. Escríbenos y lo cambiamos.`);
   const r = rutaSitio(id, e.base, pagina);
   if (!r || !pagina.endsWith(".html")) throw new Error("No encontramos esa página.");
   const html = readFileSync(r, "utf8");
@@ -227,6 +273,8 @@ export interface CambiosPlantilla {
   modulos?: Modulos;
   /** Sus casos de antes y después (sistema/190): pares de fotos que subió (img/mw-…). Hasta 4. */
   antesDespues?: [string, string][];
+  /** Sus partes propias (sistema/250). */
+  notas?: unknown;
   /** Secciones de listas (sistema/194): id → bloque, o null para volver al de ejemplo. */
   bloques?: Record<string, Bloque | null>;
 }
@@ -241,7 +289,6 @@ const corto = (x: unknown, max: number, que: string) => {
 export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMiWeb): EstadoMiWeb {
   const e = leerMiWeb(id);
   if (!e?.plantilla) throw new Error("Esta web no está hecha desde su muestra.");
-  if (quien === "cliente" && !PLANES[e.plan].editaCliente) throw new Error(`Tu plan ${PLANES[e.plan].nombre} incluye cambios hechos por nosotros. Escríbenos y lo cambiamos.`);
   const w = e.plantilla, k = w.contenido;
   const que: string[] = [];
   const antes = JSON.stringify(w);
@@ -283,8 +330,9 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   }
   // Lo que solo cambia el estudio (sistema/147): el orden de las secciones y la plantilla. Esconder o mostrar una sección,
   // también el cliente (sistema/191); la portada y el cierre, nadie.
-  if (c.plantilla !== undefined && c.plantilla !== k.plantilla && quien === "cliente") throw new Error("La plantilla la cambiamos nosotros. Escríbenos.");
-  if (c.secciones !== undefined && quien === "cliente" && JSON.stringify((Array.isArray(c.secciones.orden) ? c.secciones.orden : []).map(String)) !== JSON.stringify(k.secciones?.orden ?? [])) throw new Error("El orden de las secciones lo cambiamos nosotros. Escríbenos.");
+  // Desde sistema/248 el cliente también elige entre los diseños de su rubro y ordena sus partes. Un diseño de otro rubro
+  // o retirado, solo el estudio.
+  if (c.plantilla !== undefined && c.plantilla !== k.plantilla && quien === "cliente" && !opcionesDe(k.rubro).includes(c.plantilla)) throw new Error("Ese diseño no es de tu rubro. Si lo quieres, escríbenos.");
   if (c.secciones !== undefined && (Array.isArray(c.secciones.ocultas) ? c.secciones.ocultas : []).some((x) => seccionFija(String(x)))) throw new Error("La portada y el cierre siempre se ven.");
   if (c.preguntas !== undefined) {
     if (!Array.isArray(c.preguntas) || c.preguntas.length > 8) throw new Error("Hasta 8 preguntas.");
@@ -308,8 +356,22 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
   if (c.modulos !== undefined) {
     const m = limpiarModulos(c.modulos);
     const cuales = (x?: Modulos) => Object.keys(x ?? {}).sort().join(",");
-    if (quien === "cliente" && cuales(m) !== cuales(k.modulos)) throw new Error("Los módulos los activamos nosotros. Escríbenos.");
+    // Desde sistema/242 los módulos los activa el propio cliente, si su plan los trae; desde sistema/250, varios a la vez.
+    if (quien === "cliente" && cuales(m) !== cuales(k.modulos)) {
+      if (!PLANES[e.plan].modulo) throw new Error(`El módulo de tu negocio viene en el plan ${PLANES[planCon("modulo")].nombre}.`);
+    }
     if (JSON.stringify(m) !== JSON.stringify(k.modulos ?? {})) { k.modulos = Object.keys(m).length ? m : undefined; que.push("los módulos"); }
+  }
+  if (c.notas !== undefined) {
+    const suyaN = (x: string) => /^\/w\/[a-z0-9_-]+\/img\/mw-[a-f0-9]{16}\.(webp|jpe?g|png)$/.test(x) && x.startsWith(`/w/${id}/`);
+    const notas = limpiarNotas(c.notas, suyaN);
+    if (JSON.stringify(notas) !== JSON.stringify(k.notas ?? [])) {
+      // Una parte que se quitó deja de estar en el orden y en las escondidas.
+      const vivas = new Set(notas.map(seccionDeNota));
+      const fuera = (ids?: string[]) => (ids ?? []).filter((s) => !esSeccionNota(s) || vivas.has(s));
+      if (k.secciones) k.secciones = { orden: fuera(k.secciones.orden), ocultas: fuera(k.secciones.ocultas) };
+      k.notas = notas.length ? notas : undefined; que.push("sus partes propias");
+    }
   }
   if (c.antesDespues !== undefined) {
     if (!Array.isArray(c.antesDespues) || c.antesDespues.length > 4) throw new Error("Hasta 4 casos de antes y después.");
@@ -357,7 +419,7 @@ export function guardarFotoMiWeb(id: string, datos: Uint8Array, tipo: string): s
 export function guardarAsistente(id: string, a: { activo: boolean; preguntas: PreguntaAsistente[]; whatsapp?: string }, quien: QuienMiWeb) {
   const e = leerMiWeb(id);
   if (!e?.activa) throw new Error("Esta web no está en vivo.");
-  if (quien === "cliente" && !PLANES[e.plan].asistente) throw new Error(`El asistente viene en los planes ${PLANES.autonomo.nombre} y ${PLANES.pro.nombre}.`);
+  if (quien === "cliente" && !PLANES[e.plan].asistente) throw new Error(`El asistente viene desde el plan ${PLANES[planCon("asistente")].nombre}.`);
   const preguntas = a.preguntas.map((p) => ({ pregunta: String(p.pregunta ?? "").trim().slice(0, 160), respuesta: String(p.respuesta ?? "").trim().slice(0, 600) })).filter((p) => p.pregunta && p.respuesta).slice(0, 30);
   // En la web Unmake ya sabe sus datos (horario, dirección, servicios): puede encenderse sin respuestas escritas (sistema/140).
   if (a.activo && !preguntas.length && !e.plantilla) throw new Error("Escribe al menos una pregunta con su respuesta para encender el asistente.");

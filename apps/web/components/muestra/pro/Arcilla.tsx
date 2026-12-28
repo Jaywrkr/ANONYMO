@@ -12,7 +12,7 @@ import { Orden, Sec } from "./Sec";
 import { MapaFondo } from "./MapaFondo";
 import type { Paleta } from "../estilos";
 import { nota } from "../Cielo";
-import { textosDe, mapaInsertado } from "./textos";
+import { palabrasDe, textosDe, mapaInsertado } from "./textos";
 import { Movimiento } from "./Movimiento";
 import { Magia } from "./Magia";
 import { Vivo } from "./Vivo";
@@ -34,6 +34,8 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
   // Su color de acento (sistema/216): el elegido o una variación del principal. De `c.paleta`: `k` son variables CSS.
   const ac = acentoDe(c.paleta, c.color2);
   const t = textosDe(c);
+  // Arcilla nació para yoga y pilates, pero también le toca a fisioterapia (sistema/252): cambian las palabras y «Encuentra tu clase» solo va donde hay clases.
+  const W = palabrasDe(c);
   const f = (i: number) => fotos.length ? fotos[i % fotos.length] : undefined;
   const boton = "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-[14px] transition-[transform,opacity] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
   const ex: EstiloExtras = { titulo: serif, nombre: serif, etiqueta: mono, radio: 22, tarjeta: { fondo: k.suave, texto: k.tinta }, destacada: { fondo: k.bloque, texto: k.sobreBloque }, boton, botonEstilo: { ...mono, background: k.tinta, color: k.fondo }, ancho: "mx-auto max-w-[1440px] px-5 md:px-12" };
@@ -68,10 +70,10 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
       <header data-cabecera className="sticky top-0 z-30 px-3 pt-3 md:px-6">
         <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full px-3 md:h-16 md:px-4" style={{ background: k.suave }}>
           <nav className="hidden items-center gap-2 lg:flex">
-            {[["#clases", "Clases"], ["#clase", "Tu clase"], ["#visitanos", "Visítanos"]].map(([h, n]) => <a key={h} href={h} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.linea}` }} className="rounded-full px-3.5 py-1.5 text-[12px]">{n}</a>)}
+            {[["#clases", W.nav], ...(W.clase ? [["#clase", "Tu clase"]] : []), ["#visitanos", "Visítanos"]].map(([h, n]) => <a key={h} href={h} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.linea}` }} className="rounded-full px-3.5 py-1.5 text-[12px]">{n}</a>)}
           </nav>
           <a href="#inicio" style={serif} className="col-start-2 truncate text-center text-[22px] leading-none md:text-[26px]">{c.nombre}</a>
-          <div className="col-start-3 flex justify-end"><button type="button" data-demo style={{ ...mono, background: k.tinta, color: k.fondo }} className="rounded-full px-4 py-2 text-[12px]">Reservar</button></div>
+          <div className="col-start-3 flex justify-end"><button type="button" data-demo style={{ ...mono, background: k.tinta, color: k.fondo }} className="rounded-full px-4 py-2 text-[12px]">{W.corta}</button></div>
         </div>
       </header>
 
@@ -87,7 +89,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
             {b.length ? <p className="ar-sube mt-6 max-w-[34ch] text-[13px] uppercase leading-relaxed tracking-[.18em]" style={{ ...mono, color: k.texto, animationDelay: "calc(var(--entrada, 0s) + .9s)" }}>{b.join(" ")}</p> : null}
             <p className="ar-sube mt-8 max-w-[40ch] text-[16px] leading-relaxed" style={{ animationDelay: "calc(var(--entrada, 0s) + 1s)" }}>{c.bajada}</p>
             <div className="ar-sube mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.1s)" }}>
-              <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo, outlineColor: k.tinta }} className={`${boton} text-[13px]`}>Reservar clase de prueba</button>
+              <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo, outlineColor: k.tinta }} className={`${boton} text-[13px]`}>{W.clase ? "Reservar clase de prueba" : W.larga}</button>
             </div>
             <div className="ar-sube mt-4" style={{ animationDelay: "calc(var(--entrada, 0s) + 1.2s)" }}><Vivo c={c} abierto={k.acento} className="text-[13px]" style={{ color: k.texto }} /></div>
           </div>
@@ -117,7 +119,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
            tarjetas huérfanas); en el celular se deslizan de lado. */}
       <section id="clases" className="mx-auto max-w-[1440px] py-20 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-6 px-5 md:px-12">
-          <h2 data-rev style={serif} className="text-[clamp(44px,6vw,96px)] leading-[.95]">Clases</h2>
+          <h2 data-rev style={serif} className="text-[clamp(44px,6vw,96px)] leading-[.95]">{W.nav}</h2>
         </div>
         <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:thin] md:grid md:grid-cols-[repeat(var(--n),minmax(0,1fr))] md:gap-8 md:overflow-visible md:px-12" style={{ ["--n" as string]: Math.min(c.servicios.length, 4) } as CSSProperties}>
           {c.servicios.map((s, i) => (
@@ -125,14 +127,14 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
               <div className="relative aspect-[3/4] overflow-hidden" style={{ borderRadius: "999px 999px 22px 22px", background: k.suave }}><Img src={f(i + 3)} alt={s} /></div>
               <h3 style={serif} className="mt-6 text-[clamp(24px,2.2vw,32px)] leading-tight">{s}</h3>
               {c.detalles[i] ? <p className="mt-2 max-w-[36ch] text-[15px] leading-relaxed" style={{ color: k.texto }}>{c.detalles[i]}</p> : null}
-              <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, quisiera reservar: ${s}.`} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.tinta}` }} className={`${boton} mt-5 min-h-11 text-[12px]`}>Reservar</button>
+              <button type="button" data-demo data-mensaje={`Hola ${c.nombre}, ${W.pedir}: ${s}.`} style={{ ...mono, boxShadow: `inset 0 0 0 1px ${k.tinta}` }} className={`${boton} mt-5 min-h-11 text-[12px]`}>{W.corta}</button>
             </article>
           ))}
         </div>
       </section></Sec>
 
-      <Sec id="clase" c={c}>{/* Encuentra tu clase (sistema/211). */}
-      <TuClase negocio={c.nombre} bloque={bloqueDe(c, "clase")} titulo={serif} mono={mono} boton={{ className: boton, style: { ...mono, background: k.tinta, color: k.fondo } }} /></Sec>
+      {W.clase && <Sec id="clase" c={c}>{/* Encuentra tu clase (sistema/211). */}
+      <TuClase negocio={c.nombre} bloque={bloqueDe(c, "clase")} titulo={serif} mono={mono} boton={{ className: boton, style: { ...mono, background: k.tinta, color: k.fondo } }} /></Sec>}
 
       <Sec id="rubro" grupo c={c}>{/* Lo propio de su rubro: horario de la semana y planes. */}
       <Extras c={c} k={k} fotos={fotos} e={ex} /></Sec>
@@ -210,7 +212,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
         <div className="mx-auto grid max-w-[1440px] justify-items-center rounded-[28px] px-5 pb-40 pt-16 text-center md:rounded-[44px] md:pb-44 md:pt-20" style={{ background: k.bloque, color: k.sobreBloque }}>
           <div data-rev className="h-[180px] w-[130px] overflow-hidden md:h-[240px] md:w-[170px]" style={{ borderRadius: "999px 999px 22px 22px" }}><Img src={f(5)} alt={c.nombre} /></div>
           <p data-rev style={serif} className="mt-8 max-w-[14ch] text-balance text-[clamp(44px,7vw,110px)] leading-[.95]">{t.cierre}</p>
-          <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo }} className={`${boton} mt-10 text-[13px]`}>Reservar por WhatsApp</button>
+          <button type="button" data-demo data-iman style={{ ...mono, background: k.tinta, color: k.fondo }} className={`${boton} mt-10 text-[13px]`}>{W.wa}</button>
           <p style={mono} className="mt-14 text-[11px] opacity-75">© {new Date().getFullYear()} {c.nombre} · {c.ciudad}</p>
         </div>
       </section></Sec>

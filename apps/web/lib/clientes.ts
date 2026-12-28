@@ -21,7 +21,9 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
   const muestra = `${base}/m/${idMuestra(p)}`;
   // La propuesta (sistema/80): precio, plazos y «Aceptar», en /p/<id>. Va en el seguimiento.
   const propuesta = `${base}/p/${idMuestra(p)}`;
-  const seguir = mensajeSeguimiento(p, firma, muestra, propuesta);
+  // El adelanto de su estrategia (sistema/232): las tres primeras partes, con la marca de Unmake, en /e/<id>.
+  const adelanto = `${base}/e/${idMuestra(p)}`;
+  const seguir = mensajeSeguimiento(p, firma, muestra, propuesta, adelanto);
   const mensaje = p.mensaje ?? mensajeInicial(p, firma, new Date(), muestra);
   const ficha = idFicha(p.nombre);
   const q = new URLSearchParams({ q: pedidoDesdeProspecto(p, new Date(), base), cliente: nombreDe(p).slice(0, 80), ficha, prospecto: p.id });
@@ -61,6 +63,10 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     /** Lo que Sonda leyó en su web. */
     sonda: p.revision?.estado === "ok" ? p.revision.sonda : undefined,
     muestra,
+    adelanto,
+    /** Cuántas veces abrió el adelanto de su estrategia y si pidió la completa (sistema/233). */
+    adelantoVistas: p.adelanto?.vistas ?? 0,
+    quiereEstrategia: !!p.adelanto?.quiere,
     vistas: p.muestra?.vistas ?? 0,
     ultimaVista: p.muestra?.ultima,
     quiere: p.muestra?.quiere,
@@ -116,6 +122,11 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     /** Su cuenta (sistema/159): total con IVA, anticipo, saldo, lo pagado y lo que falta. */
     cuenta: cuentaWeb(p),
     proyectoId: p.proyecto,
+    /** Arma su web por su cuenta (sistema/243): desde cuándo. */
+    sola: p.sola,
+    /** Pidió que le reenvíen su enlace (sistema/248). */
+    pideEnlace: p.pideEnlace,
+    propio: p.propio,
   };
 }
 export type VistaProspecto = ReturnType<typeof vistaProspecto>;

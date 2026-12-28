@@ -37,6 +37,12 @@ export const COLOR_OFICIO: Record<string, string> = {
   psicologia: "#4C7D58", // verde salvia
   pediatria: "#2A8FC1", // celeste
   guarderia: "#E3972A", // amarillo naranja
+  tienda: "#B4553A", // terracota, cálido de vitrina
+  hospedaje: "#3F6B5C", // verde de montaña
+  veterinaria: "#2E7D6B", // verde de clínica, amable
+  inmobiliaria: "#3A5A78", // azul piedra, serio
+  cursos: "#C2532D", // ladrillo, de aula
+  domicilio: "#1F5FA8", // azul de overol
   fisioterapia: "#0B7A6E", // verde azulado
   gimnasio: "#D84F1E", // naranja energía
   comida: "#C62F2F", // rojo

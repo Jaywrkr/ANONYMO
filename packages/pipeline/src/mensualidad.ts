@@ -48,6 +48,12 @@ export function fechaPublicada(e: EstadoMiWeb): string {
   return e.historia.find((h) => /en vivo/i.test(h.que))?.cuando ?? e.creado;
 }
 
+/**
+ * Los meses que no se cobran desde que salió en vivo: 3 si la web la hicimos nosotros (vienen con ella); 1 si la armó el
+ * propio negocio (sistema/243), que es el primer mes que pagó para publicarla.
+ */
+export const mesesSinCobro = (e: Pick<EstadoMiWeb, "autoservicio">) => (e.autoservicio ? 1 : OFERTA.plan.mesesIncluidos);
+
 /** Lo que debe hoy, o lo que vence en los próximos días. Sin nada que cobrar: undefined. */
 export function cobroDe(e: EstadoMiWeb, ahora = new Date(), aviso = 3): CobroMensual | undefined {
   if (!e.activa) return undefined;
@@ -56,8 +62,8 @@ export function cobroDe(e: EstadoMiWeb, ahora = new Date(), aviso = 3): CobroMen
   const tope = diaLocal(new Date(ahora.getTime() + aviso * 86_400_000));
   const pagados = e.pagos ?? {};
   const meses: { k: string; f: string }[] = [];
-  // Los meses incluidos con la web (3) no se cobran. Después, el mismo día (o el último del mes si no existe).
-  for (let k = OFERTA.plan.mesesIncluidos; k < 600; k++) {
+  // Los meses incluidos no se cobran (3 con la web hecha por nosotros; el primero, ya pagado, si la armó él). Después, el mismo día (o el último del mes si no existe).
+  for (let k = mesesSinCobro(e); k < 600; k++) {
     const am = a * 12 + (m - 1) + k, ya = Math.floor(am / 12), mm = am % 12;
     const f = `${ya}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, diasDelMes(ya, mm))).padStart(2, "0")}`;
     if (f > tope) break;

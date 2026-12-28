@@ -194,7 +194,7 @@ export function PanelAsistente({ id, t, inicial, conIA, trabajo, enviar, sinResp
               </li>
             ))}
           </ul>
-          {proponer && !proponer.pro && <p data-pro-propone className="mt-2 text-[12.5px] text-medio">Con el plan Pro, la IA te propone estas respuestas y tú solo las apruebas.</p>}
+          {proponer && !proponer.pro && <p data-pro-propone className="mt-2 text-[12.5px] text-medio">Con el plan Negocio, la IA te propone estas respuestas y tú solo las apruebas.</p>}
         </div>
       )}
       {/* Fuera del bloque: al proponerla, la pregunta deja de estar pendiente y el bloque se va. */}

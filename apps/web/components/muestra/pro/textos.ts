@@ -5,7 +5,7 @@ import type { ContenidoMuestra } from "@anonymo/pipeline";
 // Directo del archivo (sistema/147): así las plantillas se pueden dibujar también en el navegador, para la vista en vivo del editor.
 import { grupoFotos } from "@anonymo/pipeline/src/prospectos/fotos-rubro.ts";
 
-export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "yoga" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "general";
+export type Grupo = "odontologia" | "psicologia" | "dermatologia" | "spa" | "yoga" | "pediatria" | "guarderia" | "fisioterapia" | "gimnasio" | "medicina" | "comida" | "restaurante" | "barberia" | "belleza" | "legal" | "taller" | "tienda" | "hospedaje" | "veterinaria" | "inmobiliaria" | "cursos" | "domicilio" | "general";
 
 /** El grupo del rubro: el mismo que elige sus fotos (fotos-rubro.ts), para que fotos y textos nunca se contradigan. */
 export const grupoDe = (rubro: string): Grupo => (grupoFotos(rubro) as Grupo | undefined) ?? "general";
@@ -204,6 +204,60 @@ export const TEXTOS: Record<Grupo, TextosPro> = {
     cierre: "Pide tu presupuesto",
     equipo: { titulo: "Quién hace el trabajo", frase: "Tu equipo, con sus años de oficio.", detalle: "La gente contrata a quien le da confianza. Aquí van sus fotos, su experiencia y los trabajos que más les enorgullecen." },
   },
+  tienda: {
+    promesa: "Lo que buscas, elegido con cuidado.",
+    intro: "Una tienda chica, atendida por quienes la armaron. Te ayudamos a elegir, te decimos la verdad sobre cada cosa y te lo llevamos a donde estés.",
+    motivos: ["Novedades cada semana", "Tallas y medidas", "Regalos", "Envíos a todo el país", "Cambios fáciles", "Pago contra entrega", "Atención por WhatsApp"],
+    proceso: [["Mira lo que hay", "Aquí o en la tienda."], ["Escríbenos tu pedido", "Te confirmamos si hay y cuánto cuesta el envío."], ["Lo recibes", "En tu casa o lo retiras aquí."]],
+    preguntas: [["¿Hacen envíos?", "Sí, en la ciudad el mismo día y al resto del país en dos o tres días."], ["¿Puedo cambiar algo?", "Sí, dentro de los primeros días y con la etiqueta puesta."], ["¿Cómo pago?", "Transferencia, tarjeta en la tienda o contra entrega en la ciudad."], ["¿Tienen tienda física?", "Sí, la dirección y el horario están más abajo."]],
+    cierre: "Escríbenos tu pedido",
+    equipo: { titulo: "Quién te atiende", frase: "Las personas detrás del mostrador.", detalle: "Aquí va su historia: cómo empezó la tienda, qué eligen traer y por qué." },
+  },
+  hospedaje: {
+    promesa: "Llega, deja las maletas y descansa.",
+    intro: "Un lugar tranquilo y bien cuidado, atendido por sus dueños. Habitaciones cómodas, desayuno hecho aquí y alguien que te cuenta qué hacer cerca.",
+    motivos: ["Desayuno incluido", "Wifi", "Agua caliente", "Parqueadero", "Vista", "Familias", "Mascotas", "Cerca de todo"],
+    proceso: [["Elige tus fechas", "Aquí mismo ves si hay lugar."], ["Te confirmamos", "Por WhatsApp, el mismo día."], ["Llegas y descansas", "Te esperamos con todo listo."]],
+    preguntas: [["¿A qué hora es la entrada y la salida?", "Entrada desde las 15:00 y salida hasta las 12:00. Si necesitas otro horario, lo vemos."], ["¿El desayuno está incluido?", "Sí, todos los días."], ["¿Tienen parqueadero?", "Sí, dentro del lugar."], ["¿Puedo cancelar?", "Sí, avísanos con tiempo y no hay problema."]],
+    cierre: "Reserva tus noches",
+    equipo: { titulo: "Quién te recibe", frase: "Los dueños de casa.", detalle: "Aquí va su historia: cómo empezó el lugar y lo que más les gusta de recibir gente." },
+  },
+  veterinaria: {
+    promesa: "Lo cuidamos como si fuera nuestro.",
+    intro: "Una veterinaria que atiende con calma. Revisamos a tu mascota sin apuro, te explicamos qué tiene y qué opciones hay, antes de hacer nada.",
+    motivos: ["Consulta general", "Vacunas", "Desparasitación", "Cirugía", "Peluquería", "Urgencias", "Perros y gatos"],
+    proceso: [["Agenda", "Eliges día y hora, sin llamar."], ["Revisión", "La examinamos y te contamos qué vemos."], ["Tratamiento", "Con precio claro antes de empezar."], ["Seguimiento", "Te escribimos para saber cómo sigue."]],
+    preguntas: [["¿Atienden urgencias?", "Sí. Escríbenos por WhatsApp y te decimos si puedes venir de inmediato."], ["¿Cuánto cuesta la consulta?", "El precio está en la lista de servicios; no cobramos por preguntar."], ["¿Qué vacunas necesita mi cachorro?", "En la primera consulta le armamos su calendario y te lo damos por escrito."], ["¿Atienden gatos?", "Sí, perros y gatos."]],
+    cierre: "Agenda su consulta",
+    equipo: { titulo: "Quién lo atiende", frase: "Las manos que cuidan a tu mascota.", detalle: "Aquí va su foto, su formación y lo que más le gusta de su trabajo." },
+  },
+  inmobiliaria: {
+    promesa: "Encuentra tu lugar, sin perder el tiempo.",
+    intro: "Propiedades revisadas, con precio real y fotos de verdad. Te mostramos solo lo que calza con lo que buscas y te acompañamos hasta la firma.",
+    motivos: ["Casas", "Departamentos", "Terrenos", "Arriendos", "Oficinas y locales", "Avalúos", "Crédito hipotecario"],
+    proceso: [["Cuéntanos qué buscas", "Zona, tamaño y presupuesto."], ["Te mostramos opciones", "Solo las que calzan contigo."], ["Visitas", "Agendamos y te acompañamos."], ["Firma", "Con los papeles en regla."]],
+    preguntas: [["¿Cobran por mostrar propiedades?", "No. Ver opciones y visitar no tiene costo."], ["¿Quiero vender mi casa, qué hago?", "Escríbenos: la visitamos, te decimos cuánto vale y nos encargamos de las fotos y las visitas."], ["¿Ayudan con el crédito?", "Sí, te orientamos con los requisitos del banco."], ["¿Los precios son negociables?", "Depende de cada dueño; nosotros llevamos tu oferta."]],
+    cierre: "Agenda una visita",
+    equipo: { titulo: "Quién te acompaña", frase: "Tu asesor, de la primera visita a la firma.", detalle: "Aquí va su foto, su experiencia y las zonas que mejor conoce." },
+  },
+  cursos: {
+    promesa: "Aprende haciendo, desde la primera clase.",
+    intro: "Grupos chicos, profesores que explican con paciencia y clases donde practicas de verdad. Empiezas desde tu nivel y avanzas a tu ritmo.",
+    motivos: ["Desde cero", "Grupos pequeños", "Horarios de tarde y sábado", "Clases personalizadas", "Certificado", "Niños y adultos", "Clase de prueba"],
+    proceso: [["Clase de prueba", "Vienes, conoces al profesor y ves cómo es."], ["Tu nivel", "Te ubicamos en el grupo que te conviene."], ["Empiezas", "Con horario fijo y cupo asegurado."]],
+    preguntas: [["¿Necesito saber algo antes?", "No. Hay cursos desde cero."], ["¿Cuántas personas hay por clase?", "Pocas, para que el profesor pueda corregirte."], ["¿Dan certificado?", "Sí, al terminar cada nivel."], ["¿Y si falto a una clase?", "Avísanos y la recuperas en otro horario."]],
+    cierre: "Reserva tu clase de prueba",
+    equipo: { titulo: "Quién enseña", frase: "Profesores que hacen lo que enseñan.", detalle: "Aquí va su foto, su experiencia y lo que enseña." },
+  },
+  domicilio: {
+    promesa: "Lo arreglamos hoy, en tu casa.",
+    intro: "Llegamos a la hora, te decimos el precio antes de empezar y dejamos limpio. Trabajo garantizado, hecho por técnicos que saben lo que hacen.",
+    motivos: ["Plomería", "Electricidad", "Calefones", "Cerraduras", "Pintura", "Urgencias", "Garantía por escrito"],
+    proceso: [["Cuéntanos qué pasa", "Con una foto basta."], ["Precio antes de ir", "Sin sorpresas."], ["Vamos a tu casa", "A la hora acordada."], ["Garantía", "Si falla, volvemos sin costo."]],
+    preguntas: [["¿Cuánto cuesta la visita?", "Te lo decimos antes de ir, según el trabajo."], ["¿Atienden el mismo día?", "Casi siempre. En urgencias, en un par de horas."], ["¿Dan garantía?", "Sí, por escrito."], ["¿A qué zonas van?", "A toda la ciudad y los alrededores."]],
+    cierre: "Pide tu presupuesto",
+    equipo: { titulo: "Quién va a tu casa", frase: "Técnicos con nombre y apellido.", detalle: "Aquí va su foto, sus años de oficio y lo que mejor hace." },
+  },
   general: {
     promesa: "Hacemos bien nuestro trabajo, y nuestros clientes vuelven.",
     intro: "Trato directo, respuesta rápida y trabajo bien hecho.",
@@ -220,6 +274,57 @@ export const textosDe = (c: ContenidoMuestra) => {
   // El titular de la portada lo puede escribir el cliente (sistema/205); si no, va el de su rubro.
   return c.titular ? { ...t, promesa: c.titular } : t;
 };
+/** Las palabras de los botones y títulos fijos de un diseño, según el rubro (sistema/252). Un diseño que nació para un
+ *  rubro (Rocío, para spa) también le toca a otros: un restaurante no «reserva cita» ni tiene «tratamientos». */
+export interface Palabras {
+  /** Cómo se llama lo que ofrece, en el menú de arriba. */
+  nav: string;
+  /** El botón chico (arriba y en cada servicio). */
+  corta: string;
+  /** El botón de la portada. */
+  larga: string;
+  /** El botón del cierre. */
+  wa: string;
+  /** Cómo empieza el mensaje al tocar un servicio: «Hola X, {pedir}: servicio.» */
+  pedir: string;
+  /** El título y el subtítulo de los pasos. */
+  visita: string;
+  primera: string;
+  /** Si le sirve «¿Cómo está tu piel hoy?» (Rocío) y «Encuentra tu clase» (Arcilla). */
+  piel: boolean;
+  clase?: boolean;
+}
+const CITA: Palabras = { nav: "Servicios", corta: "Agendar", larga: "Agendar cita", wa: "Agendar por WhatsApp", pedir: "quisiera una cita para", visita: "Tu visita", primera: "Tu primera vez", piel: false };
+const PIEL: Palabras = { nav: "Tratamientos", corta: "Reservar", larga: "Reservar cita", wa: "Reservar por WhatsApp", pedir: "quisiera reservar", visita: "Tu visita", primera: "Tu primera vez", piel: true };
+const PALABRAS: Record<Grupo, Palabras> = {
+  spa: PIEL,
+  dermatologia: { ...PIEL, corta: "Agendar", larga: "Agendar cita", wa: "Agendar por WhatsApp", pedir: "quisiera una cita para" },
+  belleza: { ...PIEL, nav: "Servicios", larga: "Reservar turno", piel: false },
+  barberia: { ...PIEL, nav: "Servicios", larga: "Reservar turno", piel: false },
+  odontologia: { ...CITA, nav: "Tratamientos" }, medicina: CITA, psicologia: { ...CITA, nav: "Cómo ayudo", larga: "Agendar sesión", pedir: "quisiera una sesión de" }, fisioterapia: { ...CITA, nav: "Tratamientos" },
+  pediatria: CITA,
+  yoga: { ...CITA, nav: "Clases", corta: "Reservar", larga: "Reservar una clase", wa: "Reservar por WhatsApp", pedir: "quisiera reservar", visita: "Tu primera clase", primera: "Cómo empezar" },
+  gimnasio: { ...CITA, nav: "Planes", corta: "Probar", larga: "Probar una clase", wa: "Probar una clase", pedir: "quisiera probar", visita: "Tu plan", primera: "Cómo empezar" },
+  guarderia: { ...CITA, nav: "Lo que ofrecemos", corta: "Visitar", larga: "Agendar una visita", wa: "Agendar una visita", pedir: "quisiera saber de", primera: "Cómo empezar" },
+  restaurante: { nav: "La carta", corta: "Reservar", larga: "Reservar mesa", wa: "Reservar por WhatsApp", pedir: "quisiera reservar una mesa. Me interesa", visita: "Tu mesa", primera: "Cómo reservar", piel: false },
+  comida: { nav: "El menú", corta: "Pedir", larga: "Hacer un pedido", wa: "Pedir por WhatsApp", pedir: "quisiera pedir", visita: "Tu pedido", primera: "Así funciona", piel: false },
+  tienda: { nav: "Productos", corta: "Pedir", larga: "Hacer un pedido", wa: "Pedir por WhatsApp", pedir: "quisiera pedir", visita: "Tu compra", primera: "Cómo comprar", piel: false },
+  hospedaje: { nav: "El lugar", corta: "Reservar", larga: "Reservar noches", wa: "Reservar por WhatsApp", pedir: "quisiera reservar", visita: "Tu estadía", primera: "Cómo reservar", piel: false },
+  taller: { nav: "Servicios", corta: "Cotizar", larga: "Pedir presupuesto", wa: "Pedir presupuesto", pedir: "quisiera un presupuesto de", visita: "Tu trabajo", primera: "Así trabajamos", piel: false },
+  legal: { nav: "Áreas", corta: "Consultar", larga: "Agendar una reunión", wa: "Agendar por WhatsApp", pedir: "quisiera una reunión sobre", visita: "Su caso", primera: "Cómo empezamos", piel: false },
+  veterinaria: { ...CITA, corta: "Agendar", larga: "Agendar consulta", pedir: "quisiera una consulta para" },
+  inmobiliaria: { nav: "Propiedades", corta: "Visitar", larga: "Agendar una visita", wa: "Escribir por WhatsApp", pedir: "quisiera saber de", visita: "Tu búsqueda", primera: "Así trabajamos", piel: false },
+  cursos: { nav: "Cursos", corta: "Reservar", larga: "Reservar clase de prueba", wa: "Reservar por WhatsApp", pedir: "quisiera inscribirme en", visita: "Tu primera clase", primera: "Cómo empezar", piel: false },
+  domicilio: { nav: "Servicios", corta: "Cotizar", larga: "Pedir presupuesto", wa: "Pedir presupuesto", pedir: "quisiera un presupuesto de", visita: "Tu arreglo", primera: "Así trabajamos", piel: false },
+  general: { nav: "Servicios", corta: "Consultar", larga: "Escríbenos", wa: "Escribir por WhatsApp", pedir: "quisiera saber de", visita: "Cómo trabajamos", primera: "Paso a paso", piel: false },
+};
+/** Las palabras de su rubro. Quien ya escribió su propia parte de la piel la conserva, sea del rubro que sea. */
+export const palabrasDe = (c: Pick<ContenidoMuestra, "rubro"> & { bloques?: Record<string, unknown> }): Palabras => {
+  const g = grupoDe(c.rubro);
+  const w = PALABRAS[g];
+  return { ...w, piel: w.piel || !!c.bloques?.piel, clase: g === "yoga" || g === "gimnasio" || g === "cursos" || !!c.bloques?.clase };
+};
+
 /** El titular de la portada: el suyo o el de su rubro. */
 export const titularDe = (c: Pick<ContenidoMuestra, "rubro" | "titular">) => c.titular || TEXTOS[grupoDe(c.rubro)].promesa;
 

@@ -3,7 +3,7 @@ import { agregarEnVercel, quitarDeVercel } from "@/lib/vercel-dominios";
 // La web en vivo del cliente (sistema/98): solo Jay o Luna la ponen en vivo, cambian su plan o la sacan de línea.
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { guardarEstadoMiWeb, leerMiWeb, activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, resolverPendiente, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
+import { armarContenido, editarPieza, mostrarContenido, quitarPieza, armarEstrategia, editarEstrategia, mostrarEstrategia, guardarEstadoMiWeb, leerMiWeb, activarMiWeb, apagarMiWeb, contenidoMuestra, crearWebDePlantilla, limpiarDominio, ponerDominio, unirDominio, esPlan, leerProspectos, PLANES, resolverPendiente, tokenPortal, usarVersionNueva } from "@anonymo/pipeline";
 import { estadoWeb, fotosDeMuestra } from "@/lib/web-unmake";
 import { exigirEstudio } from "@/lib/estudio";
 import { conNube } from "@/lib/nube";
@@ -17,8 +17,9 @@ export async function accionWebEnVivo(f: FormData) {
   try {
     aviso = await conNube([id], () => {
       if (accion === "activar" || accion === "plan") {
-        const plan = String(f.get("plan") ?? "cuidado");
+        const plan = String(f.get("plan") ?? "presencia");
         if (!esPlan(plan)) throw new Error("Ese plan no existe.");
+        if (!PLANES[plan].disponible) throw new Error(`El plan ${PLANES[plan].nombre} todavía no se puede contratar: falta el cobro en línea.`);
         tokenPortal(id);
         activarMiWeb(id, yo, plan);
         return accion === "activar" ? `Su web está en vivo con el plan ${PLANES[plan].nombre}.` : `Plan cambiado a ${PLANES[plan].nombre}.`;
@@ -113,4 +114,52 @@ export async function accionMensajeResuelto(f: FormData) {
   await conNube([id], () => resolverPendiente(id, fecha));
   revalidatePath(`/estudio/${id}/web`);
   redirect(`/estudio/${id}/web?ok=${encodeURIComponent("Listo: quedó como resuelto.")}#cliente`, RedirectType.replace);
+}
+
+/** La estrategia del cliente (sistema/227): armarla, corregirla y decidir si la ve en su panel. */
+export async function accionEstrategia(f: FormData) {
+  const yo = await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  const accion = String(f.get("accion") ?? "");
+  const campo = (k: string) => (f.has(k) ? String(f.get(k) ?? "") : undefined);
+  let aviso = "";
+  try {
+    aviso = await conNube([id], async () => {
+      if (accion === "armar") { const e = await armarEstrategia(id, yo); return e.origen === "ia" ? `Estrategia armada a su medida (versión ${e.version}). Revísala antes de mostrársela.` : `Estrategia armada con la base de su rubro (versión ${e.version}). Revísala y corrige lo que no sea suyo.`; }
+      if (accion === "guardar") { const e = editarEstrategia(id, { esencia: campo("esencia"), promesa: campo("promesa"), mensajes: campo("mensajes"), si: campo("si"), no: campo("no"), publico: campo("publico"), canales: campo("canales"), temas: campo("temas"), primeros: campo("primeros"), medir: campo("medir") }, yo); return e.visible ? "Guardada. El cliente ya ve los cambios en su panel." : "Guardada."; }
+      if (accion === "mostrar") { mostrarEstrategia(id, true, yo); return "Listo: el cliente ya la ve en su panel, en «Estrategia»."; }
+      if (accion === "ocultar") { mostrarEstrategia(id, false, yo); return "El cliente ya no la ve en su panel."; }
+      throw new Error("Esa acción no existe.");
+    });
+  } catch (e) {
+    redirect(`/estudio/${id}/web/estrategia?error=${encodeURIComponent((e as Error).message)}`, RedirectType.replace);
+  }
+  revalidatePath(`/estudio/${id}/web/estrategia`);
+  redirect(`/estudio/${id}/web/estrategia?ok=${encodeURIComponent(aviso)}`, RedirectType.replace);
+}
+
+/** El contenido del cliente (sistema/228): armar su banco, corregir o quitar una pieza y decidir si lo ve en su panel. */
+export async function accionContenido(f: FormData) {
+  const yo = await exigirEstudio();
+  const id = String(f.get("id") ?? "");
+  if (!/^[a-z0-9_-]+$/.test(id)) return;
+  const accion = String(f.get("accion") ?? "");
+  const pieza = String(f.get("pieza") ?? "");
+  const campo = (k: string) => (f.has(k) ? String(f.get(k) ?? "") : undefined);
+  let aviso = "";
+  try {
+    aviso = await conNube([id], async () => {
+      if (accion === "armar") { const b = await armarContenido(id, yo); return b.origen === "ia" ? `Banco armado: ${b.piezas.length} piezas, las de sus temas escritas a su medida. Revísalas antes de mostrárselas.` : `Banco armado: ${b.piezas.length} piezas, con las de su rubro. Revísalas y corrige lo que no sea suyo.`; }
+      if (accion === "guardar") { const b = editarPieza(id, pieza, { tema: campo("tema"), formato: campo("formato"), titular: campo("titular"), lineas: campo("lineas"), texto: campo("texto"), guia: campo("guia"), piel: campo("piel"), foto: campo("foto") }, yo); return b.visible ? "Pieza guardada. El cliente ya ve el cambio." : "Pieza guardada."; }
+      if (accion === "quitar") { const b = quitarPieza(id, pieza, yo); return `Pieza quitada. Quedan ${b.piezas.length}.`; }
+      if (accion === "mostrar") { mostrarContenido(id, true, yo); return "Listo: el cliente ya lo ve en su panel, en «Contenido»."; }
+      if (accion === "ocultar") { mostrarContenido(id, false, yo); return "El cliente ya no lo ve en su panel."; }
+      throw new Error("Esa acción no existe.");
+    });
+  } catch (e) {
+    redirect(`/estudio/${id}/web/contenido?${accion === "guardar" && pieza ? `pieza=${encodeURIComponent(pieza)}&` : ""}error=${encodeURIComponent((e as Error).message)}`, RedirectType.replace);
+  }
+  revalidatePath(`/estudio/${id}/web/contenido`);
+  redirect(`/estudio/${id}/web/contenido?ok=${encodeURIComponent(aviso)}`, RedirectType.replace);
 }

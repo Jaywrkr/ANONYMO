@@ -3,8 +3,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { frenar } from "@/lib/freno";
-import { leerTurnos, ocupadosDe, pedirTurno } from "@anonymo/pipeline";
-import { anotarSinRespuesta, aplicarCambios, carpeta, editablesDe, esRobot, responderConIA, leerRemotoBytes, nubeActiva, origenDe, paginaEnVivo, registrarVisita, REL_MIWEB, rutaSegura, scriptAsistente, asistenteVisible, TIPOS_SITIO, type EstadoMiWeb } from "@anonymo/pipeline";
+import { anotarEspera, cancelarTurno, leerTurnos, ocupadosDe, pedirTurno } from "@anonymo/pipeline";
+import { estadoDeTexto, anotarSinRespuesta, aplicarCambios, carpeta, editablesDe, esRobot, responderConIA, leerRemotoBytes, nubeActiva, origenDe, paginaEnVivo, registrarVisita, REL_MIWEB, rutaSegura, scriptAsistente, asistenteVisible, TIPOS_SITIO, type EstadoMiWeb } from "@anonymo/pipeline";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ async function leer(id: string, rel: string): Promise<Uint8Array | undefined> {
 
 async function estadoDe(id: string) {
   const b = await leer(id, REL_MIWEB);
-  return b ? (JSON.parse(Buffer.from(b).toString("utf8")) as EstadoMiWeb) : undefined;
+  return b ? estadoDeTexto(Buffer.from(b).toString("utf8")) : undefined;
 }
 
 const no = () => new Response("No encontrado", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -114,19 +114,33 @@ async function asistente(id: string, q: string) {
 /** Separa un turno (sistema/151): solo en una web en vivo con turnos bloqueados, y una hora que la web ofrece de verdad.
  *  Con freno: una misma conexión no puede llenar la agenda. */
 async function turno(id: string, c: Record<string, unknown>, req: Request) {
-  const sin = (error: string, status = 400, ocupados?: Record<string, [number, number][]>) => Response.json({ error, ...(ocupados ? { ocupados } : {}) }, { status, headers: { "cache-control": "no-store" } });
+  const sin = (error: string, status = 400, ocupados?: Record<string, unknown[]>) => Response.json({ error, ...(ocupados ? { ocupados } : {}) }, { status, headers: { "cache-control": "no-store" } });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
-  if (frenar(`turno:${ip}`, 4) || frenar(`turno-web:${id}`, 30)) return sin("Muchos pedidos seguidos. Espera un minuto o escríbenos por WhatsApp.", 429);
+  // Cada cosa con su freno: cancelar o anotarse en espera no le gasta los pedidos a quien después reserva.
+  const que = c.cancelar ? "turno-cancelar" : c.espera ? "turno-espera" : "turno";
+  if (frenar(`${que}:${ip}`, 4) || frenar(`${que}-web:${id}`, 30)) return sin("Muchos pedidos seguidos. Espera un minuto o escríbenos por WhatsApp.", 429);
   try {
     const e = await estadoDe(id);
     const t = e?.plantilla?.contenido.modulos?.turnos;
     if (!e?.activa || !t?.bloquear) return sin("Los turnos de esta web se confirman por WhatsApp.");
-    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? "") };
+    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? ""), personas: Number(c.personas) || undefined, con: c.con ? String(c.con) : undefined, noches: Number(c.noches) || undefined };
+    const listo = async (mas: Record<string, unknown>) => Response.json({ ok: true, ...mas, ocupados: ocupadosDe(await leerTurnos(id)) }, { headers: { "cache-control": "no-store" } });
+    // Quien reservó cancela con la llave que le quedó en su navegador (sistema/247).
+    if (c.cancelar) {
+      try { await cancelarTurno(id, String(c.cancelar), String(c.llave ?? "")); return await listo({ cancelada: true }); }
+      catch (x) { return sin((x as Error).message, 409); }
+    }
+    // Lista de espera de una clase llena (sistema/247).
+    if (c.espera) {
+      try { await anotarEspera(id, t, e.plantilla!.contenido.horario, { ...p, telefono: String(c.telefono ?? "") }); return await listo({ espera: true }); }
+      catch (x) { return sin((x as Error).message, 409, ocupadosDe(await leerTurnos(id))); }
+    }
+    let nuevo: { id: string; llave?: string; con?: string };
     try {
-      await pedirTurno(id, t, e.plantilla!.contenido.horario, p);
+      nuevo = await pedirTurno(id, t, e.plantilla!.contenido.horario, p);
     } catch (x) {
       return sin((x as Error).message, 409, ocupadosDe(await leerTurnos(id)));
     }
-    return Response.json({ ok: true, ocupados: ocupadosDe(await leerTurnos(id)) }, { headers: { "cache-control": "no-store" } });
+    return await listo({ reserva: { id: nuevo.id, llave: nuevo.llave, con: nuevo.con } });
   } catch { return sin("No se pudo separar el turno. Inténtalo otra vez.", 503); }
 }

@@ -76,7 +76,7 @@ exigir(await espera(fila.locator("button:has-text('Volver a armar')"), 5000), "e
 await p.click("button:has-text('Deshacer lo de Corte')");
 exigir(await espera(p.locator("section[aria-labelledby=titulo-cortes]", { hasText: "Pausas de más de 0,6 s" }), 5000), "deshacer devuelve las pausas de 0,6 s");
 exigir(await espera(fila.locator("a:has-text('Descargar')"), 10000), "el 9:16 vuelve a estar al día");
-await p.locator("text=Guardado").waitFor({ timeout: 10000 });
+await p.locator("text=Guardado").first().waitFor({ timeout: 10000 });
 
 // 5. Un pedido que no se entiende: Atlas pregunta y no cambia nada.
 await p.fill("#pedido-atlas", "hola");

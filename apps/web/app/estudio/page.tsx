@@ -22,6 +22,11 @@ import { espacio } from "@/lib/espacio";
 import { AvisosCelular } from "@/components/estudio/clientes/AvisosCelular";
 import { clavePublicaAvisos } from "@/lib/avisos-celular";
 import { botonLleno, exigirEstudio, serif, titulo } from "@/lib/estudio";
+import { cosasPorHacer, hechasElDia, hoyEcuador, leerTareas, leerVentas, partirSemana, type Cosa } from "@anonymo/pipeline";
+import { cosasDelEstudio } from "@/lib/semana";
+import { ListaSemana } from "@/components/semana/ListaSemana";
+import { NuevaTarea } from "@/components/semana/NuevaTarea";
+import { accionSemana } from "./semana/acciones";
 
 export const dynamic = "force-dynamic";
 // Las acciones que hacen trabajar a los agentes pueden tardar: hasta 5 minutos en línea.
@@ -102,6 +107,17 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
   let ventas: VistaLista = listaVacia();
   try { ventas = vistaLista(await leerProspectos(), await baseUrl()); } catch { /* sin lista, sin aviso */ }
   const prospectos = ventas.prospectos;
+  // La semana de quien entra (sistema/235). Si la lista no responde, Inicio sigue sin ella.
+  const hoyDia = hoyEcuador();
+  let misCosas: Cosa[] = [], misHechas: Cosa[] = [];
+  try {
+    const [lv, lt] = await Promise.all([leerVentas(), leerTareas()]);
+    const extras = await cosasDelEstudio(yo, lv);
+    misCosas = cosasPorHacer({ ventas: lv, tareas: lt, extras }).filter((c) => c.quien === yo);
+    misHechas = hechasElDia({ ventas: lv, tareas: lt }, hoyDia).filter((c) => c.quien === yo);
+  } catch (e) { console.error("[semana] no se pudo leer:", (e as Error).message); }
+  const partida = partirSemana(misCosas, hoyDia);
+  const carga = { luego: partida.semana.length + partida.despues.length + partida.sinFecha.length };
   return (<>
     {/* Inicio en orden de lectura (sistema/153): el saludo dice cuánto te toca, luego quién te espera ahora, luego ventas. */}
     <header className="flex flex-wrap items-end justify-between gap-4 px-4 pt-6 md:px-10 md:pt-9">
@@ -115,6 +131,14 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
     <div className="px-4 pt-4 empty:hidden md:px-10"><AvisosCelular clavePublica={clavePublicaAvisos()} compacto /></div>
     <div className="px-4 pt-5 empty:hidden md:px-10"><AhoraMismo inicial={prospectos} /></div>
     <div className="px-4 pt-3 empty:hidden md:px-10"><VentasHoy lista={ventas} /></div>
+    {/* Tu semana (sistema/235): lo atrasado y lo de hoy, tuyo, para tachar sin salir de Inicio. */}
+    <section aria-label="Tu semana" data-tu-semana className="px-4 pt-5 md:px-10">
+      <div className="bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] xl:mr-[340px]">
+        <div className="flex items-baseline justify-between gap-3"><h2 className="text-[17px] font-medium">Tu día</h2><Link href="/estudio/semana" data-ver-semana className="inline-flex min-h-9 items-center bg-[#f0ebe3] px-3 text-[13px] hover:bg-[#e8e1d6]">Toda la semana{carga.luego ? ` · ${carga.luego} más` : ""}</Link></div>
+        <div className="mt-2"><ListaSemana cosas={misCosas} hechas={misHechas} hoy={hoyDia} accion={accionSemana} volver="/estudio" verQuien={false} corta /></div>
+        <div className="mt-3"><NuevaTarea accion={accionSemana} volver="/estudio" yo={yo} hoy={hoyDia} /></div>
+      </div>
+    </section>
     {!completa&&<InicioMovil proyectos={moviles} nombre={nombreYo} error={errorNube} avisos={avisosMoviles.avisos} pendientes={avisosMoviles.avisos.length+Math.max(0,avisosMoviles.solicitudes-1)}/>}
     <div className={completa?"":"hidden lg:block"}>
     <div className="px-5 pb-16 pt-2 md:px-10">
@@ -132,8 +156,8 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
           <Link href="/estudio/nuevo" className={`${botonLleno} mt-7`}>Contar el primer pedido</Link>
         </section>
       ) : (
-        <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="grid content-start gap-10">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid min-w-0 content-start gap-10">
             <Grupo id="te-toca" titulo="Te toca" cuenta={totalToca} ayuda="Lo que espera una decisión tuya. Lo más nuevo arriba.">
               {totalToca === 0 && (
                 <div className="flex items-center gap-4 rounded-[18px] border border-dashed border-borde p-5">

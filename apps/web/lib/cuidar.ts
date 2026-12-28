@@ -1,13 +1,17 @@
 // Lo que toca para cuidar a cada cliente con su web en vivo (sistema/152): informe del mes, aviso de temporada y alertas.
 // Se arma en el servidor para la pantalla Hoy; nada se manda solo (hasta tener la API de WhatsApp Business).
-import { cobroDe, ETAPAS_COBRO, dolaresMes, conIva, diaBonito, mensajeMensualidad, PLANES, avisoDeTemporada, consejoDelMes, leerTurnos, leerVisitas, mensajeInforme, mesAnterior, mesDe, nombreDelMes, proximaFecha, resumenVisitas, vigentes, fechaBonita } from "@anonymo/pipeline";
+import { primerMes, recorridoDe, cobroDe, ETAPAS_COBRO, dolaresMes, conIva, diaBonito, mensajeMensualidad, PLANES, avisoDeTemporada, consejoDelMes, leerTurnos, leerVisitas, mensajeInforme, mesAnterior, mesDe, nombreDelMes, proximaFecha, resumenVisitas, vigentes, fechaBonita, tokenPortal } from "@anonymo/pipeline";
+import { conNube } from "@/lib/nube";
 import type { VistaProspecto } from "@/lib/clientes";
 import { estadoWeb, urlWeb, whatsappDe } from "@/lib/web-unmake";
 import { baseUrl } from "@/lib/base";
 
 export interface TareaCuidado {
-  tipo: "mensualidad" | "informe" | "temporada" | "google" | "preguntas" | "turnos";
+  /** «publicar» (sistema/243): un negocio que arma su web él mismo; con su comprobante, se aprueba y sale en vivo. */
+  tipo: "mensualidad" | "informe" | "temporada" | "google" | "preguntas" | "turnos" | "publicar" | "enlace";
   titulo: string;
+  /** Solo publicar: cuántos pasos de su guía lleva. */
+  avance?: { hechos: number; total: number };
   texto?: string;
   /** Lo que se le manda por WhatsApp, ya escrito. */
   mensaje?: string;
@@ -32,12 +36,44 @@ export interface ResumenCobros { clientes: number; mensual: number; porCobrar: n
 // Solo las pruebas fijan el día (CUIDADO_AHORA en scripts/pruebas/nube.sh): el informe y las fechas dependen de la fecha.
 const hoyReal = () => (process.env.CUIDADO_AHORA ? new Date(process.env.CUIDADO_AHORA) : new Date());
 
+/** Pidió el enlace de su panel desde /mi-panel (sistema/248): el mensaje sale armado y lo manda Jay o Luna. */
+async function tareaEnlace(p: VistaProspecto, id: string, e: Awaited<ReturnType<typeof estadoWeb>>): Promise<TareaCuidado[]> {
+  if (!p.pideEnlace || !e) return [];
+  const base = await baseUrl();
+  const panel = `${base}/portal/${id}/mi-web?t=${await conNube([id], () => tokenPortal(id))}`;
+  return [{ tipo: "enlace", titulo: "Pidió el enlace de su panel", texto: "Lo pidió con el WhatsApp de su negocio. Mándaselo tú: no se le manda solo.", clave: "enlace",
+    mensaje: e.activa ? `Hola, aquí está el enlace de tu panel, para cambiar tu web desde el celular:\n${panel}\n\nGuárdalo en tu pantalla de inicio para tenerlo a mano.` : `Hola, aquí está el enlace para seguir armando tu web donde la dejaste:\n${panel}` }];
+}
+
 export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyReal()): Promise<{ clientes: ClienteCuidado[]; cobros: ResumenCobros }> {
   const cobros: ResumenCobros = { clientes: 0, mensual: 0, porCobrar: 0, atrasados: 0, deuda: 0 };
   const mes = mesDe(ahora), pasado = mesAnterior(mes);
   const diaDelMes = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil", day: "2-digit" }).format(ahora));
   const fecha = proximaFecha(ahora);
   const conWeb = prospectos.filter((p) => p.pago && p.proyectoId);
+  // Los que arman su web por su cuenta y todavía no publican (sistema/243): cómo van y, si ya pagaron, aprobar y publicar.
+  const armando = await Promise.all(prospectos.filter((p) => p.sola && p.proyectoId && !p.pago).map(async (p): Promise<ClienteCuidado | undefined> => {
+    const id = p.proyectoId!;
+    const e = await estadoWeb(id).catch(() => undefined);
+    if (!e?.autoservicio || !e.plantilla || e.activa) return undefined;
+    const r = recorridoDe(e);
+    const plan = PLANES[e.plan];
+    const { monto } = primerMes(e, ahora);
+    const c = e.plantilla.contenido;
+    const falta = r.pasos.filter((x) => !x.listo && x.id !== "plan").map((x) => x.nombre.toLowerCase());
+    return {
+      id, nombre: c.nombre || e.negocio, whatsapp: whatsappDe(c) || undefined,
+      tareas: [...(await tareaEnlace(p, id, e)), {
+        tipo: "publicar",
+        titulo: e.comprobante ? `Armó su web y pagó su primer mes · USD ${dolaresMes(monto)}` : r.puedePagar ? "Terminó su guía: le falta pagar su primer mes" : "Está armando su web",
+        texto: e.comprobante ? `Plan ${plan.nombre}. Revisa que llegó la transferencia: al aprobar, su web sale en vivo.` : r.puedePagar ? `Eligió el plan ${plan.nombre} (USD ${dolaresMes(monto)} con IVA). Todavía no sube su comprobante.` : `Le falta: ${falta.join(", ")}.`,
+        avance: { hechos: r.hechos, total: r.total },
+        monto,
+        enlace: `/estudio/${id}/web`,
+        ...(e.comprobante ? { clave: "publicar", comprobante: { url: `/estudio/comprobante?r=${encodeURIComponent(e.comprobante.archivo)}`, cuando: e.comprobante.cuando } } : {}),
+      }],
+    };
+  }));
   const out = await Promise.all(conWeb.map(async (p): Promise<ClienteCuidado | undefined> => {
     const id = p.proyectoId!;
     const e = await estadoWeb(id).catch(() => undefined);
@@ -45,7 +81,7 @@ export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyRe
     const c = e.plantilla?.contenido;
     const nombre = c?.nombre ?? e.negocio;
     const hecho = e.cuidado ?? {};
-    const tareas: TareaCuidado[] = [];
+    const tareas: TareaCuidado[] = await tareaEnlace(p, id, e);
     // 0 · La mensualidad (sistema/159): primero, porque es lo que sostiene todo. Sale 3 días antes y queda hasta «Ya pagó».
     cobros.clientes++;
     cobros.mensual += conIva(PLANES[e.plan].precio);
@@ -97,6 +133,9 @@ export async function cuidadoYCobros(prospectos: VistaProspecto[], ahora = hoyRe
   cobros.deuda = Math.round(cobros.deuda * 100) / 100;
   // Los que deben, primero; dentro de eso, el más atrasado arriba.
   const clientes = out.filter((x): x is ClienteCuidado => !!x);
+  // Primero los que ya pagaron y esperan salir en vivo; los que siguen armando, al final.
+  const listos = armando.filter((x): x is ClienteCuidado => !!x);
+  const porPublicar = listos.filter((c) => c.tareas[0]!.clave), enCamino = listos.filter((c) => !c.tareas[0]!.clave);
   const peso = (c: ClienteCuidado) => { const t = c.tareas.find((x) => x.tipo === "mensualidad"); return t ? ["termina", "volvemos", "pausar", "recordar", "pronto"].indexOf(t.etapa!) : 9; };
-  return { clientes: clientes.sort((a, b) => peso(a) - peso(b)), cobros };
+  return { clientes: [...porPublicar, ...clientes.sort((a, b) => peso(a) - peso(b)), ...enCamino], cobros };
 }

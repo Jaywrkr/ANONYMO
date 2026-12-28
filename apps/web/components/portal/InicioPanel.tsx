@@ -39,11 +39,11 @@ function Cifra({ titulo, valor, antes, serie, ayuda }: { titulo: string; valor: 
   );
 }
 
-export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, sinRespuesta, salud, google, pasos, proxima, consejo, aviso, ir, id, t, primeros, hitos = [] }: {
+export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, sinRespuesta, salud, google, pasos, proxima, consejo, aviso, ir, id, t, primeros, hitos = [], sube }: {
   negocio: string; mesNombre: string; r: ResumenVisitas; datos: MesVisitas; meses: MesCorto[]; turnosMes: number; sinRespuesta: number;
   salud: PuntoSalud[]; google: { titulo: string; url: string; descripcion: string; datos: string[] };
   pasos: PasoHecho[]; proxima?: { nombre: string; cuando: string; faltan: number; aviso: string }; consejo: string; aviso?: string;
-  ir: { editar: string; asistente?: string; resenas?: string }; id: string; t: string;
+  ir: { editar: string; asistente?: string; resenas?: string; plan?: string; pedir?: string }; id: string; t: string; /** El plan que trae «de dónde llega la gente», si el suyo no lo trae. */ sube?: string;
   primeros?: { busqueda: string; web: string }; hitos?: string[];
 }) {
   // Pedir un turno también abre su WhatsApp: no se suma dos veces.
@@ -162,7 +162,13 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
               <p className="mt-3 text-[12.5px] text-suave">El punto verde marca los días en que alguien te escribió o te llamó.</p>
             </>
           ) : <p className="mt-3 text-[14px] text-medio">Aún no hay visitas este mes. Comparte tu web en tu Instagram y en tu estado de WhatsApp: es lo más rápido.</p>}
-          {totalOrigen > 0 && (
+          {sube && ir.plan && (
+            <Link href={ir.plan} data-subir-origen className="mt-5 flex items-center justify-between gap-3 border-t border-borde pt-4 text-[13.5px]">
+              <span><span className="block font-medium">De dónde llega tu gente</span><span className="block text-medio">Google, Instagram o WhatsApp: se ve desde el plan {sube}.</span></span>
+              <span className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-white px-4 shadow-[inset_0_0_0_1px_rgba(26,24,22,.2)]">Ver planes</span>
+            </Link>
+          )}
+          {!sube && totalOrigen > 0 && (
             <div className="mt-5 grid gap-2.5 border-t border-borde pt-4">
               <p className="text-[13px] text-suave">De dónde llegaron</p>
               {origen.slice(0, 4).map(([o, n]) => (
@@ -260,6 +266,13 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
           </Link>
         ))}
       </section>
+      {/* En el celular no hay menú lateral: aquí queda a la mano lo que no quiere hacer él (sistema/245). */}
+      {ir.pedir && (
+        <section aria-label="Lo hacemos por ti" data-inicio-pedir className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
+          <p className="min-w-0 flex-1 basis-60 text-[14px] text-medio"><span className="block text-[16px] font-medium text-tinta">¿Prefieres que lo hagamos nosotros?</span>Cargar tu menú, fotos, video o tu dominio: cada cosa con su precio.</p>
+          <Link href={ir.pedir} data-ir-pedir className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium shadow-[inset_0_0_0_1px_rgba(26,24,22,.25)] hover:shadow-[inset_0_0_0_1px_#1a1816]">Ver la lista</Link>
+        </section>
+      )}
       <p className="text-center text-[12px] text-suave">Datos de {negocio}, sin cookies ni datos personales de quien visita tu web.</p>
     </div>
   );

@@ -96,6 +96,8 @@ export function DetalleProspecto({ p, ocupado, nombres, cambiar, ponerFotos, cop
               <p className="text-[13px] text-medio">{nombres[p.plantilla] ?? p.plantilla}</p>
               <p className="text-[13px] text-medio">USD {p.precio} + IVA</p>
               <a href={p.muestra} target="_blank" rel="noreferrer" className={`${enlace} mt-2`}>Abrir completa ↗</a>
+              <a href={p.adelanto} target="_blank" rel="noreferrer" data-adelanto-estrategia className={`${enlace} mt-2`}>Adelanto de estrategia ↗</a>
+              {p.adelantoVistas > 0 && <p data-adelanto-visto className="mt-1 text-[12.5px] text-[#17714a]">{p.quiereEstrategia ? "Pidió la estrategia completa" : `Lo abrió ${p.adelantoVistas === 1 ? "una vez" : `${p.adelantoVistas} veces`}`}</p>}
             </div>
           </div>
 

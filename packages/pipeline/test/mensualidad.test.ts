@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { cobroDe, conIva, dolaresMes, extensionComprobante, mensajeMensualidad, rutaComprobante, rutaComprobanteValida, validarComprobante, type EstadoMiWeb } from "../src/index.ts";
 
 const web = (publicada: string, extra: Partial<EstadoMiWeb> = {}): EstadoMiWeb => ({
-  base: 0, negocio: "Barbería Sol", activa: true, plan: "autonomo", paginas: {}, asistente: { activo: false, preguntas: [] },
+  base: 0, negocio: "Barbería Sol", activa: true, plan: "atencion", paginas: {}, asistente: { activo: false, preguntas: [] },
   historia: [], creado: publicada, actualizado: publicada, publicada, ...extra,
 });
 const el = (dia: string) => new Date(`${dia}T15:00:00Z`);
@@ -42,7 +42,7 @@ test("las etapas siguen el acuerdo: 1–15, 16–30, 31–89 y 90+", () => {
   assert.equal(c.etapa, "termina");
   assert.deepEqual(c.meses, ["2027-04", "2027-05", "2027-06", "2027-07"]);
   assert.equal(c.total, 138);
-  assert.match(mensajeMensualidad("Barbería Sol", "Autónomo", c), /4 meses .* USD 138,00 con IVA[\s\S]*90 días[\s\S]*transferencia[\s\S]*comprobante/);
+  assert.match(mensajeMensualidad("Barbería Sol", "Atención", c), /4 meses .* USD 138,00 con IVA[\s\S]*90 días[\s\S]*transferencia[\s\S]*comprobante/);
 });
 
 test("lo pagado no vuelve a salir, y una web apagada no cobra", () => {
@@ -53,7 +53,7 @@ test("lo pagado no vuelve a salir, y una web apagada no cobra", () => {
 });
 
 test("las webs de antes sin fecha de publicación la toman de su historia", () => {
-  const e = web("2026-11-01T15:00:00Z", { publicada: undefined, historia: [{ cuando: "2026-12-05T15:00:00Z", quien: "jay", que: "Puso su web en vivo (plan Autónomo)" }] });
+  const e = web("2026-11-01T15:00:00Z", { publicada: undefined, historia: [{ cuando: "2026-12-05T15:00:00Z", quien: "jay", que: "Puso su web en vivo (plan Atención)" }] });
   assert.equal(cobroDe(e, el("2027-03-05"))!.vence, "2027-03-05");
 });
 

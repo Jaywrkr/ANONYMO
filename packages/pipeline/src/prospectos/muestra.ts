@@ -1,5 +1,6 @@
 // La muestra de cada prospecto (sistema/72): una idea de su web, armada sin IA con lo que ya se sabe del negocio.
 // Se abre en /m/<id>. Cada vez que el negocio la abre, queda anotado y Jay recibe un aviso.
+import type { Nota } from "./notas.ts";
 import { hoySegun as hoySegunH } from "./horario.ts";
 import { createHash } from "node:crypto";
 import { slug } from "../solicitudes.ts";
@@ -61,7 +62,14 @@ const OFICIOS: [RegExp, [string, string][]][] = [
   // sistema/133: los rubros de las plantillas nuevas.
   [/guarder|kinder|parvul|preescolar|estimulaci|infantil/, [["Guardería", "De lunes a viernes, con horarios que se acomodan a tu trabajo."], ["Estimulación temprana", "Juegos pensados para cada etapa."], ["Alimentación", "Comida casera y balanceada, todos los días."], ["Reportes a los papás", "Fotos y notas del día por WhatsApp."]]],
   [/hamburgues|burger|pizz|food ?truck|comida r[aá]pida|sanduch|alitas|hot ?dog|cervecer|tacos/, [["Hamburguesas", "Carne smash a la plancha, pan de la casa."], ["Papas y acompañantes", "Crocantes, con nuestras salsas."], ["Combos", "Para uno o para compartir."], ["A domicilio", "Pide por WhatsApp y llega caliente."]]],
-  [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|hotel|catering/, [["Menú degustación", "Siete tiempos con producto de temporada."], ["Carta", "Platos de autor que cambian con el mercado."], ["Vinos", "Una selección pensada para cada plato."], ["Eventos privados", "Cenas para grupos y celebraciones."]]],
+  // sistema/251: quien da alojamiento y quien vende productos. Antes que restaurante («hotel») y que salón o spa.
+  // sistema/254: inmobiliaria, cursos y arreglos a domicilio (veterinaria ya estaba).
+  [/inmobili|bienes ra[ií]ces|arriendos/, [["Venta", "Casas, departamentos y terrenos, con precio y fotos reales."], ["Arriendo", "Opciones revisadas, con contrato claro."], ["Avalúo", "Te decimos cuánto vale tu propiedad hoy."], ["Vende con nosotros", "Fotos, publicación y visitas: nos encargamos de todo."]]],
+  [/academia|\bcursos?\b|capacitaci|instituto|clases de|idiomas|ingl[eé]s|tutor[ií]/, [["Curso para empezar", "Desde cero, paso a paso."], ["Nivel intermedio", "Para quien ya tiene la base."], ["Clases personalizadas", "A tu ritmo y con tus horarios."], ["Talleres cortos", "Un tema, un fin de semana."]]],
+  [/a domicilio|plomer|gasfit|electricista|cerrajer|fumig|jardiner|mudanza|limpieza|t[eé]cnico/, [["Plomería", "Fugas, llaves, calefones y desagües."], ["Electricidad", "Tomas, luces, tableros y cortos."], ["Arreglos de la casa", "Puertas, cerraduras, pintura y lo que haga falta."], ["Urgencias", "Vamos el mismo día."]]],
+  [/hotel|hostal|hosped|hoster|caba[ñn]|alojamiento|glamping|posada|lodge/, [["Habitaciones", "Cómodas, limpias y con todo lo que necesitas."], ["Desayuno", "Hecho aquí, cada mañana."], ["Para grupos y familias", "Espacios para venir todos juntos."], ["Qué hacer cerca", "Te decimos a dónde ir y cómo llegar."]]],
+  [/tienda|boutique|\bropa\b|zapat|calzado|joyer|bisuter|regalos|librer[ií]|papeler|ferreter|bazar|jugueter|floris/, [["Novedades", "Lo que acaba de llegar."], ["Lo más pedido", "Lo que se llevan todos."], ["Regalos", "Te ayudamos a elegir y lo envolvemos."], ["Envíos", "A domicilio, en la ciudad y a todo el país."]]],
+  [/restaurant|bistr|vinoteca|vino|gourmet|marisquer|parrilla|catering/, [["Menú degustación", "Siete tiempos con producto de temporada."], ["Carta", "Platos de autor que cambian con el mercado."], ["Vinos", "Una selección pensada para cada plato."], ["Eventos privados", "Cenas para grupos y celebraciones."]]],
   [/tatu/, [["Tatuajes a medida", "Diseñamos contigo tu pieza."], ["Retoques", "Para que tu tatuaje se vea como el primer día."], ["Piercing", "Con material esterilizado."], ["Asesoría", "Te ayudamos a decidir tamaño y lugar."]]],
   [/mec[aá]nic|automotr|lubricad|llanter|enderez/, [["Mantenimiento", "Cambio de aceite, filtros y revisión completa."], ["Diagnóstico", "Escaneo y revisión con equipos actuales."], ["Frenos y suspensión", "Para que manejes tranquilo."], ["Reparaciones", "Presupuesto claro antes de empezar."]]],
   [/carpinter|muebl|ebanist/, [["Muebles a medida", "Diseñados para tu espacio."], ["Cocinas y closets", "Medimos, diseñamos e instalamos."], ["Restauración", "Le damos otra vida a tus muebles."], ["Puertas y pisos", "Madera bien trabajada que dura."]]],
@@ -191,6 +199,8 @@ export interface ContenidoMuestra {
   secciones?: { orden?: string[]; ocultas?: string[] };
   /** Turnos, Catálogo con pedido y Cotizador (sistema/150): los que tiene activos su web. */
   modulos?: Modulos;
+  /** Sus partes propias (sistema/250): novedades, promociones, lo que quiera contar. Ver `notas.ts`. */
+  notas?: Nota[];
   /** Sus casos reales de antes y después (sistema/190): [foto de antes, foto de después]. Sin esto, va la ilustración. */
   antesDespues?: [string, string][];
   /** Las secciones hechas de listas que el cliente ya escribió (sistema/194): precios, horario de clases, estilos, temas…
@@ -292,6 +302,25 @@ export function anotarVista(p: Prospecto, ahora = new Date()) {
   return { avisar: nueva, primera };
 }
 
+/** Abrió el adelanto de su estrategia (sistema/233), o tocó «Quiero la estrategia completa». Avisa una vez por visita. */
+export function anotarAdelanto(p: Prospecto, quiere = false, ahora = new Date()) {
+  const a = (p.adelanto ??= { vistas: 0 });
+  if (quiere) {
+    const primera = !a.quiere;
+    a.quiere ??= ahora.toISOString();
+    if (primera) (p.historial ??= []).push({ cuando: ahora.toISOString(), que: "Pidió la estrategia completa" });
+    return { avisar: primera, primera };
+  }
+  const antes = a.ultima ? Date.parse(a.ultima) : 0;
+  const nueva = !antes || ahora.getTime() - antes > PAUSA_VISITA_MS;
+  const primera = !a.primera;
+  a.vistas += 1;
+  a.primera ??= ahora.toISOString();
+  a.ultima = ahora.toISOString();
+  if (nueva) (p.historial ??= []).push({ cuando: ahora.toISOString(), que: primera ? "Abrió el adelanto de su estrategia" : "Volvió a ver el adelanto de su estrategia" });
+  return { avisar: nueva, primera };
+}
+
 /** La versión de la portada de las plantillas (sistema/149: «v2», la portada viva). Las muestras abiertas antes son «v1». */
 export const VERSION_PORTADA = "v2";
 
@@ -347,10 +376,13 @@ export function tocaSeguimiento(p: Prospecto, ahora = new Date()) {
 }
 
 /** El recordatorio: corto, sin presión, con la muestra y la propuesta. */
-export function mensajeSeguimiento(p: Pick<Prospecto, "nombre" | "alias" | "muestra">, firma: string, muestra: string, propuesta: string) {
+export function mensajeSeguimiento(p: Pick<Prospecto, "nombre" | "alias" | "muestra">, firma: string, muestra: string, propuesta: string, adelanto?: string) {
   // Corto (sistema/145): si la vio, se le recuerda que existe; si no, el enlace otra vez. La propuesta, para quien ya está pensando.
   const vio = p.muestra?.vistas ? `Vi que alcanzaron a abrir la idea de web para ${nombreDe(p)}.` : `Hace unos días les mandé una idea de web para ${nombreDe(p)}: ${muestra}`;
-  return `Hola de nuevo. ${vio} Si les interesa, aquí está el precio y lo que incluye: ${propuesta}\n\nSi no es el momento, no hay problema.\n\n${firma}`;
+  // El seguimiento lleva algo nuevo (sistema/233): el adelanto de su estrategia. Volver a escribir con algo útil en la mano
+  // responde mejor que repetir el mismo enlace.
+  const nuevo = adelanto ? `\n\nAdemás les preparé un adelanto de su estrategia: qué decir y a quién, con lo que ya muestran en Google. ${adelanto}` : "";
+  return `Hola de nuevo. ${vio} Si les interesa, aquí está el precio y lo que incluye: ${propuesta}${nuevo}\n\nSi no es el momento, no hay problema.\n\n${firma}`;
 }
 
 // Fotos del negocio (sistema/82): las sube el propio negocio desde su muestra, y la muestra se rehace con ellas.

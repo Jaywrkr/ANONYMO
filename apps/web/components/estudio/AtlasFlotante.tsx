@@ -82,7 +82,16 @@ export function AtlasFlotante({proyectos}:{proyectos:{id:string;nombre:string}[]
  const nombreCtx=ctxProyecto?proyectos.find(p=>p.id===ctxProyecto)?.nombre:(ctxCliente??ctxSuave)?datos?.clientes.find(c=>c.id===(ctxCliente??ctxSuave))?.nombre??(ctxCliente??ctxSuave):undefined;
 
  const cargar=()=>{setErrorCarga(false);fetch('/estudio/atlas/hablar',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then((d:Datos)=>{setDatos(d);setHilo(d.hilo);}).catch(()=>setErrorCarga(true));};
- const cerrar=()=>{voz.current?.stop();setAbierto(false);try{sessionStorage.removeItem('atlas-abierto');}catch{}requestAnimationFrame(()=>(volver.current??boton.current)?.focus());};
+ const cerrar=()=>{voz.current?.stop();if(panel.current?.contains(document.activeElement))(document.activeElement as HTMLElement).blur();setAbierto(false);try{sessionStorage.removeItem('atlas-abierto');}catch{}requestAnimationFrame(()=>(volver.current??boton.current)?.focus());};
+ // Esc cierra aunque el foco todavía no esté dentro (sistema/254): al abrir con la tecla A, la caja tarda un momento en
+ // estar lista y hasta entonces el foco sigue afuera. Si otra cosa ya atendió la tecla (una ventana, las sugerencias), no.
+ const cerrarRef=useRef(cerrar);cerrarRef.current=cerrar;
+ useEffect(()=>{
+  if(!abierto)return;
+  const alEsc=(e:KeyboardEvent)=>{if(e.key!=='Escape'||e.defaultPrevented)return;if(document.querySelector('dialog[open],[aria-modal="true"]'))return;cerrarRef.current();};
+  document.addEventListener('keydown',alEsc);
+  return()=>document.removeEventListener('keydown',alEsc);
+ },[abierto]);
  const abrir=()=>{volver.current=document.activeElement as HTMLElement|null;setAbierto(true);cargar();};
  /** Al tocar un enlace del chat: en computadora el chat sigue abierto al lado; en celular se cierra para ver la página. */
  const irA=()=>{if(enCelular())cerrar();};
@@ -94,7 +103,9 @@ export function AtlasFlotante({proyectos}:{proyectos:{id:string;nombre:string}[]
   // La página se corre a la izquierda mientras Atlas está abierto en computadora (globals.css).
   document.documentElement.toggleAttribute('data-atlas-abierto',abierto);
   return()=>document.documentElement.removeAttribute('data-atlas-abierto');},[abierto]);
- useEffect(()=>{if(abierto)requestAnimationFrame(()=>caja.current?.focus());},[abierto,datos]);
+ // Si se cierra antes de que el foco llegue a la caja, ese foco pendiente se cancela (sistema/254): si no, quedaba en la caja
+ // escondida y los atajos del teclado dejaban de funcionar.
+ useEffect(()=>{if(!abierto)return;const r=requestAnimationFrame(()=>caja.current?.focus());return()=>cancelAnimationFrame(r);},[abierto,datos]);
  useEffect(()=>{hiloRef.current?.scrollTo({top:hiloRef.current.scrollHeight});},[hilo.length,trabajando,abierto]);
  // El número de pendientes en el botón flotante (sistema/160): se pide una vez, sin apuro, en computadora.
  useEffect(()=>{if(enCelular())return;const t=setTimeout(()=>{if(!datos)cargar();},2500);return()=>clearTimeout(t);},[]); // eslint-disable-line react-hooks/exhaustive-deps

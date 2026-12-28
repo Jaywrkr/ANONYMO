@@ -4,6 +4,9 @@
 import { conIva, dolaresMes } from "./mensualidad.ts";
 import { OFERTA, PLANES, ORDEN_PLANES } from "./oferta.ts";
 
+/** El mismo número que TOPE_AYUDA_MES (ayuda-ia.ts): aquí solo se dice. */
+const TOPE_AYUDA = 30;
+
 export interface TemaUnmake { id: string; titulo: string; palabras: string[]; texto: string; enlace?: { texto: string; href: string } }
 
 const web = OFERTA.web.precio, mitad = Math.round(web / 2), meses = OFERTA.plan.mesesIncluidos;
@@ -16,7 +19,7 @@ export const TEMAS: TemaUnmake[] = [
     texto: `1. Imán encuentra negocios y arma una muestra de su web.
 2. Hoy → Revisar: Jay o Luna aprueban la muestra.
 3. Hoy → Enviar: se le manda por WhatsApp (máximo 20 nuevos al día). Todo es un toque manual, nada sale solo.
-4. El negocio abre su muestra y toca «Quiero esta web», o abre su propuesta y toca «Aceptar». Suena el celular.
+4. El negocio abre su muestra y toca «La quiero» (suena el celular). Elige entre dos caminos: «Armarla yo» (ver «El negocio arma su web él mismo») o «Que me la dejen lista», que le escribe a Unmake y sigue aquí. También puede abrir su propuesta y tocar «Aceptar».
 5. Hoy → Cobrar: le escribimos con el precio y la cuenta. Él transfiere el anticipo (50 %) y puede subir el comprobante en su propuesta.
 6. Confirmamos el pago con el monto que llegó («Aprobar pago»). Si llegó menos, queda como abono y no empieza el trabajo.
 7. Con el anticipo completo, su web se crea sola desde la muestra que vio.
@@ -24,14 +27,24 @@ export const TEMAS: TemaUnmake[] = [
 9. Hoy → Cuidar: informe del mes, avisos de fechas, preguntas sin responder y mensualidades.`,
   },
   {
-    id: "precios", titulo: "Precios y planes", palabras: ["precio", "precios", "cuanto cuesta", "cuesta", "vale", "plan", "planes", "cuidado", "autonomo", "pro", "iva", "meses incluidos", "gratis", "extras"],
+    id: "precios", titulo: "Precios y planes", palabras: ["precio", "precios", "cuanto cuesta", "cuesta", "vale", "plan", "planes", "presencia", "atencion", "negocio", "tienda", "cuidado", "autonomo", "pro", "iva", "meses incluidos", "gratis", "extras"],
     texto: `Web: USD ${web} + IVA (USD ${dolaresMes(conIva(web))} con IVA). Se paga ${OFERTA.web.pago}: anticipo USD ${dolaresMes(conIva(mitad))} y saldo USD ${dolaresMes(conIva(web) - conIva(mitad))}, con IVA.
 Incluye: ${OFERTA.web.incluye.join("; ")}. Lista en ${OFERTA.web.dias} días con ${OFERTA.web.rondas} rondas de cambios.
 La web trae ${meses} meses de plan incluidos. Después se paga el plan cada mes:
 ${planes}
-Las webs hechas desde la muestra arrancan en Autónomo, porque es el que le deja editar su web y tener el panel completo. Los ${meses} meses incluidos valen para el plan con el que arranca.
+Una web nace con el plan Negocio si su muestra traía sus módulos (una forma de reservar: turnos, reserva de mesa o cupos por clase; y además catálogo con pedido y cotizador; el negocio enciende los que use en su panel, varios a la vez) y con Atención si no. En todos los planes el cliente la cambia él mismo. Los ${meses} meses incluidos valen para el plan con el que arranca.
+Si el negocio arma su web él mismo, no paga los USD ${web}: paga solo su plan, desde el primer mes.
 Extras: ${OFERTA.extras.map((x) => `${x.nombre} USD ${x.precio} + IVA`).join("; ")}.
 Pago anual: 10 mensualidades pagan 12 meses.`,
+  },
+  {
+    id: "autoservicio", titulo: "El negocio arma su web él mismo", palabras: ["armarla yo", "arma su web", "autoservicio", "por su cuenta", "solo", "sola", "guia", "siete pasos", "primer mes", "aprobar y publicar", "sin nosotros"],
+    enlace: { texto: "Ir a Cuidar", href: "/estudio/clientes/hoy?paso=cuidar" },
+    texto: `En su muestra, «La quiero» → «Armarla yo» crea su web en borrador y lo lleva a su guía de siete pasos: nombre, contacto, horario, servicios, fotos, color y plan. Nadie de Unmake hace nada.
+No paga la web: en el último paso elige su plan, transfiere su primer mes y sube el comprobante. Nada es público antes de eso.
+En Hoy → Cuidar se ve quién está armando su web y cuántos pasos lleva. Con su comprobante aparece «Aprobar y publicar»: se revisa en el banco, se aprueba, su web sale en vivo y queda listo el mensaje con su web y su panel.
+No entra a Hoy → Cobrar. Paga desde el segundo mes, el mismo día de cada mes; no trae los ${meses} meses incluidos.
+Sale en nombre.unmake.studio. Si después quiere que le dejemos algo listo (fotos, cargar su menú, dominio), se cotiza aparte por Ventas.`,
   },
   {
     id: "transferencia", titulo: "Cobrar por transferencia y aprobar el pago", palabras: ["transferencia", "comprobante", "aprobar", "aprobar pago", "confirmar pago", "llego", "no llego", "abono", "anticipo", "saldo", "cuenta", "deposito", "pagar", "pago"],
@@ -77,7 +90,10 @@ Después se puede conectar Contífico para que la factura salga sola al aprobar 
     texto: `Cada cliente tiene un panel con su enlace privado (va en el mensaje al publicar).
 Inicio: cómo le fue a su web (visitas, mensajes por WhatsApp, llamadas), qué tan completa está, cómo lo ve Google, lo que se hizo y su mensualidad con la cuenta para pagar.
 Editar: cambia textos, fotos, horario y precios, y lo ve al instante antes de publicar.
-Asistente: responde preguntas de sus clientes en su web. Reseñas: enlace y código QR para pedir reseñas en Google.`,
+Asistente: responde preguntas de sus clientes en su web. Reseñas: enlace y código QR para pedir reseñas en Google.
+Tu plan: ve los cuatro planes y cambia el suyo él mismo.
+Lo hacemos por ti: la lista de lo que puede pedirnos (dejarle la web lista, un cambio puntual, cargar su menú, fotos, video, marca, dominio), cada cosa con su precio. Al pedir, entra a Ventas como «Lo pidió desde su panel», suena el celular y sale en la semana de quien lleva ese servicio. Nada se le manda solo: se le responde con la propuesta, y recién ahí puede aceptarla. Los precios están en la Oferta.
+Ayuda: un botón siempre a la mano. Escribe qué quiere hacer y le sale la respuesta en dos o tres pasos, con «Llévame ahí». Lo que no encuentra se responde con IA (hasta ${TOPE_AYUDA} al mes por web) o le ofrece escribirnos. En el estudio, en su web, se ve lo que preguntó: sirve para saber qué no se entiende.`,
   },
   {
     id: "seo", titulo: "SEO: que la web aparezca en Google", palabras: ["seo", "google", "aparecer", "buscadores", "search console", "posicionamiento", "maps", "perfil de google", "cerca de mi", "indexar", "sitemap"],

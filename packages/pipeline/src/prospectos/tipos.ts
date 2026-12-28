@@ -62,10 +62,18 @@ export interface Prospecto {
   por?: string;
   /** Si ya se convirtió en pedido, el id del proyecto. */
   proyecto?: string;
+  /** Desde cuándo arma su web por su cuenta (sistema/243). Con esto no entra a «Cobrar»: no paga la web, paga su plan al publicarla. */
+  sola?: string;
+  /** Llegó solo (sistema/248): entró por el enlace «Empieza tu web» que comparten Jay o Luna, sin muestra previa. */
+  propio?: boolean;
+  /** Pidió que le reenvíen el enlace de su panel (sistema/248): desde cuándo. Se borra cuando se lo mandan. */
+  pideEnlace?: string;
   /** Lo que pasó con este negocio, en orden (sistema/70): lo muestra su ficha de cliente. */
   historial?: { cuando: string; que: string; por?: string }[];
   /** Lo que pasó con su muestra (sistema/72): cuántas veces la abrió y si tocó «Quiero esta web». */
   /** bajo: pasó de la portada; toco: jugó con la portada; portada: la versión de portada que vio primero (sistema/149, sin ella «v1»). */
+  /** Lo que pasó con el adelanto de su estrategia (sistema/233): cuántas veces lo abrió y si pidió la completa. */
+  adelanto?: { vistas: number; primera?: string; ultima?: string; quiere?: string };
   muestra?: { vistas: number; primera?: string; ultima?: string; quiere?: string; chat?: string; bajo?: string; toco?: string; portada?: string };
   /** La plantilla de su muestra (sistema/79). Sin elegir, sale de su id: la se reparten parejo entre las cinco, para comparar cuál responde mejor. */
   plantilla?: PlantillaMuestra;
@@ -145,6 +153,9 @@ export interface ListaProspectos {
   firma: string;
   /** El WhatsApp de Unmake (sistema/72): adonde escribe quien toca «Quiero esta web» en su muestra. */
   numero?: string;
+  /** El enlace «Empieza tu web» (sistema/248): con su código, cualquier negocio arma su web sin que le manden una muestra.
+   *  Nace apagado; Jay o Luna lo encienden y lo comparten donde quieran. Cambiar el código deja sin efecto el anterior. */
+  empezar?: { codigo: string; activo: boolean };
   /** Cuántos mensajes por semana se quiere mandar (sistema/89). Sin poner, 50. */
   meta?: number;
   prospectos: Record<string, Prospecto>;
@@ -179,6 +190,14 @@ export const SECTORES = [
   { rubro: "hamburguesas", nombre: "Comida rápida" },
   { rubro: "abogado", nombre: "Abogados" },
   { rubro: "taller mecánico", nombre: "Taller mecánico" },
+  // Desde sistema/251: quien vende productos y quien da alojamiento.
+  { rubro: "tienda", nombre: "Tienda" },
+  { rubro: "hospedaje", nombre: "Hotel, hostal o cabañas" },
+  // Desde sistema/254: cuatro rubros más.
+  { rubro: "veterinaria", nombre: "Veterinaria" },
+  { rubro: "inmobiliaria", nombre: "Inmobiliaria" },
+  { rubro: "academia", nombre: "Cursos y academias" },
+  { rubro: "técnico a domicilio", nombre: "Arreglos a domicilio" },
 ] as const;
 export const esSector = (r: unknown): r is (typeof SECTORES)[number]["rubro"] => SECTORES.some((s) => s.rubro === r);
 

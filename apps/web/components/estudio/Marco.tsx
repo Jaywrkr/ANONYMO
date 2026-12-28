@@ -65,7 +65,7 @@ interface Props {
 const abajo = (activo: boolean) => `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] ${activo ? "font-medium text-tinta" : "text-tinta/60"}`;
 
 const fila = (activo: boolean) =>
-  `flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] lg:min-h-10 transition ${activo ? "bg-white/80 font-medium shadow-[0_1px_2px_rgba(26,24,22,.06),inset_0_0_0_1px_rgba(255,255,255,.9)]" : "hover:bg-white/40"}`;
+  `flex min-h-11 items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] lg:min-h-9 transition ${activo ? "bg-white/80 font-medium shadow-[0_1px_2px_rgba(26,24,22,.06),inset_0_0_0_1px_rgba(255,255,255,.9)]" : "hover:bg-white/40"}`;
 
 function Icono({ d }: { d: string }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
@@ -83,6 +83,12 @@ const I = {
   biblioteca: "M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 14-4-1z",
   video: "M3 6h12v12H3zM15 10l6-3v10l-6-3",
   contenido: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
+  ventas: "M4 7h16v12H4zM4 11h16M8 15h3",
+  oferta: "M4 5h10l6 6-9 9-7-7zM9 9.5h.01",
+  casos: "M4 5h16v14H4zM4 15l4.5-4.5 3.5 3.5 3-3 5 5",
+  dinero: "M12 3v18M16 7.5h-5.5a2.5 2.5 0 0 0 0 5h3a2.5 2.5 0 0 1 0 5H8",
+  produccion: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  semana: "M5 6h14M5 12h14M5 18h9M3 6h.01M3 12h.01M3 18h.01",
   clientes: "M6 4v8a6 6 0 0 0 12 0V4M6 8h4M14 8h4",
   taller: "M14 7a4 4 0 0 0-5.3 5.3L4 17l3 3 4.7-4.7A4 4 0 0 0 17 10l-2.5 2.5-3-3z",
   ajustes: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
@@ -93,6 +99,23 @@ const I = {
 /** Clientes: la cartera, los nuevos de Imán y cada ficha (sistema/70). */
 const enAjustes = (ruta: string) => TALLER.some((t) => ruta.startsWith(t));
 const enClientes = (ruta: string) => ruta.startsWith("/estudio/clientes") || ruta.startsWith("/estudio/cliente/");
+
+/** Lo de cada día, agrupado por lo que hace la empresa (sistema/240). El mismo orden en la barra, la barra plegada y el celular. */
+const MENU: { nombre: string; items: { nombre: string; href: string; icono: keyof typeof I; activo: (r: string) => boolean }[] }[] = [
+  { nombre: "Vender", items: [
+    { nombre: "Clientes", href: "/estudio/clientes/hoy", icono: "clientes", activo: enClientes },
+    { nombre: "Ventas", href: "/estudio/ventas", icono: "ventas", activo: (r) => r.startsWith("/estudio/ventas") },
+  ] },
+  { nombre: "Hacer", items: [
+    { nombre: "Producción", href: "/estudio/produccion", icono: "produccion", activo: (r) => r.startsWith("/estudio/produccion") },
+    { nombre: "Contenido", href: "/estudio/contenido", icono: "contenido", activo: (r) => r.startsWith("/estudio/contenido") },
+  ] },
+  { nombre: "Empresa", items: [
+    { nombre: "Dinero", href: "/estudio/dinero", icono: "dinero", activo: (r) => r.startsWith("/estudio/dinero") },
+    { nombre: "Oferta", href: "/estudio/oferta", icono: "oferta", activo: (r) => r.startsWith("/estudio/oferta") },
+    { nombre: "Casos", href: "/estudio/casos", icono: "casos", activo: (r) => r.startsWith("/estudio/casos") },
+  ] },
+];
 
 /** Páginas de Configuración (sistema/175, antes «Taller»): herramientas para mejorar la casa, no para el trabajo de cada día. */
 const TALLER = ["/estudio/configuracion", "/estudio/estado", "/estudio/gasto", "/estudio/criterio", "/estudio/banco", "/estudio/conexiones", "/estudio/analitica", "/estudio/biblioteca", "/estudio/oficina", "/estudio/papelera"];
@@ -150,7 +173,7 @@ function Campana({ avisos, alIr }: { avisos: AvisoCampana[]; alIr?: () => void }
 function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, alAyuda, avisos, alPlegar }: Omit<Props, "children"> & { activo?: EspacioBarra; ruta: string; alIr?: () => void; alAyuda?: () => void; alPlegar?: () => void }) {
   const enInicio = ruta === "/estudio";
   return (
-    <nav aria-label="Estudio" className="flex h-full flex-col gap-5 text-tinta">
+    <nav aria-label="Estudio" className="flex h-full flex-col gap-5 text-tinta lg:gap-3.5">
       <div className="flex items-center gap-2 pl-2.5 pt-0.5">
         <Link href="/estudio" onClick={alIr} aria-label="Unmake, inicio del estudio" className="block"><LogoUnmake className="h-[26px] w-auto" /></Link>
         <span className="text-[11px] text-tinta/50">estudio</span>
@@ -167,9 +190,15 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
           <Icono d={I.todo} /> Inicio
           {tetoca > 0 && <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-urgente px-1.5 text-[11px] font-medium text-white" title="Cosas que esperan tu decisión">{tetoca}</span>}
         </Link>
-        <Link href="/estudio/clientes/hoy" onClick={alIr} className={fila(enClientes(ruta))} aria-current={enClientes(ruta) ? "page" : undefined}><Icono d={I.clientes} /> Clientes</Link>
-        <Link href="/estudio/contenido" onClick={alIr} className={fila(ruta.startsWith("/estudio/contenido"))} aria-current={ruta.startsWith("/estudio/contenido") ? "page" : undefined}><Icono d={I.contenido} /> Contenido</Link>
+        <Link href="/estudio/semana" onClick={alIr} className={fila(ruta.startsWith("/estudio/semana"))} aria-current={ruta.startsWith("/estudio/semana") ? "page" : undefined}><Icono d={I.semana} /> Semana</Link>
       </div>
+      {/* El menú por lo que hace la empresa (sistema/240): conseguir y vender, producir, y llevar la empresa. */}
+      {MENU.map((g) => (
+        <div key={g.nombre} className="grid gap-0.5" data-grupo-menu={g.nombre}>
+          <p className="px-2.5 text-[11px] leading-5 text-tinta/50">{g.nombre}</p>
+          {g.items.map((it) => { const on = it.activo(ruta); return <Link key={it.href} href={it.href} onClick={alIr} className={fila(on)} aria-current={on ? "page" : undefined}><Icono d={I[it.icono]} /> {it.nombre}</Link>; })}
+        </div>
+      ))}
 
       <div className="grid min-h-0 gap-0.5">
         <p className="px-2.5 pb-1 text-[11px] text-tinta/50">Proyectos · {espacios.length}</p>
@@ -229,8 +258,8 @@ function BarraMini({ espacios, tetoca, activo, ruta, avisos, alDesplegar }: Omit
       <Link href="/estudio/nuevo" aria-label="Nuevo pedido" title="Nuevo pedido  N" className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-tinta text-white"><Icono d={I.nuevo} /></Link>
       <div className="grid gap-1">
         <Link href="/estudio" aria-label="Inicio" title="Inicio" className={ic(ruta === "/estudio")}><Icono d={I.todo} />{tetoca > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-urgente px-1 text-[10px] text-white">{tetoca}</span>}</Link>
-        <Link href="/estudio/clientes/hoy" aria-label="Clientes" title="Clientes" className={ic(enClientes(ruta))}><Icono d={I.clientes} /></Link>
-        <Link href="/estudio/contenido" aria-label="Contenido" title="Contenido" className={ic(ruta.startsWith("/estudio/contenido"))}><Icono d={I.contenido} /></Link>
+        <Link href="/estudio/semana" aria-label="Semana" title="Semana" className={ic(ruta.startsWith("/estudio/semana"))}><Icono d={I.semana} /></Link>
+        {MENU.flatMap((g) => g.items).map((it) => <Link key={it.href} href={it.href} aria-label={it.nombre} title={it.nombre} className={ic(it.activo(ruta))}><Icono d={I[it.icono]} /></Link>)}
         <Link href="/estudio/configuracion" aria-label="Configuración" title="Configuración" className={ic(enAjustes(ruta))}><Icono d={I.ajustes} /></Link>
       </div>
       <span aria-hidden className="h-px w-6 bg-tinta/15" />
@@ -325,8 +354,8 @@ export function Marco({ children, ...props }: Props) {
           </Link>
           <Link href="/estudio/clientes/hoy" aria-current={enClientes(ruta) ? "page" : undefined} className={abajo(enClientes(ruta))}><Icono d={I.clientes} />Clientes</Link>
           <Link href="/estudio/nuevo" aria-label="Nuevo pedido" className="flex min-h-12 items-center justify-center"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-tinta text-white"><Icono d={I.nuevo} /></span></Link>
-          <Link href="/estudio/contenido" aria-current={ruta.startsWith("/estudio/contenido") ? "page" : undefined} className={abajo(ruta.startsWith("/estudio/contenido"))}><Icono d={I.contenido} />Contenido</Link>
-          <Link href="/estudio/configuracion" aria-current={enAjustes(ruta) ? "page" : undefined} className={abajo(enAjustes(ruta))}><Icono d={I.ajustes} />Ajustes</Link>
+          <Link href="/estudio/ventas" aria-current={ruta.startsWith("/estudio/ventas") ? "page" : undefined} className={abajo(ruta.startsWith("/estudio/ventas"))}><Icono d={I.ventas} />Ventas</Link>
+          <button type="button" onClick={() => setAbierto(true)} data-abrir-menu-abajo aria-label="Todo el menú" className={abajo(false)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h16M4 17h10" /></svg>Menú</button>
         </nav>
         <main id="principal" className="mb-20 min-h-[calc(100dvh-16px)] min-w-0 flex-1 lg:mb-0 rounded-[18px] bg-carta shadow-[0_0_0_1px_rgba(26,24,22,.05),0_24px_60px_-24px_rgba(60,40,20,.25)]">
           {children}

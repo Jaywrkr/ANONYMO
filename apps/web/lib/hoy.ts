@@ -13,7 +13,8 @@ export function colas(lista: VistaProspecto[], tope: number, webs: Record<string
   const revisar = [...t.porAprobar.filter((p) => p.prueba), ...t.porAprobar.filter((p) => !p.prueba).slice(0, faltan)];
   const enviar = [...t.seguimientos, ...(t.quedan > 0 ? t.propuestos : t.propuestos.filter((p) => p.prueba))];
   // Los que ya subieron su comprobante, primero (sistema/159): solo falta aprobarlos.
-  const cobrar = calientes(lista).filter((p) => !p.pago).sort((a, b) => Number(!!b.comprobante) - Number(!!a.comprobante));
+  // Quien arma su web por su cuenta (sistema/243) no paga la web: sale en Cuidar, con su guía y su primer mes.
+  const cobrar = calientes(lista).filter((p) => !p.pago && !p.sola).sort((a, b) => Number(!!b.comprobante) - Number(!!a.comprobante));
   const publicar = lista.filter((p) => p.pago && p.proyectoId && !publicados.has(p.id) && !webs[p.proyectoId]?.activa);
   return { revisar, enviar, cobrar, publicar, t };
 }

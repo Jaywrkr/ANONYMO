@@ -2,12 +2,13 @@ import Link from "next/link";
 import {ControlCalidad} from "@/components/estudio/ControlCalidad";
 import { notFound } from "next/navigation";
 import { agentePorId } from "@anonymo/agentes";
-import { archivosSitio, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { archivosSitio, leerContenido, leerEstrategia, cobroDe, cuentaWeb, diaBonito, faltaParaIA, listarArchivos, leerProspectos, PLANTILLAS_MUESTRA, leerArchivoSitio, existe, leerEntrega, leerMiWeb, leerVisitas, mesDe, resumenVisitas, leerProyecto, ORDEN_PLANES, PLANES, versionesSitio, type TareaId } from "@anonymo/pipeline";
+import { mesAnterior, preguntasDeAyuda, recorridoDe } from "@anonymo/pipeline";
 import { accionDominio, accionGoogle, accionMensajeResuelto, accionNuevoEnlace, accionWebDeMuestra, accionWebEnVivo } from "./acciones";
 import { CobroProyecto, type DatosCobro } from "@/components/estudio/CobroProyecto";
 import { traer } from "@/lib/nube";
 import { TurnosPedidos } from "@/components/portal/TurnosPedidos";
-import { leerTurnos, vigentes } from "@anonymo/pipeline";
+import { leerTurnos, PALABRAS_RESERVA, reservasPanel } from "@anonymo/pipeline";
 import { baseUrl } from "@/lib/base";
 import { urlWeb } from "@/lib/web-unmake";
 import { AlPublicar } from "@/components/estudio/AlPublicar";
@@ -48,10 +49,15 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
     !plantilla.fotos.some((f) => f.includes("/fotos/")) && "las fotos (son de ejemplo)",
     !plantilla.contenido.telefono && "su WhatsApp (no lo tenemos: los botones no llevan a ningún lado)",
     (plantilla.contenido.modulos?.catalogo?.ejemplo || plantilla.contenido.modulos?.cotizador?.ejemplo) && "los precios del catálogo o del cotizador (son de ejemplo: cámbialos en el editor o quita el módulo si no tomó el plan Pro)",
+    plantilla.contenido.modulos?.turnos?.ejemplo && (plantilla.contenido.modulos.turnos.tipo === "estadia" ? "sus habitaciones (son de ejemplo: cámbialas en el editor)" : "los días y las horas de sus clases (son de ejemplo: cámbialos en el editor)"),
   ].filter(Boolean) as string[] : [];
   // Turnos bloqueados (sistema/151): los pedidos desde su web, con «Liberar».
-  const turnos = plantilla?.contenido.modulos?.turnos?.bloquear ? vigentes(await leerTurnos(id)) : undefined;
-  const esteMes = vivo ? resumenVisitas(await leerVisitas(id, mesDe())) : undefined;
+  const reservas = plantilla?.contenido.modulos?.turnos?.bloquear ? reservasPanel(await leerTurnos(id), plantilla.contenido.modulos.turnos, plantilla.contenido.horario, plantilla.contenido.nombre) : undefined;
+  const turnos = reservas?.turnos;
+  const [mesAhora, mesAntes] = vivo ? await Promise.all([leerVisitas(id, mesDe()), leerVisitas(id, mesAnterior(mesDe()))]) : [undefined, undefined];
+  const esteMes = mesAhora ? resumenVisitas(mesAhora) : undefined;
+  // Lo que preguntó en la ayuda de su panel (sistema/244): dice qué no se entiende solo.
+  const ayuda = mesAhora && mesAntes ? preguntasDeAyuda(mesAhora, mesAntes).slice(0, 8) : [];
   const v = versiones.includes(Number(vCruda)) ? Number(vCruda) : versiones[0];
   const tarea = (p.plan.tareas.find((t) => t.endsWith(".vector")) ?? "4.vector") as TareaId;
   const e = leerEntrega(id, tarea, v);
@@ -143,7 +149,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             <h1 className={`${titulo} mt-1`}>{plantilla.contenido.nombre}</h1>
           </div>
           <p data-estado-web className={`inline-flex min-h-9 items-center gap-2 px-3 text-[13px] ${vivo?.activa ? "bg-[#e6f6ee] text-[#17714a]" : "bg-[#fff1d6] text-[#8a5a00]"}`}>
-            <i className={`h-2 w-2 rounded-full ${vivo?.activa ? "bg-[#17714a]" : "bg-[#c7811b]"}`} />{vivo?.activa ? "En línea" : "Borrador: solo la ven ustedes"}
+            <i className={`h-2 w-2 rounded-full ${vivo?.activa ? "bg-[#17714a]" : "bg-[#c7811b]"}`} />{vivo?.activa ? "En línea" : vivo?.autoservicio ? `La arma el negocio: ${recorridoDe(vivo).hechos} de ${recorridoDe(vivo).total} pasos` : "Borrador: solo la ven ustedes"}
           </p>
         </div>
 
@@ -155,7 +161,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
                 <>
                   <p className={etiqueta}>Su dirección</p>
                   <p className="mt-0.5 truncate text-[18px] font-medium">{direccion.replace(/^https?:\/\//, "")}</p>
-                  <p className="mt-1 text-[13.5px] text-medio">Plan {plan!.nombre} · USD {plan!.precio} al mes · {plan!.editaCliente ? "él la cambia desde su panel" : "los cambios los hacen ustedes"}</p>
+                  <p className="mt-1 text-[13.5px] text-medio">Plan {plan!.nombre} · USD {plan!.precio} al mes · la web {plan!.hace}; él la cambia desde su panel</p>
                 </>
               ) : (
                 <>
@@ -168,8 +174,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
               <input type="hidden" name="id" value={id} />
               {vivo?.activa && <a href={direccion} target="_blank" rel="noopener" data-ver-en-vivo className="inline-flex min-h-11 items-center justify-center bg-white px-5 text-[14px] font-medium shadow-[inset_0_0_0_1px_var(--color-tinta)]">Ver su web ↗</a>}
               <label className="sr-only" htmlFor="plan-web">Plan mensual</label>
-              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "autonomo"} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
-                {ORDEN_PLANES.map((k) => <option key={k} value={k}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes</option>)}
+              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "atencion"} key={vivo?.plan} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
+                {ORDEN_PLANES.map((k) => <option key={k} value={k} disabled={!PLANES[k].disponible}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes{PLANES[k].disponible ? "" : " · pronto"}</option>)}
               </select>
               {vivo?.activa ? (
                 <>
@@ -193,6 +199,28 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             Sigue{deEjemplo.length === 1 ? "" : "n"} de ejemplo: <b className="font-medium">{deEjemplo.join(", ")}</b>. Que el cliente ponga lo suyo desde su panel, cámbialo tú en el editor o escóndela{deEjemplo.length === 1 ? "" : "s"}.
           </p>
         )}
+
+        {/* 1c · Su estrategia (sistema/227): se arma con lo que se sabe del negocio; ustedes deciden cuándo la ve. */}
+        {(() => { const est = leerEstrategia(id); return (
+          <section aria-label="Su estrategia" data-su-estrategia className={`mt-4 flex flex-wrap items-center justify-between gap-4 ${tarjeta}`}>
+            <div className="max-w-xl">
+              <p className="text-[15px] font-medium">Su estrategia</p>
+              <p className="mt-1 text-[13.5px] text-medio">{est ? `${est.esencia} ${est.visible ? "El cliente la ve en su panel." : "Todavía solo la ven ustedes."}` : "Qué vende de verdad, a quién le habla, qué decir, dónde y qué hacer primero. Se arma sola con lo que ya sabemos de su negocio."}</p>
+            </div>
+            <Link href={`/estudio/${id}/web/estrategia`} data-ir-estrategia className={`${btnBorde} ${est ? "" : "!bg-tinta !text-white"}`}>{est ? "Abrir su estrategia" : "Armar su estrategia"}</Link>
+          </section>
+        ); })()}
+
+        {/* 1d · Su contenido (sistema/228): el banco de piezas que sale de su estrategia. */}
+        {(() => { const est = leerEstrategia(id); const banco = leerContenido(id); const pub = banco?.piezas.filter((x) => x.publicada).length ?? 0; return (
+          <section aria-label="Su contenido" data-su-contenido className={`mt-4 flex flex-wrap items-center justify-between gap-4 ${tarjeta}`}>
+            <div className="max-w-xl">
+              <p className="text-[15px] font-medium">Su contenido</p>
+              <p className="mt-1 text-[13.5px] text-medio">{banco ? `${banco.piezas.length} piezas con sus colores y su letra. ${banco.visible ? `El cliente las ve en su panel${pub ? ` y ya publicó ${pub}` : ""}.` : "Todavía solo las ven ustedes."}` : est ? "Su banco de piezas para redes: sale de su estrategia y se dibuja con sus colores y su letra." : "Sale de su estrategia: ármala primero."}</p>
+            </div>
+            {(est || banco) && <Link href={`/estudio/${id}/web/contenido`} data-ir-contenido className={`${btnBorde} ${banco ? "" : "!bg-tinta !text-white"}`}>{banco ? "Abrir su contenido" : "Armar su contenido"}</Link>}
+          </section>
+        ); })()}
 
         {/* 2 · Lo de todos los días: editarla, su panel y sus números. */}
         <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -235,6 +263,16 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             {vivo && esteMes && <Link href={`/estudio/${id}/web/informe`} data-ir-informe className={btnBorde}><span className="sr-only">Este mes: {esteMes.visita} {esteMes.visita === 1 ? "visita" : "visitas"} · {esteMes.whatsapp} por WhatsApp · {esteMes.llamada} llamadas. </span>Ver el informe del mes</Link>}
           </section>
         </div>
+
+        {ayuda.length > 0 && (
+          <section aria-label="Lo que preguntó en la ayuda" data-preguntas-ayuda className="mt-4 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] md:p-6">
+            <p className="text-[15px] font-medium">Lo que preguntó en la ayuda de su panel</p>
+            <p className="mt-0.5 text-[13px] text-medio">Solo lo que no encontró a la primera. Si algo se repite, falta explicarlo mejor.</p>
+            <ul className="mt-3 grid gap-2 text-[14px]">
+              {ayuda.map((x, i) => <li key={`${x.dia}-${i}`} className="grid gap-x-3 md:grid-cols-[minmax(0,1fr)_auto]"><span>«{x.q}»</span><span className="text-[13px] text-medio">{x.titulo ? `→ ${x.titulo}` : "Sin respuesta en la ayuda"} · {x.dia.slice(8, 10)}/{x.dia.slice(5, 7)}</span></li>)}
+            </ul>
+          </section>
+        )}
 
         {/* 3 · Lo que falta confirmar con el cliente: una lista, no un párrafo. */}
         {porConfirmar.length > 0 && (
@@ -285,7 +323,7 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
         {/* 4 · Turnos pedidos y su dominio, lado a lado. */}
         {(turnos || vivo?.activa) && (
           <div className={`mt-4 grid items-start gap-4 ${turnos && vivo?.activa ? "lg:grid-cols-2" : ""}`}>
-            {turnos && <TurnosPedidos id={id} inicial={turnos} tu={false} />}
+            {turnos && <TurnosPedidos id={id} inicial={turnos} mas={reservas} tu={false} titulo={PALABRAS_RESERVA[plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} />}
             {vivo?.activa && DOMINIO}
           </div>
         )}
@@ -362,8 +400,8 @@ export default async function Web({ params, searchParams }: { params: Promise<{ 
             <form action={accionWebEnVivo} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={id} />
               <label className="sr-only" htmlFor="plan-web">Plan mensual</label>
-              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? (plantilla ? "autonomo" : "cuidado")} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
-                {ORDEN_PLANES.map((k) => <option key={k} value={k}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes</option>)}
+              <select id="plan-web" name="plan" defaultValue={vivo?.plan ?? "atencion"} key={vivo?.plan} className="min-h-11 rounded-full bg-[#f1ede6] px-4 text-[13px]">
+                {ORDEN_PLANES.map((k) => <option key={k} value={k} disabled={!PLANES[k].disponible}>{PLANES[k].nombre} · USD {PLANES[k].precio}/mes{PLANES[k].disponible ? "" : " · pronto"}</option>)}
               </select>
               {vivo?.activa ? (
                 <>

@@ -28,9 +28,9 @@ try {
   await p.goto(`${B}/estudio/${ID}/web`);
   const panel = p.locator("[data-en-vivo]");
   exigir(await espera(panel) && /Nada sale hasta que toques el botón/.test(await panel.innerText()), "el estudio explica qué pasa al ponerla en vivo");
-  await panel.locator("select[name=plan]").selectOption("cuidado");
+  await panel.locator("select[name=plan]").selectOption("presencia");
   await panel.getByRole("button", { name: "Poner en vivo" }).click();
-  exigir(await espera(panel.locator("[role=status]:has-text('en vivo con el plan Cuidado')")), "dice que quedó en vivo y con qué plan");
+  exigir(await espera(panel.locator("[role=status]:has-text('en vivo con el plan Presencia')")), "dice que quedó en vivo y con qué plan");
   const v1 = await vivo();
   exigir(v1.status === 200 && v1.texto.includes("Cuidamos tu sonrisa en Cuenca") && !v1.texto.includes("_asistente.js"), "la web está en línea, sin asistente");
   exigir((await vivo("estilos.css")).status === 200 && (await fetch(`${B}/w/${ID}/img/consultorio.png`)).status === 200, "sus estilos y su foto también");
@@ -60,24 +60,24 @@ try {
   await p.screenshot({ path: join(capturas, "0-informe.png"), fullPage: true });
   await p.goto(`${B}/estudio/${ID}/web`);
 
-  // 2 · Con el plan Cuidado, el cliente ve su web pero no la cambia él.
+  // 2 · Con el plan más barato (Presencia) el cliente ya cambia su web él mismo, pero no tiene asistente (sistema/242).
   const cli = await nav.newContext({ viewport: { width: 1280, height: 900 }, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" });
   const c = await cli.newPage();
   c.on("pageerror", (e) => fallas.push(`error en el portal: ${e.message}`));
   exigir((await c.goto(`${B}${enlace?.replace(/t=[^&]+/, "t=otro")}`))?.status() === 404, "con un enlace falso no se entra");
   await c.goto(`${B}${enlace}`);
-  exigir(await espera(c.locator("text=Tu plan incluye cambios hechos por nosotros")) && await c.locator("[data-editor-miweb]").count() === 0, "con Cuidado no hay editor: lo hacemos nosotros");
-  exigir(/Visitas\s*1/.test(await c.locator("[data-informe-cliente]").innerText()), "el cliente ve su informe del mes, también con Cuidado");
+  exigir(await espera(c.locator("[data-editor-miweb]")) && await c.locator("[data-asistente]").count() === 0, "con Presencia hay editor y no hay asistente");
+  exigir(/Visitas\s*1/.test(await c.locator("[data-informe-cliente]").innerText()), "el cliente ve su informe del mes, también con Presencia");
   await c.goto(`${B}${enlace?.replace("/mi-web", "")}`);
   exigir(await espera(c.locator("[data-ir-miweb]")), "su portal lleva a «Mi web»");
 
-  // 3 · Jay le cambia el plan a Autónomo: el cliente edita y se publica al guardar.
-  await panel.locator("select[name=plan]").selectOption("autonomo");
+  // 3 · Con Atención aparece además el asistente; el cliente edita y se publica al guardar.
+  await panel.locator("select[name=plan]").selectOption("atencion");
   await panel.getByRole("button", { name: "Cambiar plan" }).click();
-  await espera(panel.locator("[role=status]:has-text('Plan cambiado a Autónomo')"));
+  await espera(panel.locator("[role=status]:has-text('Plan cambiado a Atención')"));
   await c.goto(`${B}${enlace}`);
   const ed = c.locator("[data-editor-miweb]");
-  exigir(await espera(ed), "con Autónomo aparece el editor");
+  exigir(await espera(ed) && await c.locator("[data-asistente]").count() === 1, "con Atención sigue el editor y aparece el asistente");
   const titulo = ed.locator("[data-editable]").filter({ hasText: "Título" }).first().locator("input, textarea");
   exigir(await titulo.inputValue() === "Cuidamos tu sonrisa en Cuenca", "trae los textos de su web");
   exigir(await ed.locator("[data-publicar]").isDisabled(), "sin cambios no hay nada que publicar");
@@ -146,7 +146,7 @@ try {
   await sr.getByRole("button", { name: "Escribir la respuesta" }).first().click();
   exigir(await c.locator("[data-asistente]").getByLabel("Pregunta 3").inputValue() === "hacen envíos a Quito", "con un toque queda lista para responder");
   await p.goto(`${B}/estudio/${ID}/web`);
-  await panel.locator("select[name=plan]").selectOption("pro");
+  await panel.locator("select[name=plan]").selectOption("negocio");
   await panel.getByRole("button", { name: "Cambiar plan" }).click();
   await espera(panel.locator("[role=status]:has-text('Plan cambiado a Pro')"));
   await w.reload();

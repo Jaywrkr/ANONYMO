@@ -43,6 +43,8 @@ export default async function NuevoProyecto({ searchParams }: { searchParams: Pr
             </li>
           ))}
         </ol>
+        {/* La otra puerta (sistema/234): vender un servicio de la oferta con precio fijo, sin pasar por el plan de Atlas. */}
+        <Link href={`/estudio/ventas/nueva${ficha || cliente ? `?${new URLSearchParams({ ...(ficha ? { ficha } : {}), ...(cliente ? { cliente } : {}) })}` : ""}`} data-ir-vender className="mt-5 flex items-center justify-between gap-3 bg-white p-4 text-[14.5px] shadow-[inset_0_0_0_1px_var(--color-borde)] transition hover:shadow-[inset_0_0_0_1px_var(--color-tinta)]"><span><b className="font-medium">¿Es un servicio de la oferta?</b> <span className="text-medio">Estrategia, marca, contenido, fotos, video o evento, con precio y pasos listos.</span></span><span aria-hidden>→</span></Link>
         {error && <p role="alert" className="mt-6 rounded-2xl bg-[#fde8e4] p-4 text-[15px] text-[#8a1c0c]">{error}</p>}
 
         <form action={accionNuevoProyecto} className="mt-8 grid gap-7">

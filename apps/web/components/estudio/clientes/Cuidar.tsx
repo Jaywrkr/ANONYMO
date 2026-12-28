@@ -13,13 +13,30 @@ const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const boton = `inline-flex min-h-11 items-center justify-center px-4 text-[14px] ${linea} bg-white disabled:opacity-50`;
 // El color de la mensualidad dice en qué punto del acuerdo está (sistema/159).
 const ETAPA: Record<NonNullable<TareaCuidado["etapa"]>, string> = { pronto: "#17714a", recordar: "#C7811B", pausar: "#d9600b", volvemos: "#b3261e", termina: "#5c0f0a" };
-const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", google: "#1a73e8", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a" };
+const MARCA: Record<TareaCuidado["tipo"], string> = { mensualidad: "#17714a", google: "#1a73e8", informe: "#378ADD", temporada: "#C7811B", preguntas: "#7A5BD1", turnos: "#17714a", publicar: "#F0602A", enlace: "#378ADD" };
 
 export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?: ResumenCobros }) {
   const [clientes, setClientes] = useState(inicial);
   const [ocupado, setOcupado] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [pagando, setPagando] = useState("");
+  // Las webs que salieron en vivo en esta visita (sistema/243), con su mensaje listo para mandar.
+  const [publicadas, setPublicadas] = useState<{ id: string; nombre: string; whatsapp?: string; direccion: string; mensaje: string }[]>([]);
+
+  async function publicar(c: ClienteCuidado, x: { monto: number; fecha: string; nota?: string }) {
+    if (ocupado) return;
+    setOcupado(`${c.id}:publicar`); setAviso(null);
+    try {
+      const r = await fetch(`/estudio/${encodeURIComponent(c.id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: "publicar", ...x }) });
+      const j = (await r.json().catch(() => ({}))) as { error?: string; direccion?: string; mensaje?: string };
+      if (!r.ok || !j.mensaje) throw new Error(j.error ?? "No se pudo publicar. Vuelve a intentarlo.");
+      setPublicadas((v) => [...v, { id: c.id, nombre: c.nombre, whatsapp: c.whatsapp, direccion: j.direccion ?? "", mensaje: j.mensaje! }]);
+      quitar(c.id, "publicar");
+      setPagando("");
+      setAviso({ ok: true, texto: `Listo: la web de ${c.nombre} ya está en vivo. Mándale su enlace.` });
+    } catch (e) { setAviso({ ok: false, texto: (e as Error).message }); }
+    finally { setOcupado(""); }
+  }
 
   const quitar = (id: string, clave: string) => setClientes((cs) => cs.map((c) => c.id === id ? { ...c, tareas: c.tareas.filter((t) => t.clave !== clave) } : c).filter((c) => c.tareas.length));
 
@@ -56,6 +73,18 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
         </dl>
       )}
       {aviso && <p role="status" className={`mt-3 text-[14px] ${aviso.ok ? "text-[#17714a]" : "text-[#a33a0b]"}`}>{aviso.texto}</p>}
+      {publicadas.map((x) => (
+        <div key={x.id} data-recien-publicada={x.id} className={`mt-3 bg-[#e5f4e4] p-4 ${linea}`}>
+          <p className="text-[15px] font-medium text-[#17714a]">{x.nombre} ya está en vivo</p>
+          <p className="mt-0.5 break-all text-[13px] text-[#17714a]">{x.direccion.replace(/^https?:\/\//, "")}</p>
+          <p className="mt-2 whitespace-pre-line bg-white p-3 text-[13px]">{x.mensaje}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {x.whatsapp
+              ? <a href={`https://wa.me/${x.whatsapp}?text=${encodeURIComponent(x.mensaje)}`} target="_blank" rel="noopener" data-mandar-enlace className="inline-flex min-h-11 items-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Mandarle su enlace por WhatsApp</a>
+              : <button type="button" className={boton} onClick={() => void navigator.clipboard.writeText(x.mensaje).then(() => setAviso({ ok: true, texto: "Mensaje copiado: no tenemos su WhatsApp." }))}>Copiar el mensaje</button>}
+          </div>
+        </div>
+      ))}
       {!clientes.length ? (
         <p data-cuidar-vacio className={`mt-4 bg-white p-5 text-[14px] text-medio ${linea}`}>Todo al día con tus clientes.</p>
       ) : (
@@ -69,6 +98,12 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
                   <li key={t.clave ?? t.tipo} data-tarea={t.tipo} className="flex flex-col border-l-[3px] pl-3" style={{ borderColor: t.etapa ? ETAPA[t.etapa] : MARCA[t.tipo] }} {...(t.etapa ? { "data-etapa": t.etapa } : {})}>
                     <p className="text-[15px]">{t.titulo}</p>
                     {t.texto && <p className="text-[13px] text-medio">{t.texto}</p>}
+                    {t.avance && (
+                      <p data-avance-guia className="mt-2 flex items-center gap-2 text-[12px] tabular-nums text-medio">
+                        <span aria-hidden className="grid flex-1 gap-0.5" style={{ gridTemplateColumns: `repeat(${t.avance.total}, minmax(0, 1fr))` }}>{Array.from({ length: t.avance.total }, (_, k) => <i key={k} className={`h-1.5 ${k < t.avance!.hechos ? "bg-tinta" : "bg-[#e2dcd1]"}`} />)}</span>
+                        {t.avance.hechos} de {t.avance.total} pasos
+                      </p>
+                    )}
                     {t.comprobante && (
                       <p data-comprobante className="mt-2 flex flex-wrap items-center gap-x-3 bg-[#e5f4e4] px-3 py-2 text-[13px] text-[#17714a]">
                         <span className="font-medium">Subió su comprobante</span>
@@ -86,15 +121,20 @@ export function Cuidar({ inicial, cobros }: { inicial: ClienteCuidado[]; cobros?
                       <div className="mt-2"><RegistrarPago esperado={t.monto ?? 0} que="Mensualidad" ocupado={!!ocupado} abono="se anota igual como pagada; avísale lo que falta" botonAbono="Anotar pago" boton="Confirmar pago recibido" alCancelar={() => setPagando("")}
                         alConfirmar={(x) => void marcar(c.id, t.clave!, `Anotado: ${c.nombre} pagó USD ${x.monto.toFixed(2).replace(".", ",")}. Su próximo pago sale aquí 3 días antes.`, x).then(() => setPagando(""))} /></div>
                     )}
+                    {t.tipo === "publicar" && t.clave && pagando === `${c.id}:publicar` && (
+                      <div className="mt-2"><RegistrarPago esperado={t.monto ?? 0} que="Primer mes" ocupado={!!ocupado} abono="se publica igual; avísale lo que falta" botonAbono="Aprobar y publicar" boton="Aprobar y publicar" alCancelar={() => setPagando("")}
+                        alConfirmar={(x) => void publicar(c, x)} /></div>
+                    )}
                     <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                      {t.tipo === "publicar" && t.clave && pagando !== `${c.id}:publicar` && <button type="button" data-aprobar-publicar disabled={!!ocupado} className="inline-flex min-h-11 items-center justify-center bg-tinta px-4 text-[14px] font-medium text-white disabled:opacity-50" onClick={() => setPagando(`${c.id}:publicar`)}>Aprobar y publicar</button>}
                       {t.mensaje && c.whatsapp && <a href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.mensaje)}`} target="_blank" rel="noopener" data-mandar className="inline-flex min-h-11 items-center bg-[#25d366] px-4 text-[14px] font-medium text-black">Mandar por WhatsApp</a>}
                       {t.mensaje && !c.whatsapp && <button type="button" className={boton} onClick={() => void navigator.clipboard.writeText(t.mensaje!).then(() => setAviso({ ok: true, texto: "Mensaje copiado: no tenemos su WhatsApp." }))}>Copiar el mensaje</button>}
                       {t.enlace && t.externo && <a href={t.enlace} target="_blank" rel="noopener" data-enlace-externo className={t.mensaje ? boton : `${boton} font-medium`}>{t.enlace.includes("search-console") ? "Abrir Search Console" : "Ver su perfil"} ↗</a>}
                       {t.aviso && <button type="button" data-poner-aviso disabled={!!ocupado} className={boton} onClick={() => void ponerAviso(c, t)}>{ocupado === `${c.id}:aviso:${t.clave}` ? "Poniendo…" : "Ponerle el aviso en su web"}</button>}
                       {t.clave && t.tipo === "mensualidad" && pagando !== `${c.id}:${t.clave}` && <button type="button" data-ya-pago disabled={!!ocupado} className={t.comprobante ? "inline-flex min-h-11 items-center justify-center bg-tinta px-4 text-[14px] font-medium text-white disabled:opacity-50" : `${boton} font-medium`} onClick={() => setPagando(`${c.id}:${t.clave}`)}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.comprobante ? "Aprobar pago" : "Ya pagó"}</button>}
-                      {t.comprobante && <button type="button" data-no-llego disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void hacer(c.id, "sin-comprobante", () => fetch(`/estudio/${encodeURIComponent(c.id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: "sin-comprobante" }) }), "Quitado. Escríbele: su mensualidad sigue pendiente.").then((ok) => ok && setClientes((cs) => cs.map((x) => x.id === c.id ? { ...x, tareas: x.tareas.map((y) => y === t ? { ...y, comprobante: undefined } : y) } : x)))}>{ocupado === `${c.id}:sin-comprobante` ? "Quitando…" : "No llegó"}</button>}
-                      {t.clave && t.tipo !== "mensualidad" && <button type="button" data-ya-esta disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void marcar(c.id, t.clave!, t.tipo === "informe" ? `Anotado: el informe de ${c.nombre} ya se mandó.` : "Anotado.")}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.tipo === "informe" ? "Ya lo mandé" : "Ya está"}</button>}
-                      {t.enlace && !t.externo && <Link href={t.enlace} className={boton}>Ver</Link>}
+                      {t.comprobante && <button type="button" data-no-llego disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void hacer(c.id, "sin-comprobante", () => fetch(`/estudio/${encodeURIComponent(c.id)}/cuidado`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave: "sin-comprobante" }) }), t.tipo === "publicar" ? "Quitado. Escríbele: su primer mes sigue pendiente y su web no sale todavía." : "Quitado. Escríbele: su mensualidad sigue pendiente.").then((ok) => ok && setClientes((cs) => cs.map((x) => x.id === c.id ? { ...x, tareas: x.tareas.map((y) => y === t ? { ...y, comprobante: undefined, ...(y.tipo === "publicar" ? { clave: undefined, titulo: "Terminó su guía: le falta pagar su primer mes" } : {}) } : y) } : x)))}>{ocupado === `${c.id}:sin-comprobante` ? "Quitando…" : "No llegó"}</button>}
+                      {t.clave && t.tipo !== "mensualidad" && t.tipo !== "publicar" && <button type="button" data-ya-esta disabled={!!ocupado} className={`${boton} text-medio`} onClick={() => void marcar(c.id, t.clave!, t.tipo === "informe" ? `Anotado: el informe de ${c.nombre} ya se mandó.` : "Anotado.")}>{ocupado === `${c.id}:${t.clave}` ? "Anotando…" : t.tipo === "informe" ? "Ya lo mandé" : "Ya está"}</button>}
+                      {t.enlace && !t.externo && <Link href={t.enlace} className={boton}>{t.tipo === "publicar" ? "Ver su web" : "Ver"}</Link>}
                     </div>
                   </li>
                 ))}

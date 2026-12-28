@@ -67,7 +67,7 @@ await marca.locator("label", { hasText: "Cerrar con el logo" }).locator("input")
 await marca.locator("label", { hasText: "Música de la marca" }).locator("input").check();
 await p.locator("button[aria-label='Zoom en la parte 3']").click();
 exigir((await p.locator("button[aria-label='Zoom en la parte 3']").getAttribute("aria-pressed")) === "true", "zoom en una parte tocando «Zoom»");
-await p.locator("text=Guardado").waitFor({ timeout: 10000 });
+await p.locator("text=Guardado").first().waitFor({ timeout: 10000 });
 const vista = p.locator("section[aria-label='Vista previa']");
 exigir(await vista.locator("img[aria-hidden]").isVisible(), "la vista previa muestra el logo en la esquina");
 exigir(/0:0\d \/ 0:0[6-7]/.test(await vista.locator("span.font-mono").innerText()), `la vista previa suma el cierre (${await vista.locator("span.font-mono").innerText()})`);

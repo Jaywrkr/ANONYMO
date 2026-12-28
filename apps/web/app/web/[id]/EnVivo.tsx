@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import type { ContenidoMuestra } from "@anonymo/pipeline";
 import type { PreguntaAsistente } from "@anonymo/pipeline/src/miweb-html.ts";
 import { Asistente } from "@/components/muestra/Asistente";
-import { EVENTO_OCUPADOS, EVENTO_TURNO_FALLO } from "@/components/muestra/pro/Modulos";
+import { EVENTO_OCUPADOS, EVENTO_RESERVADA, EVENTO_TURNO_FALLO } from "@/components/muestra/pro/Modulos";
 
 const medir = (id: string, e: "visita" | "whatsapp" | "llamada" | "pregunta" | "sin-respuesta", q?: string) => {
   try {
@@ -24,6 +24,8 @@ export function EnVivo({ id, nombre, whatsapp, telefono, activa, c, asistente }:
     medir(id, "visita");
   }, [id, activa]);
 
+  // El módulo de reservas necesita saber de qué web es para cancelar o anotar en espera (sistema/247).
+  useEffect(() => { (window as unknown as { __webUnmake?: string }).__webUnmake = id; }, [id]);
   // Turnos bloqueados (sistema/151): trae las horas ya tomadas y se las pasa al módulo de turnos.
   useEffect(() => {
     if (!document.querySelector("[data-modulo=turnos][data-bloquea]")) return;
@@ -42,7 +44,8 @@ export function EnVivo({ id, nombre, whatsapp, telefono, activa, c, asistente }:
       if (b.dataset.turno && whatsapp) {
         const ventana = window.open("", "_blank");
         void fetch(`/w/${id}/_turno`, { method: "POST", headers: { "content-type": "text/plain" }, body: b.dataset.turno }).then(async (r) => {
-          const j = (await r.json().catch(() => ({}))) as { error?: string; ocupados?: Record<string, [number, number][]> };
+          const j = (await r.json().catch(() => ({}))) as { error?: string; ocupados?: Record<string, [number, number][]>; reserva?: { id: string; llave?: string } };
+          if (r.ok && j.reserva?.llave) dispatchEvent(new CustomEvent(EVENTO_RESERVADA, { detail: { ...j.reserva, pedido: b.dataset.turno } }));
           if (!r.ok) {
             ventana?.close();
             if (j.ocupados) dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados }));

@@ -60,8 +60,9 @@ test("en vivo: activar, cambiar, deshacer, foto, plan y versión nueva", () => {
   activarMiWeb(pedido.id, "jay");
   const [pag] = revisarMiWeb(pedido.id);
   const titulo = pag!.editables[1]!;
-  assert.throws(() => guardarCambios(pedido.id, "index.html", { textos: { [titulo.clave]: "Hola" } }, "cliente"), /plan Cuidado incluye cambios hechos por nosotros/);
-  activarMiWeb(pedido.id, "luna", "autonomo");
+  // Desde sistema/242 todos los planes son de autoservicio: con el más barato el cliente ya cambia su web.
+  guardarCambios(pedido.id, "index.html", { textos: { [titulo.clave]: "Hola" } }, "cliente");
+  activarMiWeb(pedido.id, "luna", "atencion");
   assert.throws(() => guardarCambios(pedido.id, "index.html", { textos: { [titulo.clave]: "  " } }, "cliente"), /no puede quedar vacío/);
   guardarCambios(pedido.id, "index.html", { textos: { [titulo.clave]: "Tu sonrisa, bien cuidada" } }, "cliente");
   const foto = guardarFotoMiWeb(pedido.id, new Uint8Array(500).fill(7), "image/webp");
@@ -82,10 +83,10 @@ test("en vivo: activar, cambiar, deshacer, foto, plan y versión nueva", () => {
   e = guardarAsistente(pedido.id, { activo: true, preguntas: [{ pregunta: "¿Horario?", respuesta: "9 a 6" }], whatsapp: "099 222 0001" }, "cliente");
   assert.ok(asistenteVisible(e) && e.asistente.whatsapp === "593992220001");
   assert.match(paginaEnVivo(HTML, e, "index.html", "_a.js"), /<script src="_a.js" defer><\/script><\/body>/);
-  activarMiWeb(pedido.id, "jay", "cuidado");
+  activarMiWeb(pedido.id, "jay", "presencia");
   assert.ok(!asistenteVisible(leerMiWeb(pedido.id)!), "con Cuidado el asistente no sale");
   // Versión nueva del equipo: el cambio de un texto que el equipo también cambió se avisa.
-  activarMiWeb(pedido.id, "jay", "pro");
+  activarMiWeb(pedido.id, "jay", "negocio");
   guardarCambios(pedido.id, "index.html", { textos: { [titulo.clave]: "Otro título" } }, "cliente");
   guardarSitio(pedido.id, 2, { "index.html": HTML.replace("Sonrisa <em>sana</em> en Cuenca", "Odontología en Cuenca") });
   assert.equal(usarVersionNueva(pedido.id, "jay").sinEncajar, 1);

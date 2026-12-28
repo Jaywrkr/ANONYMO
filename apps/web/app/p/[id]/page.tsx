@@ -2,7 +2,7 @@
 // Es pública (llega por WhatsApp), no se indexa y no muestra nada interno. Sale de OFERTA: si cambia el precio, cambia aquí solo.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { conIva, datosTransferencia, PLANES, buscarPorMuestra, idMuestraValido, leerProspectos, nombreDe, numeroInternacional, OFERTA, precio, precioDe } from "@anonymo/pipeline";
+import { conIva, datosTransferencia, PLANES, planesDeRubro, buscarPorMuestra, idMuestraValido, leerProspectos, nombreDe, numeroInternacional, OFERTA, precio, precioDe } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { Aceptar } from "./Aceptar";
 import { Pagar } from "./Pagar";
@@ -24,7 +24,7 @@ async function cargar(id: string) {
   const l = await leerProspectos();
   const p = buscarPorMuestra(l.prospectos, id);
   if (!p || p.estado === "descartado") return undefined;
-  return { nombre: nombreDe(p), monto: precioDe(p, OFERTA.web.precio), acepto: !!p.propuesta?.acepto, numero: numeroInternacional(l.numero), comprobante: p.comprobante?.cuando, pagado: !!p.pago };
+  return { nombre: nombreDe(p), rubro: p.rubro, monto: precioDe(p, OFERTA.web.precio), acepto: !!p.propuesta?.acepto, numero: numeroInternacional(l.numero), comprobante: p.comprobante?.cuando, pagado: !!p.pago };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -111,8 +111,9 @@ export default async function Propuesta({ params }: Props) {
         <section aria-labelledby="despues" className="mt-24 grid gap-14 md:grid-cols-2">
           <div>
             <h2 id="despues" className={mono}>Después</h2>
-            <p className="mt-5 text-[17px] leading-relaxed"><span className="font-medium">Los primeros {OFERTA.plan.mesesIncluidos} meses ya van incluidos.</span> <span className="text-[#F4EFE9]/70">Después, desde {precio(PLANES.cuidado.precio)} al mes, y lo dejas cuando quieras.</span></p>
-            <ul className="mt-4 grid gap-2 text-[15px] text-[#F4EFE9]/70">{plan.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
+            <p className="mt-5 text-[17px] leading-relaxed"><span className="font-medium">Los primeros {OFERTA.plan.mesesIncluidos} meses ya van incluidos.</span> <span className="text-[#F4EFE9]/70">Después, desde {precio(PLANES.presencia.precio)} al mes, y lo dejas cuando quieras.</span></p>
+            {/* Los planes con las palabras de su rubro (sistema/254). */}
+            <ul className="mt-4 grid gap-3 text-[15px] text-[#F4EFE9]/70" data-planes-propuesta>{planesDeRubro(d.rubro).filter((x) => x.disponible).map((x) => <li key={x.id}><span className="flex justify-between gap-4 text-[#F4EFE9]"><span className="font-medium">{x.nombre}</span><span className="shrink-0 tabular-nums">USD {x.precio} al mes, con IVA</span></span><span className="mt-0.5 block">{x.paraTi}</span></li>)}</ul>
           </div>
           <div>
             <h2 className={mono}>Si quieres más</h2>

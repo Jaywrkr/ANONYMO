@@ -34,7 +34,7 @@ export const NOMBRE_SECCION: Record<string, string> = {
 export const nombreSeccion = (id: string) => NOMBRE_SECCION[id] ?? NOMBRE_SECCION[id.replace(/-\d+$/, "")] ?? "Sección";
 
 /** Las secciones que se pueden editar en el panel (las demás se arman solas con lo que sabemos del negocio). */
-export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "preguntas" | "galeria" | "turnos" | "catalogo" | "cotizador" | "antesdespues" | "bloque"> = {
+export const EDITABLE: Record<string, "portada" | "servicios" | "ubicacion" | "preguntas" | "galeria" | "turnos" | "catalogo" | "cotizador" | "antesdespues" | "bloque" | "nota"> = {
   portada: "portada", servicios: "servicios", carta: "servicios", ubicacion: "ubicacion", preguntas: "preguntas", galeria: "galeria",
   turnos: "turnos", "catalogo-pedido": "catalogo", cotizador: "cotizador", antesdespues: "antesdespues",
   // Las secciones de listas (sistema/194): las del rubro (rubro-0, rubro-1…) y las propias de cada plantilla. Un solo panel.
