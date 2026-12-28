@@ -4,7 +4,7 @@ import { PagarMensualidad } from "@/components/portal/PagarMensualidad";
 import "@fontsource/instrument-serif/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { leerTurnos, recorridoDe, vigentes } from "@anonymo/pipeline";
+import { leerTurnos, leerVentas, pedidosDe, pedidosPara, recorridoDe, vigentes } from "@anonymo/pipeline";
 import { existe, contenidoCompleto, leerContenido, leerEstrategia, estrategiaCompleta, leerMiWeb, leerProyecto, leerVisitas, mesAnterior, mesDe, nombreDelMes, ORDEN_PLANES, planCon, PLANES, resumenVisitas, revisarMiWeb, tokenValido, TOPE_IA_MES } from "@anonymo/pipeline";
 import { InformeWeb } from "@/components/estudio/InformeWeb";
 import { portalActivo, serif } from "@/lib/estudio";
@@ -19,6 +19,7 @@ import { MarcoPanel, TituloVista, type VistaPanel } from "@/components/portal/Ma
 import { InicioPanel } from "@/components/portal/InicioPanel";
 import { PlanesCliente } from "@/components/portal/PlanesCliente";
 import { Recorrido } from "@/components/portal/Recorrido";
+import { LoHacemos } from "@/components/portal/LoHacemos";
 import { EstrategiaCliente } from "@/components/portal/EstrategiaCliente";
 import { BancoContenido } from "@/components/contenido/BancoContenido";
 import { marcaBanco } from "@/lib/marca-contenido";
@@ -34,6 +35,11 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
   const { t, ver, abrir } = await searchParams;
   // «Llévame ahí» de la ayuda (sistema/244): la parte del editor que se abre al entrar.
   const abrirAlEntrar = typeof abrir === "string" ? abrir.split(",").filter((x) => /^[a-z-]{2,30}$/.test(x)).slice(0, 4) : undefined;
+  // «Lo hacemos por ti» (sistema/245): lo que puede pedir y lo que ya pidió y sigue abierto.
+  const loHacemos = async (guia: boolean) => {
+    const abiertos = pedidosDe(await leerVentas().catch(() => ({ actualizado: "", ventas: {} })), id).filter((v) => v.estado === "propuesta" || v.estado === "aceptada");
+    return <LoHacemos id={id} t={t!} abrir={abrirAlEntrar?.[0]} items={pedidosPara(guia).map((x) => ({ id: x.id, nombre: x.nombre, para: x.para, texto: x.texto, cotiza: x.precio === undefined }))} pedidos={Object.fromEntries(abiertos.map((v) => [v.pedido!.item, v.pedido!.cuando]))} />;
+  };
   const ayudaDe = (plan: (typeof PLANES)[keyof typeof PLANES]) => ({ trae: { asistente: !!plan.asistente, atencion: plan.atencion, modulo: plan.modulo }, viene: { asistente: PLANES[planCon("asistente")].nombre, atencion: PLANES[planCon("atencion")].nombre, modulo: PLANES[planCon("modulo")].nombre } });
   if (!/^[a-z0-9-]+$/.test(id) || !portalActivo()) notFound();
   await traer(id);
@@ -46,6 +52,15 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
       <main className="min-h-dvh bg-[#fbfaf7] text-tinta md:h-dvh" data-editor-cliente>
         <EditorWeb id={id} t={t!} nivel="cliente" inicial={e.plantilla} puedeDeshacerInicial={e.historia.some((h) => h.antes)} borrador abrirAlEntrar={abrirAlEntrar} volver={{ href: guia, texto: "Volver a mi guía" }}
           modulos={PLANES[e.plan].modulo ? "si" : PLANES[planCon("modulo")].nombre} />
+      </main>
+    );
+    if (ver === "pedir") return (
+      <main className="min-h-dvh bg-[#f6f3ee] px-4 py-6 text-tinta md:px-10 md:py-10" data-pedir-guia>
+        <div className="mx-auto grid max-w-[1080px] gap-6">
+          <Link href={guia} className="inline-flex min-h-11 w-fit items-center rounded-full bg-white px-4 text-[14px] shadow-[inset_0_0_0_1px_rgba(26,24,22,.15)]">← Volver a mi guía</Link>
+          <TituloVista titulo="Lo hacemos por ti" ayuda="Si prefieres no hacerlo tú. Cada cosa tiene su precio; pides, te mandamos la propuesta y tú decides." />
+          {await loHacemos(true)}
+        </div>
       </main>
     );
     const r = recorridoDe(e);
@@ -88,7 +103,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
       ...(estrategia ? [{ id: "estrategia" as const, nombre: "Estrategia" }] : []),
       ...(contenido ? [{ id: "contenido" as const, nombre: "Contenido" }] : []),
     ];
-    const vista: VistaPanel = ver === "plan" ? "plan" : partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
+    const vista: VistaPanel = ver === "plan" ? "plan" : ver === "pedir" ? "pedir" : partes.some((x) => x.id === ver) ? (ver as VistaPanel) : "inicio";
     const ir = (v: VistaPanel) => `/portal/${id}/mi-web?t=${encodeURIComponent(t!)}${v === "inicio" ? "" : `&ver=${v}`}`;
     const marco = { id, t: t!, vista, negocio: w.contenido.nombre || p.pedido.cliente, direccion, enLinea: !!e.activa, plan: { nombre: plan.nombre, precio: dolaresMes(conIva(plan.precio)) }, partes, ayuda: ayudaDe(plan) };
     if (vista === "editar") return (
@@ -103,7 +118,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
     return (
       <MarcoPanel {...marco}>
         <AlPublicar id={id} t={t!} v={e.actualizado} />
-        <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" || vista === "contenido" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
+        <div className={`mx-auto grid gap-6 px-4 py-6 md:px-10 md:py-10 ${vista === "inicio" || vista === "contenido" || vista === "pedir" ? "max-w-[1080px]" : "max-w-[860px]"}`}>
           {vista === "inicio" && (<>
             <TituloVista titulo={`Hola, ${w.contenido.nombre || p.pedido.cliente}.`} ayuda={`Tu web está ${e.activa ? "en línea" : "sin publicar"} en ${direccion.replace(/^https?:\/\//, "")}. Así le va y lo que hacemos por ella.`} />
             {/* La mensualidad (sistema/159): 5 días antes de su fecha o si está pendiente, con la cuenta y el botón del comprobante. */}
@@ -116,7 +131,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
                 titulo={debe ? "Tu mensualidad está pendiente" : "Tu próxima mensualidad"}
                 detalle={`Plan ${plan.nombre} · ${debe ? `desde el ${diaBonito(c.vence)}` : c.atraso === 0 ? "vence hoy" : `vence el ${diaBonito(c.vence)}`}${c.meses.length > 1 ? ` · ${c.meses.length} meses de USD ${dolaresMes(conIva(plan.precio))}` : ""}`} />;
             })()}
-            <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr && plan.atencion ? ir("resenas") : undefined, plan: ir("plan") } })} sube={plan.atencion ? undefined : PLANES[planCon("atencion")].nombre} />
+            <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr && plan.atencion ? ir("resenas") : undefined, plan: ir("plan") , pedir: ir("pedir") } })} sube={plan.atencion ? undefined : PLANES[planCon("atencion")].nombre} />
             {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} /></div>}
           </>)}
           {vista === "asistente" && (<>
@@ -125,6 +140,10 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
           {vista === "plan" && (<>
             <TituloVista titulo="Tu plan" ayuda="Cuatro planes; cada uno trae lo del anterior. Lo cambias tú cuando quieras y el precio nuevo corre desde tu próxima mensualidad." />
             <PlanesCliente id={id} t={t!} actual={e.plan} planes={ORDEN_PLANES.map((k) => ({ id: k, nombre: PLANES[k].nombre, hace: PLANES[k].hace, precio: dolaresMes(conIva(PLANES[k].precio)), incluye: PLANES[k].incluye, disponible: PLANES[k].disponible }))} />
+          </>)}
+          {vista === "pedir" && (<>
+            <TituloVista titulo="Lo hacemos por ti" ayuda="Si prefieres no hacerlo tú. Cada cosa tiene su precio; pides, te mandamos la propuesta y tú decides. Los precios no incluyen IVA." />
+            {await loHacemos(false)}
           </>)}
           {vista === "estrategia" && estrategia && (<>
             <TituloVista titulo="Tu estrategia" ayuda={`Lo que ${estrategia.negocio} tiene que decir, a quién y dónde. La armamos con lo que sabemos de tu negocio: si algo no te suena, escríbenos y lo corregimos.`} />

@@ -61,6 +61,19 @@ En el código: `PLANES` en `packages/pipeline/src/oferta.ts` (`planVigente` trad
 En los dos casos, después la cambia él mismo desde su panel. Mientras el pago sea por transferencia, el único paso nuestro
 en el primer camino es confirmar que llegó su primer mes.
 
+## Lo hacemos por ti (sistema/245)
+
+Lo que un cliente puede pedir desde su panel. Ningún plan lo incluye; cada pedido entra a Ventas y se le responde con una propuesta.
+
+| Qué | Precio + IVA | De dónde sale |
+|---|---|---|
+| Dejarte la web lista (solo mientras la arma) | USD 400 | Web Unmake |
+| Un cambio puntual | USD 15 | **por confirmar** |
+| Cargar tu menú o tus productos | USD 40 | **por confirmar** |
+| Sesión de fotos, Video corto, Contenido del mes, Marca, Estrategia | el de la oferta | `SERVICIOS_OFERTA` |
+| Tu propio dominio (.com), primer año | USD 35 | **por confirmar** |
+| Otra cosa | se cotiza | — |
+
 ## Extras (en la propuesta)
 
 - Sesión de fotos con Luna: USD 150 + IVA.

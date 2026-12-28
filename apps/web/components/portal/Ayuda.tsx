@@ -94,7 +94,7 @@ export function Ayuda({ id, t, trae, viene, guia = false, alPaso, className, chi
     if (!x.ir) return null;
     if (guia && alPaso && x.ir.paso) return <button type="button" onClick={() => { alPaso(x.ir!.paso!); cerrar(); }} data-ir-ayuda={x.ir.paso} className={lleno}>{x.ir.texto}</button>;
     // Mientras arma su web no tiene Inicio, Asistente ni Reseñas: solo el editor.
-    if (guia && x.ir.vista !== "editar") return null;
+    if (guia && x.ir.vista !== "editar" && x.ir.vista !== "pedir") return null;
     return <a href={href(x.ir.vista, x.ir.abrir)} data-ir-ayuda={x.ir.vista} className={lleno}>{x.ir.texto}</a>;
   };
 

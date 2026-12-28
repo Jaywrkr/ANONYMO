@@ -92,6 +92,7 @@ Inicio: cómo le fue a su web (visitas, mensajes por WhatsApp, llamadas), qué t
 Editar: cambia textos, fotos, horario y precios, y lo ve al instante antes de publicar.
 Asistente: responde preguntas de sus clientes en su web. Reseñas: enlace y código QR para pedir reseñas en Google.
 Tu plan: ve los cuatro planes y cambia el suyo él mismo.
+Lo hacemos por ti: la lista de lo que puede pedirnos (dejarle la web lista, un cambio puntual, cargar su menú, fotos, video, marca, dominio), cada cosa con su precio. Al pedir, entra a Ventas como «Lo pidió desde su panel», suena el celular y sale en la semana de quien lleva ese servicio. Nada se le manda solo: se le responde con la propuesta, y recién ahí puede aceptarla. Los precios están en la Oferta.
 Ayuda: un botón siempre a la mano. Escribe qué quiere hacer y le sale la respuesta en dos o tres pasos, con «Llévame ahí». Lo que no encuentra se responde con IA (hasta ${TOPE_AYUDA} al mes por web) o le ofrece escribirnos. En el estudio, en su web, se ve lo que preguntó: sirve para saber qué no se entiende.`,
   },
   {

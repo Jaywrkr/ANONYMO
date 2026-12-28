@@ -2,7 +2,7 @@
 // Las ventas (sistema/234): crear una propuesta, aceptarla, llevar sus pasos y anotar sus pagos.
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { aceptarVenta, cambiarVentas, crearVenta, editarPaso, marcarEntregada, marcarPaso, marcarPerdida, quitarCobroVenta, quitarPaso, reabrirVenta, registrarCobroVenta, SERVICIOS_OFERTA } from "@anonymo/pipeline";
+import { marcarRespondido, ponerPrecio, aceptarVenta, cambiarVentas, crearVenta, editarPaso, marcarEntregada, marcarPaso, marcarPerdida, quitarCobroVenta, quitarPaso, reabrirVenta, registrarCobroVenta, SERVICIOS_OFERTA } from "@anonymo/pipeline";
 import { exigirEstudio } from "@/lib/estudio";
 
 const numero = (x: FormDataEntryValue | null) => { const n = Number(String(x ?? "").replace(",", ".").trim()); return String(x ?? "").trim() && Number.isFinite(n) ? n : undefined; };
@@ -43,6 +43,8 @@ export async function accionVenta(f: FormData) {
       else if (accion === "cobro-quitar") { quitarCobroVenta(v, String(f.get("cuando") ?? ""), yo); aviso = "Pago quitado."; }
       else if (accion === "entregada") { marcarEntregada(v, yo); aviso = "Entregada. Queda en el historial del cliente."; }
       else if (accion === "perdida") { marcarPerdida(v, String(f.get("motivo") ?? ""), yo); aviso = "Anotada como «no se dio»."; }
+      else if (accion === "precio") { ponerPrecio(v, numero(f.get("precio")) ?? 0, yo); aviso = "Precio guardado. Ya puedes mandarle la propuesta."; }
+      else if (accion === "respondido") { marcarRespondido(v, yo); aviso = "Anotado: ya le escribiste. En tres días te recordamos preguntarle."; }
       else if (accion === "reabrir") { reabrirVenta(v, yo); aviso = "Abierta de nuevo."; }
       else throw new Error("Esa acción no existe.");
     });

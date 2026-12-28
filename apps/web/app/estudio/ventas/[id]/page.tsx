@@ -39,13 +39,29 @@ export default async function VentaEstudio({ params, searchParams }: { params: P
           <p className="text-[12.5px] text-suave">{v.lineas.map((x) => x.nombre).join(" · ")} · la lleva {NOMBRE_SOCIO[v.responsable]}</p>
           <h1 className={`${titulo} mt-1`}>{v.cliente}</h1>
         </div>
-        <p data-estado-venta className={`inline-flex min-h-9 items-center px-3 text-[13px] ${COLOR[v.estado]}`}>{NOMBRE_ESTADO_VENTA[v.estado]}{v.estado === "perdida" && v.perdida?.motivo ? ` · ${v.perdida.motivo}` : ""}</p>
+        <p data-estado-venta className={`inline-flex min-h-9 items-center px-3 text-[13px] ${COLOR[v.estado]}`}>{v.estado === "propuesta" && v.pedido && !v.pedido.respondido ? "Pedido por el cliente" : NOMBRE_ESTADO_VENTA[v.estado]}{v.estado === "perdida" && v.perdida?.motivo ? ` · ${v.perdida.motivo}` : ""}</p>
       </div>
 
       <div className="mt-5 grid max-w-[1180px] gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* Izquierda: el trabajo. */}
         <div className="grid min-w-0 content-start gap-4">
-          {v.estado === "propuesta" ? (
+          {/* Lo pidió él desde su panel (sistema/245): qué escribió, y lo que falta para responderle. */}
+          {v.pedido && v.estado === "propuesta" && !v.pedido.respondido && (
+            <section className={`${tarjeta} shadow-[0_0_0_2px_#F0602A]`} aria-label="Su pedido" data-pedido-panel>
+              <p className="text-[12.5px] text-[#a33a0b]">Lo pidió desde su panel · {diaCorto(hoyEcuador(new Date(v.pedido.cuando)), hoy)}</p>
+              <h2 className="mt-1 text-[17px] font-medium">{v.pedido.cotizar ? "Ponle precio y respóndele" : "Respóndele con la propuesta"}</h2>
+              {v.pedido.nota ? <p data-nota-pedido className="mt-3 bg-[#f6f3ee] p-4 text-[14.5px] leading-relaxed">«{v.pedido.nota}»</p> : <p className="mt-2 text-[14px] text-medio">No escribió nada más.</p>}
+              <form action={accionVenta} className="mt-4 flex flex-wrap items-end gap-2">
+                <input type="hidden" name="id" value={v.id} />
+                <label className="grid gap-1 text-[12.5px] text-suave">Precio, sin IVA
+                  <input name="precio" inputMode="decimal" defaultValue={v.pedido.cotizar ? "" : String(v.lineas[0]?.precio ?? "")} placeholder="USD" aria-label="Precio sin IVA" className="min-h-11 w-32 bg-[#f6f3ee] px-3 text-[15px] tabular-nums text-tinta outline-none" />
+                </label>
+                <button name="accion" value="precio" data-poner-precio data-trabajando="Guardando…" className={v.pedido.cotizar ? botonLleno : boton}>{v.pedido.cotizar ? "Poner precio" : "Cambiar el precio"}</button>
+                {!v.pedido.cotizar && <button name="accion" value="respondido" data-ya-le-escribi data-trabajando="Anotando…" className={boton}>Ya le escribí</button>}
+              </form>
+            </section>
+          )}
+          {v.estado === "propuesta" && v.pedido?.cotizar ? null : v.estado === "propuesta" ? (
             <section className={tarjeta} aria-label="La propuesta">
               <h2 className="text-[17px] font-medium">Envíale la propuesta</h2>
               <p className="mt-1 text-[14px] text-medio">El cliente ve qué incluye, el tiempo y el precio, y la acepta ahí mismo. El mensaje lo mandas tú.</p>

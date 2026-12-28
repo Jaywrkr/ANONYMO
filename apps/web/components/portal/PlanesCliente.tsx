@@ -60,7 +60,10 @@ export function PlanesCliente({ id, t, actual, planes }: { id: string; t: string
           );
         })}
       </ol>
-      <p className="mt-5 text-[13.5px] text-medio">¿Prefieres que lo hagamos nosotros? Dejarte la web lista, cargar tu menú o tus productos, fotos y video se cotizan aparte. Escríbenos.</p>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.08)]">
+        <p className="min-w-0 flex-1 basis-60 text-[14px] text-medio"><span className="block text-[15px] font-medium text-tinta">¿Prefieres que lo hagamos nosotros?</span>Cargar tu menú, fotos, video o tu dominio van aparte, cada cosa con su precio.</p>
+        <a href={`/portal/${id}/mi-web?t=${encodeURIComponent(t)}&ver=pedir`} data-ir-pedir className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[14px] font-medium shadow-[inset_0_0_0_1px_rgba(26,24,22,.25)] hover:shadow-[inset_0_0_0_1px_#1a1816]">Ver lo que hacemos por ti</a>
+      </div>
     </section>
   );
 }

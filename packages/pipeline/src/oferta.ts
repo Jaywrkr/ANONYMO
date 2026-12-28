@@ -158,6 +158,63 @@ export const SERVICIOS_OFERTA: ServicioOferta[] = [
 ];
 
 export const servicioOferta = (id: string) => SERVICIOS_OFERTA.find((s) => s.id === id);
+
+/**
+ * «Lo hacemos por ti» (sistema/245): lo que un cliente puede pedir desde su panel cuando prefiere no hacerlo él. Ningún
+ * plan lo incluye: cada cosa tiene su precio y entra como una venta. Lo que ya es un servicio de la oferta toma de ahí su
+ * precio; lo que es propio del panel lleva el suyo. **Los marcados `propuesta` son precios puestos por Claude el 27 dic
+ * 2026 para que la lista exista: Jay y Luna los corrigen aquí.**
+ */
+export interface PedidoPanel {
+  id: string;
+  nombre: string;
+  /** En una línea, qué recibe. */
+  para: string;
+  /** El servicio de la oferta con el que entra a Ventas (de ahí salen sus pasos y quién lo lleva). */
+  servicio: IdServicioOferta;
+  /** USD sin IVA. Sin precio: se cotiza. Si no se pone, es el del servicio. */
+  precio?: number;
+  cobro?: ServicioOferta["cobro"];
+  /** Precio propuesto, sin confirmar por Jay y Luna. */
+  propuesta?: true;
+  /** Solo mientras arma su web con la guía, o solo con la web ya en línea. */
+  solo?: "guia" | "enlinea";
+  /** Lo propio del panel (no es un servicio de la oferta) dice aquí qué recibe, qué necesitamos y en cuántos días hábiles. */
+  entrega?: string[]; necesita?: string[]; dias?: number;
+}
+export const LO_HACEMOS: PedidoPanel[] = [
+  { id: "web-lista", nombre: "Dejarte la web lista", para: "La armamos nosotros contigo, con tus textos y tus fotos, en 7 días hábiles.", servicio: "web", solo: "guia" },
+  { id: "cambio", nombre: "Un cambio puntual", para: "Nos dices qué quieres cambiar en tu web y lo dejamos hecho.", servicio: "medida", precio: 15, cobro: "único", propuesta: true, solo: "enlinea", dias: 2,
+    entrega: ["El cambio hecho y publicado en tu web", "Un ajuste más si no quedó como querías"], necesita: ["Decirnos qué cambiar, con el texto o la foto"] },
+  { id: "carga", nombre: "Cargar tu menú o tus productos", para: "Nos mandas la lista o la foto de tu carta y la cargamos completa, con precios.", servicio: "medida", precio: 40, cobro: "único", propuesta: true, dias: 3,
+    entrega: ["Tu menú o tus productos cargados en tu web, con nombre, detalle y precio", "Revisado en celular y en computadora"], necesita: ["La lista, el PDF o la foto de tu carta"] },
+  { id: "fotos", nombre: "Sesión de fotos", para: "Hasta dos horas en tu local y 25 fotos editadas para tu web y tus redes.", servicio: "fotos" },
+  { id: "video", nombre: "Video corto", para: "Un video vertical de hasta 45 segundos, con cortes, textos y música.", servicio: "video" },
+  { id: "contenido", nombre: "Contenido del mes", para: "12 piezas al mes con tu marca y el calendario de qué va cada día.", servicio: "contenido" },
+  { id: "marca", nombre: "Marca", para: "Logo, colores, letras y seis aplicaciones reales, con su guía.", servicio: "marca" },
+  { id: "estrategia", nombre: "Estrategia", para: "Qué decir, a quién y dónde, con un banco de 18 piezas para empezar.", servicio: "estrategia" },
+  { id: "dominio", nombre: "Tu propio dominio (.com)", para: "Lo registramos a tu nombre y lo conectamos a tu web. Se renueva cada año.", servicio: "medida", precio: 35, cobro: "único", propuesta: true, dias: 3,
+    entrega: ["Tu dominio .com registrado a tu nombre por un año", "Conectado a tu web: tu dirección pasa a ser la tuya"], necesita: ["Decirnos qué dirección quieres; te confirmamos si está libre"] },
+  { id: "otra", nombre: "Otra cosa", para: "Un evento, un sistema, algo que no está en la lista. Cuéntanos y te pasamos el precio.", servicio: "medida",
+    entrega: ["Lo que nos pediste, tal como está descrito en esta propuesta"], necesita: ["Lo que acordemos al empezar"] },
+];
+export const pedidoPanel = (id: string) => LO_HACEMOS.find((x) => x.id === id);
+/** Cómo se describe en su propuesta lo que pidió: lo propio del panel con lo suyo; lo demás, con su servicio de la oferta. */
+export function detallePedido(item: string | undefined, servicio: string): Pick<ServicioOferta, "para" | "entrega" | "necesita" | "noIncluye" | "dias" | "rondas"> | undefined {
+  const x = item ? pedidoPanel(item) : undefined;
+  if (x?.entrega) return { para: x.para, entrega: x.entrega, necesita: x.necesita ?? [], noIncluye: [], dias: x.dias };
+  return servicioOferta(servicio);
+}
+/** Lo que puede pedir según dónde está: armando su web o con la web en línea. Con precio y forma de cobro resueltos. */
+export function pedidosPara(guia: boolean): (PedidoPanel & { precio?: number; cobro: ServicioOferta["cobro"]; texto: string })[] {
+  return LO_HACEMOS.filter((x) => !x.solo || x.solo === (guia ? "guia" : "enlinea")).map((x) => {
+    const s = servicioOferta(x.servicio)!;
+    const propio = x.precio !== undefined || x.cobro !== undefined || x.servicio === "medida";
+    const precioFinal = propio ? x.precio : s.precio, cobro = propio ? (x.cobro ?? "a medida") : s.cobro;
+    const texto = precioFinal === undefined ? "Te lo cotizamos" : `${precio(precioFinal)}${cobro === "al mes" ? " al mes" : cobro === "por pieza" ? " por pieza" : ""}`;
+    return { ...x, precio: precioFinal, cobro, texto };
+  });
+}
 /** «USD 180 + IVA», «USD 120 + IVA al mes», «A cotizar». */
 export function precioServicio(s: ServicioOferta): string {
   if (s.precio === undefined) return "A cotizar";

@@ -10,7 +10,7 @@ import { carpeta } from "./almacen.ts";
 import { fechaValida, hoyEcuador, montoValido } from "./cobros.ts";
 import { IVA } from "./mensualidad.ts";
 import { leerSuelto, nubeActiva, subirSuelto } from "./nube.ts";
-import { SERVICIOS_OFERTA, servicioOferta, type IdServicioOferta, type ServicioOferta } from "./oferta.ts";
+import { pedidoPanel, SERVICIOS_OFERTA, servicioOferta, type IdServicioOferta, type ServicioOferta } from "./oferta.ts";
 
 export type Socio = "jay" | "luna";
 export type EstadoVenta = "propuesta" | "aceptada" | "entregada" | "perdida";
@@ -52,6 +52,11 @@ export interface Venta {
   pasos: PasoVenta[];
   cobros: CobroVenta[];
   historial: { cuando: string; que: string; por?: string }[];
+  /**
+   * La pidió el propio cliente desde su panel (sistema/245): qué pidió, de qué web y lo que escribió. `cotizar`: no tiene
+   * precio todavía. `respondido`: cuándo Jay o Luna le escribieron con la propuesta.
+   */
+  pedido?: { item: string; proyecto: string; cuando: string; nota?: string; cotizar?: true; respondido?: string };
 }
 export interface ListaVentas { actualizado: string; ventas: Record<string, Venta> }
 
@@ -145,6 +150,51 @@ export function crearVenta(l: ListaVentas, d: DatosVenta, por: Socio, ahora = ne
   };
   anotar(v, `Propuesta creada: ${lineas.map((x) => x.nombre).join(", ")}`, por, ahora);
   l.ventas[id] = v;
+  return v;
+}
+
+/**
+ * El cliente pide algo de «Lo hacemos por ti» desde su panel (sistema/245). Entra como una propuesta sin enviar: Jay o
+ * Luna la revisan y se la mandan ellos. Si ya pidió lo mismo y sigue abierta, devuelve esa (no se duplica).
+ */
+export function pedirDesdePanel(l: ListaVentas, d: { item: string; proyecto: string; cliente: string; ficha?: string; celular?: string; nota?: string }, ahora = new Date()): { venta: Venta; nueva: boolean } {
+  const x = pedidoPanel(d.item);
+  if (!x) throw new Error("Eso no está en la lista.");
+  const ya = Object.values(l.ventas).find((v) => v.pedido?.proyecto === d.proyecto && v.pedido.item === x.id && v.estado === "propuesta");
+  if (ya) return { venta: ya, nueva: false };
+  const s = servicioOferta(x.servicio)!;
+  const propio = x.precio !== undefined || x.servicio === "medida";
+  const precioFinal = propio ? x.precio : s.precio;
+  const nota = typeof d.nota === "string" ? d.nota.replace(/\s+/g, " ").trim().slice(0, 500) : "";
+  const v = crearVenta(l, { cliente: d.cliente, ficha: d.ficha, celular: d.celular, nota, servicios: [{ id: x.servicio, precio: precioFinal ?? 0 }] }, s.responsable, ahora);
+  // La línea lleva el nombre de lo que pidió, no el del servicio con el que entra.
+  v.lineas[0]!.nombre = x.nombre;
+  if (x.cobro && x.cobro !== "a medida") v.lineas[0]!.cobro = x.cobro;
+  v.pedido = { item: x.id, proyecto: d.proyecto, cuando: ahora.toISOString(), ...(nota ? { nota } : {}), ...(precioFinal === undefined ? { cotizar: true as const } : {}) };
+  v.historial = [{ cuando: ahora.toISOString(), que: `Lo pidió desde su panel: ${x.nombre}`, por: "cliente" }];
+  return { venta: v, nueva: true };
+}
+
+/** Lo que pidió una web desde su panel, lo más nuevo primero. */
+export const pedidosDe = (l: ListaVentas, proyecto: string) => Object.values(l.ventas).filter((v) => v.pedido?.proyecto === proyecto).sort((a, b) => b.creada.localeCompare(a.creada));
+
+/** Jay o Luna le ponen precio a lo que se cotiza (o lo corrigen), mientras es propuesta. */
+export function ponerPrecio(v: Venta, precioNuevo: number, por: Socio): Venta {
+  if (v.estado !== "propuesta") throw new Error("El precio se cambia antes de que acepte.");
+  if (v.lineas.length !== 1) throw new Error("Esta venta tiene varios servicios: créala de nuevo con sus precios.");
+  if (!(precioNuevo > 0 && precioNuevo <= 20_000)) throw new Error("Escribe el precio en dólares, sin IVA.");
+  v.lineas[0]!.precio = Math.round(precioNuevo * 100) / 100;
+  if (v.pedido) delete v.pedido.cotizar;
+  anotar(v, `Precio: USD ${v.lineas[0]!.precio} + IVA`, por);
+  return v;
+}
+
+/** «Ya le escribí»: el pedido deja de salir como pendiente de responder. */
+export function marcarRespondido(v: Venta, por: Socio, ahora = new Date()): Venta {
+  if (!v.pedido) throw new Error("Esta venta no vino de un pedido.");
+  if (v.pedido.cotizar) throw new Error("Primero ponle precio.");
+  v.pedido.respondido = ahora.toISOString();
+  anotar(v, "Se le escribió con la propuesta", por, ahora);
   return v;
 }
 
@@ -256,7 +306,8 @@ export function reabrirVenta(v: Venta, por: Socio): Venta {
   return v;
 }
 
-export const ventaPorToken = (l: ListaVentas, token: string) => (/^[A-Za-z0-9_-]{8,24}$/.test(token) ? Object.values(l.ventas).find((v) => v.token === token) : undefined);
+/** Una venta que todavía se cotiza (sistema/245) no tiene propuesta que mostrar: su enlace no abre hasta que tenga precio. */
+export const ventaPorToken = (l: ListaVentas, token: string) => (/^[A-Za-z0-9_-]{8,24}$/.test(token) ? Object.values(l.ventas).find((v) => v.token === token && !v.pedido?.cotizar) : undefined);
 /** Para comparar tokens sin filtrar tiempos. */
 export const huellaToken = (t: string) => createHash("sha256").update(t).digest("hex").slice(0, 12);
 
@@ -272,7 +323,8 @@ const usd = (n: number) => `USD ${n.toLocaleString("es-EC", { minimumFractionDig
 export function mensajeVenta(v: Venta, enlace: string, firma: string): string {
   const t = totalesVenta(v);
   const que = v.lineas.map((x) => x.nombre.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " y $1");
-  return `Hola. Como quedamos, aquí está la propuesta de ${que} para ${v.cliente}: qué incluye, en cuánto tiempo y el precio${t.alMes ? " (lo de cada mes va aparte)" : ""}.\n\n${enlace}\n\nSi está bien, se acepta ahí mismo y empezamos.\n\n${firma}`;
+  // Si lo pidió él desde su panel (sistema/245), no «quedamos» en nada: se le responde su pedido.
+  return `Hola. ${v.pedido ? "Recibimos tu pedido. Aquí" : "Como quedamos, aquí"} está la propuesta de ${que} para ${v.cliente}: qué incluye, en cuánto tiempo y el precio${t.alMes ? " (lo de cada mes va aparte)" : ""}.\n\n${enlace}\n\nSi está bien, se acepta ahí mismo y empezamos.\n\n${firma}`;
 }
 /** La propuesta en texto, por si hay que pegarla en un correo. */
 export function textoVenta(v: Venta): string {

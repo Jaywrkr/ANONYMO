@@ -7,8 +7,8 @@
 export type PideAyuda = "asistente" | "atencion" | "modulo";
 /** A dónde lo lleva «Llévame ahí»: una vista de su panel y, en Editar, la parte que se abre. */
 export interface DondeAyuda {
-  vista: "inicio" | "editar" | "asistente" | "resenas" | "plan";
-  /** En Editar: las secciones que sirven, en orden; «general» es el bloque de aviso, color y módulo. */
+  vista: "inicio" | "editar" | "asistente" | "resenas" | "plan" | "pedir";
+  /** En Editar: las secciones que sirven, en orden; «general» es el bloque de aviso, color y módulo. En «pedir»: lo que llega abierto. */
   abrir?: string[];
   /** Mientras arma su web con la guía, el paso que le toca. */
   paso?: string;
@@ -71,10 +71,10 @@ export const AYUDAS: TemaAyuda[] = [
     pasos: ["Abre este mismo enlace en tu celular.", "En iPhone: Compartir → «Agregar a inicio». En Android: menú ⋮ → «Agregar a pantalla principal».", "Este enlace es tu llave: no tiene contraseña, así que no lo compartas."] },
   { id: "publicar", titulo: "Publicar mi web", palabras: ["publicar", "salir en linea", "en vivo", "cuando sale", "lanzar", "activar", "primer mes"], solo: "guia",
     pasos: ["Termina los pasos de tu guía.", "En el último eliges tu plan, transfieres tu primer mes y subes el comprobante.", "Tu web sale en línea cuando confirmamos el pago: menos de un día."], ir: { texto: "Ir a publicar", vista: "plan", paso: "plan" } },
-  { id: "dominio", titulo: "Tener mi propio dominio (.com)", palabras: ["dominio", "punto com", ".com", "direccion propia", "www", "mi propia direccion"], nosotros: true,
-    pasos: ["Tu web vive en una dirección de unmake.studio con tu nombre.", "Un dominio propio se cotiza aparte. Escríbenos y te decimos cuánto cuesta y cómo queda."] },
-  { id: "hagan", titulo: "Prefiero que lo hagan ustedes", palabras: ["haganlo", "hagan ustedes", "no tengo tiempo", "me ayudan", "lo hacen por mi", "que me lo hagan", "fotografo", "sesion de fotos", "video", "logo nuevo", "contratar"], nosotros: true,
-    pasos: ["Dejarte la web lista, cargar tu menú o tus productos, fotos, video y marca se cotizan aparte.", "Escríbenos qué necesitas y te pasamos el precio."] },
+  { id: "dominio", titulo: "Tener mi propio dominio (.com)", palabras: ["dominio", "punto com", ".com", "direccion propia", "www", "mi propia direccion"],
+    pasos: ["Tu web vive en una dirección de unmake.studio con tu nombre.", "Un dominio propio va aparte: lo pides en «Lo hacemos por ti», con su precio a la vista.", "Lo registramos a tu nombre y lo conectamos."], ir: { texto: "Pedir mi dominio", vista: "pedir", abrir: ["dominio"] } },
+  { id: "hagan", titulo: "Prefiero que lo hagan ustedes", palabras: ["haganlo", "hagan ustedes", "no tengo tiempo", "me ayudan", "lo hacen por mi", "que me lo hagan", "fotografo", "sesion de fotos", "video", "logo nuevo", "contratar", "cargar mi menu", "cargar mis productos"],
+    pasos: ["Entra a «Lo hacemos por ti»: está cada cosa con su precio.", "Toca «Pedirlo» y cuéntanos qué necesitas.", "Te escribimos con la propuesta. No pagas nada hasta aceptarla."], ir: { texto: "Ver lo que hacemos por ti", vista: "pedir" } },
   { id: "dejar", titulo: "Dejar el servicio", palabras: ["cancelar", "dar de baja", "dejar", "ya no quiero", "terminar", "cerrar mi web", "eliminar mi web"], nosotros: true,
     pasos: ["Es mes a mes, sin permanencia.", "Escríbenos y te entregamos tus textos, fotos y datos."] },
 ];

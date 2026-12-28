@@ -16,7 +16,7 @@ const ahora = () => (process.env.CUIDADO_AHORA ? new Date(process.env.CUIDADO_AH
 
 export async function datosInicio({ id, t, e, w, plan, datos, informe, mes, sinRespuesta, turnos, direccion, ir }: {
   id: string; t: string; e: EstadoMiWeb; w: WebPlantilla; plan: (typeof PLANES)[keyof typeof PLANES]; datos: MesVisitas; informe: ResumenVisitas; mes: string;
-  sinRespuesta: number; turnos: number; direccion: string; ir: { editar: string; asistente?: string; resenas?: string; plan?: string };
+  sinRespuesta: number; turnos: number; direccion: string; ir: { editar: string; asistente?: string; resenas?: string; plan?: string; pedir?: string };
 }) {
   const c = w.contenido;
   // El WhatsApp de Unmake (sistema/167), para que pida su dominio con un toque.

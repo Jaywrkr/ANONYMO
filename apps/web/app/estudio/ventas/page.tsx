@@ -20,7 +20,8 @@ function Fila({ v, hoy }: { v: Venta; hoy: string }) {
         <span className="min-w-0 text-[13.5px]">
           {v.estado === "aceptada" && a.sigue ? (<><span className="block truncate">Sigue: {a.sigue.texto}</span><span className={`text-[12.5px] ${atrasada(a.sigue.fecha, hoy) ? "text-[#a33a0b]" : "text-medio"}`}>{NOMBRE_SOCIO[a.sigue.quien]}{a.sigue.fecha ? ` · ${diaCorto(a.sigue.fecha, hoy)}` : ""} · {a.hechos} de {a.total}</span></>)
             : v.estado === "aceptada" ? <span className="text-[#17714a]">Todos los pasos hechos: falta entregarla</span>
-            : v.estado === "propuesta" ? <span className="text-medio">Enviada {diaCorto(hoyEcuador(new Date(v.creada)), hoy)}</span>
+            : v.estado === "propuesta" && v.pedido && !v.pedido.respondido ? <span data-pedido-fila className="font-medium text-[#a33a0b]">Lo pidió desde su panel {diaCorto(hoyEcuador(new Date(v.pedido.cuando)), hoy)}: {v.pedido.cotizar ? "ponle precio" : "respóndele"}</span>
+            : v.estado === "propuesta" ? <span className="text-medio">Enviada {diaCorto(hoyEcuador(new Date(v.pedido?.respondido ?? v.creada)), hoy)}</span>
             : v.estado === "perdida" ? <span className="text-medio">{v.perdida?.motivo || "Sin motivo anotado"}</span>
             : <span className="text-medio">Entregada {v.entregada ? diaCorto(hoyEcuador(new Date(v.entregada)), hoy) : ""}</span>}
         </span>

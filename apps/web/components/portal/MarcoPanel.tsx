@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { PideAyuda } from "@anonymo/pipeline";
 import { Ayuda } from "./Ayuda";
 
-export type VistaPanel = "inicio" | "editar" | "asistente" | "resenas" | "estrategia" | "contenido" | "plan";
+export type VistaPanel = "inicio" | "editar" | "asistente" | "resenas" | "estrategia" | "contenido" | "plan" | "pedir";
 
 const ICONOS: Record<VistaPanel, React.ReactNode> = {
   inicio: <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
@@ -15,6 +15,7 @@ const ICONOS: Record<VistaPanel, React.ReactNode> = {
   estrategia: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.5 8.5l-2 5-5 2 2-5z" />,
   plan: <path d="M4 18h4v-4H4zM10 18h4V10h-4zM16 18h4V5h-4z" />,
   contenido: <path d="M4 4h7v9H4z M13 4h7v5h-7z M13 11h7v9h-7z M4 15h7v5H4z" />,
+  pedir: <path d="M5 8h14l-1.2 11H6.2z M9 8V6a3 3 0 0 1 6 0v2" />,
 };
 const Icono = ({ v }: { v: VistaPanel }) => (
   <svg aria-hidden viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round">{ICONOS[v]}</svg>
@@ -58,6 +59,8 @@ export function MarcoPanel({ id, t, vista, negocio, direccion, enLinea, plan, pa
           <Ayuda id={id} t={t} {...ayuda} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg bg-white px-3 text-left text-[13px] shadow-[0_0_0_1px_rgba(26,24,22,.08)] hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]">
             <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-tinta text-[11px] font-medium text-white">?</span>Ayuda
           </Ayuda>
+          {/* Lo que no quiere hacer él (sistema/245): cada cosa con su precio. */}
+          <Link href={href("pedir")} data-ver-pedir aria-current={vista === "pedir" ? "page" : undefined} className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-white px-3 text-[13px] shadow-[0_0_0_1px_rgba(26,24,22,.08)] hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]"><span>Lo hacemos por ti</span><span aria-hidden>→</span></Link>
           <div className="text-[12px] leading-relaxed text-suave">
             <Link href={href("plan")} data-ver-plan aria-current={vista === "plan" ? "page" : undefined} className="mb-1.5 flex min-h-10 items-center justify-between gap-2 rounded-lg bg-white px-3 text-[12.5px] text-tinta shadow-[0_0_0_1px_rgba(26,24,22,.08)] hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]"><span>Plan {plan.nombre} · USD {plan.precio} al mes</span><span aria-hidden>→</span></Link>
             <Link href={`/portal/${id}?t=${encodeURIComponent(t)}`} className="underline underline-offset-4 hover:text-tinta">Tu proyecto con Unmake</Link>

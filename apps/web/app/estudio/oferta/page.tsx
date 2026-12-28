@@ -1,7 +1,7 @@
 // La oferta de Unmake (sistema/229): todo lo que la agencia vende, con alcance, precio y tiempo, en una pantalla.
 // Sirve para cotizar sin inventar: cada servicio se copia listo para pegarlo en un mensaje o una propuesta.
 import Link from "next/link";
-import { OFERTA, PLANES, ORDEN_PLANES, SERVICIOS_OFERTA, precio, precioServicio, textoServicio } from "@anonymo/pipeline";
+import { OFERTA, pedidosPara, PLANES, ORDEN_PLANES, SERVICIOS_OFERTA, precio, precioServicio, textoServicio } from "@anonymo/pipeline";
 import { exigirEstudio, titulo } from "@/lib/estudio";
 import { CopiarTexto } from "@/components/estudio/CopiarTexto";
 
@@ -58,6 +58,20 @@ export default async function OfertaEstudio() {
         <p className="mt-1 text-[14px] text-medio">Cuatro planes, todos de autoservicio: el cliente cambia su web y su plan él mismo. Cada uno trae lo del anterior. Ninguno incluye trabajo nuestro: eso se vende aparte, en Ventas.</p>
         <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4" data-planes-oferta>
           {ORDEN_PLANES.map((id, i) => <li key={id} data-plan-oferta={id} className={`rounded-[14px] bg-[#f6f3ee] p-4 ${PLANES[id].disponible ? "" : "opacity-70"}`}><p className="text-[12.5px] text-medio">La web {PLANES[id].hace}</p><p className="flex items-baseline justify-between gap-2"><span className="text-[17px] font-medium">{PLANES[id].nombre}</span><span className="tabular-nums">{precio(PLANES[id].precio)}</span></p><div aria-hidden className="mt-2 grid grid-cols-4 gap-1">{ORDEN_PLANES.map((_, k) => <i key={k} className={`h-1.5 ${k <= i ? "bg-tinta" : "bg-[#e3ddd3]"}`} />)}</div>{!PLANES[id].disponible && <p className="mt-2 text-[12.5px] text-[#a33a0b]">Todavía no se vende: falta el cobro en línea.</p>}{lista(PLANES[id].incluye)}</li>)}
+        </ul>
+      </section>
+
+      {/* «Lo hacemos por ti» (sistema/245): lo que un cliente puede pedir desde su panel. Ningún plan lo incluye. */}
+      <section aria-label="Lo hacemos por ti" className={`${tarjeta} mt-4 max-w-5xl`} data-lo-hacemos-oferta>
+        <h2 className="text-[18px] font-medium">Lo hacemos por ti</h2>
+        <p className="mt-1 max-w-2xl text-[14px] text-medio">Lo que el cliente puede pedir desde su panel cuando prefiere no hacerlo él. Entra a Ventas como un pedido y le respondes tú. Los marcados «por confirmar» son precios de arranque: falta que los confirmen.</p>
+        <ul className="mt-4 grid gap-x-8 md:grid-cols-2">
+          {[...new Map([...pedidosPara(true), ...pedidosPara(false)].map((x) => [x.id, x])).values()].map((x) => (
+            <li key={x.id} data-pedible-oferta={x.id} className="flex items-baseline justify-between gap-4 border-t border-borde py-3 text-[14.5px]">
+              <span className="min-w-0"><span className="block font-medium">{x.nombre}</span><span className="block text-[13px] text-medio">{x.para}</span></span>
+              <span className="shrink-0 text-right tabular-nums">{x.texto}{x.propuesta && <span className="block text-[12px] text-[#a33a0b]">por confirmar</span>}</span>
+            </li>
+          ))}
         </ul>
       </section>
     </div>

@@ -2,7 +2,7 @@
 // botón para aceptarla. Con la marca de Unmake, pública por enlace, sin indexar y sin nada interno.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { leerVentas, NOMBRE_DIA, produccionDe, servicioOferta, tieneProduccion, totalesVenta, ventaPorToken } from "@anonymo/pipeline";
+import { detallePedido, leerVentas, NOMBRE_DIA, produccionDe, tieneProduccion, totalesVenta, ventaPorToken } from "@anonymo/pipeline";
 import { portalActivo } from "@/lib/estudio";
 import { CSS_DOCUMENTO } from "@/components/estrategia/DocumentoEstrategia";
 import { AceptarPropuesta } from "@/components/ventas/AceptarPropuesta";
@@ -31,7 +31,7 @@ export default async function Propuesta({ params, searchParams }: { params: Prom
           <p className="de-quien">Qué vamos a hacer, en cuánto tiempo y cuánto cuesta. Si está bien, se acepta al final.</p>
         </div>
         {v.lineas.map((x, i) => {
-          const s = servicioOferta(x.servicio);
+          const s = detallePedido(v.pedido?.item, x.servicio);
           // Lo que ya se coordinó (sistema/237): el día, el lugar, lo que debe tener listo y, al final, sus archivos.
           const pr = v.estado !== "propuesta" && tieneProduccion(x.servicio) ? produccionDe(v, x.servicio) : undefined;
           const cuando = pr?.fecha ? new Date(`${pr.fecha}T12:00:00Z`).toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) : "";

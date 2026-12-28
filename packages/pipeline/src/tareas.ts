@@ -145,8 +145,11 @@ export function cosasDeVentas(ventas: ListaVentas, hoy = hoyEcuador()): Cosa[] {
   for (const v of Object.values(ventas.ventas)) {
     const href = `/estudio/ventas/${v.id}`, base = { cliente: v.cliente, quien: v.responsable, href, marcable: false, venta: v.id };
     const t = totalesVenta(v);
-    if (v.estado === "propuesta") {
-      const toca = masDias(hoyEcuador(new Date(v.creada)), DIAS_SEGUIR_PROPUESTA);
+    if (v.estado === "propuesta" && v.pedido && !v.pedido.respondido) {
+      // Lo pidió él desde su panel (sistema/245): toca responderle hoy, con el precio si se cotiza.
+      cosas.push({ ...base, clave: `pedido:${v.id}`, origen: "seguir", texto: `${v.pedido.cotizar ? "Cotizar y responder" : "Responder"} su pedido: ${v.lineas.map((x) => x.nombre).join(", ")}`, fecha: hoyEcuador(new Date(v.pedido.cuando)) });
+    } else if (v.estado === "propuesta") {
+      const toca = masDias(hoyEcuador(new Date(v.pedido?.respondido ?? v.creada)), DIAS_SEGUIR_PROPUESTA);
       if (toca <= hoy) cosas.push({ ...base, clave: `seguir:${v.id}`, origen: "seguir", texto: "Preguntarle por su propuesta", fecha: toca });
     } else if (v.estado === "aceptada") {
       const desde = hoyEcuador(new Date(v.aceptada ?? v.creada));
