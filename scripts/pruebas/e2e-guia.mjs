@@ -53,7 +53,7 @@ try {
   exigir(await espera(p.locator("[data-guia=esperar]")), "mandarlo pasa a esperar su «La quiero»");
   exigir(/Todavía no abre su muestra/.test(await p.locator("[data-esperando]").innerText()), "la vista previa del estudio no cuenta como que la abrió");
   await p.screenshot({ path: join(capturas, "3-esperar.png") });
-  const muestra = await p.locator("a:has-text('Ábrela aquí')").getAttribute("href");
+  const muestra = await p.locator("a:has-text('Abrir la muestra aquí')").getAttribute("href");
   const cel = await nav.newContext({ ...devices["iPhone 13"], storageState: await ctx.storageState() });
   await cel.route("https://wa.me/**", (r) => r.fulfill({ status: 200, body: "whatsapp falso" }));
   const c = await cel.newPage();

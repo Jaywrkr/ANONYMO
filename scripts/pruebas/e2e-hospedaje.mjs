@@ -114,7 +114,7 @@ try {
   // 5 · El dueño lo ve en su panel; ella cancela desde la web y las noches vuelven.
   await c.goto(enlace);
   const pedidos = c.locator("[data-turnos-pedidos]");
-  exigir(await espera(pedidos) && /Noches reservadas/.test(await pedidos.innerText()) && /→ .+ · 2 noches/.test(await pedidos.innerText()) && /Habitación doble para 2 · Ana/.test(await pedidos.innerText()), "su panel dice «Noches reservadas»: de cuándo a cuándo, cuántas noches, quién y para cuántos");
+  exigir(await espera(pedidos) && /Noches reservadas/.test(await pedidos.innerText()) && /→ .+ · 2 noches/.test(await pedidos.innerText()) && /Ana/.test(await pedidos.locator("[data-quien-reservo]").first().innerText()) && /Habitación doble para 2/.test(await pedidos.innerText()), "su panel dice «Noches reservadas»: de cuándo a cuándo, cuántas noches, quién y para cuántos");
   await pedidos.scrollIntoViewIfNeeded();
   await c.screenshot({ path: join(capturas, "7-noches-reservadas-en-el-panel.png") });
   await web.locator("[data-cancelar-reserva]").click();

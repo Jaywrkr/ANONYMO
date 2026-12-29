@@ -142,13 +142,23 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
   toga: conMarca(() => NEUTRAS.toga, "acento", 0.32),
   taller: conMarca(() => NEUTRAS.taller, "acento", 0.36),
   // Ocaso (sistema/214): la noche de Haumind: gris azulado, casi negro y un verde agua para la acción.
-  ocaso: conMarca(() => NEUTRAS.ocaso, "acento", 0.34),
+  // Desde sistema/255 el color del negocio tiñe toda la web y no solo los botones: con el acento nada más, quien elegía azul
+  // veía una web arcilla con dos botones azules. Cada plantilla conserva sus claros y oscuros; cambia el tono.
+  ocaso: (h, s) => {
+    if (!Number.isFinite(h)) return NEUTRAS.ocaso;
+    const sat = Math.min(0.6, Math.max(0.3, s * 0.8)), tinta = hsl(h, 0.14, 0.08), acento = hsl(h, sat, 0.29), fondo = hsl(h, 0.1, 0.94);
+    return { fondo, tinta, bloque: hsl(h, 0.2, 0.1), sobreBloque: fondo, acento, sobreAcento: "#FFFFFF", suave: hsl(h, 0.18, 0.88), texto: hsl(h, 0.08, 0.38), linea: tinta + "22", cielo: [hsl(h, 0.24, 0.83), hsl(h, 0.2, 0.63), fondo] };
+  },
   // Esmalte (sistema/214): blanco puro y negro; el color está en las fotos. Con marca, su color tiñe apenas los fondos suaves y el punto de «abierto» (sistema/215).
   esmalte: (h, s) => conTinte(NEUTRAS.esmalte, h, s),
   // Piedra (sistema/214): gris piedra y negro, como Mineral. Con marca, su color tiñe apenas los fondos suaves y el punto de «abierto» (sistema/215).
   piedra: (h, s) => conTinte(NEUTRAS.piedra, h, s),
   // Arcilla (sistema/214): arena y arcilla, como OOMA; el color del negocio entra en el acento.
-  arcilla: conMarca(() => NEUTRAS.arcilla, "acento", 0.34),
+  arcilla: (h, s) => {
+    if (!Number.isFinite(h)) return NEUTRAS.arcilla;
+    const sat = Math.min(0.55, Math.max(0.28, s * 0.75)), tinta = hsl(h, sat * 0.45, 0.13), fondo = hsl(h, sat * 0.4, 0.91), bloque = hsl(h, sat * 0.9, 0.68);
+    return { fondo, tinta, bloque, sobreBloque: tinta, acento: hsl(h, sat, 0.29), sobreAcento: "#FFFFFF", suave: hsl(h, sat * 0.45, 0.85), texto: hsl(h, sat * 0.25, 0.36), linea: tinta + "24", cielo: [hsl(h, sat * 0.6, 0.8), bloque, fondo] };
+  },
   // Bruma (sistema/214): blanco y casi negro; el color del negocio tiñe la franja honda y los fondos suaves.
   // Sin la bruma pastel (sistema/222), el color del negocio va en la franja honda («¿Cómo está tu piel hoy?») y en los fondos suaves.
   bruma: (h) => { const b = NEUTRAS.bruma; return Number.isFinite(h) ? { ...b, bloque: hsl(h, 0.32, 0.27), suave: hsl(h, 0.22, 0.95), cielo: [hsl(h, 0.55, 0.84), hsl((h + 40) % 360, 0.6, 0.86), b.cielo[2]!] } : b; },
@@ -171,8 +181,9 @@ const RECETA: Record<PlantillaMuestra, (h: number, s: number) => Paleta> = {
 
   // Refugio (sistema/213): papel cálido, casi negro y un verde oliva; el color del negocio entra apagado en el oliva.
   refugio: (h, s) => {
-    const bloque = hsl(Number.isFinite(h) ? (h * 0.25 + 75 * 0.75) : 75, 0.24, 0.31), tinta = hsl(40, 0.06, 0.09);
-    return { fondo: hsl(40, 0.2, 0.96), tinta, bloque, sobreBloque: hsl(40, 0.2, 0.96), acento: hsl(78, 0.26, 0.33), sobreAcento: "#FFFFFF", suave: hsl(40, 0.14, 0.89), texto: hsl(40, 0.03, 0.4), linea: tinta + "2A", cielo: [hsl(40, 0.16, 0.84), hsl(78, 0.16, 0.6), hsl(40, 0.2, 0.96)] };
+    if (!Number.isFinite(h)) return NEUTRAS.refugio;
+    const sat = Math.min(0.4, Math.max(0.2, s * 0.5)), tinta = hsl(h, 0.08, 0.09), fondo = hsl(h, 0.2, 0.96);
+    return { fondo, tinta, bloque: hsl(h, sat, 0.31), sobreBloque: fondo, acento: hsl(h, sat + 0.04, 0.29), sobreAcento: "#FFFFFF", suave: hsl(h, 0.16, 0.89), texto: hsl(h, 0.04, 0.4), linea: tinta + "2A", cielo: [hsl(h, 0.18, 0.84), hsl(h, sat * 0.7, 0.6), fondo] };
   },
 
   nitido: (h, s) => { const b = conMarca(() => NEUTRAS.nitido, "acento", 0.44)(h, s); return { ...b, bloque: b.acento, sobreBloque: b.sobreAcento }; },

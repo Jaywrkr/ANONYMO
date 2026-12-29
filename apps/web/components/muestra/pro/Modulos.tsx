@@ -30,7 +30,7 @@ function Chip({ activo, children, onClick, ...r }: { activo: boolean; children: 
 }
 
 // Con turnos bloqueados, el botón lleva el turno (data-turno): en la web en vivo, EnVivo lo separa antes de abrir WhatsApp.
-const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string; personas?: number; con?: string; noches?: number } }) => (
+const Enviar = ({ mensaje, listo, children, turno }: { mensaje: string; listo: boolean; children: ReactNode; turno?: { dia: string; hora: string; servicio: string; nombre: string; telefono?: string; personas?: number; con?: string; noches?: number } }) => (
   <button type="button" data-demo data-mensaje={mensaje} data-turno={turno ? JSON.stringify(turno) : undefined} disabled={!listo}
     className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-8 text-[16px] font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
     style={{ background: V.acento, color: V.sobreAcento }}>{children}</button>
@@ -43,6 +43,15 @@ const Nombre = ({ valor, poner, etiqueta = "Tu nombre (opcional)" }: { valor: st
   <label className="block max-w-sm">
     <span className="text-[13px]" style={{ color: V.texto }}>{etiqueta}</span>
     <input value={valor} maxLength={40} onChange={(e) => poner(e.target.value)} autoComplete="given-name"
+      className="mt-1 min-h-12 w-full rounded-full bg-transparent px-5 text-[16px] outline-none focus:shadow-[inset_0_0_0_2px_var(--m-acento)]" style={marco} />
+  </label>
+);
+
+/** Su WhatsApp, opcional (sistema/255): con él, el negocio le escribe desde su panel. */
+const Telefono = ({ valor, poner }: { valor: string; poner: (v: string) => void }) => (
+  <label className="block max-w-sm">
+    <span className="text-[13px]" style={{ color: V.texto }}>Tu WhatsApp (opcional)</span>
+    <input value={valor} maxLength={16} inputMode="tel" autoComplete="tel" data-telefono-reserva onChange={(e) => poner(e.target.value)} placeholder="099 123 4567"
       className="mt-1 min-h-12 w-full rounded-full bg-transparent px-5 text-[16px] outline-none focus:shadow-[inset_0_0_0_2px_var(--m-acento)]" style={marco} />
   </label>
 );
@@ -67,6 +76,44 @@ async function mandar(web: string, cuerpo: Record<string, unknown>) {
   if (j.ocupados) { (window as unknown as { __ocupados?: Ocupados }).__ocupados = j.ocupados; dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados })); }
   if (!r.ok) throw new Error(j.error ?? "No se pudo. Inténtalo otra vez o escríbenos por WhatsApp.");
 }
+/** La reserva quedó hecha (sistema/255): se dice aquí mismo, en la web, sin mandar a nadie a WhatsApp. Avisar por
+ *  WhatsApp es un paso más, a un toque, para quien quiera. */
+function Hecha({ sin }: { sin?: string }) {
+  const [x, setX] = useState<{ que: string; cuando: string; mensaje: string } | null>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent<{ pedido?: string; mensaje?: string }>).detail;
+      try {
+        const p = JSON.parse(d?.pedido ?? "{}") as Guardada;
+        if (!p.dia) return;
+        const [a, m, dd] = p.dia.split("-").map(Number);
+        const fin = p.noches ? new Date(a!, m! - 1, dd! + p.noches) : undefined;
+        const cuando = fin ? `${diaBonito(p.dia)} → ${diaBonito(`${fin.getFullYear()}-${fin.getMonth() + 1}-${fin.getDate()}`)}` : `${diaBonito(p.dia)} · ${p.hora}`;
+        setX({ que: `${p.servicio}${p.personas ? ` · para ${p.personas}` : ""}`, cuando, mensaje: d?.mensaje ?? "" });
+      } catch { /* sin detalle, no se muestra */ }
+    };
+    addEventListener(EVENTO_RESERVADA, f);
+    return () => removeEventListener(EVENTO_RESERVADA, f);
+  }, []);
+  useEffect(() => { if (x) caja.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }, [x]);
+  if (!x) return null;
+  return (
+    <div ref={caja} role="status" data-reserva-hecha className="mb-6 grid gap-4 rounded-[22px] p-5 sm:flex sm:items-center" style={{ background: V.acento, color: V.sobreAcento }}>
+      <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[20px]" style={{ background: V.sobreAcento, color: V.acento }}>✓</span>
+      <span className="min-w-0">
+        <span className="block text-[18px] font-medium leading-tight">Reserva hecha</span>
+        <span className="mt-0.5 block text-[15px]">{x.cuando} · {x.que}</span>
+        <span className="mt-1 block text-[13px] opacity-85">Tu lugar ya está separado. {sin ?? "Si no puedes venir, cancélala aquí abajo."}</span>
+      </span>
+      <span className="flex flex-wrap gap-2 sm:ml-auto">
+        {x.mensaje && <button type="button" data-demo data-directo data-avisar-wa data-mensaje={x.mensaje} className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-medium" style={{ background: V.sobreAcento, color: V.acento }}>Avisar por WhatsApp</button>}
+        <button type="button" data-cerrar-hecha onClick={() => setX(null)} className="inline-flex min-h-11 items-center rounded-full px-4 text-[14px]" style={{ boxShadow: "inset 0 0 0 1px currentColor" }}>Listo</button>
+      </span>
+    </div>
+  );
+}
+
 /** La portada pide un día y una hora (HorasLibres, sistema/189): Turnos los deja elegidos. */
 export const EVENTO_ELEGIR_TURNO = "unmake:elegir-turno";
 type Ocupados = Record<string, [number, number, string?, number?][]>;
@@ -93,6 +140,7 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const [hora, setHora] = useState("");
   const [todas, setTodas] = useState(false);
   const [nombre, setNombre] = useState("");
+  const [tel, setTel] = useState("");
   // Mesa o clase (sistema/246): cambian las palabras, lo primero que se elige y cuándo una hora se da por llena.
   const tipo = t.tipo ?? "cita", P = PALABRAS_RESERVA[tipo];
   const [personas, setPersonas] = useState(2);
@@ -179,6 +227,7 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const tope = Math.min(12, Math.max(1, t.personas ?? 8));
   return (
     <Caja id="turnos" eyebrow={P.eyebrow} titulo={P.titulo} bloquea={!!t.bloquear}>
+      <Hecha />
       {(mias.length > 0 || avisoMio) && (
         <div data-mis-reservas className="mb-8 grid gap-2 rounded-[22px] p-4" style={marco}>
           {mias.length > 0 && <p className="text-[13px]" style={{ color: V.texto }}>{mias.length === 1 ? "Tienes una reserva" : "Tus reservas"}</p>}
@@ -240,11 +289,13 @@ export function Turnos({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
       )}
       {espera && <p role="status" data-aviso-espera className="mt-3 text-[14px] font-medium" style={{ color: espera.ok ? V.tinta : V.acento }}>{espera.texto}</p>}
       <div className={`mt-8 gap-4 sm:items-end ${llena ? "hidden" : "grid sm:flex"}`}>
-        <Nombre valor={nombre} poner={setNombre} />
-        <Enviar mensaje={mensaje} listo={!!mensaje} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre, ...(tipo === "mesa" ? { personas } : {}), ...(equipo && con ? { con } : {}) } : undefined}>{hora && d ? `${tipo === "cita" ? "Pedir" : "Reservar"} ${d.etiqueta.toLowerCase()} a las ${hora}` : "Elige día y hora"}</Enviar>
+        {/* Con la reserva guardada (sistema/255), el negocio necesita saber quién viene: el nombre se pide; el WhatsApp es opcional. */}
+        <Nombre valor={nombre} poner={setNombre} etiqueta={t.bloquear ? "Tu nombre" : undefined} />
+        {t.bloquear && <Telefono valor={tel} poner={setTel} />}
+        <Enviar mensaje={mensaje} listo={!!mensaje && (!t.bloquear || nombre.trim().length > 1)} turno={t.bloquear && d && hora ? { dia: d.clave, hora, servicio: s.nombre, nombre, ...(tel.trim() ? { telefono: tel.trim() } : {}), ...(tipo === "mesa" ? { personas } : {}), ...(equipo && con ? { con } : {}) } : undefined}>{hora && d ? (t.bloquear && nombre.trim().length < 2 ? "Pon tu nombre para reservar" : `${tipo === "cita" ? "Pedir" : "Reservar"} ${d.etiqueta.toLowerCase()} a las ${hora}`) : "Elige día y hora"}</Enviar>
       </div>
       {fallo && <p role="alert" data-turno-fallo className="mt-3 text-[14px] font-medium" style={{ color: V.acento }}>{fallo}</p>}
-      <p className="mt-3 text-[13px]" style={{ color: V.texto }}>{!t.bloquear ? "Te llega la confirmación por WhatsApp." : tipo === "mesa" ? "La mesa queda separada para ti; te confirmamos por WhatsApp." : tipo === "clase" ? "Tu cupo queda separado; te confirmamos por WhatsApp." : "La hora queda separada para ti; te confirmamos por WhatsApp."}</p>
+      <p className="mt-3 text-[13px]" style={{ color: V.texto }}>{!t.bloquear ? "Te llega la confirmación por WhatsApp." : tipo === "mesa" ? "La mesa queda separada al instante. La puedes cancelar aquí mismo." : tipo === "clase" ? "Tu cupo queda separado al instante. Lo puedes cancelar aquí mismo." : "La hora queda separada al instante. La puedes cancelar aquí mismo."}</p>
     </Caja>
   );
 }
@@ -365,6 +416,7 @@ export function Estadia({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const [salida, setSalida] = useState("");
   const [personas, setPersonas] = useState(2);
   const [nombre, setNombre] = useState("");
+  const [tel, setTel] = useState("");
   const [ocupados, setOcupados] = useState<Ocupados>({});
   const [fallo, setFallo] = useState("");
   const [mias, setMias] = useState<Guardada[]>([]);
@@ -413,6 +465,7 @@ export function Estadia({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
   const fecha = "mt-1 min-h-12 w-full rounded-full bg-transparent px-5 text-[16px] outline-none focus:shadow-[inset_0_0_0_2px_var(--m-acento)]";
   return (
     <Caja id="turnos" eyebrow={P.eyebrow} titulo={P.titulo} bloquea={!!t.bloquear}>
+      <Hecha />
       {t.ejemplo && <Ejemplo que="Habitaciones" />}
       {(mias.length > 0 || aviso) && (
         <div data-mis-reservas className="mb-8 grid gap-2 rounded-[22px] p-4" style={marco}>
@@ -453,8 +506,9 @@ export function Estadia({ c, t }: { c: ContenidoMuestra; t: ModuloTurnos }) {
       </p>
       {fallo && <p role="alert" data-turno-fallo className="mt-2 text-[14px] font-medium" style={{ color: V.acento }}>{fallo}</p>}
       <div className="mt-6 grid gap-4 sm:flex sm:items-end">
-        <Nombre valor={nombre} poner={setNombre} />
-        <Enviar mensaje={mensaje} listo={listo} turno={t.bloquear && listo ? { dia: llegada, hora: "15:00", servicio: s.nombre, nombre, personas, noches } : undefined}>{listo ? `Reservar ${noches === 1 ? "1 noche" : `${noches} noches`}` : "Elige tus fechas"}</Enviar>
+        <Nombre valor={nombre} poner={setNombre} etiqueta={t.bloquear ? "Tu nombre" : undefined} />
+        {t.bloquear && <Telefono valor={tel} poner={setTel} />}
+        <Enviar mensaje={mensaje} listo={listo && (!t.bloquear || nombre.trim().length > 1)} turno={t.bloquear && listo ? { dia: llegada, hora: "15:00", servicio: s.nombre, nombre, ...(tel.trim() ? { telefono: tel.trim() } : {}), personas, noches } : undefined}>{listo ? (t.bloquear && nombre.trim().length < 2 ? "Pon tu nombre para reservar" : `Reservar ${noches === 1 ? "1 noche" : `${noches} noches`}`) : "Elige tus fechas"}</Enviar>
       </div>
     </Caja>
   );

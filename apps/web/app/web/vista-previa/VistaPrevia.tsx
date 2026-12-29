@@ -27,6 +27,9 @@ export function VistaPrevia() {
     parent.postMessage({ tipo: "lista", secciones } satisfies RespuestaVista, location.origin);
   }, [d]);
 
+  // Al llegar contenido nuevo, la vista vuelve a su margen izquierdo.
+  useEffect(() => { if (scrollX) scrollTo({ left: 0 }); }, [d]);
+
   // Señalar una sección: se lleva a la vista y se marca con un borde.
   useEffect(() => {
     document.querySelectorAll("[data-senalada]").forEach((x) => x.removeAttribute("data-senalada"));
@@ -35,7 +38,9 @@ export function VistaPrevia() {
     hijos.forEach((x) => x.setAttribute("data-senalada", ""));
     // Se mueve solo esta vista: `scrollIntoView` también arrastraba la página de afuera (sistema/243), y en el celular
     // la guía saltaba hasta el marco cada vez que cambiaba de paso.
-    if (hijos[0]) scrollTo({ top: hijos[0].getBoundingClientRect().top + scrollY, behavior: "smooth" });
+    // La cabecera de la web va pegada arriba: se deja su alto libre para que no tape el título de la parte (sistema/255).
+    const cabecera = document.querySelector<HTMLElement>("[data-cabecera]")?.offsetHeight ?? 0;
+    if (hijos[0]) scrollTo({ top: Math.max(0, hijos[0].getBoundingClientRect().top + scrollY - cabecera - 12), left: 0, behavior: "smooth" });
   }, [senal, d]);
 
   // Tocar una parte de la web la elige en el editor (sistema/148). Los enlaces no se abren dentro de la vista previa.
@@ -53,7 +58,8 @@ export function VistaPrevia() {
   if (!d) return <p style={{ padding: 24, fontFamily: "system-ui", color: "#777" }}>Cargando la vista previa…</p>;
   return (
     <>
-      <style>{`[data-senalada] { outline: 3px solid #378ADD; outline-offset: -3px; } [data-demo] { cursor: default; } [data-sec] > * { cursor: pointer; }`}</style>
+      {/* La vista nunca se corre de lado ni muestra barras gruesas (sistema/255): al editar una lista, la página quedaba corrida. */}
+      <style>{`html, body { overflow-x: hidden; max-width: 100%; scrollbar-width: thin; scrollbar-color: rgba(0,0,0,.28) transparent; } html::-webkit-scrollbar { width: 6px; height: 0; } html::-webkit-scrollbar-thumb { background: rgba(0,0,0,.28); border-radius: 6px; } [data-senalada] { outline: 3px solid #378ADD; outline-offset: -3px; } [data-demo] { cursor: default; } [data-sec] > * { cursor: pointer; }`}</style>
       {d.aviso && <p data-aviso-web style={{ background: d.c.paleta.bloque, color: d.c.paleta.sobreBloque }} className="px-4 py-2 text-center text-[14px]">{d.aviso}</p>}
       <MuestraVariante c={d.c} fotos={d.fotos} creditos={d.creditos} enVivo />
     </>

@@ -19,6 +19,8 @@ try {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => fallas.push(`error: ${e.message}`));
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio/);
+  // El autoservicio nace apagado (sistema/255): esta prueba lo enciende, porque prueba ese camino.
+  await p.evaluate(() => fetch("/estudio/clientes/empezar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ autoservicio: true }) }));
 
   // 0 · Una web en vivo y otra que el negocio empieza a armar.
   const d = await p.evaluate(async () => {
@@ -51,7 +53,7 @@ try {
   await c.locator("aside [data-ver-pedir]").click();
   const lista = c.locator("[data-lo-hacemos]");
   const ids = async () => lista.locator("[data-pedible]").evaluateAll((e) => e.map((x) => x.dataset.pedible));
-  exigir(await espera(lista) && (await ids()).join() === "cambio,carga,fotos,video,contenido,marca,estrategia,dominio,otra", `su panel tiene «Lo hacemos por ti», en orden y sin «dejarte la web lista» (${(await ids()).join()})`);
+  exigir(await espera(lista) && (await ids()).join() === "cambio,carga,fotos,video,contenido,marca,estrategia,dominio,modulo,otra", `su panel tiene «Lo hacemos por ti», en orden y sin «dejarte la web lista» (${(await ids()).join()})`);
   exigir(/USD 40 \+ IVA/.test(await lista.locator("[data-pedible=carga]").innerText()) && /al mes/.test(await lista.locator("[data-pedible=contenido]").innerText()) && /Te lo cotizamos/.test(await lista.locator("[data-pedible=otra]").innerText()), "cada cosa dice su precio, o que se cotiza");
   await c.screenshot({ path: join(capturas, "1-lista-compu.png"), fullPage: true });
 
@@ -115,7 +117,7 @@ try {
   // 7 · La Oferta del estudio muestra la lista y cuáles precios faltan confirmar.
   await p.goto(`${B}/estudio/oferta`);
   const of = p.locator("[data-lo-hacemos-oferta]");
-  exigir(await espera(of) && await of.locator("[data-pedible-oferta]").count() === 10 && await of.locator("[data-pedible-oferta]:has-text('por confirmar')").count() === 3, "la Oferta trae las diez cosas y marca los tres precios por confirmar");
+  exigir(await espera(of) && await of.locator("[data-pedible-oferta]").count() === 11 && await of.locator("[data-pedible-oferta]:has-text('por confirmar')").count() === 4, "la Oferta trae las once cosas y marca los cuatro precios por confirmar (el módulo extra entre ellos)");
 } finally { await nav.close(); }
 console.log(fallas.length ? `\nFallas (${fallas.length}):\n- ${fallas.join("\n- ")}` : "\nTodo bien.");
 process.exit(fallas.length ? 1 : 0);

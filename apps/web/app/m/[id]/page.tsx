@@ -29,7 +29,7 @@ const cargar = cache(async function cargar(id: string) {
   }
   // Sus fotos o las elegidas para su rubro (sistema/131); lo mismo usa su web final (sistema/138).
   const { fotos, creditos, propias } = await fotosDeMuestra(p);
-  return { c: contenidoMuestra(p), numero: numeroInternacional(l.numero), monto: precioDe(p, OFERTA.web.precio), fotos, creditos, propias };
+  return { autoservicio: !!l.autoservicio, c: contenidoMuestra(p), numero: numeroInternacional(l.numero), monto: precioDe(p, OFERTA.web.precio), fotos, creditos, propias };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -58,7 +58,7 @@ export default async function Muestra({ params, searchParams }: Props) {
   return (
     <>
       <MuestraVariante c={c} fotos={fotos} creditos={creditos} portada saludo={!previa && !celular} />
-      {!celular && <Visto id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto), mes: { completo: PLANES.negocio.precio, sinModulo: PLANES.atencion.precio, desde: PLANES.presencia.precio } }} />}
+      {!celular && <Visto autoservicio={d.autoservicio} id={id} nombre={c.nombre} c={c} fotos={propias} fotosMax={FOTOS_MAX} numero={numero} oferta={{ dias: OFERTA.web.dias, precio: precio(monto), mes: { completo: PLANES.negocio.precio, sinModulo: PLANES.atencion.precio, desde: PLANES.presencia.precio } }} />}
     </>
   );
 }

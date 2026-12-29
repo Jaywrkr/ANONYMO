@@ -32,7 +32,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
           <p className="text-[13px] text-suave">Clientes · paso a paso</p>
           <h1 className={`${titulo} mt-1`}>{p ? p.nombreMuestra : "Probar con un negocio de prueba"}.</h1>
         </div>
-        <Link href="/estudio/clientes/hoy" className="inline-flex min-h-11 items-center text-[14px] text-medio underline underline-offset-4">Volver a Hoy</Link>
+        <Link href="/estudio/clientes/hoy" className="inline-flex min-h-11 items-center bg-white px-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-borde)] hover:shadow-[inset_0_0_0_1px_var(--color-tinta)]">Volver a Hoy</Link>
       </div>
       {id && !p && <p role="alert" className="mt-5 bg-[#fde8e4] p-4 text-[14px] text-[#8a1c0c]">No encontramos ese negocio. Puede que lo hayan borrado. <Link href="/estudio/clientes/guia" className="underline">Empezar uno de prueba</Link></p>}
       <div className="mt-6">

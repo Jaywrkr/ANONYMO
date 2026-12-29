@@ -76,14 +76,14 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
         </section>
       )}
       {/* 1 · Lo que le trajo, en una frase. */}
-      <section aria-label="Tu mes" data-informe-cliente className={`${caja} grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center`}>
+      <section aria-label="Tu mes" data-informe-cliente className={`${caja} grid gap-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start`}>
         <div>
           <p className="text-[13px] text-suave">{mesNombre.replace(/^./, (x) => x.toUpperCase())}, hasta hoy</p>
           {r.visita > 0 ? (
             <h2 className="mt-2 text-[clamp(24px,2.6vw,32px)] font-medium leading-[1.15] tracking-[-0.01em]" data-frase-mes>
               {contactos > 0
-                ? <>Tu web te trajo <span className="text-[#17714a]">{contactos} {contactos === 1 ? "cliente que te contactó" : "clientes que te contactaron"}</span> y la vieron {r.visita} {r.visita === 1 ? "persona" : "personas"}.</>
-                : <>Tu web la vieron {r.visita} {r.visita === 1 ? "persona" : "personas"}. Todavía nadie te escribió desde ella este mes.</>}
+                ? <>Desde tu web <span className="text-[#17714a]">{contactos === 1 ? "te contactó 1 persona" : `te contactaron ${contactos} personas`}</span>{r.visita === 1 ? " y la vio 1 persona." : ` y la vieron ${r.visita} personas.`}</>
+                : <>{r.visita === 1 ? "Tu web la vio 1 persona." : `Tu web la vieron ${r.visita} personas.`} Todavía nadie te escribió desde ella este mes.</>}
             </h2>
           ) : (
             <h2 className="mt-2 text-[clamp(24px,2.6vw,32px)] font-medium leading-[1.15]" data-frase-mes>{primeros ? "Tu web ya está en línea. Ahora, que te encuentren." : "Tu web ya está en línea. Las visitas de este mes aparecerán aquí."}</h2>
@@ -94,9 +94,10 @@ export function InicioPanel({ negocio, mesNombre, r, datos, meses, turnosMes, si
         <div className="grid grid-cols-2 gap-2.5">
           <Cifra titulo="Visitas" valor={r.visita} antes={r.antes?.visita} serie={serieV} />
           <Cifra titulo="Te contactaron" valor={r.whatsapp + r.llamada} antes={antesContactos} serie={serieC} ayuda={`${r.whatsapp} por WhatsApp · ${r.llamada} por llamada`} />
-          {turnosMes > 0 && <Cifra titulo="Turnos por venir" valor={turnosMes} serie={[turnosMes]} ayuda="Pedidos desde tu web" />}
+          {turnosMes > 0 && <Cifra titulo="Reservas por venir" valor={turnosMes} serie={[turnosMes]} ayuda="Hechas desde tu web" />}
           {r.pregunta > 0 && <Cifra titulo="Preguntas al asistente" valor={r.pregunta} antes={r.antes?.pregunta} serie={[r.pregunta]} />}
-          {r.visita > 0 && <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl bg-[#eef6f1] px-4 py-3 text-[13.5px]"><span>De cada 100 personas que la vieron, te contactaron</span><span className={`${num} text-[22px] font-medium`}>{r.conversion >= 10 ? Math.round(r.conversion) : r.conversion}</span></div>}
+          {/* Con pocas visitas la cuenta no dice nada (sistema/255): se muestra desde 20, y nunca más de 100. */}
+          {r.visita >= 20 && <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl bg-[#eef6f1] px-4 py-3 text-[13.5px]"><span>De cada 100 personas que la vieron, te contactaron</span><span className={`${num} text-[22px] font-medium`}>{Math.min(100, r.conversion >= 10 ? Math.round(r.conversion) : r.conversion)}</span></div>}
           {!r.antes && r.visita > 0 && <p className="col-span-2 text-[12px] text-suave">Es tu primer mes con datos: desde el próximo verás si sube o baja.</p>}
         </div>
         )}

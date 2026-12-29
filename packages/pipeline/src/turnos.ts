@@ -9,7 +9,7 @@ import { leerSuelto, nubeActiva, subirSuelto } from "./nube.ts";
 import { claveDe, diasConTurnos, estadiaNoSePuede, libresDelEquipo, nochesDe, type ModuloTurnos, type HoraOcupada } from "./prospectos/modulos.ts";
 
 export interface TurnoPedido {
-  id: string; dia: string; hora: string; minutos: number; servicio: string; nombre?: string; /** Mesa (sistema/246): cuántos son. */ personas?: number; /** Con quién (sistema/250). */ con?: string; /** Por noches (sistema/251): cuántas; `dia` es la llegada. */ noches?: number; creado: string; libre?: string;
+  id: string; dia: string; hora: string; minutos: number; servicio: string; nombre?: string; /** Su WhatsApp, si lo dejó (sistema/255): solo lo ve el negocio. */ telefono?: string; /** Mesa (sistema/246): cuántos son. */ personas?: number; /** Con quién (sistema/250). */ con?: string; /** Por noches (sistema/251): cuántas; `dia` es la llegada. */ noches?: number; creado: string; libre?: string;
   /** La llave con la que quien reservó puede cancelar desde la misma web (sistema/247). Nunca sale del servidor salvo a él. */
   llave?: string;
   /** Lo canceló quien lo reservó (no el negocio). */
@@ -89,8 +89,10 @@ export function esperaDe(l: ListaTurnos, t: ModuloTurnos | undefined, horario: [
 export const mensajeEspera = (negocio: string, e: Pick<EnEspera, "nombre" | "servicio" | "hora">, dia: string) => `Hola ${e.nombre}, te escribimos de ${negocio}: se liberó un lugar en ${e.servicio}, ${dia} a las ${e.hora}. ¿Lo quieres? Te lo separo.`;
 
 /** Pide un turno. Tiene que ser una hora que la web ofrece de verdad y que nadie tomó. */
-export function pedirTurno(id: string, t: ModuloTurnos, horario: [string, string][], pedido: { dia: string; hora: string; servicio: string; nombre?: string; personas?: number; con?: string; noches?: number }, ahora = new Date()): Promise<TurnoPedido> {
+export function pedirTurno(id: string, t: ModuloTurnos, horario: [string, string][], pedido: { dia: string; hora: string; servicio: string; nombre?: string; telefono?: string; personas?: number; con?: string; noches?: number }, ahora = new Date()): Promise<TurnoPedido> {
   return enFila(id, async () => {
+    const tel = String(pedido.telefono ?? "").replace(/[^\d+]/g, "").slice(0, 16);
+    const conTel = tel.replace(/\D/g, "").length >= 7 ? { telefono: tel } : {};
     const s = t.servicios.find((x) => x.nombre === pedido.servicio);
     if (!s) throw new Error("Ese servicio no está en la lista.");
     const l = await leerTurnos(id);
@@ -99,7 +101,7 @@ export function pedirTurno(id: string, t: ModuloTurnos, horario: [string, string
       const noches = Math.round(Number(pedido.noches)), cuantos = Math.round(Number(pedido.personas));
       const no = estadiaNoSePuede(t, s, pedido.dia, noches, cuantos, ocupadosDe(l, ahora), ahora);
       if (no) throw new Error(no);
-      const nuevo: TurnoPedido = { id: Math.random().toString(36).slice(2, 10), dia: claveDe(pedido.dia), hora: "15:00", minutos: 0, servicio: s.nombre, nombre: String(pedido.nombre ?? "").trim().slice(0, 40) || undefined, personas: cuantos, noches, creado: ahora.toISOString(), llave: randomBytes(9).toString("base64url") };
+      const nuevo: TurnoPedido = { id: Math.random().toString(36).slice(2, 10), dia: claveDe(pedido.dia), hora: "15:00", minutos: 0, servicio: s.nombre, nombre: String(pedido.nombre ?? "").trim().slice(0, 40) || undefined, ...conTel, personas: cuantos, noches, creado: ahora.toISOString(), llave: randomBytes(9).toString("base64url") };
       const corte = ahora.getTime() - 60 * 86_400_000;
       l.pedidos = [...l.pedidos.filter((p) => Date.parse(p.creado) > corte || !p.libre), nuevo];
       await guardar(id, l);
@@ -117,7 +119,7 @@ export function pedirTurno(id: string, t: ModuloTurnos, horario: [string, string
     const m0 = minutosDe(pedido.hora);
     const con = equipo && dia?.horas.includes(pedido.hora) ? pide || libresDelEquipo(equipo, (oc[pedido.dia] ?? []).filter(([x, y]) => m0 < y && m0 + s.minutos > x).map((o) => o[4]))[0] : undefined;
     if (!dia?.horas.includes(pedido.hora)) throw new Error(t.tipo === "clase" ? "Esa clase ya se llenó. Elige otra." : t.tipo === "mesa" && t.mesas?.length ? `A esa hora ya no queda una mesa para ${personas}. Elige otra hora.` : "Esa hora ya no está libre. Elige otra.");
-    const nuevo: TurnoPedido = { id: Math.random().toString(36).slice(2, 10), dia: pedido.dia, hora: pedido.hora, minutos: s.minutos, servicio: s.nombre, nombre: String(pedido.nombre ?? "").trim().slice(0, 40) || undefined, ...(personas ? { personas } : {}), ...(con ? { con } : {}), creado: ahora.toISOString(), llave: randomBytes(9).toString("base64url") };
+    const nuevo: TurnoPedido = { id: Math.random().toString(36).slice(2, 10), dia: pedido.dia, hora: pedido.hora, minutos: s.minutos, servicio: s.nombre, nombre: String(pedido.nombre ?? "").trim().slice(0, 40) || undefined, ...conTel, ...(personas ? { personas } : {}), ...(con ? { con } : {}), creado: ahora.toISOString(), llave: randomBytes(9).toString("base64url") };
     // Se guarda lo que sigue en pie y lo de los últimos 60 días: la lista no crece sin fin.
     const corte = ahora.getTime() - 60 * 86_400_000;
     l.pedidos = [...l.pedidos.filter((p) => Date.parse(p.creado) > corte), nuevo];
@@ -191,11 +193,12 @@ export function quitarEspera(id: string, quien: string) {
 const DIAS_P = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], MESES_P = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const diaTexto = (clave: string) => { const [a, m, d] = clave.split("-").map(Number); return `${DIAS_P[new Date(a!, m! - 1, d!).getDay()]} ${d} ${MESES_P[m! - 1]}`; };
 const waDe = (telefono: string) => { const n = telefono.replace(/\D/g, ""); return n.startsWith("0") ? `593${n.slice(1)}` : n; };
-export interface ReservasPanel { turnos: Omit<TurnoPedido, "llave">[]; cancelados: Omit<TurnoPedido, "llave">[]; espera: (EnEspera & { hayLugar: boolean; wa: string })[] }
+export interface ReservasPanel { turnos: (Omit<TurnoPedido, "llave"> & { wa?: string })[]; cancelados: Omit<TurnoPedido, "llave">[]; espera: (EnEspera & { hayLugar: boolean; wa: string })[] }
 /** Todo lo que el negocio ve de sus reservas en su panel (sistema/247): lo reservado, quién canceló solo y quién espera. */
 export function reservasPanel(l: ListaTurnos, t: ModuloTurnos | undefined, horario: [string, string][], negocio: string, ahora = new Date()): ReservasPanel {
   return {
-    turnos: vigentes(l, ahora), cancelados: cancelados(l, ahora),
+    // Con su WhatsApp (sistema/255), el negocio le escribe con un toque.
+    turnos: vigentes(l, ahora).map((x) => (x.telefono ? { ...x, wa: `https://wa.me/${waDe(x.telefono)}?text=${encodeURIComponent(`Hola${x.nombre ? ` ${x.nombre}` : ""}, te escribimos de ${negocio} por tu reserva de ${x.servicio}.`)}` } : x)), cancelados: cancelados(l, ahora),
     espera: esperaDe(l, t, horario, ahora).map((e) => ({ ...e, wa: `https://wa.me/${waDe(e.telefono)}?text=${encodeURIComponent(mensajeEspera(negocio, e, diaTexto(e.dia)))}` })),
   };
 }

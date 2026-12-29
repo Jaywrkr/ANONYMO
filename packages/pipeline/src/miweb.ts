@@ -13,7 +13,7 @@ import type { ContenidoMuestra } from "./prospectos/muestra.ts";
 import { opcionesDe } from "./prospectos/muestra.ts";
 import { paletaMuestra } from "./prospectos/paleta.ts";
 import { PLANTILLAS_MUESTRA, type PlantillaMuestra } from "./prospectos/tipos.ts";
-import { limpiarModulos, type Modulos } from "./prospectos/modulos.ts";
+import { limpiarModulos, seguirServicios, type Modulos } from "./prospectos/modulos.ts";
 import { esSeccionNota, limpiarNotas, seccionDeNota } from "./prospectos/notas.ts";
 import { seccionFija } from "./prospectos/secciones.ts";
 import { limpiarBloques, type Bloque } from "./prospectos/bloques.ts";
@@ -80,6 +80,9 @@ export const REL_MIWEB = "miweb/estado.json";
 export function estadoDeTexto(texto: string): EstadoMiWeb {
   const e = JSON.parse(texto) as EstadoMiWeb;
   e.plan = planVigente(e.plan);
+  // Desde sistema/255 la reserva guarda y cuenta desde el primer día: una web sin la marca es de antes y cuenta igual.
+  const t = e.plantilla?.contenido?.modulos?.turnos;
+  if (t && t.bloquear === undefined) t.bloquear = true;
   return e;
 }
 export function leerMiWeb(id: string): EstadoMiWeb | undefined {
@@ -308,7 +311,10 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     const s = c.servicios.map((x) => ({ nombre: corto(x.nombre, 50, "El servicio"), detalle: corto(x.detalle, 140, "El detalle") })).filter((x) => x.nombre);
     if (!s.length) throw new Error("Deja al menos un servicio.");
     if (JSON.stringify(s.map((x) => x.nombre)) !== JSON.stringify(k.servicios) || JSON.stringify(s.map((x) => x.detalle)) !== JSON.stringify(k.detalles) || !k.propia) {
+      const antes = k.servicios;
       k.servicios = s.map((x) => x.nombre); k.detalles = s.map((x) => x.detalle); k.propia = true; que.push("los servicios");
+      // Las clases, los turnos y el catálogo que nacieron de la lista la siguen (sistema/255), salvo que en este mismo cambio vengan módulos.
+      if (c.modulos === undefined) k.modulos = seguirServicios(k.modulos, antes, k.servicios, k.detalles);
     }
   }
   if (c.color !== undefined && (c.color ?? undefined)?.toUpperCase() !== k.color) {
@@ -359,6 +365,10 @@ export function guardarPlantilla(id: string, c: CambiosPlantilla, quien: QuienMi
     // Desde sistema/242 los módulos los activa el propio cliente, si su plan los trae; desde sistema/250, varios a la vez.
     if (quien === "cliente" && cuales(m) !== cuales(k.modulos)) {
       if (!PLANES[e.plan].modulo) throw new Error(`El módulo de tu negocio viene en el plan ${PLANES[planCon("modulo")].nombre}.`);
+      // El plan trae un módulo (sistema/255): el cliente lo cambia por otro, pero no suma más de los que ya tiene. El
+      // segundo lo enciende el equipo cuando se contrata como extra.
+      const tope = Math.max(1, Object.keys(k.modulos ?? {}).length);
+      if (Object.keys(m).length > tope) throw new Error(tope === 1 ? "Tu plan trae un módulo. Puedes cambiarlo por otro; para tener dos, pídelo en «Lo hacemos por ti»." : `Tu web tiene ${tope} módulos. Para sumar otro, pídelo en «Lo hacemos por ti».`);
     }
     if (JSON.stringify(m) !== JSON.stringify(k.modulos ?? {})) { k.modulos = Object.keys(m).length ? m : undefined; que.push("los módulos"); }
   }

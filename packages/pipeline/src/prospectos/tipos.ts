@@ -156,6 +156,9 @@ export interface ListaProspectos {
   /** El enlace «Empieza tu web» (sistema/248): con su código, cualquier negocio arma su web sin que le manden una muestra.
    *  Nace apagado; Jay o Luna lo encienden y lo comparten donde quieran. Cambiar el código deja sin efecto el anterior. */
   empezar?: { codigo: string; activo: boolean };
+  /** Autoservicio (sistema/255): si el negocio puede armar y pagar su web solo desde su muestra («Armarla yo»). Apagado,
+   *  «La quiero» abre el WhatsApp de Unmake: primero se conversa y se cobra; el editor llega después. Nace apagado. */
+  autoservicio?: boolean;
   /** Cuántos mensajes por semana se quiere mandar (sistema/89). Sin poner, 50. */
   meta?: number;
   prospectos: Record<string, Prospecto>;

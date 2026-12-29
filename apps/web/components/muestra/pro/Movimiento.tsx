@@ -18,7 +18,8 @@ import "lenis/dist/lenis.css";
 
 export function Movimiento() {
   useEffect(() => {
-    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // En la vista previa del editor (sistema/255) nada espera a aparecer: quien edita ve la parte completa al instante.
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || location.pathname.startsWith("/web/vista-previa");
     const raiz = document.querySelector("[data-muestra]") ?? document.body;
     const revs = [...raiz.querySelectorAll<HTMLElement>("[data-rev]")];
     const cuentas = [...raiz.querySelectorAll<HTMLElement>("[data-cuenta]")];

@@ -46,17 +46,30 @@ try {
   const w = await cel.newPage();
   w.on("pageerror", (e) => fallas.push(`error en su web: ${e.message}`));
 
-  // 1 · Dos módulos a la vez: los turnos que ya tenía, y además el catálogo.
+  // 1 · El plan trae un módulo (sistema/255): el cliente elige cuál, y uno nuevo reemplaza al que tenía.
   await c.goto(`${enlace}&ver=editar&abrir=general`);
   await espera(c.locator("[data-modulos]"));
   exigir(await c.locator("[data-modulo-activo=turnos]").isChecked() && await c.locator("[data-modulo-activo]:checked").count() === 1, "nace con sus turnos encendidos");
   await c.locator("[data-modulo-activo=catalogo]").check();
-  exigir(await c.locator("[data-modulo-activo=turnos]").isChecked() && await c.locator("[data-modulo-activo=catalogo]").isChecked(), "enciende el catálogo y los turnos siguen");
+  exigir(!(await c.locator("[data-modulo-activo=turnos]").isChecked()) && await c.locator("[data-modulo-activo=catalogo]").isChecked() && await c.locator("[data-segundo-modulo] [data-pedir-modulo]").count() === 1, "elegir el catálogo reemplaza a los turnos, y dice cómo pedir un segundo módulo");
+  await c.locator("[data-modulo-activo=turnos]").check();
+  exigir(await c.locator("[data-modulo-activo]:checked").count() === 1 && await c.locator("[data-modulo-activo=turnos]").isChecked(), "vuelve a sus turnos: sigue siendo uno");
+  // El segundo módulo es un extra: lo pone el estudio. Desde ahí el cliente conserva los dos.
+  await p.goto(`${B}/estudio/${proyecto}/web/editar`);
+  await espera(p.locator("[data-secciones] li").first());
+  await p.locator("[data-panel-campos] button:has-text('Toda la web')").click();
+  await p.locator("[data-modulo-activo=catalogo]").check();
+  exigir(await p.locator("[data-modulo-activo=turnos]").isChecked() && await p.locator("[data-modulo-activo=catalogo]").isChecked(), "el estudio enciende el catálogo y los turnos siguen");
+  await p.locator("[data-publicar-cambios]").click();
+  exigir(await espera(p.locator("[data-aviso-editor]:has-text('Publicado')")), "y lo publica: el segundo módulo es un extra que pone el estudio");
+  await c.goto(`${enlace}&ver=editar&abrir=general`);
+  await espera(c.locator("[data-modulos]"));
+  exigir(await c.locator("[data-modulo-activo=turnos]").isChecked() && await c.locator("[data-modulo-activo=catalogo]").isChecked(), "el cliente ve sus dos módulos encendidos");
   await c.locator("[data-modulo-activo=clase]").check();
   exigir(!(await c.locator("[data-modulo-activo=turnos]").isChecked()) && await c.locator("[data-modulo-activo=clase]").isChecked() && await c.locator("[data-modulo-activo=catalogo]").isChecked(), "otra forma de reservar reemplaza a la anterior, sin tocar el catálogo");
   await c.locator("[data-modulo-activo=turnos]").check();
   await c.screenshot({ path: join(capturas, "1-dos-modulos.png") });
-  exigir(await publicar(), "publica con turnos y catálogo");
+  exigir(/Todo publicado/.test(await c.locator("[data-publicar-cambios]").innerText()), "vuelve a turnos y catálogo: queda como estaba, nada que publicar");
   await w.goto(`${B}/web/${proyecto}`);
   exigir(await espera(w.locator("[data-modulo=turnos]")) && await w.locator("[data-modulo]").count() === 2, "su web muestra los dos módulos, cada uno como una parte");
 
@@ -81,6 +94,7 @@ try {
   const dia = await caja.locator("[data-dia]").nth(1).getAttribute("data-dia");
   const hora = await caja.locator("[data-hora]").first().getAttribute("data-hora");
   await caja.locator("[data-hora]").first().click();
+  await caja.locator("input[autocomplete=given-name]").fill("Ana");
   exigir(/quiero un turno: .+ con Mateo, /.test(await caja.locator("button[data-demo]").getAttribute("data-mensaje") ?? ""), "el mensaje dice con quién");
   await w.screenshot({ path: join(capturas, "3-con-quien-celular.png") });
   const [r1] = await Promise.all([w.waitForResponse((r) => r.url().endsWith("/_turno")), caja.locator("button[data-demo]").click()]);
@@ -92,7 +106,8 @@ try {
   await w.waitForTimeout(1200);
   exigir(await horaDe("Mateo") === 0 && await horaDe("Leo") === 1 && await horaDe("") === 1, "esa hora ya no está con Mateo, pero sí con Leo y con «Cualquiera»");
   await w.locator(`#turnos [data-hora="${hora}"]`).click();
-  const [r2] = await Promise.all([w.waitForResponse((r) => r.url().endsWith("/_turno")), w.locator("#turnos button[data-demo]").click()]);
+  await w.locator("#turnos input[autocomplete=given-name]").fill("Beto");
+  const [r2] = await Promise.all([w.waitForResponse((r) => r.url().endsWith("/_turno")), w.locator("#turnos button[data-turno]").click()]);
   exigir(r2.ok() && (await r2.json()).reserva?.con === "Leo", "con «Cualquiera», le toca a Leo, que estaba libre");
   await w.reload();
   await espera(w.locator("#turnos [data-con]"));
@@ -128,9 +143,7 @@ try {
   const fila = c.locator("[data-secciones] [data-seccion]", { hasText: "Martes de 2x1" });
   exigir(await fila.count() === 1, "en su editor aparece con su título, como una parte más");
   const sid = await fila.getAttribute("data-seccion");
-  await c.locator("[data-ordenar]").click();
   exigir(await c.locator(`[data-subir="${sid}"]`).count() === 1, "se puede mover como cualquier otra");
-  await c.locator("[data-ordenar]").click();
   // Con fecha de ayer deja de salir sola, y el editor la sigue mostrando para cambiarle la fecha.
   await fila.locator("button").first().click();
   const ayer = await c.evaluate(() => { const d = new Date(Date.now() - 2 * 86_400_000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });

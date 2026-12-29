@@ -28,5 +28,5 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
   }
   const propias = opcionesDe(w.contenido.rubro);
   const plantillas = [...propias, ...ORDEN_PLANTILLAS.filter((x) => !propias.includes(x))].map((x) => ({ id: x, nombre: `${PLANTILLAS_MUESTRA[x].nombre}${plantillaRetirada(x) ? " · retirada" : ""}`, deSuRubro: propias.includes(x) }));
-  return <><AlPublicar id={id} v={estado!.actualizado} /><EditorWeb id={id} inicial={w} plantillas={plantillas} /></>;
+  return <><AlPublicar id={id} v={estado!.actualizado} /><EditorWeb id={id} inicial={w} plantillas={plantillas} verWeb={estado!.activa ? `/web/${id}` : undefined} /></>;
 }

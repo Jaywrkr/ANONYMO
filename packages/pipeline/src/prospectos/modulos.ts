@@ -61,7 +61,7 @@ export type TipoModulo = keyof Modulos;
 export const TIPOS_MODULO: TipoModulo[] = ["turnos", "catalogo", "cotizador"];
 export const NOMBRE_MODULO: Record<TipoModulo, string> = { turnos: "Turnos", catalogo: "Catálogo con pedido", cotizador: "Cotizador" };
 export const IDEA_MODULO: Record<TipoModulo, string> = {
-  turnos: "Elige servicio, día y hora según su horario, y le llega por WhatsApp. Barberías, consultorios, talleres, gimnasios.",
+  turnos: "Elige servicio, día y hora según su horario, y queda anotado en el panel con su nombre. Barberías, consultorios, talleres, gimnasios.",
   catalogo: "Sus productos o platos con precio: arma su pedido y lo manda por WhatsApp con el total. Restaurantes, panaderías, tiendas.",
   cotizador: "Unas preguntas y un precio estimado, que le llega por WhatsApp. Construcción, fotografía, eventos, imprentas.",
 };
@@ -71,10 +71,10 @@ const precioDe = (s: string) => { const m = s.replace(",", ".").match(/(\d+(?:\.
 /** Un módulo nuevo, armado con lo que ya se sabe del negocio. */
 export const NOMBRE_RESERVA: Record<TipoReserva, string> = { cita: "Turnos", mesa: "Reserva de mesa", clase: "Cupos por clase", estadia: "Reserva por noches" };
 export const IDEA_RESERVA: Record<TipoReserva, string> = {
-  cita: "Elige servicio, día y hora según su horario, y le llega por WhatsApp. Barberías, consultorios, talleres.",
-  mesa: "Elige cuántos son, día y hora, y le llega por WhatsApp. Con el número de mesas, una hora llena ya no se ofrece. Restaurantes y cafés.",
+  cita: "Elige servicio, día y hora según su horario, y queda anotado en el panel con su nombre. Barberías, consultorios, talleres.",
+  mesa: "Elige cuántos son, día y hora, y queda anotado en el panel con su nombre. Con el número de mesas, una hora llena ya no se ofrece. Restaurantes y cafés.",
   clase: "Sus clases con día, hora y cupos: cada quien reserva su lugar y se ve cuántos quedan. Yoga, pilates, gimnasios, talleres.",
-  estadia: "Sus habitaciones o cabañas: elige llegada, salida y cuántos son, y le llega por WhatsApp. Las fechas tomadas ya no se ofrecen. Hoteles, hostales, cabañas.",
+  estadia: "Sus habitaciones o cabañas: elige llegada, salida y cuántos son, y queda anotado en el panel con su nombre. Las fechas tomadas ya no se ofrecen. Hoteles, hostales, cabañas.",
 };
 /** Las palabras de cada tipo, para la web y para su panel. */
 export const PALABRAS_RESERVA: Record<TipoReserva, { eyebrow: string; titulo: string; uno: string; pedidos: string }> = {
@@ -114,6 +114,32 @@ export function moduloInicial<T extends TipoModulo>(tipo: T, c: { servicios: str
   if (tipo === "turnos") return { servicios: servicios.slice(0, 6).map((nombre) => ({ nombre, minutos: 30 })), cada: 30, dias: 7 } as unknown as NonNullable<Modulos[T]>;
   if (tipo === "catalogo") return { titulo: "Pide aquí", items: servicios.slice(0, 8).map((nombre, i) => ({ nombre, precio: precioDe(c.detalles[i] ?? ""), detalle: "" })) } as unknown as NonNullable<Modulos[T]>;
   return { titulo: "¿Cuánto cuesta?", base: 0, margen: 15, preguntas: [{ texto: "¿Qué necesitas?", opciones: servicios.slice(0, 5).map((nombre) => ({ nombre, precio: 0 })) }] } as unknown as NonNullable<Modulos[T]>;
+}
+
+/**
+ * Las clases, los turnos y el catálogo siguen a los servicios (sistema/255). Nacen de la lista de servicios de la muestra;
+ * si el negocio cambia sus servicios y el módulo sigue siendo el de nacimiento (todos sus nombres salían de la lista vieja),
+ * se rehace con los nuevos: lo que ya tenía un servicio (duración, cupos, horas, precio) se conserva por su nombre. Un módulo
+ * que el negocio ya armó a mano (con nombres propios) no se toca. Mesas y noches no salen de los servicios.
+ */
+export function seguirServicios(m: Modulos | undefined, antes: string[], ahora: string[], detalles: string[]): Modulos | undefined {
+  if (!m) return m;
+  const viejos = new Set(antes.map((x) => x.trim().toLowerCase()));
+  const deLaLista = (nombres: string[]) => nombres.length > 0 && nombres.every((n) => viejos.has(n.trim().toLowerCase()));
+  const out: Modulos = { ...m };
+  const t = m.turnos;
+  if (t && (!t.tipo || t.tipo === "cita" || t.tipo === "clase") && deLaLista(t.servicios.map((x) => x.nombre))) {
+    const nuevo = reservaInicial(t.tipo ?? "cita", { servicios: ahora, detalles });
+    const por = new Map(t.servicios.map((x) => [x.nombre.trim().toLowerCase(), x]));
+    out.turnos = { ...t, servicios: nuevo.servicios.map((x) => ({ ...x, ...(por.get(x.nombre.trim().toLowerCase()) ?? {}), nombre: x.nombre })) };
+  }
+  const k = m.catalogo;
+  if (k && deLaLista(k.items.map((x) => x.nombre))) {
+    const nuevo = moduloInicial("catalogo", { servicios: ahora, detalles });
+    const por = new Map(k.items.map((x) => [x.nombre.trim().toLowerCase(), x]));
+    out.catalogo = { ...k, items: nuevo.items.map((x) => ({ ...x, ...(por.get(x.nombre.trim().toLowerCase()) ?? {}), nombre: x.nombre })) };
+  }
+  return out;
 }
 
 /** El módulo que le sirve a cada rubro (sistema/151), para mostrárselo en su muestra: la web completa, con lo que
@@ -268,7 +294,8 @@ export function limpiarModulos(m: unknown): Modulos {
       ...(equipo.length > 1 ? { equipo } : {}),
       ...(cerrados.length ? { cerrado: cerrados } : {}),
       // Con las mesas una por una, «cuántas hay» sale de la lista: así lo viejo que lee `cupos` sigue diciendo la verdad.
-      servicios: tipo === "mesa" ? servicios.slice(0, 1).map((s) => (mesas.length ? { ...s, cupos: mesas.length } : s)) : servicios, cada, dias: Math.round(numero(x.turnos.dias, 1, tipo === "estadia" ? 365 : 21, "Días hacia adelante")), ...(x.turnos.bloquear === true ? { bloquear: true } : {}),
+      servicios: tipo === "mesa" ? servicios.slice(0, 1).map((s) => (mesas.length ? { ...s, cupos: mesas.length } : s)) : servicios, cada, dias: Math.round(numero(x.turnos.dias, 1, tipo === "estadia" ? 365 : 21, "Días hacia adelante")), // Desde sistema/255 la reserva se guarda y se cuenta siempre, salvo que el negocio lo apague a propósito.
+      bloquear: x.turnos.bloquear !== false,
       ...((tipo === "clase" || tipo === "estadia") && x.turnos.ejemplo === true ? { ejemplo: true } : {}),
     };
   }

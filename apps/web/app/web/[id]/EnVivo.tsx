@@ -36,35 +36,44 @@ export function EnVivo({ id, nombre, whatsapp, telefono, activa, c, asistente }:
   }, [id]);
 
   useEffect(() => {
+    // Un contacto por visita (sistema/255): quien toca WhatsApp cinco veces es una persona, no cinco clientes.
+    const contacto = (e: "whatsapp" | "llamada") => {
+      if (!activa) return;
+      try { if (window.top !== window.self) return; } catch { return; }
+      const clave = `web-contacto-${id}`;
+      try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, "1"); } catch { /* se cuenta igual */ }
+      medir(id, e);
+    };
     const alTocar = (ev: MouseEvent) => {
       const b = (ev.target as HTMLElement).closest<HTMLElement>("[data-demo]");
       if (!b) return;
       ev.preventDefault();
-      // Un turno bloqueado se separa primero; si alguien lo tomó un segundo antes, se pide elegir otra hora.
-      if (b.dataset.turno && whatsapp) {
-        const ventana = window.open("", "_blank");
+      // Una reserva se separa y se confirma aquí mismo, en la web (sistema/255): no se manda a nadie a WhatsApp sin
+      // decirle antes que su lugar quedó hecho. Avisar por WhatsApp queda a un toque, en la confirmación.
+      if (b.dataset.turno) {
+        if (b.dataset.enviando) return;
+        b.dataset.enviando = "1";
         void fetch(`/w/${id}/_turno`, { method: "POST", headers: { "content-type": "text/plain" }, body: b.dataset.turno }).then(async (r) => {
           const j = (await r.json().catch(() => ({}))) as { error?: string; ocupados?: Record<string, [number, number][]>; reserva?: { id: string; llave?: string } };
-          if (r.ok && j.reserva?.llave) dispatchEvent(new CustomEvent(EVENTO_RESERVADA, { detail: { ...j.reserva, pedido: b.dataset.turno } }));
-          if (!r.ok) {
-            ventana?.close();
-            if (j.ocupados) dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados }));
-            dispatchEvent(new CustomEvent(EVENTO_TURNO_FALLO, { detail: j.error ?? "No se pudo separar el turno. Inténtalo otra vez." }));
-            return;
-          }
-          if (activa) medir(id, "whatsapp");
-          const destino = `https://wa.me/${whatsapp}?text=${encodeURIComponent(b.dataset.mensaje ?? "")}`;
-          if (ventana) ventana.location.href = destino; else window.open(destino, "_blank", "noopener");
-          if (j.ocupados) dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados }));
-        });
+          if (j.ocupados) { (window as unknown as { __ocupados?: unknown }).__ocupados = j.ocupados; dispatchEvent(new CustomEvent(EVENTO_OCUPADOS, { detail: j.ocupados })); }
+          if (!r.ok || !j.reserva?.llave) { dispatchEvent(new CustomEvent(EVENTO_TURNO_FALLO, { detail: j.error ?? "No se pudo separar tu lugar. Inténtalo otra vez." })); return; }
+          dispatchEvent(new CustomEvent(EVENTO_RESERVADA, { detail: { ...j.reserva, pedido: b.dataset.turno, mensaje: b.dataset.mensaje ?? "" } }));
+          contacto("whatsapp");
+        }).catch(() => dispatchEvent(new CustomEvent(EVENTO_TURNO_FALLO, { detail: "No hay conexión. Inténtalo otra vez." }))).finally(() => { delete b.dataset.enviando; });
         return;
       }
+      // Un botón general («Reservar», «Pedir», «Cotizar») lleva a la parte de la web que hace eso, si la tiene (sistema/255):
+      // antes abría WhatsApp y la persona no entendía dónde se reservaba. Los que dicen «WhatsApp» sí van a WhatsApp.
+      if (!b.closest("[data-modulo]") && b.dataset.directo === undefined && !/whatsapp/i.test(b.textContent ?? "")) {
+        const destino = document.querySelector<HTMLElement>("[data-modulo=turnos]") ?? document.querySelector<HTMLElement>("[data-modulo=catalogo]") ?? document.querySelector<HTMLElement>("[data-modulo=cotizador]");
+        if (destino) { destino.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      }
       if (whatsapp) {
-        if (activa) medir(id, "whatsapp");
+        contacto("whatsapp");
         // Los módulos (sistema/150) traen su propio mensaje: el turno, el pedido con total o la cotización.
         window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(b.dataset.mensaje || `Hola ${nombre}, vi su web y quisiera agendar.`)}`, "_blank", "noopener");
       } else if (telefono) {
-        if (activa) medir(id, "llamada");
+        contacto("llamada");
         window.location.href = `tel:${telefono.replace(/[^\d+]/g, "")}`;
       }
     };
