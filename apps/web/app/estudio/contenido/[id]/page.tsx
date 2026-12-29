@@ -24,7 +24,7 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
   const redes = REDES.filter(([r]) => r.test(m.canales)).map(([, n]) => n);
   return (
     <div className="px-4 py-7 md:px-10">
-      <p><Link href="/estudio/contenido" className="text-[13px] text-medio underline-offset-4 hover:underline">← Contenido</Link></p>
+      <p><Link href={`/estudio/contenido/cuenta/${m.cliente}`} data-volver-cuenta className="inline-flex min-h-10 items-center bg-white px-4 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--color-borde)]">← Contenido de {m.nombre}</Link></p>
       <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2">
         <h1 className={`${titulo}`}>{m.nombre} <span className="text-medio">· {nombreMes(m.mes)}</span></h1>
         <p className="flex flex-wrap items-center gap-1.5 pb-2" aria-label="Dónde publica" data-redes>

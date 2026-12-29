@@ -1,7 +1,8 @@
 // Todo lo que Unmake está haciendo, en una sola lista (sistema/257). Hasta aquí vivía en tres lugares: los proyectos de
 // web, las ventas en trabajo (contenido, fotos, video) y los meses de contenido. Cada fila dice de qué tipo es, en qué
 // va y a dónde se entra a trabajarla. No guarda nada: junta lo que ya existe.
-import { avanceVenta, listarMeses, leerVentas, nombreMes, responsable, resumenMes, type Proyecto } from "@anonymo/pipeline";
+import { avanceVenta, leerVentas, responsable, textoBanco, textoFrecuencia, type CicloContenido, type Proyecto } from "@anonymo/pipeline";
+import { ciclos } from "./ciclo";
 import { pendientes } from "./pendientes";
 import { momento } from "./camino";
 import { espacio } from "./espacio";
@@ -31,10 +32,10 @@ const NOMBRE_PEDIDO: Record<string, string> = { web: "Web", marca: "Marca", lanz
 export const tipoDeProyecto = (p: Proyecto): TipoTrabajo => (p.pedido.tipo === "web" ? "web" : "otro");
 
 export async function trabajos(yo: "jay" | "luna"): Promise<Trabajo[]> {
-  const [{ vivos }, ventas, meses] = await Promise.all([
+  const [{ vivos }, ventas, cuentas] = await Promise.all([
     pendientes(yo).catch(() => ({ vivos: [] as Proyecto[] })),
     leerVentas().then((v) => Object.values(v.ventas)).catch(() => []),
-    listarMeses().catch(() => []),
+    ciclos().catch(() => [] as CicloContenido[]),
   ]);
   const filas: Trabajo[] = [];
   for (const p of vivos) {
@@ -59,16 +60,13 @@ export async function trabajos(yo: "jay" | "luna"): Promise<Trabajo[]> {
       href: `/estudio/ventas/${v.id}`, avance: a.total ? a.hechos / a.total : undefined,
     });
   }
-  // El contenido de cada cliente: su mes más reciente dice cómo va.
-  const visto = new Set<string>();
-  for (const m of meses) {
-    if (visto.has(m.cliente)) continue;
-    visto.add(m.cliente);
-    const r = resumenMes(m);
+  // El contenido de cada cliente es un ciclo (sistema/258): manda cuánto banco tiene y qué toca ahora.
+  for (const c of cuentas) {
+    const p = c.plan.find((x) => x.id) ?? c.plan[0];
     filas.push({
-      clave: `m-${m.id}`, tipo: "contenido", cliente: m.nombre, que: `Contenido de ${nombreMes(m.mes)}`,
-      etapa: r.total === 0 ? "Sin piezas todavía" : r.aprobadas === r.total ? `Las ${r.total} piezas aprobadas` : `${r.aprobadas} de ${r.total} piezas aprobadas${r.cambios ? ` · ${r.cambios} con cambios` : ""}`,
-      tono: r.total && r.aprobadas === r.total ? "listo" : "toca", href: `/estudio/contenido/${m.id}`, avance: r.total ? r.aprobadas / r.total : 0,
+      clave: `c-${c.cliente}`, tipo: "contenido", cliente: c.nombre, que: `Contenido · ${textoFrecuencia(c.veces).toLowerCase()}`,
+      etapa: `${textoBanco(c)}${c.sigue.que === "nada" ? "" : ` · ${c.sigue.texto}`}`,
+      tono: c.sigue.que === "nada" && c.nivel === "bien" ? "listo" : "toca", href: `/estudio/contenido/cuenta/${c.cliente}`, avance: p.armadas ? p.aprobadas / p.armadas : 0,
     });
   }
   return filas.sort((a, b) => ORDEN[a.tono] - ORDEN[b.tono] || a.cliente.localeCompare(b.cliente, "es"));
