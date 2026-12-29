@@ -20,19 +20,39 @@ try {
 
   // 1 · La barra agrupa por lo que hace la empresa, y cada enlace abre su pantalla sin error.
   const barra = p.locator("nav[aria-label=Estudio]").first();
-  await espera(barra.locator("[data-grupo-menu]"));
-  const grupos = await barra.locator("[data-grupo-menu]").evaluateAll((e) => e.map((x) => `${x.dataset.grupoMenu}: ${[...x.querySelectorAll("a")].map((a) => a.textContent.trim()).join(", ")}`));
-  exigir(grupos.join(" | ") === "Vender: Clientes, Ventas | Hacer: Producción, Contenido | Empresa: Dinero, Oferta, Casos", `el menú va en tres grupos (${grupos.join(" | ")})`);
-  for (const [nombre, ruta] of [["Semana", /semana/], ["Ventas", /ventas$/], ["Producción", /produccion$/], ["Dinero", /dinero$/], ["Oferta", /oferta$/], ["Casos", /casos$/], ["Contenido", /contenido/], ["Clientes", /clientes\/hoy/]]) {
+  await espera(barra.locator("[data-menu-principal]"));
+  const entradas = await barra.locator("[data-menu-principal] a").evaluateAll((e) => e.map((a) => a.textContent.replace(/\s*\d+$/, "").trim()));
+  exigir(entradas.join(", ") === "Inicio, Clientes, Proyectos, Semana, Empresa", `el menú son cinco entradas (${entradas.join(", ")})`);
+  for (const [nombre, ruta] of [["Semana", /semana/], ["Proyectos", /proyectos$/], ["Empresa", /dinero$/], ["Clientes", /clientes\/hoy/]]) {
     await barra.getByRole("link", { name: nombre, exact: true }).click();
     await p.waitForURL(ruta);
     exigir(await espera(barra.locator("a[aria-current=page]").filter({ hasText: nombre }), 15000) && await espera(p.locator("main h1"), 15000), `«${nombre}» abre y queda marcado`);
   }
+  // Lo que antes eran entradas sueltas ahora son partes: cada una abre y deja marcada su sección en el menú.
+  for (const [seccion, entrada, parte, ruta] of [["proyectos", "Proyectos", "contenido", /contenido$/], ["proyectos", "Proyectos", "produccion", /produccion$/], ["empresa", "Empresa", "oferta", /oferta$/], ["empresa", "Empresa", "casos", /casos$/], ["empresa", "Empresa", "dinero", /dinero$/]]) {
+    await p.goto(`${B}/estudio/${seccion === "empresa" ? "dinero" : "proyectos"}`);
+    await p.locator(`[data-seccion-estudio=${seccion}] [data-parte=${parte}]`).click();
+    await p.waitForURL(ruta);
+    exigir(await espera(p.locator(`[data-seccion-estudio=${seccion}] [data-parte=${parte}][aria-current=page]`), 15000) && await espera(barra.locator("a[aria-current=page]").filter({ hasText: entrada }), 15000), `«${parte}» es una parte de ${entrada}: abre y ${entrada} queda marcado`);
+  }
+  // Ventas es una parte de Clientes.
+  await p.goto(`${B}/estudio/ventas`);
+  exigir(await espera(p.locator("nav[aria-label='Partes de clientes'] a[aria-current=page]").filter({ hasText: "Ventas" })) && await espera(barra.locator("a[aria-current=page]").filter({ hasText: "Clientes" })), "Ventas es una parte de Clientes y Clientes queda marcado");
+  // Proyectos: una sola lista de todo lo que se está haciendo, por tipo.
+  await p.goto(`${B}/estudio/proyectos`);
+  const hay = await p.locator("[data-trabajo]").count();
+  exigir(await espera(p.locator("[data-proyectos-estudio] h1")) && hay >= 1 && await p.locator("[data-tipo]").count() === 4, `Proyectos junta todo en una lista (${hay}) con filtro por tipo`);
+  await p.screenshot({ path: join(capturas, "1b-proyectos.png") });
+  await p.locator("[data-tipo=web]").click();
+  await p.waitForURL(/tipo=web/);
+  exigir(await p.locator("[data-trabajo]:not([data-tipo-trabajo=web])").count() === 0 && await p.locator("[data-grupo-proyectos]").count() === 1, "el filtro «Web» deja solo las webs");
+  await p.locator("[data-trabajo]").first().click();
+  exigir(await p.waitForURL(/estudio\/[a-z0-9-]+$/, { timeout: 15000 }).then(() => true, () => false), "y cada fila abre su proyecto");
   await p.screenshot({ path: join(capturas, "1-menu.png") });
 
   // 2 · La barra plegada trae los mismos destinos.
   await p.locator("[data-plegar-barra]").click();
-  exigir(await espera(p.locator("[data-desplegar-barra]")) && await p.locator("nav[aria-label=Estudio] a[aria-label=Dinero]").count() === 1 && await p.locator("nav[aria-label=Estudio] a[aria-label=Semana]").count() === 1, "plegada, la barra conserva Semana, Ventas, Producción y Dinero");
+  exigir(await espera(p.locator("[data-desplegar-barra]")) && await p.locator("nav[aria-label=Estudio] a[aria-label=Empresa]").count() === 1 && await p.locator("nav[aria-label=Estudio] a[aria-label=Proyectos]").count() === 1 && await p.locator("nav[aria-label=Estudio] a[aria-label=Semana]").count() === 1, "plegada, la barra conserva las cinco entradas");
   await p.locator("[data-desplegar-barra]").click();
 
   // 3 · La paleta encuentra lo nuevo.
@@ -67,12 +87,12 @@ try {
   m.on("pageerror", (e) => fallas.push(`error en el celular: ${e.message}`));
   await m.goto(`${B}/estudio`);
   const abajo = m.getByRole("navigation", { name: "Accesos móviles" });
-  exigir(await espera(abajo) && await abajo.getByRole("link", { name: "Ventas" }).count() === 1 && await abajo.locator("[data-abrir-menu-abajo]").count() === 1, "abajo van Inicio, Clientes, pedido nuevo, Ventas y Menú");
+  exigir(await espera(abajo) && await abajo.getByRole("link", { name: "Proyectos" }).count() === 1 && await abajo.locator("[data-abrir-menu-abajo]").count() === 1, "abajo van Inicio, Clientes, proyecto nuevo, Proyectos y Menú");
   await abajo.locator("[data-abrir-menu-abajo]").tap();
   const menu = m.locator("#menu-estudio");
-  exigir(await espera(menu) && await menu.getByRole("link", { name: "Producción", exact: true }).isVisible() && await menu.getByRole("link", { name: "Configuración" }).first().isVisible(), "«Menú» abre todo: Producción, Dinero, Configuración");
+  exigir(await espera(menu) && await menu.getByRole("link", { name: "Empresa", exact: true }).isVisible() && await menu.getByRole("link", { name: "Configuración" }).first().isVisible(), "«Menú» abre todo: las cinco entradas y Configuración");
   await m.screenshot({ path: join(capturas, "3-menu-celular.png") });
-  await menu.getByRole("link", { name: "Dinero", exact: true }).tap();
+  await menu.getByRole("link", { name: "Empresa", exact: true }).tap();
   await m.waitForURL(/dinero/);
   exigir(await m.locator("#menu-estudio").count() === 0, "al elegir, el menú se cierra solo");
   await m.goto(urlFicha);

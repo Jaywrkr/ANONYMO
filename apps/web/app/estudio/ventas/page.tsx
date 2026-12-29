@@ -4,6 +4,7 @@ import Link from "next/link";
 import { avanceVenta, hoyEcuador, leerVentas, NOMBRE_ESTADO_VENTA, totalesVenta, type EstadoVenta, type Venta } from "@anonymo/pipeline";
 import { botonLleno, exigirEstudio, titulo } from "@/lib/estudio";
 import { atrasada, diaCorto, NOMBRE_SOCIO, usd } from "@/lib/ventas";
+import { PestanasClientes } from "@/components/estudio/clientes/PestanasClientes";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ventas — Estudio", robots: { index: false } };
@@ -53,6 +54,7 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<{
         </div>
         <Link href="/estudio/ventas/nueva" data-nueva-venta-ir className={`${botonLleno} min-h-12 px-6 text-[14px]`}>Vender un servicio</Link>
       </div>
+      <PestanasClientes actual="ventas" />
       {todas.length > 0 && (
         <nav aria-label="Ver" className="mt-5 flex max-w-[1180px] gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
           {(["", ...ORDEN] as const).map((e) => <Link key={e || "hoy"} href={e ? `/estudio/ventas?ver=${e}` : "/estudio/ventas"} aria-current={activo === e ? "page" : undefined} className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 px-4 text-[13.5px] ${activo === e ? "bg-tinta text-white" : "bg-white text-medio shadow-[inset_0_0_0_1px_var(--color-borde)]"}`}>{e ? QUE[e] : "Lo activo"}{e && <span className="tabular-nums opacity-60">{cuenta(e)}</span>}</Link>)}

@@ -34,7 +34,9 @@ try {
   if (await activar.count()) { await activar.click(); await espera(p.locator("[role=status]:has-text('en vivo')")); }
 
   await p.goto(`${B}/estudio/configuracion`);
-  await p.locator("a[href='/estudio/casos']").click();
+  // Casos es una parte de Empresa (sistema/257).
+  await p.locator("nav[aria-label=Estudio] a:has-text('Empresa')").first().click();
+  await p.locator("[data-seccion-estudio=empresa] [data-parte=casos]").click();
   await p.waitForURL(/estudio\/casos/);
   exigir(await espera(p.locator("[data-publicado]").first()) && await p.locator("[data-publicado]").count() >= 6, "se ven los casos que ya están en la web");
   exigir(await espera(p.locator(`[data-sin-caso="${proyecto}"]`)), "la web en vivo aparece como trabajo terminado sin caso");

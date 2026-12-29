@@ -6,7 +6,7 @@
 // Antes eran seis pestañas al mismo nivel (Hoy, Embudo, Cartera, Lista de Imán, Muestras, Plantillas) y no se sabía cuál usar.
 import Link from "next/link";
 
-type Parte = "hoy" | "cobros" | "cartera" | "tablero" | "nuevos" | "muestras" | "plantillas";
+type Parte = "hoy" | "cobros" | "cartera" | "tablero" | "nuevos" | "muestras" | "plantillas" | "ventas";
 const DE_NEGOCIOS: Parte[] = ["nuevos", "tablero", "muestras", "plantillas"];
 
 export function PestanasClientes({ actual, cartera, nuevos, porRevisar }: { actual: Parte; cartera?: number; nuevos?: number; porRevisar?: number }) {
@@ -31,6 +31,8 @@ export function PestanasClientes({ actual, cartera, nuevos, porRevisar }: { actu
           {t(enNegocios, "/estudio/clientes/nuevos", "Negocios", nuevos)}
           {t(actual === "cartera", "/estudio/clientes", "Cartera", cartera)}
           {/* Cobros (sistema/159): lo que entró y lo que falta cobrar, de todos. */}
+          {/* Ventas (sistema/257): lo vendido que no es una web de muestra — contenido, fotos, video, marca. Antes era una entrada aparte del menú. */}
+          {t(actual === "ventas", "/estudio/ventas", "Ventas")}
           {t(actual === "cobros", "/estudio/clientes/cobros", "Cobros")}
         </div>
       </nav>

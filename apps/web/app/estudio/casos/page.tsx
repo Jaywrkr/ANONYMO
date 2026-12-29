@@ -8,6 +8,7 @@ import { traerTodo } from "@/lib/nube";
 import { CASOS } from "@/lib/casos";
 import { CopiarTexto } from "@/components/estudio/CopiarTexto";
 import { accionCaso } from "./acciones";
+import { Seccion } from "@/components/estudio/Seccion";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -30,6 +31,8 @@ export default async function CasosEstudio({ searchParams }: { searchParams: Pro
   const c = abierto?.caso;
   const yaPublicado = c ? CASOS.some((p) => p.slug === c.slug) : false;
   return (
+    <>
+      <Seccion de="empresa" actual="casos" />
     <div data-casos-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
       {abierto && <Link href="/estudio/casos" className={`${btn} min-h-10 ${borde} px-4 text-[13px]`}>← Casos</Link>}
       <h1 className={`${titulo} mt-4`}>{abierto ? `Caso de ${abierto.cliente}` : "Casos"}</h1>
@@ -122,5 +125,6 @@ export default async function CasosEstudio({ searchParams }: { searchParams: Pro
         </section>
       </>)}
     </div>
+    </>
   );
 }

@@ -12,7 +12,7 @@ import { salir } from "@/app/entrar/acciones";
 import { Version } from "./Version";
 import { Paleta } from "./Paleta";
 
-const ATAJOS: [string, string][] = [["Ctrl K", "Ir a cualquier lado (y buscar)"], ["[", "Plegar o abrir la barra"], ["N", "Nuevo pedido"], ["A", "Hablar con Atlas"], ["I", "Inicio"], ["B", "Biblioteca"], ["O", "La oficina"], ["?", "Ver estos atajos"], ["Esc", "Cerrar"]];
+const ATAJOS: [string, string][] = [["Ctrl K", "Ir a cualquier lado (y buscar)"], ["[", "Plegar o abrir la barra"], ["N", "Nuevo proyecto"], ["A", "Hablar con Atlas"], ["I", "Inicio"], ["B", "Biblioteca"], ["O", "La oficina"], ["?", "Ver estos atajos"], ["Esc", "Cerrar"]];
 
 function Ayuda({ cerrar }: { cerrar: () => void }) {
   return (
@@ -84,6 +84,8 @@ const I = {
   video: "M3 6h12v12H3zM15 10l6-3v10l-6-3",
   contenido: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4",
   ventas: "M4 7h16v12H4zM4 11h16M8 15h3",
+  proyectos: "M4 6h7l2 2h7v11H4zM4 11h16",
+  empresa: "M4 20V8l8-4 8 4v12M9 20v-6h6v6M4 20h16",
   oferta: "M4 5h10l6 6-9 9-7-7zM9 9.5h.01",
   casos: "M4 5h16v14H4zM4 15l4.5-4.5 3.5 3.5 3-3 5 5",
   dinero: "M12 3v18M16 7.5h-5.5a2.5 2.5 0 0 0 0 5h3a2.5 2.5 0 0 1 0 5H8",
@@ -100,21 +102,19 @@ const I = {
 const enAjustes = (ruta: string) => TALLER.some((t) => ruta.startsWith(t));
 const enClientes = (ruta: string) => ruta.startsWith("/estudio/clientes") || ruta.startsWith("/estudio/cliente/");
 
-/** Lo de cada día, agrupado por lo que hace la empresa (sistema/240). El mismo orden en la barra, la barra plegada y el celular. */
-const MENU: { nombre: string; items: { nombre: string; href: string; icono: keyof typeof I; activo: (r: string) => boolean }[] }[] = [
-  { nombre: "Vender", items: [
-    { nombre: "Clientes", href: "/estudio/clientes/hoy", icono: "clientes", activo: enClientes },
-    { nombre: "Ventas", href: "/estudio/ventas", icono: "ventas", activo: (r) => r.startsWith("/estudio/ventas") },
-  ] },
-  { nombre: "Hacer", items: [
-    { nombre: "Producción", href: "/estudio/produccion", icono: "produccion", activo: (r) => r.startsWith("/estudio/produccion") },
-    { nombre: "Contenido", href: "/estudio/contenido", icono: "contenido", activo: (r) => r.startsWith("/estudio/contenido") },
-  ] },
-  { nombre: "Empresa", items: [
-    { nombre: "Dinero", href: "/estudio/dinero", icono: "dinero", activo: (r) => r.startsWith("/estudio/dinero") },
-    { nombre: "Oferta", href: "/estudio/oferta", icono: "oferta", activo: (r) => r.startsWith("/estudio/oferta") },
-    { nombre: "Casos", href: "/estudio/casos", icono: "casos", activo: (r) => r.startsWith("/estudio/casos") },
-  ] },
+/**
+ * El menú de cinco (sistema/257): Inicio, Clientes, Proyectos, Semana y Empresa. Antes eran nueve entradas en tres grupos;
+ * Ventas pasó a ser una parte de Clientes; Producción y Contenido, de Proyectos; Dinero, Oferta y Casos, de Empresa.
+ * El mismo orden en la barra, la barra plegada y el celular.
+ */
+const enProyectos = (r: string) => ["/estudio/proyectos", "/estudio/contenido", "/estudio/produccion", "/estudio/nuevo"].some((x) => r.startsWith(x));
+const enEmpresa = (r: string) => ["/estudio/dinero", "/estudio/oferta", "/estudio/casos"].some((x) => r.startsWith(x));
+const MENU: { nombre: string; href: string; icono: keyof typeof I; activo: (r: string) => boolean }[] = [
+  { nombre: "Inicio", href: "/estudio", icono: "todo", activo: (r) => r === "/estudio" },
+  { nombre: "Clientes", href: "/estudio/clientes/hoy", icono: "clientes", activo: (r) => enClientes(r) || r.startsWith("/estudio/ventas") },
+  { nombre: "Proyectos", href: "/estudio/proyectos", icono: "proyectos", activo: enProyectos },
+  { nombre: "Semana", href: "/estudio/semana", icono: "semana", activo: (r) => r.startsWith("/estudio/semana") },
+  { nombre: "Empresa", href: "/estudio/dinero", icono: "empresa", activo: enEmpresa },
 ];
 
 /** Páginas de Configuración (sistema/175, antes «Taller»): herramientas para mejorar la casa, no para el trabajo de cada día. */
@@ -182,28 +182,25 @@ function Barra({ yo, conSalir, espacios, tetoca, papelera, activo, ruta, alIr, a
       </div>
 
       <Link href="/estudio/nuevo" onClick={alIr} className="flex min-h-11 items-center justify-center gap-2 rounded-[12px] bg-tinta px-3 text-[14px] font-medium text-white shadow-[0_8px_20px_-10px_rgba(20,15,10,.6)] transition hover:bg-black">
-        <Icono d={I.nuevo} /> Nuevo pedido <kbd className="ml-1 font-mono text-[10px] text-white/50">N</kbd>
+        <Icono d={I.nuevo} /> Nuevo proyecto <kbd className="ml-1 font-mono text-[10px] text-white/50">N</kbd>
       </Link>
 
-      <div className="grid gap-0.5">
-        <Link href="/estudio" onClick={alIr} className={fila(enInicio)} aria-current={enInicio ? "page" : undefined}>
-          <Icono d={I.todo} /> Inicio
-          {tetoca > 0 && <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-urgente px-1.5 text-[11px] font-medium text-white" title="Cosas que esperan tu decisión">{tetoca}</span>}
-        </Link>
-        <Link href="/estudio/semana" onClick={alIr} className={fila(ruta.startsWith("/estudio/semana"))} aria-current={ruta.startsWith("/estudio/semana") ? "page" : undefined}><Icono d={I.semana} /> Semana</Link>
+      <div className="grid gap-0.5" data-menu-principal>
+        {MENU.map((it) => {
+          const on = it.activo(ruta);
+          return (
+            <Link key={it.href} href={it.href} onClick={alIr} className={fila(on)} aria-current={on ? "page" : undefined}>
+              <Icono d={I[it.icono]} /> {it.nombre}
+              {it.href === "/estudio" && tetoca > 0 && <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-urgente px-1.5 text-[11px] font-medium text-white" title="Cosas que esperan tu decisión">{tetoca}</span>}
+            </Link>
+          );
+        })}
       </div>
-      {/* El menú por lo que hace la empresa (sistema/240): conseguir y vender, producir, y llevar la empresa. */}
-      {MENU.map((g) => (
-        <div key={g.nombre} className="grid gap-0.5" data-grupo-menu={g.nombre}>
-          <p className="px-2.5 text-[11px] leading-5 text-tinta/50">{g.nombre}</p>
-          {g.items.map((it) => { const on = it.activo(ruta); return <Link key={it.href} href={it.href} onClick={alIr} className={fila(on)} aria-current={on ? "page" : undefined}><Icono d={I[it.icono]} /> {it.nombre}</Link>; })}
-        </div>
-      ))}
 
       <div className="grid min-h-0 gap-0.5">
-        <p className="px-2.5 pb-1 text-[11px] text-tinta/50">Proyectos · {espacios.length}</p>
+        <p className="px-2.5 pb-1 text-[11px] text-tinta/50">Abiertos · {espacios.length}</p>
         <div className="grid max-h-[46vh] min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto overflow-x-hidden pr-0.5">
-          {espacios.length === 0 && <p className="px-2.5 text-[13px] text-tinta/55">Cada proyecto aparece aquí con su color. Empieza con «Nuevo pedido».</p>}
+          {espacios.length === 0 && <p className="px-2.5 text-[13px] text-tinta/55">Cada proyecto aparece aquí con su color. Empieza con «Nuevo proyecto».</p>}
           {espacios.map((e) => (
             <Link key={e.id} href={`/estudio/${e.id}`} onClick={alIr} className={`${fila(activo?.id === e.id)} min-w-0`} aria-current={activo?.id === e.id ? "page" : undefined}>
               <i aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: e.punto }} />
@@ -255,11 +252,9 @@ function BarraMini({ espacios, tetoca, activo, ruta, avisos, alDesplegar }: Omit
     <nav aria-label="Estudio" className="flex h-full flex-col items-center gap-3 text-tinta">
       <button type="button" onClick={alDesplegar} data-desplegar-barra aria-label="Abrir la barra" title="Abrir la barra  [" className="flex h-10 w-10 items-center justify-center rounded-full text-tinta/70 hover:bg-white/50 hover:text-tinta"><Icono d={I.desplegar} /></button>
       <Campana avisos={avisos} />
-      <Link href="/estudio/nuevo" aria-label="Nuevo pedido" title="Nuevo pedido  N" className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-tinta text-white"><Icono d={I.nuevo} /></Link>
+      <Link href="/estudio/nuevo" aria-label="Nuevo proyecto" title="Nuevo proyecto  N" className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-tinta text-white"><Icono d={I.nuevo} /></Link>
       <div className="grid gap-1">
-        <Link href="/estudio" aria-label="Inicio" title="Inicio" className={ic(ruta === "/estudio")}><Icono d={I.todo} />{tetoca > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-urgente px-1 text-[10px] text-white">{tetoca}</span>}</Link>
-        <Link href="/estudio/semana" aria-label="Semana" title="Semana" className={ic(ruta.startsWith("/estudio/semana"))}><Icono d={I.semana} /></Link>
-        {MENU.flatMap((g) => g.items).map((it) => <Link key={it.href} href={it.href} aria-label={it.nombre} title={it.nombre} className={ic(it.activo(ruta))}><Icono d={I[it.icono]} /></Link>)}
+        {MENU.map((it) => <Link key={it.href} href={it.href} aria-label={it.nombre} title={it.nombre} className={ic(it.activo(ruta))}><Icono d={I[it.icono]} />{it.href === "/estudio" && tetoca > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-urgente px-1 text-[10px] text-white">{tetoca}</span>}</Link>)}
         <Link href="/estudio/configuracion" aria-label="Configuración" title="Configuración" className={ic(enAjustes(ruta))}><Icono d={I.ajustes} /></Link>
       </div>
       <span aria-hidden className="h-px w-6 bg-tinta/15" />
@@ -352,9 +347,9 @@ export function Marco({ children, ...props }: Props) {
           <Link href="/estudio" aria-current={ruta === "/estudio" ? "page" : undefined} className={abajo(ruta === "/estudio")}>
             <span className="relative"><Icono d={I.todo} />{props.tetoca > 0 && <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-urgente px-1 text-[10px] text-white">{props.tetoca}</span>}</span>Inicio
           </Link>
-          <Link href="/estudio/clientes/hoy" aria-current={enClientes(ruta) ? "page" : undefined} className={abajo(enClientes(ruta))}><Icono d={I.clientes} />Clientes</Link>
-          <Link href="/estudio/nuevo" aria-label="Nuevo pedido" className="flex min-h-12 items-center justify-center"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-tinta text-white"><Icono d={I.nuevo} /></span></Link>
-          <Link href="/estudio/ventas" aria-current={ruta.startsWith("/estudio/ventas") ? "page" : undefined} className={abajo(ruta.startsWith("/estudio/ventas"))}><Icono d={I.ventas} />Ventas</Link>
+          <Link href="/estudio/clientes/hoy" aria-current={enClientes(ruta) || ruta.startsWith("/estudio/ventas") ? "page" : undefined} className={abajo(enClientes(ruta) || ruta.startsWith("/estudio/ventas"))}><Icono d={I.clientes} />Clientes</Link>
+          <Link href="/estudio/nuevo" aria-label="Nuevo proyecto" className="flex min-h-12 items-center justify-center"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-tinta text-white"><Icono d={I.nuevo} /></span></Link>
+          <Link href="/estudio/proyectos" aria-current={enProyectos(ruta) ? "page" : undefined} className={abajo(enProyectos(ruta))}><Icono d={I.proyectos} />Proyectos</Link>
           <button type="button" onClick={() => setAbierto(true)} data-abrir-menu-abajo aria-label="Todo el menú" className={abajo(false)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h16M4 17h10" /></svg>Menú</button>
         </nav>
         <main id="principal" className="mb-20 min-h-[calc(100dvh-16px)] min-w-0 flex-1 lg:mb-0 rounded-[18px] bg-carta shadow-[0_0_0_1px_rgba(26,24,22,.05),0_24px_60px_-24px_rgba(60,40,20,.25)]">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { hoyEcuador } from "@anonymo/pipeline";
 import { boton, exigirEstudio, titulo } from "@/lib/estudio";
 import { COLOR_LINEA, leerDinero, moverMes, NOMBRE_LINEA, type Linea } from "@/lib/dinero";
+import { Seccion } from "@/components/estudio/Seccion";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dinero — Estudio", robots: { index: false } };
@@ -30,6 +31,8 @@ export default async function Dinero({ searchParams }: { searchParams: Promise<{
   const tope = Math.max(1, ...seis.map((k) => suma(k)));
   const cambio = anterior > 0 ? Math.round(((entro - anterior) / anterior) * 100) : undefined;
   return (
+    <>
+      <Seccion de="empresa" actual="dinero" />
     <div data-dinero-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
       <div className="max-w-[1180px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -100,5 +103,6 @@ export default async function Dinero({ searchParams }: { searchParams: Promise<{
         </section>
       </div>
     </div>
+    </>
   );
 }

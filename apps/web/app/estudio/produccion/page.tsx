@@ -3,6 +3,7 @@ import Link from "next/link";
 import { agendaProduccion, hoyEcuador, leerVentas } from "@anonymo/pipeline";
 import { botonLleno, exigirEstudio, titulo } from "@/lib/estudio";
 import { diaCorto } from "@/lib/ventas";
+import { Seccion } from "@/components/estudio/Seccion";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Producción — Estudio", robots: { index: false } };
@@ -14,6 +15,8 @@ export default async function Produccion() {
   const sinFecha = filas.filter((f) => !f.fecha), conFecha = filas.filter((f) => f.fecha);
   const grupos: [string, string, typeof filas][] = [["sin-fecha", "Falta ponerles fecha", sinFecha], ["vienen", "Lo que viene", conFecha.filter((f) => !f.pasada)], ["hechas", "Ya pasaron: falta editar o entregar", conFecha.filter((f) => f.pasada && !f.entregada)], ["entregadas", "Con entrega lista", conFecha.filter((f) => f.pasada && f.entregada)]];
   return (
+    <>
+      <Seccion de="proyectos" actual="produccion" />
     <div data-produccion-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
       <div className="max-w-[980px]">
         <h1 className={titulo}>Producción.</h1>
@@ -46,5 +49,6 @@ export default async function Produccion() {
         ))}
       </div>
     </div>
+    </>
   );
 }
