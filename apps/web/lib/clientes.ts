@@ -1,5 +1,5 @@
 // Ayudas del escritorio de Imán, clientes nuevos (sistema/66).
-import { acentoDe, contenidoMuestra, variacionesDe, cuentaWeb, datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, plantillaRetirada, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
+import { PLANES, dolaresMes, conIva, planesDeRubro, planDeNacimiento, acentoDe, contenidoMuestra, variacionesDe, cuentaWeb, datosTransferencia, ESTADOS_PROSPECTO, etapaDe, marcadorSemana, META_SEMANA, contactadoEn, idFicha, idMuestra, colorDe, mensajeCobro, mensajePago, mensajeSeguimiento, nombreDe, OFERTA, precioDe, tonoDe, plantillaDe, opcionesDe, tocaSeguimiento, enlaceWhatsapp, esCelular, mensajeInicial, pedidoDesdeProspecto, puntuar, ORDEN_PLANTILLAS, PLANTILLAS_MUESTRA, plantillaRetirada, type ListaProspectos, type Prospecto } from "@anonymo/pipeline";
 import { quienEsta } from "@/lib/estudio";
 
 export const mal = (error: string, status = 400) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
@@ -14,6 +14,20 @@ export async function permiso() {
 /** Lo que ve el navegador de cada negocio: ya puntuado, con su mensaje y su enlace de WhatsApp. */
 /** Quién firma el mensaje de cobro (sistema/144): quien le escribe, Jay o Luna. */
 export const firmaCobro = (yo?: string) => (yo === "luna" ? "Luna · Unmake" : "Jay · Unmake");
+
+/** El plan que eligió, como va en el mensaje del pago (sistema/256). */
+const planElegido = (p: Prospecto) => (p.plan ? { nombre: PLANES[p.plan].nombre, alMes: dolaresMes(conIva(PLANES[p.plan].precio)), meses: OFERTA.plan.mesesIncluidos } : undefined);
+/** La respuesta a «La quiero» (sistema/256): qué cuesta, qué incluye y sus planes, para elegir uno conversando. */
+function mensajePlanes(p: Prospecto) {
+  const total = precioDe(p, OFERTA.web.precio), ps = planesDeRubro(p.rubro).filter((x) => x.disponible);
+  return [
+    `¡Hola! Qué bueno que te gustó la web de ${nombreDe(p)}.`,
+    `Te cuento cómo funciona: la dejamos lista con tus datos, tus fotos y tus colores, la ponemos en línea y te enseñamos a cambiarla tú. Cuesta USD ${total}${OFERTA.iva ? " + IVA" : ""}, una sola vez, e incluye ${OFERTA.plan.mesesIncluidos} meses de plan.`,
+    "Después eliges cómo seguir cada mes:",
+    ...ps.map((x) => `• ${x.nombre} · USD ${x.precio} al mes, con IVA. ${x.paraTi}`),
+    "¿Cuál te sirve más? Si quieres lo vemos en una llamada corta.",
+  ].join("\n\n");
+}
 
 export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?: string) {
   const { puntaje, motivos, buenaFama } = puntuar(p);
@@ -110,7 +124,14 @@ export function vistaProspecto(p: Prospecto, firma: string, base: string, cobra?
     /** Cobro directo (sistema/144): el WhatsApp para pedir la transferencia, firmado por quien cobra; si le escribió y si pagó. */
     whatsappPago: p.propuesta?.acepto
       ? enlaceWhatsapp(p.telefono, mensajeCobro(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, { datos: datosTransferencia(), subir: `${base}/pagar/${idMuestra(p)}` }))
-      : enlaceWhatsapp(p.telefono, mensajePago(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, propuesta, datosTransferencia(), `${base}/pagar/${idMuestra(p)}`)),
+      : enlaceWhatsapp(p.telefono, mensajePago(nombreDe(p), firmaCobro(cobra), precioDe(p, OFERTA.web.precio), OFERTA.iva, propuesta, datosTransferencia(), `${base}/pagar/${idMuestra(p)}`, planElegido(p))),
+    /** Conversar y elegir su plan (sistema/256): los planes dichos para su rubro, el elegido y el sugerido. */
+    plan: p.plan,
+    planes: planesDeRubro(p.rubro).filter((x) => x.disponible).map((x) => ({ id: x.id, nombre: x.nombre, precio: x.precio, paraTi: x.paraTi, hace: x.hace })),
+    planSugerido: planDeNacimiento(contenidoMuestra(p)),
+    mesesIncluidos: OFERTA.plan.mesesIncluidos,
+    whatsappPlanes: enlaceWhatsapp(p.telefono, mensajePlanes(p)),
+    mensajePlanes: mensajePlanes(p),
     /** El chat con el negocio, sin mensaje armado (para mandarle su web y su panel). */
     chat: enlaceWhatsapp(p.telefono, "")?.replace(/\?text=$/, ""),
     cobro: p.cobro?.cuando,

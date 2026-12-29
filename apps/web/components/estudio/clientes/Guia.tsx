@@ -33,6 +33,8 @@ export function Guia({ inicial, webInicial, sectores, numero, nombres }: {
   const [aviso, setAviso] = useState<Aviso>(null);
   const [envio, setEnvio] = useState<{ direccion: string; mensaje: string } | null>(null);
   const [confirmar, setConfirmar] = useState(false);
+  // El plan que se está por anotar al conversar (sistema/256): parte del que ya eligió o del sugerido por su muestra.
+  const [planVisto, setPlanVisto] = useState<string | undefined>(undefined);
   const paso = pasoGuia(p, web);
   // Con un cliente real no hay «crear»: empieza en su muestra.
   const pasos = PASOS_GUIA.filter((x) => x.id !== "crear" || !p || p.prueba);
@@ -148,9 +150,44 @@ export function Guia({ inicial, webInicial, sectores, numero, nombres }: {
           </div>
         )}
 
+        {p && paso === "conversar" && (() => {
+          const elegido = planVisto ?? p.plan ?? p.planSugerido;
+          const plan = p.planes.find((x) => x.id === elegido) ?? p.planes[0];
+          return (
+            <div className="grid gap-5" data-conversar>
+              <p className="text-[15px] text-medio">{prueba ? "Tocaste «La quiero»: así llega un negocio de verdad." : "Dijo que la quiere."} Respóndele con lo que cuesta y sus planes, conversen, y anota aquí el plan que eligió.</p>
+              <div className="grid gap-3">
+                <p data-mensaje-planes className="max-h-44 overflow-y-auto whitespace-pre-line break-words bg-hueso/60 p-4 text-[14px] leading-relaxed">{p.mensajePlanes}</p>
+                {p.whatsappPlanes
+                  ? <a href={p.whatsappPlanes} target="_blank" rel="noreferrer" data-guia-responder className={`${verde} w-fit`}>Responderle por WhatsApp</a>
+                  : <p className="text-[14px] text-[#a33a0b]">No tiene un teléfono con WhatsApp. Corrígelo en su ficha.</p>}
+              </div>
+              <div className="grid gap-2">
+                <p className="text-[13px] text-suave">El plan que eligió</p>
+                <div role="radiogroup" aria-label="El plan que eligió" className="grid gap-2 md:grid-cols-3">
+                  {p.planes.map((x) => (
+                    <button key={x.id} type="button" role="radio" aria-checked={x.id === plan?.id} data-plan-guia={x.id} disabled={!!ocupado} onClick={() => setPlanVisto(x.id)}
+                      className={`grid content-start gap-1.5 p-4 text-left ${x.id === plan?.id ? "bg-tinta text-white" : `bg-white ${linea} hover:shadow-[inset_0_0_0_1px_var(--color-tinta)]`}`}>
+                      <span className="flex flex-wrap items-center justify-between gap-2 text-[16px] font-medium">{x.nombre}{x.id === p.planSugerido && <span className={`px-2 py-0.5 text-[11px] font-normal ${x.id === plan?.id ? "bg-white/20" : "bg-[#e6f6ee] text-[#17714a]"}`}>Como su muestra</span>}</span>
+                      <span className="text-[14px] tabular-nums">USD {x.precio} al mes</span>
+                      <span className={`text-[13px] leading-snug ${x.id === plan?.id ? "text-white/80" : "text-medio"}`}>{x.paraTi}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {plan && (
+                <div className="grid gap-3 border-t border-borde pt-4">
+                  <p data-resumen-venta className="text-[15px]">Paga <b className="font-medium">USD {p.precio} + IVA</b> una vez, con {p.mesesIncluidos} meses del plan {plan.nombre} incluidos. Después, USD {plan.precio} al mes.</p>
+                  <button type="button" data-guia-plan disabled={!!ocupado} onClick={() => void hacer("Anotando su plan", () => cambiar({ plan: plan.id }), `Anotado: plan ${plan.nombre}. Ahora, el cobro.`)} className={`${lleno} w-fit`}>Eligió {plan.nombre}: pasar al cobro</button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
         {p && paso === "cobrar" && (
           <div className="grid gap-4">
-            <p className="text-[15px] text-medio">{p.acepto ? "Aceptó la propuesta." : "Tocó «La quiero»."} Precio USD {p.precio} + IVA: la mitad (USD {Math.round(p.precio / 2)}) para empezar y la otra mitad al entregar, por transferencia.{prueba ? " Es una prueba: no hay plata de verdad." : ""}</p>
+            <p className="text-[15px] text-medio">{p.acepto ? "Aceptó la propuesta." : "Tocó «La quiero»."} {p.plan ? `Va con el plan ${p.planes.find((x) => x.id === p.plan)?.nombre ?? p.plan}. ` : ""}Precio USD {p.precio} + IVA: la mitad (USD {Math.round(p.precio / 2)}) para empezar y la otra mitad al entregar, por transferencia.{prueba ? " Es una prueba: no hay plata de verdad." : ""}</p>
             {!p.cobro ? (
               p.whatsappPago && <a href={p.whatsappPago} target="_blank" rel="noreferrer" data-guia-cobrar aria-disabled={!!ocupado}
                 onClick={(e) => { if (ocupado) { e.preventDefault(); return; } void hacer("Anotando", () => cambiar({ cobro: true }), "Le escribiste. Cuando llegue la transferencia, confirma el pago."); }}
@@ -178,10 +215,12 @@ export function Guia({ inicial, webInicial, sectores, numero, nombres }: {
               <iframe src={`/web/${p.proyectoId}`} title={`Web de ${p.nombreMuestra}`} className="pointer-events-none absolute left-0 top-0 h-[1120px] w-[600px] origin-top-left scale-50 border-0" />
             </a>
             <div className="grid content-start gap-4">
-              <p className="text-[15px] text-medio">Es su muestra con sus datos. Revísala: si algo no cuadra, edítala antes de publicar.</p>
-              <div className="flex flex-wrap items-center gap-4">
+              <p className="text-[15px] text-medio">Su web ya existe, hecha desde su muestra. Pídele lo suyo, cámbiala en el editor y publícala.</p>
+              <Lista clave={`pedir-${p.id}`} titulo="Lo que necesitas de él" items={PEDIR} />
+              {p.chat && <a href={`${p.chat}?text=${encodeURIComponent(mensajePedir(p.nombreMuestra))}`} target="_blank" rel="noreferrer" data-guia-pedir-datos className={`${verde} w-fit`}>Pedirle sus datos por WhatsApp</a>}
+              <div className="flex flex-wrap items-center gap-4 border-t border-borde pt-4">
                 <button type="button" data-guia-publicar disabled={!!ocupado} onClick={() => void hacer("Publicando su web", async () => { const r = await venta("publicar"); setEnvio({ direccion: String(r.direccion), mensaje: String(r.mensaje) }); }, "Está en vivo.")} className={lleno}>Publicar su web</button>
-                <Link href={`/estudio/${p.proyectoId}/web/editar`} className={suave}>Editarla antes</Link>
+                <Link href={`/estudio/${p.proyectoId}/web/editar`} data-guia-editar className={suave}>Abrir el editor</Link>
               </div>
             </div>
           </div>
@@ -195,6 +234,7 @@ export function Guia({ inicial, webInicial, sectores, numero, nombres }: {
             ) : (
               <button type="button" data-guia-preparar disabled={!!ocupado} onClick={() => void hacer("Preparando el mensaje", async () => { const r = await venta("publicar"); setEnvio({ direccion: String(r.direccion), mensaje: String(r.mensaje) }); }, "Listo el mensaje con su web y su panel.")} className={`${lleno} w-fit`}>Preparar el mensaje con su panel</button>
             )}
+            <Lista clave={`ensenar-${p.id}`} titulo="Enséñale esto en una llamada de 10 minutos" items={ENSENAR} />
             <p className="text-[14px] text-medio">Cuando se la entregues, cobra la otra mitad (USD {p.precio - Math.round(p.precio / 2)}).</p>
             <div className="flex flex-wrap items-center gap-4 border-t border-borde pt-4">
               <Link href="/estudio/clientes/hoy" className={suave}>Volver a Hoy</Link>
@@ -208,6 +248,32 @@ export function Guia({ inicial, webInicial, sectores, numero, nombres }: {
           <p role="status" className={`px-4 py-3 text-[14px] ${ocupado ? "bg-hueso text-medio" : aviso?.ok ? "bg-[#e6f6ee] text-[#17714a]" : "bg-[#fde8e4] text-[#8a1c0c]"}`}>{ocupado ? `${ocupado}…` : aviso?.texto}</p>
         )}
       </section>
+    </div>
+  );
+}
+
+// Lo que se le pide al negocio para dejar su web lista, y lo que se le enseña al entregarla (sistema/256).
+const PEDIR = ["Su logo o sus colores", "Sus servicios, con precios si los muestra", "De 6 a 10 fotos suyas: el lugar, el equipo, su trabajo", "Horario y dirección", "El WhatsApp al que deben escribirle"];
+const ENSENAR = ["Entrar a su panel desde el enlace que le mandaste", "Cambiar un texto y una foto, y publicar", "Ver quién reservó o le escribió", "Poner un aviso arriba de su web (feriado, promoción)", "Dónde está la ayuda y cómo pedirnos algo"];
+const mensajePedir = (nombre: string) => `¡Hola! Ya empezamos con la web de ${nombre}. Para dejarla lista necesito que me mandes por aquí:\n\n${PEDIR.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\nCon eso la terminamos y te la muestro antes de publicarla.`;
+
+/** Una lista para ir tachando. Se guarda en este navegador: es una ayuda para quien atiende, no un registro. */
+function Lista({ clave, titulo, items }: { clave: string; titulo: string; items: string[] }) {
+  const [hechos, setHechos] = useState<number[]>([]);
+  useEffect(() => { try { setHechos(JSON.parse(localStorage.getItem(`guia-${clave}`) ?? "[]") as number[]); } catch { /* sin memoria en este navegador */ } }, [clave]);
+  const alternar = (i: number) => setHechos((h) => { const n = h.includes(i) ? h.filter((x) => x !== i) : [...h, i]; try { localStorage.setItem(`guia-${clave}`, JSON.stringify(n)); } catch { /* lleno o bloqueado */ } return n; });
+  return (
+    <div data-lista-guia={clave.split("-")[0]} className="grid gap-1.5">
+      <p className="flex items-baseline justify-between gap-3 text-[13px] text-suave"><span>{titulo}</span><span className="tabular-nums">{hechos.length} de {items.length}</span></p>
+      <div aria-hidden className="h-1 bg-[#ece7df]"><div className="h-full bg-[#2fb47c] transition-[width]" style={{ width: `${(hechos.length / items.length) * 100}%` }} /></div>
+      {items.map((x, i) => {
+        const ya = hechos.includes(i);
+        return (
+          <button key={x} type="button" role="checkbox" aria-checked={ya} onClick={() => alternar(i)} className={`flex min-h-11 items-center gap-3 px-3 text-left text-[14px] ${ya ? "bg-[#e6f6ee] text-[#17714a]" : `bg-white ${linea}`}`}>
+            <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center text-[12px] ${ya ? "bg-[#17714a] text-white" : linea}`}>{ya ? "✓" : ""}</span>{x}
+          </button>
+        );
+      })}
     </div>
   );
 }

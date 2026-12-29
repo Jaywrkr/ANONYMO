@@ -52,6 +52,11 @@ export async function cerrarVenta(pid: string, yo: "jay" | "luna", base: string)
     await conNube([ya], () => { if (!leerMiWeb(ya)?.plantilla) crearWebDePlantilla(ya, { prospecto: p.id, contenido: contenidoMuestra(p), fotos, creditos }, yo); });
   }
   const proyecto = id;
+  // Su web nace con el plan que eligió al conversar (sistema/256); sin elegir, con el de su muestra.
+  if (p.plan && PLANES[p.plan].disponible) {
+    const plan = p.plan;
+    await conNube([proyecto], () => { const e = leerMiWeb(proyecto); if (e && !e.activa && e.plan !== plan) { e.plan = plan; guardarEstadoMiWeb(proyecto, e); } });
+  }
   await cambiarProspectos((l) => { const x = l.prospectos[pid]; if (x) aplicarCambio(x, { estado: "cliente", proyecto, pago: true }, yo); });
   return proyecto;
 }

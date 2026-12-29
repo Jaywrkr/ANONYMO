@@ -9,6 +9,7 @@ import type { Lugar } from "./buscar-lugares.ts";
 import { colorValido, esColorDeMarca } from "./paleta.ts";
 import { plantillaDe } from "./muestra.ts";
 import { VERSION_MENSAJE } from "./puntaje.ts";
+import { esPlan, PLANES } from "../oferta.ts";
 
 export const CARPETA_PROSPECTOS = "_prospectos";
 const REL = `${CARPETA_PROSPECTOS}/lista/lista.json`;
@@ -98,7 +99,7 @@ export function sumarLugares(l: ListaProspectos, lugares: Lugar[], rubro: string
 /** Los que tienen web y todavía no se revisaron. */
 export const porRevisar = (l: ListaProspectos) => Object.values(l.prospectos).filter((p) => p.web && !p.revision);
 
-export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; color2?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean; quitarComprobante?: boolean; quiereAMano?: boolean }
+export interface CambioProspecto { estado?: EstadoProspecto; notas?: string; mensaje?: string | null; proyecto?: string; plantilla?: PlantillaMuestra; seguimiento?: boolean; plan?: string; precio?: number | null; quitarFotos?: boolean; alias?: string; color?: string | null; color2?: string | null; aprobar?: boolean; cobro?: boolean; pago?: boolean; quitarComprobante?: boolean; quiereAMano?: boolean }
 
 /** Un precio a mano: dólares enteros, dentro de lo razonable para no mandar un cero de más. */
 export const PRECIO_MIN = 100;
@@ -115,6 +116,12 @@ export function aplicarCambio(p: Prospecto, c: CambioProspecto, por: string) {
   if (c.notas !== undefined) p.notas = c.notas.slice(0, 2000) || undefined;
   if (c.mensaje !== undefined) p.mensaje = c.mensaje ? c.mensaje.slice(0, 2000) : undefined;
   if (c.proyecto) p.proyecto = c.proyecto;
+  // El plan que eligió al conversar (sistema/256): solo los que se venden hoy.
+  if (c.plan !== undefined && c.plan !== p.plan) {
+    if (!esPlan(c.plan) || !PLANES[c.plan].disponible) throw new Error("Ese plan no se puede contratar.");
+    p.plan = c.plan;
+    anotar(`Eligió el plan ${PLANES[c.plan].nombre}`);
+  }
   if (c.precio !== undefined && (c.precio ?? undefined) !== p.precio) {
     if (c.precio !== null && !precioValido(c.precio)) throw new Error(`El precio va entre ${PRECIO_MIN} y ${PRECIO_MAX} dólares, sin centavos.`);
     p.precio = c.precio ?? undefined;

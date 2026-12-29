@@ -426,9 +426,11 @@ function comoPagar(pagar?: { datos?: string; subir?: string }) {
  * El mensaje para cobrar a quien tocó «La quiero» y todavía no aceptó la propuesta (sistema/144). Pago directo por
  * transferencia: 50 % para empezar y 50 % al entregar. Lo manda Luna; la propuesta va para que vea qué incluye.
  */
-export function mensajePago(nombre: string, firma: string, total: number, conIva: boolean, propuesta: string, datos?: string, pagar?: string) {
+export function mensajePago(nombre: string, firma: string, total: number, conIva: boolean, propuesta: string, datos?: string, pagar?: string, plan?: { nombre: string; alMes: string; meses: number }) {
   const mitad = Math.round(total / 2);
-  return `¡Hola! Qué bueno que te gustó la web de ${nombre}. Te cuento cómo seguimos: el valor es USD ${total}${conIva ? " + IVA" : ""} y se paga por transferencia, la mitad (USD ${mitad}) para empezar y la otra mitad al entregarla. Aquí ves todo lo que incluye: ${propuesta}${datos ? `\n\n${datos}` : "\n\n¿Te paso los datos para la transferencia?"}${pagar ? `\n\nPara pagar y subir el comprobante: ${pagar}` : ""}\n\n${firma}`;
+  // Con el plan ya elegido (sistema/256), se le dice cuál lleva y cuánto paga después de los meses incluidos.
+  const delPlan = plan ? ` Incluye dejártela lista con tus datos, enseñarte a cambiarla y ${plan.meses} meses del plan ${plan.nombre}; después son USD ${plan.alMes} al mes, con IVA.` : "";
+  return `¡Hola! Qué bueno que te gustó la web de ${nombre}. Te cuento cómo seguimos: el valor es USD ${total}${conIva ? " + IVA" : ""} y se paga por transferencia, la mitad (USD ${mitad}) para empezar y la otra mitad al entregarla.${delPlan} Aquí ves todo lo que incluye: ${propuesta}${datos ? `\n\n${datos}` : "\n\n¿Te paso los datos para la transferencia?"}${pagar ? `\n\nPara pagar y subir el comprobante: ${pagar}` : ""}\n\n${firma}`;
 }
 
 /** Cómo le va a cada plantilla (sistema/81): de las muestras enviadas, cuántas se abrieron, pidieron la web y aceptaron. */

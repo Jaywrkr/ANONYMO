@@ -48,3 +48,17 @@ test("si el negocio armó sus clases a mano, cambiar los servicios no las toca",
   const mesa = reservaInicial("mesa", { servicios: [], detalles: [] });
   assert.deepEqual(seguirServicios({ turnos: mesa }, ["Entradas"], ["Sopas"], [""])!.turnos, mesa, "las mesas no salen de los servicios");
 });
+
+// sistema/256: el plan que el negocio elige al conversar queda anotado y va en el mensaje del pago.
+test("el plan elegido al conversar se anota en el negocio y el mensaje del pago lo dice", async () => {
+  const { aplicarCambio, mensajePago } = await import("../src/index.ts");
+  const p = { id: "x", nombre: "Barbería", estado: "contactado" } as Parameters<typeof aplicarCambio>[0];
+  aplicarCambio(p, { plan: "atencion" }, "luna");
+  assert.equal(p.plan, "atencion");
+  assert.match(p.historial!.at(-1)!.que, /Eligió el plan Atención/);
+  assert.throws(() => aplicarCambio(p, { plan: "tienda" }, "luna"), /no se puede contratar/, "Tienda todavía no se vende");
+  assert.throws(() => aplicarCambio(p, { plan: "oro" }, "luna"), /no se puede contratar/);
+  const m = mensajePago("Barbería", "Luna", 400, true, "https://x/p/1", undefined, undefined, { nombre: "Atención", alMes: "34,50", meses: 3 });
+  assert.match(m, /3 meses del plan Atención; después son USD 34,50 al mes, con IVA/);
+  assert.doesNotMatch(mensajePago("Barbería", "Luna", 400, true, "https://x/p/1"), /meses del plan/, "sin plan elegido, el mensaje queda como antes");
+});
