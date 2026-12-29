@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { ContenidoMuestra, WebPlantilla } from "@anonymo/pipeline";
 import { paletaMuestra } from "@anonymo/pipeline/src/prospectos/paleta.ts";
 import { hoySegun } from "@anonymo/pipeline/src/prospectos/horario.ts";
+import { seguirServicios } from "@anonymo/pipeline/src/prospectos/modulos.ts";
 import { achicar } from "@/lib/achicar";
 import { ElegirColor } from "@/components/muestra/ColorMuestra";
 import type { RespuestaVista } from "@/lib/secciones";
@@ -28,6 +29,14 @@ const borde = `inline-flex min-h-12 items-center justify-center rounded-full bg-
 const chico = `inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-[14px] ${linea} disabled:opacity-40`;
 /** A qué parte de su web lleva cada paso, para que la vea cambiar. La primera que exista en su plantilla. */
 const DONDE: Record<Paso, string[]> = { nombre: ["portada"], contacto: ["ubicacion", "cierre"], horario: ["ubicacion"], servicios: ["servicios", "carta"], fotos: ["galeria", "portada"], color: ["portada"], plan: ["turnos", "catalogo-pedido", "cotizador", "portada"] };
+
+/** Cambia de lugar un servicio con su detalle (sistema/255). */
+function mover(c: { servicios: string[]; detalles: string[] }, de: number, a: number) {
+  if (a < 0 || a >= c.servicios.length) return;
+  while (c.detalles.length < c.servicios.length) c.detalles.push("");
+  const [s0] = c.servicios.splice(de, 1); c.servicios.splice(a, 0, s0!);
+  const [d0] = c.detalles.splice(de, 1); c.detalles.splice(a, 0, d0!);
+}
 
 export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planInicial, planes, direccion, transferencia, esperaPago, editar, ayuda }: {
   id: string; t: string; inicial: WebPlantilla; pasos: PasoVista[]; plan: string; planes: PlanVista[];
@@ -67,9 +76,10 @@ export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planIni
 
   // Su web al lado: se le manda el borrador cada vez que cambia. El módulo se ve solo si el plan elegido lo trae.
   const mandar = useCallback(() => {
-    const c = { ...b.c, hoy: hoySegun(b.c.horario), ...(elPlan.modulo ? {} : { modulos: undefined }) };
+    // Las clases y el catálogo siguen a los servicios también en la vista, antes de guardar (sistema/255).
+    const c = { ...b.c, hoy: hoySegun(b.c.horario), ...(elPlan.modulo ? { modulos: seguirServicios(b.c.modulos, inicial.contenido.servicios, b.c.servicios.filter((x) => x.trim()), b.c.detalles) } : { modulos: undefined }) };
     marco.current?.contentWindow?.postMessage({ tipo: "web", c, fotos: b.fotos, creditos: inicial.creditos ?? [], aviso: inicial.aviso }, location.origin);
-  }, [b, elPlan.modulo, inicial.creditos, inicial.aviso]);
+  }, [b, elPlan.modulo, inicial.creditos, inicial.aviso, inicial.contenido.servicios]);
   useEffect(() => { mandar(); }, [mandar]);
   useEffect(() => {
     const f = (e: MessageEvent<RespuestaVista>) => {
@@ -254,7 +264,12 @@ export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planIni
                   {!b.c.propia && <p className="rounded-xl bg-[#fff4d6] px-4 py-3 text-[14px] text-[#6b4a00]">Estos son de ejemplo, de negocios como el tuyo. Deja los que sí ofreces y cambia el resto.</p>}
                   <ul className="grid gap-3">
                     {b.c.servicios.map((s, k) => (
-                      <li key={k} className="grid grid-cols-[minmax(0,1fr)_44px] gap-x-2 gap-y-1.5 rounded-2xl bg-white p-3 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
+                      <li key={k} data-servicio-fila={k} className="grid grid-cols-[40px_minmax(0,1fr)_44px] gap-x-2 gap-y-1.5 rounded-2xl bg-white p-3 shadow-[0_0_0_1px_rgba(26,24,22,.06)]">
+                        {/* Subir y bajar (sistema/255): el orden de la lista es el orden en su web. */}
+                        <span className="row-span-2 grid content-center gap-1">
+                          <button type="button" data-subir-servicio aria-label={`Subir ${s || `el servicio ${k + 1}`}`} disabled={k === 0} onClick={() => cambiar((x) => mover(x.c, k, k - 1))} className="grid h-11 w-10 place-items-center rounded-xl text-[16px] text-medio hover:bg-[#f6f3ee] disabled:opacity-25">↑</button>
+                          <button type="button" data-bajar-servicio aria-label={`Bajar ${s || `el servicio ${k + 1}`}`} disabled={k === b.c.servicios.length - 1} onClick={() => cambiar((x) => mover(x.c, k, k + 1))} className="grid h-11 w-10 place-items-center rounded-xl text-[16px] text-medio hover:bg-[#f6f3ee] disabled:opacity-25">↓</button>
+                        </span>
                         <input value={s} maxLength={50} aria-label={`Servicio ${k + 1}`} placeholder="Nombre del servicio" onChange={(e) => cambiar((x) => { x.c.servicios[k] = e.target.value; })} className={`${campo} font-medium`} data-campo={`servicio-${k}`} />
                         <button type="button" aria-label={`Quitar ${s || `el servicio ${k + 1}`}`} onClick={() => cambiar((x) => { x.c.servicios.splice(k, 1); x.c.detalles.splice(k, 1); })} className="grid h-12 w-11 place-items-center rounded-xl text-[20px] leading-none text-medio hover:bg-[#f6f3ee]">×</button>
                         <input value={b.c.detalles[k] ?? ""} maxLength={140} aria-label={`Detalle o precio de ${s || `el servicio ${k + 1}`}`} placeholder="Detalle o precio (opcional)" onChange={(e) => cambiar((x) => { while (x.c.detalles.length <= k) x.c.detalles.push(""); x.c.detalles[k] = e.target.value; })} className={`${campo} col-span-2 text-[15px]`} />
@@ -275,6 +290,12 @@ export function Recorrido({ id, t, inicial, pasos: pasosIniciales, plan: planIni
                           <img src={f} alt="" className="h-full w-full object-cover" loading="lazy" />
                           <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] ${mia ? "bg-tinta text-white" : "bg-white/90 text-medio"}`}>{k === 0 ? "Portada" : mia ? "Tuya" : "Ejemplo"}</span>
                           {b.fotos.length > 1 && <button type="button" aria-label={`Quitar la foto ${k + 1}`} onClick={() => cambiar((x) => { x.fotos.splice(k, 1); })} className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[18px] leading-none">×</button>}
+                          {/* Ordenar (sistema/255): la primera es la portada; las demás siguen ese orden en la web. */}
+                          <span className="absolute inset-x-1 bottom-1 flex justify-between gap-1">
+                            <button type="button" data-foto-antes aria-label={`Mover la foto ${k + 1} antes`} disabled={k === 0} onClick={() => cambiar((x) => { const [f0] = x.fotos.splice(k, 1); x.fotos.splice(k - 1, 0, f0!); })} className="grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[15px] leading-none disabled:opacity-0">←</button>
+                            {k > 0 && <button type="button" data-foto-portada onClick={() => cambiar((x) => { const [f0] = x.fotos.splice(k, 1); x.fotos.unshift(f0!); })} className="min-h-9 rounded-full bg-white/90 px-2.5 text-[11.5px] leading-none">Portada</button>}
+                            <button type="button" data-foto-despues aria-label={`Mover la foto ${k + 1} después`} disabled={k >= Math.min(b.fotos.length, 9) - 1} onClick={() => cambiar((x) => { const [f0] = x.fotos.splice(k, 1); x.fotos.splice(k + 1, 0, f0!); })} className="grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[15px] leading-none disabled:opacity-0">→</button>
+                          </span>
                         </li>
                       );
                     })}

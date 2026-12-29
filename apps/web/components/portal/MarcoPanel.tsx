@@ -53,8 +53,10 @@ export function MarcoPanel({ id, t, vista, negocio, direccion, enLinea, plan, pa
           ))}
         </nav>
         <div className="mt-auto grid min-w-0 gap-3 p-5">
-          <a href={direccion} target="_blank" rel="noopener" data-ver-web className="flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-lg bg-white px-3 text-[13px] shadow-[0_0_0_1px_rgba(26,24,22,.08)] hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]">
-            <span className="min-w-0 truncate">{corta}</span><span aria-hidden>↗</span>
+          {/* «Ver mi web» con su nombre (sistema/255): antes era solo la dirección cortada y nadie la reconocía como botón. */}
+          <a href={direccion} target="_blank" rel="noopener" data-ver-web className="grid min-h-12 min-w-0 gap-0.5 rounded-lg bg-tinta px-3 py-2 text-white hover:opacity-90">
+            <span className="flex items-center justify-between gap-2 text-[14px] font-medium">Ver mi web<span aria-hidden>↗</span></span>
+            <span className="min-w-0 truncate text-[11.5px] text-white/65">{corta}</span>
           </a>
           <Ayuda id={id} t={t} {...ayuda} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg bg-white px-3 text-left text-[13px] shadow-[0_0_0_1px_rgba(26,24,22,.08)] hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]">
             <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-tinta text-[11px] font-medium text-white">?</span>Ayuda
@@ -63,7 +65,7 @@ export function MarcoPanel({ id, t, vista, negocio, direccion, enLinea, plan, pa
           <Link href={href("pedir")} data-ver-pedir aria-current={vista === "pedir" ? "page" : undefined} className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-white px-3 text-[13px] shadow-[0_0_0_1px_rgba(26,24,22,.08)] hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]"><span>Lo hacemos por ti</span><span aria-hidden>→</span></Link>
           <div className="text-[12px] leading-relaxed text-suave">
             <Link href={href("plan")} data-ver-plan aria-current={vista === "plan" ? "page" : undefined} className="mb-1.5 flex min-h-10 items-center justify-between gap-2 rounded-lg bg-white px-3 text-[12.5px] text-tinta shadow-[0_0_0_1px_rgba(26,24,22,.08)] hover:shadow-[0_0_0_1px_rgba(26,24,22,.2)]"><span>Plan {plan.nombre} · USD {plan.precio} al mes</span><span aria-hidden>→</span></Link>
-            <Link href={`/portal/${id}?t=${encodeURIComponent(t)}`} className="underline underline-offset-4 hover:text-tinta">Tu proyecto con Unmake</Link>
+            <Link href={`/portal/${id}?t=${encodeURIComponent(t)}`} className="flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 text-[12.5px] text-medio hover:bg-white hover:text-tinta"><span>Tu proyecto con Unmake</span><span aria-hidden>→</span></Link>
           </div>
         </div>
       </aside>

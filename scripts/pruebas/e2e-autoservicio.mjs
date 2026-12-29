@@ -21,6 +21,8 @@ try {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => fallas.push(`error: ${e.message}`));
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio/);
+  // El autoservicio nace apagado (sistema/255): esta prueba lo enciende, porque prueba ese camino.
+  await p.evaluate(() => fetch("/estudio/clientes/empezar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ autoservicio: true }) }));
 
   // 0 · Un negocio de prueba con su muestra enviada.
   const muestra = await p.evaluate(async () => {
@@ -113,7 +115,7 @@ try {
   await c.reload();
   exigir(await espera(c.locator("[data-espera-pago]")), "si recarga, sigue viendo que espera la confirmación");
   await c.locator("[data-seguir-editando]").click();
-  exigir(await espera(c.locator("[data-editor-cliente] [data-publicar-cambios]")) && /Guardar cambios/.test(await c.locator("[data-publicar-cambios]").innerText()), "mientras espera puede seguir mejorándola en el editor, que guarda sin publicar");
+  exigir(await espera(c.locator("[data-editor-cliente] [data-publicar-cambios]")) && /Todo guardado|Guardar \d+ cambio/.test(await c.locator("[data-publicar-cambios]").innerText()), "mientras espera puede seguir mejorándola en el editor, que guarda sin publicar");
 
   // 4 · En el estudio: no entra a «Cobrar» (no paga la web); sale en «Cuidar» con su comprobante y «Aprobar y publicar».
   await p.goto(`${B}/estudio/clientes/hoy?paso=cobrar`);

@@ -85,6 +85,8 @@ const p = await ctx.newPage();
 p.on("pageerror", (e) => fallas.push(`error en el estudio (${p.url()}): ${e.message}`));
 try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
+  // El autoservicio nace apagado (sistema/255): esta prueba lo enciende, porque prueba ese camino.
+  await p.evaluate(() => fetch("/estudio/clientes/empezar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ autoservicio: true }) }));
   await p.goto(`${B}/estudio/clientes/nuevos`);
   await p.waitForSelector("button:has-text('Que Imán busque')");
 

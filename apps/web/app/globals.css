@@ -184,3 +184,9 @@ html:not(:has([data-muestra])) :is(*, *::before, *::after) { border-radius: 0 !i
    Conserva los colores, las líneas y las esquinas rectas de Unmake. */
 html:has(.estudio-marco) { --font-display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; --font-serif: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; }
 .estudio-marco :is(.font-serif, .font-display, .display, .entrega h2) { font-weight: 500; letter-spacing: -0.015em; }
+
+/* El editor de webs (sistema/255): barras delgadas también en el panel del cliente. */
+.editor-web, .editor-web * { scrollbar-width: thin; scrollbar-color: rgba(26,24,22,.22) transparent; }
+.editor-web ::-webkit-scrollbar { width: 8px; height: 8px; }
+.editor-web ::-webkit-scrollbar-track { background: transparent; }
+.editor-web ::-webkit-scrollbar-thumb { background: rgba(26,24,22,.18); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }

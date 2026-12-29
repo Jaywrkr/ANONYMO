@@ -12,7 +12,8 @@ import { pasoGuia, PASOS_GUIA, type WebGuia } from "@/lib/guia";
 const linea = "shadow-[inset_0_0_0_1px_var(--color-borde)]";
 const lleno = "inline-flex min-h-12 items-center justify-center bg-tinta px-5 text-[15px] font-medium text-white disabled:opacity-60";
 const verde = "inline-flex min-h-12 items-center justify-center bg-[#25d366] px-5 text-[15px] font-medium text-black";
-const suave = "text-[14px] text-medio underline underline-offset-4 disabled:opacity-50";
+// Las acciones secundarias son botones, no enlaces sueltos (sistema/255).
+const suave = "inline-flex min-h-11 items-center px-4 text-[14px] bg-white shadow-[inset_0_0_0_1px_var(--color-borde)] hover:shadow-[inset_0_0_0_1px_var(--color-tinta)] disabled:opacity-50";
 type Aviso = { ok: boolean; texto: string } | null;
 
 async function pedir(url: string, metodo: string, cuerpo?: unknown) {
@@ -141,7 +142,7 @@ export function Guia({ inicial, webInicial, sectores, numero, nombres }: {
               {p.vistas ? `Abrió su muestra ${p.vistas === 1 ? "1 vez" : `${p.vistas} veces`}. Esperando su «La quiero»…` : "Todavía no abre su muestra. Esto se actualiza solo."}
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              {prueba && <a href={p.muestra} target="_blank" rel="noreferrer" className={suave}>¿No tienes el celular a mano? Ábrela aquí ↗</a>}
+              {prueba && <a href={p.muestra} target="_blank" rel="noreferrer" className={suave}>Abrir la muestra aquí ↗</a>}
               <button type="button" data-guia-dijo-si disabled={!!ocupado} onClick={() => void hacer("Anotando", () => cambiar({ quiereAMano: true }), "Anotado: quiere su web.")} className={suave}>Me dijo que sí por WhatsApp</button>
             </div>
           </div>

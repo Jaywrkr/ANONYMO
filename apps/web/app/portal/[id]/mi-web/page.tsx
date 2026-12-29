@@ -115,7 +115,7 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
         <AlPublicar id={id} t={t!} v={e.actualizado} />
         {/* El editor ocupa todo el alto: su web al lado, publica de una vez (sistema/148). */}
         <section aria-label="Editar tu web" data-editor-cliente className="bg-[#fbfaf7] md:h-dvh">
-          <EditorWeb plantillas={disenos} id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} abrirAlEntrar={abrirAlEntrar} modulos={plan.modulo ? "si" : PLANES[planCon("modulo")].nombre} />
+          <EditorWeb plantillas={disenos} id={id} t={t!} nivel="cliente" inicial={w} puedeDeshacerInicial={puedeDeshacer} abrirAlEntrar={abrirAlEntrar} borrador={!e.activa} verWeb={e.activa ? direccion : undefined} modulos={plan.modulo ? "si" : PLANES[planCon("modulo")].nombre} />
         </section>
       </MarcoPanel>
     );
@@ -135,8 +135,9 @@ export default async function MiWeb({ params, searchParams }: { params: Promise<
                 titulo={debe ? "Tu mensualidad está pendiente" : "Tu próxima mensualidad"}
                 detalle={`Plan ${plan.nombre} · ${debe ? `desde el ${diaBonito(c.vence)}` : c.atraso === 0 ? "vence hoy" : `vence el ${diaBonito(c.vence)}`}${c.meses.length > 1 ? ` · ${c.meses.length} meses de USD ${dolaresMes(conIva(plan.precio))}` : ""}`} />;
             })()}
-            <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr && plan.atencion ? ir("resenas") : undefined, plan: ir("plan") , pedir: ir("pedir") } })} sube={plan.atencion ? undefined : PLANES[planCon("atencion")].nombre} />
+            {/* Lo reservado va primero (sistema/255): es lo que el dueño entra a mirar. */}
             {turnos && <div id="turnos" className="scroll-mt-20"><TurnosPedidos id={id} t={t!} inicial={turnos} mas={reservas} titulo={PALABRAS_RESERVA[e.plantilla?.contenido.modulos?.turnos?.tipo ?? "cita"].pedidos} /></div>}
+            <InicioPanel {...await datosInicio({ id, t: t!, e, w, plan, datos, informe, mes, sinRespuesta: sinRespuesta.length, turnos: turnos?.length ?? 0, direccion, ir: { editar: ir("editar"), asistente: plan.asistente ? ir("asistente") : undefined, resenas: resena && qr && plan.atencion ? ir("resenas") : undefined, plan: ir("plan") , pedir: ir("pedir") } })} sube={plan.atencion ? undefined : PLANES[planCon("atencion")].nombre} />
           </>)}
           {vista === "asistente" && (<>
             <ExtrasPlantilla id={id} t={t!} inicial={w} asistente={plan.asistente ? e.asistente : undefined} sinRespuesta={sinRespuesta} solo="asistente" pro={plan.asistente === "ia"} />

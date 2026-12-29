@@ -19,6 +19,8 @@ try {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => fallas.push(`error: ${e.message}`));
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio/);
+  // El autoservicio nace apagado (sistema/255): esta prueba lo enciende, porque prueba ese camino.
+  await p.evaluate(() => fetch("/estudio/clientes/empezar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ autoservicio: true }) }));
 
   // 1 · El enlace nace apagado; Jay lo enciende en Oferta.
   await p.goto(`${B}/estudio/oferta`);
@@ -110,15 +112,13 @@ try {
   await c.waitForTimeout(1500);
   const orden = () => c.locator("[data-secciones] [data-seccion]").evaluateAll((l) => l.map((x) => x.dataset.seccion));
   const antes = await orden();
-  await c.locator("[data-ordenar]").click();
   const movible = antes.find((id) => !/^(portada|cierre)/.test(id));
-  exigir(await c.locator(`[data-subir="${antes[0]}"]`).count() === 0 && await c.locator(`[data-subir="${movible}"]`).isDisabled(), "«Cambiar el orden» muestra flechas; la portada no se mueve y nada sube por encima de ella");
+  exigir(await c.locator(`[data-subir="${antes[0]}"]`).count() === 0 && await c.locator(`[data-subir="${movible}"]`).isDisabled(), "cada parte trae sus flechas a la vista (sistema/255); la portada no se mueve y nada sube por encima de ella");
   await c.locator(`[data-bajar="${movible}"]`).click();
   await c.waitForTimeout(800);
   const despues = await orden();
   exigir(despues.indexOf(movible) > antes.indexOf(movible) && despues[0] === antes[0] && despues.at(-1) === antes.at(-1), `baja una parte de su web (${movible}: ${antes.indexOf(movible)} → ${despues.indexOf(movible)}), con portada y cierre en su lugar`);
   await c.screenshot({ path: join(capturas, "6-cambiar-el-orden.png") });
-  await c.locator("[data-ordenar]").click();
   await c.locator("[data-publicar-cambios]").click();
   exigir(await espera(c.locator("[data-aviso-editor]:has-text('Publicado')")), "y lo publica él mismo");
   await c.reload();

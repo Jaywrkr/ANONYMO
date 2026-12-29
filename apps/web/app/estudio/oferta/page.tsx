@@ -6,6 +6,7 @@ import { PlanesPorRubro } from "@/components/estudio/PlanesPorRubro";
 import { exigirEstudio, titulo } from "@/lib/estudio";
 import { CopiarTexto } from "@/components/estudio/CopiarTexto";
 import { EnlaceEmpezar } from "@/components/estudio/EnlaceEmpezar";
+import { Autoservicio } from "@/components/estudio/Autoservicio";
 import { baseUrl } from "@/lib/base";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,8 @@ const lista = (xs: readonly string[]) => <ul className="mt-1.5 grid gap-1 text-[
 export default async function OfertaEstudio() {
   await exigirEstudio();
   const base = await baseUrl();
-  const empezar = (await leerProspectos().catch(() => undefined))?.empezar;
+  const prospectos = await leerProspectos().catch(() => undefined);
+  const empezar = prospectos?.empezar;
   return (
     <div data-oferta-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
       <h1 className={`${titulo} mt-4`}>La oferta</h1>
@@ -71,6 +73,13 @@ export default async function OfertaEstudio() {
         <h2 className="text-[17px] font-medium">Planes por rubro</h2>
         <p className="mt-1 mb-4 text-[14px] text-medio">Los mismos cuatro planes, explicados para cada tipo de negocio. Es lo que el cliente lee en su guía y en su panel.</p>
         <PlanesPorRubro rubros={SECTORES.map((s) => ({ rubro: s.rubro, nombre: s.nombre, negocio: negocioDe(s.rubro), planes: planesDeRubro(s.rubro).map((p) => ({ id: p.id, nombre: p.nombre, hace: p.hace, paraTi: p.paraTi, precio: p.precio, disponible: p.disponible })), texto: textoPlanes(s.rubro, s.nombre) }))} />
+      </section>
+
+      {/* Cómo se vende la web (sistema/255): conversar primero, o que el negocio lo haga solo. */}
+      <section aria-label="Cómo se vende la web" className={`${tarjeta} mt-4 max-w-5xl`}>
+        <h2 className="text-[17px] font-medium">Qué pasa cuando un negocio toca «La quiero»</h2>
+        <p className="mb-4 mt-1 text-[14px] text-medio">Vale para todas las muestras, desde ahora.</p>
+        <Autoservicio inicial={!!prospectos?.autoservicio} />
       </section>
 
       {/* «Empieza tu web» (sistema/248): el enlace para que un negocio arme su web sin muestra. */}

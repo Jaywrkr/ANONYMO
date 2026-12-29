@@ -17,7 +17,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const quien = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
   if (BOT.test(req.headers.get("user-agent") ?? "") || frenar(`empezar:${id}`, 4) || frenar(`empezar-ip:${quien}`, 8)) return resp({ error: "Espera un momento y vuelve a intentarlo." }, 429);
   try {
-    const p = buscarPorMuestra((await leerProspectos()).prospectos, id);
+    const l = await leerProspectos();
+    // Con el autoservicio apagado (sistema/255) nadie arma su web solo: primero conversa con el equipo.
+    if (!l.autoservicio) return resp({ error: "Escríbenos por WhatsApp y la armamos contigo." }, 403);
+    const p = buscarPorMuestra(l.prospectos, id);
     if (!p || p.estado === "descartado") return resp({ error: "Esta muestra ya no está disponible." }, 404);
     // Jay o Luna con sesión no crean webs de clientes por aquí, salvo en un negocio de prueba (ahí hacen de cliente).
     if (!p.prueba && (await quienEsta().catch(() => undefined))) return resp({ error: "Con tu sesión del estudio esto solo se prueba en un negocio de prueba." }, 403);

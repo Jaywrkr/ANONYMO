@@ -230,7 +230,7 @@ try {
   exigir(!(await w.locator("[data-barra-muestra]").count()) && !(await w.locator("[data-saludo]").count()) && await w.locator("[data-plantilla]").count() === 1, "es su web: sin la barra ni el saludo de la muestra");
   exigir(await w.locator("[data-preguntas] details").count() >= 2, "con preguntas frecuentes a la vista");
   await web.route("https://wa.me/**", (r) => r.fulfill({ status: 200, body: "whatsapp falso" }));
-  const [chatWa] = await Promise.all([web.waitForEvent("page"), w.locator("[data-demo]").first().click()]);
+  const [chatWa] = await Promise.all([web.waitForEvent("page"), w.locator("[data-demo]:has-text('WhatsApp')").first().click()]);
   await chatWa.waitForURL(/wa\.me/, { timeout: 10000 }).catch(() => {});
   exigir(chatWa.url().startsWith("https://wa.me/593990000003"), `sus botones abren su WhatsApp de verdad (${chatWa.url().slice(0, 40)})`);
   await chatWa.close();
@@ -265,7 +265,7 @@ try {
   // Editor visual (sistema/190): en el celular su web queda arriba mientras edita, y cada parte dice qué tiene.
   exigir(await editor.locator("[data-vista-web=arriba]").isVisible() && await editor.locator("[data-panel-campos]").isVisible(), "en el celular ve su web arriba y lo que cambia abajo, a la vez");
   exigir(await editor.locator("[data-resumen]").count() >= 3, "cada parte de la lista dice qué tiene");
-  exigir(await editor.locator("button[aria-label^='Subir'], select[aria-label='Plantilla'], input[type=color]").count() === 0, "pero no mueve secciones ni cambia plantilla ni color: eso es del estudio");
+  exigir(await editor.locator("select[aria-label='Plantilla']").count() === 0 && await editor.locator("[data-subir]").count() >= 2 && await editor.locator("[data-avance-editor]").count() === 1, "sube y baja sus partes desde la lista y ve cuánto ya es suyo; la plantilla a mano es del estudio");
   const marcoC = c.frameLocator("iframe[title='Tu web en vivo']");
   // Esconder una sección (sistema/191): también el cliente, menos la portada y el cierre. Lo escondido no se edita.
   exigir(!(await editor.locator("[data-seccion=portada] [data-ocultar], [data-seccion=cierre] [data-ocultar]").count()), "la portada y el cierre no se pueden esconder");
@@ -279,6 +279,8 @@ try {
   // Desde sistema/156 cada cosa se abre sola: el aviso, al final de la lista.
   await editor.locator("[data-elegir-aviso]").click();
   await editor.getByLabel("Aviso", { exact: true }).fill("Cerrado el lunes por feriado");
+  // Desde sistema/255 lo que se cambia sube en una hoja: «Listo» la cierra y «Ver la web entera» la deja a pantalla completa.
+  await editor.locator("[data-listo-panel]").click();
   await editor.locator("[data-panel-editor=ver]").click();
   exigir(/Cerrado el lunes por feriado/.test(await marcoC.locator("[data-aviso-web]").innerText({ timeout: 10000 }).catch(() => "")), "en el celular toca «Ver mi web» y ya ve el aviso, sin publicar");
   // Tocar una parte de su web abre lo que se edita de ella.
@@ -286,13 +288,13 @@ try {
   await marcoC.locator("[data-sec=ubicacion] p, [data-sec=ubicacion] dt").first().click();
   exigir(await editor.locator("[data-seccion-abierta=ubicacion]").waitFor({ timeout: 8000 }).then(() => true, () => false), "toca su ubicación en la web y se abre para editarla");
   await editor.locator("[data-volver-secciones]").click();
-  await editor.locator("[data-seccion=servicios] button:not([data-ocultar])").click();
+  await editor.locator("[data-seccion=servicios] [data-abrir-parte]").click();
   await editor.getByLabel("Servicio 1", { exact: true }).fill("Limpieza dental");
   await editor.getByLabel("Detalle del servicio 1").fill("Desde USD 30");
   await editor.locator("[data-volver-secciones]").click();
-  await editor.locator("[data-seccion=galeria] button:not([data-ocultar])").click();
+  await editor.locator("[data-seccion=galeria] [data-abrir-parte]").click();
   await editor.locator("input[type=file]").setInputFiles("scripts/pruebas/imagen.png");
-  exigir(await editor.locator("img[src*='/img/mw-']").waitFor({ timeout: 20000 }).then(() => true, () => false), "sube una foto suya desde el celular");
+  exigir(await editor.locator("[data-panel-editar] img[src*='/img/mw-']").first().waitFor({ timeout: 20000 }).then(() => true, () => false), "sube una foto suya desde el celular");
   exigir(/3 cambios sin publicar/.test(await editor.locator("[data-estado-borrador]").innerText()), "y todo queda en borrador hasta publicar");
   const vista = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await vista.goto(`${B}/web/sonrisa-sin-web`);

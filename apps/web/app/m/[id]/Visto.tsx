@@ -31,7 +31,7 @@ export function ejemploIA(c: Pick<ContenidoMuestra, "nombre" | "rubro" | "ciudad
   return { pregunta, respuesta };
 }
 
-export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }: { id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string; mes?: { completo: number; sinModulo: number; desde: number } }; fotos?: number; fotosMax?: number }) {
+export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3, autoservicio = false }: { /** Si puede armarla y pagarla solo (sistema/255). Apagado, «La quiero» abre nuestro WhatsApp. */ autoservicio?: boolean; id: string; nombre: string; c: ContenidoMuestra; numero?: string; oferta: { dias: number; precio: string; mes?: { completo: number; sinModulo: number; desde: number } }; fotos?: number; fotosMax?: number }) {
   const [aviso, setAviso] = useState("");
   const [subiendo, setSubiendo] = useState("");
   const [hoja, setHoja] = useState(false);
@@ -159,7 +159,11 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
   function cerrar() { setHoja(false); abrirHoja.current?.focus({ preventScroll: true }); }
 
   // Tocar «La quiero» ya es la señal (suena el celular del equipo, como siempre); el camino lo elige después.
-  function quiero() { setGlobo(false); setHoja(false); setAsistente(false); setCaminos(true); void marcar(id, { accion: "quiere" }); }
+  function quiero() {
+    setGlobo(false); setHoja(false); setAsistente(false); void marcar(id, { accion: "quiere" });
+    // Sin autoservicio (sistema/255) no hay dos caminos: se conversa primero, por WhatsApp.
+    if (autoservicio) setCaminos(true); else void lista();
+  }
 
   // «Armarla yo»: se crea su web en borrador y entra a su guía. No paga nada hasta publicarla.
   async function armarla() {
@@ -197,7 +201,7 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
         <button ref={abrirHoja} type="button" onClick={abrir} data-abrir-unmake aria-haspopup="dialog" aria-label="Sobre esta web: hecha por Unmake"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full px-2.5 text-left">
           <LogoUnmake className="h-[13px] w-auto shrink-0" titulo="Unmake" />
-          {!compacta && <span className="min-w-0 truncate text-[13px] text-white/70">{/* Primero el deseo, después el precio (sistema/145): el precio va en la hoja y en la propuesta. */}Ármala hoy mismo</span>}
+          {!compacta && <span className="min-w-0 truncate text-[13px] text-white/70">{/* Primero el deseo, después el precio (sistema/145): el precio va en la hoja y en la propuesta. */}{autoservicio ? "Ármala hoy mismo" : "La dejamos lista contigo"}</span>}
         </button>
         {!compacta && (
           <span className="relative shrink-0">
@@ -266,15 +270,15 @@ export function Visto({ id, nombre, c, numero, oferta, fotos = 0, fotosMax = 3 }
               <div data-precios className="mt-4 rounded-2xl bg-black/[.04] p-4">
                 <p className="text-[15px] font-medium">Tu web, como la ves</p>
                 <p className="mt-0.5 text-[15px]"><b className="font-medium">USD {modulo ? oferta.mes.completo : oferta.mes.sinModulo} al mes</b>{modulo ? `, con ${modulo} y asistente con IA` : ", con asistente"}</p>
-                <p className="mt-1 text-[13px] text-black/55">La armas tú con una guía y la cambias cuando quieras. Sin permanencia.</p>
+                <p className="mt-1 text-[13px] text-black/55">{autoservicio ? "La armas tú con una guía y la cambias cuando quieras. Sin permanencia." : "La dejamos lista contigo y te enseñamos a cambiarla cuando quieras. Sin permanencia."}</p>
                 <div className="my-3 h-px bg-black/10" />
-                <p className="text-[13.5px] text-black/70">Más simple, desde USD {oferta.mes.desde} al mes. Si prefieres que te la dejemos lista: {oferta.precio} una vez.</p>
+                <p className="text-[13.5px] text-black/70">Más simple, desde USD {oferta.mes.desde} al mes.{autoservicio ? ` Si prefieres que te la dejemos lista: ${oferta.precio} una vez.` : " Escríbenos y vemos cuál te conviene."}</p>
               </div>
             )}
 
             <button type="button" onClick={quiero} className="mt-4 flex min-h-14 w-full flex-col items-center justify-center rounded-full bg-[#25d366] px-5 text-[#062b14]">
               <span className="text-[16px] font-medium">Quiero esta web</span>
-              <span className="text-[12px] opacity-75">Ármala hoy · desde USD {oferta.mes?.desde ?? 20} al mes</span>
+              <span className="text-[12px] opacity-75">{autoservicio ? "Ármala hoy" : "Hablamos por WhatsApp"} · desde USD {oferta.mes?.desde ?? 20} al mes</span>
             </button>
           </section>
         </div>

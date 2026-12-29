@@ -80,9 +80,9 @@ export function planesDeRubro(rubro: string): PlanDeRubro[] {
     const p = PLANES[id];
     const paraTi = f[CLAVE[id]];
     // La línea genérica de los módulos y la del cobro se cambian por la del rubro; el resto del plan es igual para todos.
-    const resto = p.incluye.filter((x) => !(id === "negocio" && /^Los módulos/.test(x)) && !(id === "tienda" && /^Cobro en línea/.test(x)));
+    const resto = p.incluye.filter((x) => !(id === "negocio" && /^Un módulo a elección/.test(x)) && !(id === "tienda" && /^Cobro en línea/.test(x)));
     const [todoLoDe, ...demas] = /^Todo lo de/.test(resto[0] ?? "") ? resto : ["", ...resto];
-    const extra = id === "negocio" ? ["Puedes sumar los otros módulos cuando quieras: turnos, mesas, clases, noches, catálogo o cotizador"] : [];
+    const extra = id === "negocio" ? ["Lo cambias por otro módulo cuando quieras; un segundo módulo es un extra"] : [];
     return { id, nombre: p.nombre, hace: p.hace, paraTi, incluye: [...(todoLoDe ? [todoLoDe] : []), paraTi, ...extra, ...demas], precio: dolaresMes(conIva(p.precio)), disponible: p.disponible, modulo: p.modulo };
   });
 }

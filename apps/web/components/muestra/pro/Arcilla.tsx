@@ -96,7 +96,7 @@ export function Arcilla({ c, k, fotos = [] }: { c: ContenidoMuestra; k: Paleta; 
           <div className="relative mx-auto w-[min(78vw,420px)] pb-10 pl-6 lg:mx-0 lg:ml-auto lg:w-[min(36vw,480px)] lg:pb-16 lg:pl-0">
             <svg aria-hidden viewBox="0 0 300 400" preserveAspectRatio="none" className="absolute -right-3 -top-3 h-[calc(100%-2.5rem+24px)] w-[calc(100%-1.5rem+24px)] overflow-visible lg:h-[calc(100%-4rem+24px)] lg:w-[calc(100%+24px)]"><path d="M2 398 V150 A148 148 0 0 1 298 150 V398 Z" fill="none" stroke={ac.vivo} strokeWidth="1.5" vectorEffect="non-scaling-stroke" pathLength={1} className="ar-traza" /></svg>
             <div data-paralaje="0.04" className="ar-arco relative aspect-[3/4] overflow-hidden" style={{ background: k.fondo }}><Img src={f(0)} alt={`Clase en ${c.nombre}`} className="object-[50%_30%]" /></div>
-            <div className="ar-sube absolute bottom-0 left-0 w-[42%] overflow-hidden lg:-left-10" style={{ borderRadius: "999px 999px 18px 18px", boxShadow: `0 0 0 6px ${k.suave}`, animationDelay: "calc(var(--entrada, 0s) + 1.3s)" }}><div className="aspect-[3/4]"><Img src={f(9)} alt={`Estudio de ${c.nombre}`} /></div></div>
+            <div className="ar-sube absolute bottom-0 left-0 w-[42%] overflow-hidden lg:-left-10" style={{ borderRadius: "999px 999px 18px 18px", boxShadow: `0 0 0 6px ${k.suave}`, animationDelay: "calc(var(--entrada, 0s) + 1.3s)" }}>{/* Con menos de diez fotos, la novena daba la vuelta y repetía la portada (sistema/255): va la última, que es otra. */}<div className="aspect-[3/4]"><Img src={f(fotos.length > 9 ? 9 : Math.max(1, fotos.length - 1))} alt={`Estudio de ${c.nombre}`} /></div></div>
           </div>
         </div>
         ); })()}

@@ -27,7 +27,7 @@ test("tienda y hospedaje son rubros completos: grupo, fotos, color, diseño vige
   assert.ok(tienda.catalogo?.ejemplo && tienda.catalogo.items.length === 3 && tienda.catalogo.items.every((i) => i.precio > 0), "la muestra de una tienda nace con catálogo, con precios de ejemplo");
   const hotel = modulosDeMuestra("hospedaje", c).turnos!;
   assert.deepEqual([hotel.tipo, hotel.ejemplo, hotel.servicios.map((s) => [s.nombre, s.cupos, s.capacidad])], ["estadia", true, [["Habitación doble", 3, 2], ["Habitación familiar", undefined, 4]]], "la de un hospedaje, con reserva por noches de ejemplo");
-  assert.deepEqual(limpiarModulos({ turnos: hotel }).turnos, hotel, "y pasa la limpieza tal cual");
+  assert.deepEqual(limpiarModulos({ turnos: hotel }).turnos, { ...hotel, bloquear: true }, "y pasa la limpieza tal cual, contando");
   assert.deepEqual(["hostal en Baños", "cabañas", "tienda de ropa", "ferretería"].map(formaRecomendada), ["estadia", "estadia", "catalogo", "catalogo"]);
   assert.equal(negocioPropio({ nombre: "Hostal Sol", rubro: "hospedaje", telefono: "0995550101", ciudad: "Baños" }).rubro, "hospedaje", "y un hospedaje puede empezar solo por el enlace");
 });

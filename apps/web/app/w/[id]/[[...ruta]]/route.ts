@@ -123,7 +123,7 @@ async function turno(id: string, c: Record<string, unknown>, req: Request) {
     const e = await estadoDe(id);
     const t = e?.plantilla?.contenido.modulos?.turnos;
     if (!e?.activa || !t?.bloquear) return sin("Los turnos de esta web se confirman por WhatsApp.");
-    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? ""), personas: Number(c.personas) || undefined, con: c.con ? String(c.con) : undefined, noches: Number(c.noches) || undefined };
+    const p = { dia: String(c.dia ?? ""), hora: String(c.hora ?? ""), servicio: String(c.servicio ?? ""), nombre: String(c.nombre ?? ""), telefono: c.telefono ? String(c.telefono) : undefined, personas: Number(c.personas) || undefined, con: c.con ? String(c.con) : undefined, noches: Number(c.noches) || undefined };
     const listo = async (mas: Record<string, unknown>) => Response.json({ ok: true, ...mas, ocupados: ocupadosDe(await leerTurnos(id)) }, { headers: { "cache-control": "no-store" } });
     // Quien reservó cancela con la llave que le quedó en su navegador (sistema/247).
     if (c.cancelar) {

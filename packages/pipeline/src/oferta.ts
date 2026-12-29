@@ -65,7 +65,7 @@ export const PLANES: Record<PlanMensual, PlanWeb> = {
   atencion: { nombre: "Atención", hace: "responde", precio: 30, editaCliente: true, asistente: "respuestas", atencion: true, modulo: false, pago: false, disponible: true,
     incluye: ["Todo lo de Presencia", "Asistente en tu web que responde con tus propias respuestas", "Pedir reseñas en Google con tu enlace y tu código QR", "De dónde llega la gente y qué toca, con el informe de cada mes"] },
   negocio: { nombre: "Negocio", hace: "recibe clientes", precio: 50, editaCliente: true, asistente: "ia", atencion: true, modulo: true, pago: false, disponible: true,
-    incluye: ["Todo lo de Atención", "Los módulos de tu negocio, que activas tú y puedes combinar: Turnos, Reserva de mesa, Cupos por clase o Reserva por noches, más Catálogo con pedido y Cotizador", "La IA te propone las respuestas a lo que tus clientes preguntan; tú las apruebas con un toque"] },
+    incluye: ["Todo lo de Atención", "Un módulo a elección, que activas tú y cambias cuando quieras: Turnos, Reserva de mesa, Cupos por clase, Reserva por noches, Catálogo con pedido o Cotizador. Un segundo módulo es un extra", "La IA te propone las respuestas a lo que tus clientes preguntan; tú las apruebas con un toque"] },
   tienda: { nombre: "Tienda", hace: "cobra", precio: 85, editaCliente: true, asistente: "ia", atencion: true, modulo: true, pago: true, disponible: false,
     incluye: ["Todo lo de Negocio", "Cobro en línea de pedidos, citas o paquetes", "Pedidos con su comprobante", "Productos con existencias"] },
 };
@@ -195,6 +195,9 @@ export const LO_HACEMOS: PedidoPanel[] = [
   { id: "estrategia", nombre: "Estrategia", para: "Qué decir, a quién y dónde, con un banco de 18 piezas para empezar.", servicio: "estrategia" },
   { id: "dominio", nombre: "Tu propio dominio (.com)", para: "Lo registramos a tu nombre y lo conectamos a tu web. Se renueva cada año.", servicio: "medida", precio: 35, cobro: "único", propuesta: true, dias: 3,
     entrega: ["Tu dominio .com registrado a tu nombre por un año", "Conectado a tu web: tu dirección pasa a ser la tuya"], necesita: ["Decirnos qué dirección quieres; te confirmamos si está libre"] },
+  // Un módulo más (sistema/255): el plan Negocio trae uno a elección; el segundo es un extra al mes. El precio lo confirma el equipo.
+  { id: "modulo", nombre: "Un módulo más en tu web", para: "Tu plan trae un módulo. Si necesitas dos (por ejemplo reservas y catálogo), lo sumamos a tu mensualidad.", servicio: "medida", cobro: "al mes", propuesta: true, solo: "enlinea", dias: 1,
+    entrega: ["El segundo módulo encendido en tu web", "Sumado a tu mensualidad desde el próximo mes"], necesita: ["Decirnos cuál quieres sumar"] },
   { id: "otra", nombre: "Otra cosa", para: "Un evento, un sistema, algo que no está en la lista. Cuéntanos y te pasamos el precio.", servicio: "medida",
     entrega: ["Lo que nos pediste, tal como está descrito en esta propuesta"], necesita: ["Lo que acordemos al empezar"] },
 ];

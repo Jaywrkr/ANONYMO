@@ -88,7 +88,7 @@ try {
   // 3 · En su panel se ve la mesa reservada, con cuántos son.
   await c.goto(enlace);
   const pedidos = c.locator("[data-turnos-pedidos]");
-  exigir(await espera(pedidos) && /Mesas reservadas/.test(await pedidos.innerText()) && /Mesa para 4 · Ana/.test(await pedidos.innerText()), "su panel dice «Mesas reservadas»: Mesa para 4 · Ana");
+  exigir(await espera(pedidos) && /Mesas reservadas/.test(await pedidos.innerText()) && /Ana/.test(await pedidos.locator("[data-quien-reservo]").first().innerText()) && /Mesa para 4/.test(await pedidos.innerText()), "su panel dice «Mesas reservadas»: Mesa para 4 · Ana");
   await pedidos.scrollIntoViewIfNeeded();
   await c.screenshot({ path: join(capturas, "4-mesas-reservadas.png") });
 
@@ -112,6 +112,7 @@ try {
   await w.screenshot({ path: join(capturas, "6-clase-celular.png") });
   const horaClase = await w.locator("#turnos [data-hora]").first().getAttribute("data-hora");
   await w.locator("#turnos [data-hora]").first().click();
+  await w.locator("#turnos input[autocomplete=given-name]").fill("Ana");
   exigir(/quiero un cupo en /.test(await w.locator("#turnos button[data-demo]").getAttribute("data-mensaje") ?? ""), "el mensaje pide un cupo en esa clase");
   const [r2] = await Promise.all([w.waitForResponse((r) => r.url().endsWith("/_turno")), w.locator("#turnos button[data-demo]").click()]);
   exigir(r2.ok(), "el cupo queda separado");

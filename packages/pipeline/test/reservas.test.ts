@@ -19,7 +19,8 @@ test("una cita sigue igual: una persona por hora, y cualquier servicio ocupa la 
   assert.equal(libre[0]!.quedan, undefined, "con un solo cupo no se cuenta nada");
   const ocupado = diasConTurnos(HORARIO, t, 30, LUNES, { "2027-1-4": [[11 * 60, 11 * 60 + 30, "Barba"]] }, t.servicios[0]);
   assert.ok(!ocupado[0]!.horas.includes("11:00") && ocupado[0]!.horas.includes("11:30"), "la hora que tomó otro servicio tampoco se ofrece");
-  assert.deepEqual(limpiarModulos({ turnos: t }).turnos, t, "limpio, queda igual: sin tipo, sin cupos");
+  assert.deepEqual(limpiarModulos({ turnos: t }).turnos, { ...t, bloquear: true }, "limpio, queda igual (sin tipo, sin cupos) y contando: desde sistema/255 la reserva se guarda siempre");
+  assert.equal(limpiarModulos({ turnos: { ...t, bloquear: false } }).turnos?.bloquear, false, "solo deja de contar si el negocio lo apaga a propósito");
 });
 
 test("mesa: se llena cuando se acaban las mesas a esa hora, y el mensaje dice cuántos son", () => {
@@ -86,7 +87,7 @@ test("la muestra de un estudio de clases nace con cupos por clase, marcados como
     assert.equal(t.tipo, "clase");
     assert.equal(t.ejemplo, true, "los días y las horas no son del negocio: la web lo dice");
     assert.deepEqual(t.servicios.map((s) => s.horas!.map(([d, h]) => `${d} ${h}`).join()), ["0 07:00,2 07:00,4 07:00", "1 18:30,3 18:30,5 18:30", "0 09:00,2 09:00,4 09:00"], "cada clase con sus días y su hora, no todas iguales");
-    assert.deepEqual(limpiarModulos({ turnos: t }).turnos, t, "pasa la limpieza tal cual, con su marca de ejemplo");
+    assert.deepEqual(limpiarModulos({ turnos: t }).turnos, { ...t, bloquear: true }, "pasa la limpieza tal cual, con su marca de ejemplo, y contando");
   }
   assert.equal(modulosDeMuestra("barberia", c).turnos!.tipo, undefined, "quien atiende con cita sigue con turnos");
   assert.equal(modulosDeMuestra("barberia", c).turnos!.ejemplo, undefined);

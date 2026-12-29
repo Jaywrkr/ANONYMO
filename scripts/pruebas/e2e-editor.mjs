@@ -182,7 +182,11 @@ try {
   await turnos.locator("[data-dia]").nth(1).click();
   const horaTomada = await turnos.locator("[data-hora]").first().getAttribute("data-hora");
   await turnos.locator("[data-hora]").first().click();
-  await turnos.locator("button[data-mensaje]").click();
+  await turnos.locator("input[autocomplete=given-name]").fill("Leo");
+  await turnos.locator("button[data-turno]").click();
+  // Desde sistema/255 la reserva se confirma en la web; avisar por WhatsApp queda a un toque.
+  exigir(await espera(turnos.locator("[data-reserva-hecha]")), "al pedir el turno, su web dice «Reserva hecha» ahí mismo");
+  await turnos.locator("[data-avisar-wa]").click();
   await w2.waitForFunction(() => !!window.__wa, null, { timeout: 10000 }).catch(() => {});
   const wa1 = decodeURIComponent(await w2.evaluate(() => window.__wa ?? ""));
   exigir(/^https:\/\/wa\.me\/\d+\?text=/.test(await w2.evaluate(() => window.__wa ?? "")) && /quiero un turno: .+ a las \d{1,2}:\d{2}/.test(wa1), `en su web, pedir un turno abre su WhatsApp con el turno elegido («${wa1.slice(0, 90)}…»)`);

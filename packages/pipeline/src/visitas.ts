@@ -116,7 +116,7 @@ export function resumenVisitas(m: MesVisitas, anterior?: MesVisitas) {
     ...t,
     contactos,
     /** De cada 100 visitas, cuántas escribieron o llamaron. */
-    conversion: t.visita ? Math.round((contactos / t.visita) * 1000) / 10 : 0,
+    conversion: t.visita ? Math.min(100, Math.round((contactos / t.visita) * 1000) / 10) : 0,
     antes: a,
     origen: (Object.entries(m.origen) as [OrigenVisita, number][]).sort((x, y) => y[1] - x[1]),
     paginas: Object.entries(m.paginas).sort((x, y) => y[1] - x[1]),
