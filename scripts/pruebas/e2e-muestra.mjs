@@ -346,7 +346,11 @@ try {
   await ej.waitForTimeout(900);
   exigir(!!horaLibre && await ej.locator(`#turnos [data-dia="${diaLibre}"][aria-pressed=true]`).count() === 1 && await ej.locator(`#turnos [data-hora="${horaLibre}"][aria-pressed=true]`).count() === 1, `tocar una hora libre de la portada la deja elegida en Turnos (${diaLibre} ${horaLibre})`);
   const rango = ej.locator("[data-antes-despues] input[type=range]");
+  // Al verse por primera vez la línea se mueve sola 1,8 s: se espera a que termine para que no pise el valor puesto.
+  await ej.locator("[data-antes-despues]").scrollIntoViewIfNeeded().catch(() => {});
+  await ej.waitForTimeout(2200);
   await rango.fill("15").catch(() => {});
+  await ej.waitForTimeout(200);
   exigir(await ej.locator("[data-antes-despues] [style*='--x: 15%']").count() === 1 && /Ilustración/.test(await ej.locator("[data-antes-despues]").innerText()), "el antes y después se desliza y dice que es una ilustración");
   exigir(await ej.evaluate(() => document.documentElement.scrollWidth) <= 392, "Sonrisa cabe en celular");
   exigir(/Dra\. Carolina Vélez/.test(await ej.locator("#inicio").innerText().catch(() => "")), "Sonrisa muestra en la portada quién atiende");

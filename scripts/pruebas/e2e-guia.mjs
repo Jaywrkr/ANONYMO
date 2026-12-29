@@ -63,9 +63,20 @@ try {
   await c.locator("[data-barra-muestra] button:has-text('La quiero')").click();
   await c.waitForTimeout(1500);
   await cel.close();
-  exigir(await espera(p.locator("[data-guia=cobrar]"), 20000), "su «La quiero» llega solo, aunque la abra Jay con su sesión (es una prueba)");
+  exigir(await espera(p.locator("[data-guia=conversar]"), 20000), "su «La quiero» llega solo, aunque la abra Jay con su sesión (es una prueba)");
 
-  // 4 · Cobrar.
+  // 4 · Conversar y elegir su plan (sistema/256): la respuesta lleva el precio y sus planes; el plan elegido queda anotado.
+  const planes = await p.locator("[data-mensaje-planes]").innerText();
+  exigir(/USD 400 \+ IVA, una sola vez/.test(planes) && /3 meses de plan/.test(planes) && /Presencia · USD 23,00 al mes/.test(planes) && /Negocio · USD 57,50 al mes/.test(planes), "la respuesta a «La quiero» dice lo que cuesta una vez, los meses incluidos y sus planes");
+  exigir(decodeURIComponent(await p.locator("[data-guia-responder]").getAttribute("href") ?? "").includes("¿Cuál te sirve más?") && await p.locator("[data-plan-guia]").count() === 3, "con el botón para responderle por WhatsApp y los tres planes para anotar el que elija");
+  await p.screenshot({ path: join(capturas, "4-conversar.png") });
+  await p.click("[data-plan-guia=atencion]");
+  exigir(/3 meses del plan Atención incluidos\. Después, USD 34,50 al mes/.test(await p.locator("[data-resumen-venta]").innerText()), "al tocar un plan dice qué paga ahora y qué paga después");
+  await p.click("[data-guia-plan]");
+  exigir(await espera(p.locator("[data-guia=cobrar]")) && /plan Atención/.test(await p.locator("[data-guia=cobrar]").innerText()), "anotar el plan pasa al cobro, que dice con qué plan va");
+
+  // 5 · Cobrar.
+  exigir(/3 meses del plan Atención; después son USD 34,50 al mes/.test(decodeURIComponent(await p.locator("[data-guia-cobrar]").getAttribute("href") ?? "")), "el mensaje del pago lleva su plan y lo que paga después");
   await p.screenshot({ path: join(capturas, "4-cobrar.png") });
   const [w2] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-guia-cobrar]")]);
   await w2.close();
@@ -74,13 +85,22 @@ try {
   await p.click("[data-guia-confirmar]");
 
   // 5 · Publicar.
-  exigir(await espera(p.locator("[data-guia=publicar] [data-guia-publicar]"), 60000), "confirmar el pago crea su web y pasa a publicarla");
+  exigir(await espera(p.locator("[data-guia=publicar] [data-guia-publicar]"), 60000), "confirmar el pago crea su web y pasa a personalizarla y publicarla");
+  exigir(await p.locator("[data-lista-guia=pedir] [role=checkbox]").count() === 5 && /logo o sus colores/.test(decodeURIComponent(await p.locator("[data-guia-pedir-datos]").getAttribute("href") ?? "")) && await p.locator("[data-guia-editar]").count() === 1, "con la lista de lo que hay que pedirle, el WhatsApp para pedírselo y el editor a un toque");
+  await p.locator("[data-lista-guia=pedir] [role=checkbox]").first().click();
+  exigir(await p.locator("[data-lista-guia=pedir] [role=checkbox][aria-checked=true]").count() === 1, "y se va tachando lo que ya mandó");
   await p.waitForTimeout(1500);
   await p.screenshot({ path: join(capturas, "5-publicar.png") });
   await p.click("[data-guia-publicar]");
 
   // 6 · Entregada: el mensaje con su web y su panel.
   exigir(await espera(p.locator("[data-guia=listo] [data-guia-panel]"), 30000), "publicarla deja listo el mensaje con su web y su panel");
+  exigir(await p.locator("[data-lista-guia=ensenar] [role=checkbox]").count() === 5, "y la lista de lo que hay que enseñarle al entregar");
+  // Su web nació con el plan que eligió al conversar.
+  const idWeb = new URL(await p.locator("a:has-text('Su web en el estudio')").getAttribute("href"), B).pathname;
+  const q = await ctx.newPage(); await q.goto(`${B}${idWeb}`);
+  exigir(await q.locator("select[name=plan]").first().inputValue().catch(() => "") === "atencion" || /Atención/.test(await q.locator("body").innerText()), "su web quedó con el plan Atención, el que eligió");
+  await q.close();
   const panel = decodeURIComponent(await p.locator("[data-guia-panel]").getAttribute("href") ?? "");
   exigir(/wa\.me\/593995550001\?text=/.test(panel) && /mi-web\?t=/.test(panel), "el mensaje va a tu WhatsApp con su panel");
   await p.screenshot({ path: join(capturas, "6-listo.png") });

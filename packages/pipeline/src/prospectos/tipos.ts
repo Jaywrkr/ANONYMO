@@ -87,6 +87,8 @@ export interface Prospecto {
   alias?: string;
   /** El precio de su web si no es el de la oferta (sistema/82), en dólares sin IVA. Lo pone Jay antes de mandar la propuesta. */
   precio?: number;
+  /** El plan mensual que eligió al conversar (sistema/256): su web nace con ese plan cuando paga. */
+  plan?: "presencia" | "atencion" | "negocio" | "tienda";
   /** Cuántas fotos subió el negocio a su muestra (sistema/82). Viven en `_fotos/<id de muestra>/` en la nube privada. */
   fotos?: number;
   /** Las fotos las puso el estudio, no el negocio (sistema/87). */

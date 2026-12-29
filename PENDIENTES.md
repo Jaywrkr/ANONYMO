@@ -37,7 +37,8 @@ La versión 1 vende y entrega una web. La 2 hace que Unmake ande como agencia: o
 - [ ] **Revisar a ojo las fotos de tienda y hospedaje.** Se eligieron por su descripción en Unsplash, sin poder verlas desde el entorno de trabajo: hay que abrir una muestra de cada rubro y cambiar en `fotos-rubro.ts` las que no vayan.
 - [ ] **Revisar a ojo las fotos de veterinaria, inmobiliaria, cursos y arreglos a domicilio** (sistema/254): también se eligieron por su descripción en Unsplash.
 - [ ] **Precio del módulo extra** (sistema/255): «Un módulo más en tu web» sale en «Lo hacemos por ti» sin precio («Te lo cotizamos»). Lo definen Jay y Luna.
-- [ ] **¿Personalizar la web tiene un costo de una vez?** (sistema/255): con «primero se conversa», la muestra ya no dice un precio de arranque; solo «desde USD 20 al mes».
+- [x] **Qué paga para empezar** (decidido por Jay el 28 dic): pago de arranque (USD 400 + IVA, mitad y mitad, con 3 meses incluidos) y después la mensualidad. Hecho en sistema/256.
+- [ ] **Los 3 meses incluidos valen distinto según el plan** (sistema/256): hoy se regalan 3 meses del plan que elija, sea Presencia (USD 60) o Negocio (USD 150). Decidir si el arranque cambia con el plan o si los meses incluidos son siempre del plan Presencia.
 - [ ] **La web se siente lenta** (lo dijo Jay el 28 dic): no se revisó con datos de Vercel en la 255.
 - [ ] **Diseño propio de los otros tres diseños con el color del negocio** (sistema/255): Arcilla, Ocaso y Refugio ya tiñen toda la web; Sonrisa, Rocío y Bruma se revisaron solo con sus pruebas de contraste, no a ojo con un color ajeno.
 - [ ] **Banco de webs para clientes pro** (idea de Jay, 28 dic): usar el editor para configurar webs de clientes que no entran por la muestra. No está empezado.

@@ -36,6 +36,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
   if (typeof c.notas === "string") cambio.notas = c.notas;
   if (c.seguimiento === true) cambio.seguimiento = true;
+  // El plan que eligió al conversar (sistema/256).
+  if (typeof c.plan === "string") cambio.plan = c.plan;
   if (typeof c.precio === "number" || c.precio === null) {
     if (c.precio !== null && !precioValido(c.precio)) return mal(`El precio va entre ${PRECIO_MIN} y ${PRECIO_MAX} dólares, sin centavos.`);
     cambio.precio = c.precio as number | null;
