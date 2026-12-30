@@ -26,6 +26,9 @@ const config: NextConfig = {
       { source: "/:ruta*", headers: base },
       { source: "/estudio/:ruta*", headers: propio },
       { source: "/entrar", headers: propio },
+      // La guía de decisiones (sistema/262): página suelta que no debe salir en buscadores; su guardado sin internet se revisa siempre.
+      { source: "/decisiones/:ruta*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/decisiones/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/portal/:ruta*", headers: [...propio, { key: "Referrer-Policy", value: "no-referrer" }] },
       // Velocidad (web/186): las fuentes no cambian de nombre; el navegador las guarda un año.
       { source: "/fuentes/:f*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
