@@ -99,6 +99,8 @@ const S = [
  ["w9","Si el cliente pide que le hagamos un cambio","Su plan le deja cambiar la web él mismo. Si prefiere que lo hagamos nosotros:",["Siempre se cobra","Uno gratis al mes","Gratis los primeros 3 meses","Depende del cliente"]],
  ["w10","¿Qué pasa si no paga la mensualidad?","Hoy el sistema solo avisa cuántos días lleva de atraso. No pausa nada.",["5 días de gracia y se pausa la web","15 días y se pausa","Nunca se pausa, solo se cobra","Caso por caso"]],
  ["w11","¿Hay precio especial para los primeros clientes?","",["Sin descuentos","Los primeros 5, arranque a mitad","Descuento a cambio de caso y reseña","Solo a conocidos"]],
+ ["w12","Lo que tiene precio fijo, ¿lo acepta el cliente solo?","Hoy, cuando pide algo de «Lo hacemos por ti», espera a que ustedes le manden la propuesta.",["Sí: lo acepta y paga sin esperar","No: siempre le mandamos la propuesta","Solo lo más barato (cambio puntual)"]],
+ ["w13","Si un día abren «Armarla yo», ¿cómo sale la web?","Hoy está apagado. Tal como quedó hecho, la web sale en vivo apenas paga.",["En vivo al pagar","Con unos días de prueba gratis","No lo vamos a abrir"]],
 ]],
 ["Promesas al cliente", [
  ["r1","¿En cuánto tiempo se entrega una web?","Hoy la oferta dice <b>7 días hábiles</b> desde que manda sus datos.",["7 días hábiles","10 días hábiles","15 días hábiles","Depende del plan"]],
@@ -155,6 +157,9 @@ const S = [
  ["k7","Meta del primer mes","",["1 web cobrada","3 webs cobradas","5 webs cobradas","1 web y 1 cuenta de contenido"]],
  ["k8","¿Quiénes pueden ser los primeros clientes reales?","Anoten nombres de negocios o personas.",[]],
  ["k9","Clientes más grandes, que no llegan por una muestra","",["Propuesta a medida","Los mismos precios","Por ahora no los buscamos"]],
+ ["k10","¿El estudio busca negocios nuevos solo, cada noche?","Hoy está apagado. Gasta cupo de Google, por eso lo deciden ustedes. Los rubros y la ciudad salen de las dos primeras preguntas de este tema.",["No por ahora","10 por noche","20 por noche","50 por noche"]],
+ ["k11","Los mensajes a negocios, ¿a nombre de quién salen?","",["De Unmake, sin nombre de persona","Con el nombre de quien escribe","Depende del rubro"]],
+ ["k12","¿Armamos un banco de webs para clientes más grandes?","Idea de Jay: usar el mismo editor para clientes que no llegan por una muestra.",["Sí, pronto","Después de los primeros clientes","No"]],
 ]],
 ["Equipo: quién hace qué", [
  ["e1","¿Quién responde por las webs?","Hoy en el sistema: <b>Jay</b>.",["Jay","Luna","Los dos"]],
@@ -165,6 +170,7 @@ const S = [
  ["e6","¿Quién cobra y confirma los pagos?","",["Jay","Luna","El que vendió"]],
  ["e7","¿Qué día es la reunión de la semana?","Anoten también la hora.",["Lunes","Miércoles","Viernes","No hace falta una fija"]],
  ["e8","¿Cuántas horas a la semana le puede dar cada uno?","Anoten las de cada uno. De esto depende cuántos clientes caben.",[]],
+ ["e9","Accesos de Luna a las redes","Instagram o Meta Business y la herramienta de programar, con su propio usuario.",["Ya los tiene","Se los da Jay esta semana","Falta crear las cuentas"]],
 ]],
 ["Dinero y papeles", [
  ["d1","¿A qué cuenta transfieren los clientes?","Hoy el sistema muestra una cuenta de relleno.",["Cuenta de Jay","Cuenta de Luna","Una cuenta nueva de la agencia"]],
@@ -173,6 +179,7 @@ const S = [
  ["d4","¿Contrato?","Hoy el cliente acepta la propuesta dentro del sistema.",["Basta con aceptar en el sistema","Contrato firmado para contenido","Contrato firmado para todo"]],
  ["d5","¿Cuánto se guarda de cada cobro para gastos?","IA, dominios, hosting, herramientas.",["10 %","20 %","Nada por ahora"]],
  ["d6","Meta de ingreso fijo al mes, en 6 meses","Lo que entra cada mes sin vender nada nuevo.",["USD 500","USD 1.000","USD 2.000","Otro (anotar)"]],
+ ["d7","Pago con tarjeta: ¿quién abre la cuenta y cuándo?","Está anotado para el lunes 4, pensado con el RUC de Luna. Hay que preguntar si cobra la mensualidad sola, con la tarjeta guardada.",["Luna, esta semana","Jay, esta semana","Después de los primeros clientes"]],
 ]],
 ["Papeles y cuidado", [
  ["l1","Permiso para mostrar el trabajo de un cliente","",["Se pide por escrito siempre","Va en la propuesta que acepta","Se pregunta caso por caso"]],
@@ -189,6 +196,7 @@ const S = [
  ["u5","¿Quién sale en cámara?","",["Jay","Luna","Los dos","Nadie por ahora"]],
  ["u6","¿Qué trabajos mostramos primero?","Anoten cuáles.",[]],
  ["u7","El planner de Unmake","Hoy vive aparte del estudio.",["Lo usamos como está","Lo pasamos al estudio","Usamos el contenido del estudio y lo cerramos"]],
+ ["u8","¿Unmake lleva también las redes de Coresolutions y de @jaywrkr?","Hoy tienen cada una su planner aparte.",["Sí, como clientes del estudio","Solo como casos para mostrar","No: siguen aparte"]],
 ]],
 ["Datos que Claude necesita para dejar listo el sistema", [
  ["x1","El WhatsApp de Unmake que ven los clientes","¿Cuál número es y quién lo contesta?",["El de Jay","El de Luna","Un número nuevo solo de Unmake"]],
@@ -200,9 +208,15 @@ const S = [
  ["x7","Los agentes con nombre (Atlas, Faro, Orla…)","¿Les sirve verlos con nombre y cara?",["Sí, ayudan","Da igual","Mejor quitarlos: solo qué se hizo"]],
  ["x8","¿Qué pantallas del estudio no usan o sobran?","Lo que nunca abren o los confunde.",[]],
  ["x9","¿Qué les falta y hoy hacen por fuera?","En WhatsApp, Excel, notas, Canva, Metricool…",[]],
- ["x10","Casos para mostrar en la web de Unmake","¿Cuáles tienen permiso de mostrarse?",["Chula","Las webs de los odontólogos","Coresolutions","@jaywrkr","Otro (anotar)"],1],
+ ["x10","Casos para mostrar en la web de Unmake","¿Cuáles tienen permiso de mostrarse?",["Chula","Las webs de los odontólogos","Coresolutions","@jaywrkr","Productos propios (WhiteDot, Kubono)","Otro (anotar)"],1],
  ["x11","¿La web pública de Unmake muestra precios?","",["Sí, todos","Solo «desde»","No: se conversa"]],
  ["x12","Inglés","",["La web de Unmake también en inglés","Ofrecer webs en dos idiomas a clientes","Por ahora solo español"],1],
+ ["x13","¿Qué rubros merecen diseño propio primero?","Hoy restaurantes, talleres, barberías, salones, gimnasios, guarderías, tiendas y hospedaje usan un diseño pensado para spa. Toquen los que más van a vender.",["Restaurantes y cafés","Barberías y salones","Gimnasios y estudios","Tiendas","Hospedaje","Talleres","Abogados","Ninguno por ahora"],1],
+ ["x14","De lo que falta en las webs, ¿qué va primero?","Toquen hasta dos.",["Paquetes de clases prepagadas","Lista de propiedades para inmobiliarias","Precios por temporada en hospedaje","Más de un diseño por rubro","Cobro automático de la mensualidad","Nada: primero vender"],1],
+ ["x15","Las fotos de ejemplo de varios rubros no se han visto a ojo","Tienda, hospedaje, veterinaria, inmobiliaria, cursos y arreglos a domicilio. Hay que abrir una muestra de cada uno. ¿Quién?",["Jay","Luna","Los dos, el jueves"]],
+ ["x16","El negocio de prueba «Estudio Ballet»","Sigue en línea desde las pruebas del 28.",["Borrarlo","Dejarlo como demo para mostrar","Dejarlo hasta terminar las pruebas"]],
+ ["x17","Avisos automáticos del sistema","Hay dos ideas sin construir: que el sistema le pida a Luna las tomas que faltan, y un resumen semanal de referencias.",["Los dos","Solo el de tomas","Ninguno por ahora"]],
+ ["x18","¿Qué construye Claude después?","Toquen hasta tres, en lo posible lo que más les ahorre trabajo.",["Reporte de resultados del contenido","Facturación","Cobro con tarjeta","Rehacer Video","Guía del primer día para Luna","Nada nuevo: arreglar lo que salga de las pruebas"],1],
 ]],
 ["El sistema y lo que sigue", [
  ["s1","¿Cuándo prueba Luna el estudio?","",["El jueves, juntos","Sola, con una guía","Primero lo prueba Jay"]],
