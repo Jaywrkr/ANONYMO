@@ -34,16 +34,28 @@ try {
   await p.getByRole("button", { name: /Armar la propuesta/ }).click();
   await p.waitForURL(/estudio\/ventas\/casa-lirio-dinero/);
   const venta = p.url().split("?")[0];
-  await p.goto(`${B}/estudio/dinero`);
+  await p.goto(`${B}/estudio/dinero?ver=movimientos`);
   exigir(await p.locator("[data-fila-falta=servicio]").count() === 0, "una propuesta sin aceptar no se cuenta como por cobrar");
   await p.goto(venta);
   await p.locator("[data-aceptar-venta]").click();
   await espera(p.locator("[data-pasos-venta]"));
-  await p.goto(`${B}/estudio/dinero`);
+  await p.goto(`${B}/estudio/dinero?ver=movimientos`);
   const fila = p.locator("[data-fila-falta=servicio]").filter({ hasText: "Casa Lirio Dinero" });
   exigir(await fila.count() === 1 && /Anticipo/.test(await fila.innerText()) && /\$241,50/.test(await fila.innerText()), "aceptada, sale por cobrar su anticipo ($241,50)");
   exigir(Math.abs(num(await p.locator("[data-por-cobrar]").innerText()) - antes.falta - 241.5) < 0.01, "y suma al total por cobrar");
   exigir(Math.abs(num(await p.locator("[data-fijo]").innerText()) - antes.fijo - 138) < 0.01, "el contenido del mes entra a lo fijo de cada mes ($138)");
+
+  // 2b · Por proyecto (sistema/260): la vista de entrada junta el dinero por cliente y tipo.
+  await p.goto(`${B}/estudio/dinero`);
+  const proy = p.locator("[data-proyecto-dinero=contenido]").filter({ hasText: "Casa Lirio Dinero" });
+  exigir(await espera(proy) && /\$241,50/.test(await proy.locator("[data-debe]").innerText()) && /\$138,00 al mes/.test(await proy.innerText()), "por proyecto: Casa Lirio debe $241,50 y paga $138 al mes, como contenido");
+  exigir(await proy.locator("a:has-text('Cobrar')").count() === 1 && await p.locator("[data-fila-falta]").count() === 0, "la fila tiene su botón de cobrar y no se repite la lista por movimiento");
+  await p.locator("[data-tipo-dinero=web] a").click();
+  await p.waitForURL(/tipo=web/);
+  exigir(await p.locator("[data-proyecto-dinero=contenido]").count() === 0, "el filtro Web deja fuera al contenido");
+  await p.locator("[data-ver=movimientos] a").click();
+  await p.waitForURL(/ver=movimientos/);
+  exigir(await espera(p.locator("[data-falta-lista]")), "«Por movimiento» muestra las listas de siempre");
 
   // 3 · «Cobrar» lleva a la venta; al anotar el pago, entra.
   await fila.locator("a").click();
@@ -51,11 +63,16 @@ try {
   await p.locator("[data-anotar-cobro]").click();
   await espera(p.locator("[role=status]:has-text('Pago anotado')"));
   exigir(/próxima mensualidad/i.test(await p.locator("[data-falta]").innerText()), "la venta dice cuándo toca la próxima mensualidad");
-  await p.goto(`${B}/estudio/dinero`);
+  await p.goto(`${B}/estudio/dinero?ver=movimientos`);
   exigir(Math.abs(num(await p.locator("[data-entro]").innerText()) - antes.entro - 241.5) < 0.01 && await p.locator("[data-fila-falta=servicio]").count() === 0, "el pago entra al mes y deja de estar por cobrar");
   exigir(/\$241,50/.test(await p.locator("[data-linea-dinero=servicio]").innerText()) && await p.locator("[data-fila-entro=servicio]").filter({ hasText: "Casa Lirio Dinero" }).count() === 1, "aparece en Servicios y en la lista de lo que entró");
   exigir(/\$\d/.test(await p.locator("[data-ia]").innerText()), "muestra el gasto en IA del mes");
   await p.screenshot({ path: join(capturas, "1-dinero.png"), fullPage: true });
+  await p.goto(`${B}/estudio/dinero`);
+  const pagado = p.locator("[data-proyecto-dinero=contenido]").filter({ hasText: "Casa Lirio Dinero" });
+  exigir(await espera(pagado) && /Pagó \$241,50/.test(await pagado.innerText()) && /Al día/.test(await pagado.locator("[data-debe]").innerText()) && await pagado.locator("a").count() === 0, "ya pagado, el proyecto dice cuánto pagó y queda al día, sin botón");
+  await p.screenshot({ path: join(capturas, "3-dinero-por-proyecto.png"), fullPage: true });
+  await p.goto(`${B}/estudio/dinero?ver=movimientos`);
 
   // 4 · El CSV para el contador.
   const r = await p.evaluate(async (u) => { const x = await fetch(u); return { estado: x.status, tipo: x.headers.get("content-type") ?? "", texto: await x.text() }; }, await p.locator("[data-csv-dinero]").getAttribute("href"));
@@ -70,6 +87,10 @@ try {
   const cel = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, storageState: await ctx.storageState() });
   const m = await cel.newPage();
   await m.goto(`${B}/estudio/dinero`);
+  await espera(m.locator("[data-dinero-proyectos]"));
+  exigir(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "Dinero por proyecto no se desborda en el celular");
+  await m.screenshot({ path: join(capturas, "4-dinero-por-proyecto-celular.png"), fullPage: true });
+  await m.goto(`${B}/estudio/dinero?ver=movimientos`);
   await espera(m.locator("[data-dinero-estudio]"));
   exigir(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "Dinero no se desborda en el celular");
   await m.screenshot({ path: join(capturas, "2-dinero-celular.png"), fullPage: true });

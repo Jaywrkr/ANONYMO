@@ -20,11 +20,13 @@ try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="jay"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-jay"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
 
   // 1 · Desde el menú, a Ventas; vacío invita a vender.
-  await p.locator("a[href='/estudio/ventas']").first().click();
+  // Ventas es una parte de Clientes (sistema/257).
+  await p.locator("nav[aria-label=Estudio] a:has-text('Clientes')").first().click();
+  await p.locator("nav[aria-label='Partes de clientes'] a:has-text('Ventas')").click();
   await p.waitForURL(/estudio\/ventas$/);
   exigir(await espera(p.locator("[data-ventas-estudio]")) && /Todavía no hay ventas/.test(await p.locator("[data-ventas-estudio]").innerText()), "el menú lleva a Ventas, que empieza vacía");
   await p.goto(`${B}/estudio/nuevo`);
-  exigir(await espera(p.locator("[data-ir-vender]")), "«Nuevo pedido» ofrece vender un servicio de la oferta");
+  exigir(await espera(p.locator("[data-ir-vender]")), "«Nuevo proyecto» ofrece vender un servicio de la oferta");
 
   // 2 · Armar la propuesta: cliente, dos servicios y un precio ajustado.
   await p.goto(`${B}/estudio/ventas/nueva?cliente=${encodeURIComponent("Casa Lirio Prueba")}`);

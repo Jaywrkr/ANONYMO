@@ -22,7 +22,9 @@ try {
   await p.goto(`${B}/entrar`); await p.check('input[name="quien"][value="luna"]', { force: true }); await p.fill('input[name="clave"]', "prueba-clave-luna"); await p.click("text=Entrar al estudio"); await p.waitForURL(/estudio$/);
 
   // 1 · Producción empieza vacía y lleva a vender una sesión.
-  await p.locator("a[href='/estudio/produccion']").first().click();
+  // Producción es una parte de Proyectos (sistema/257).
+  await p.locator("nav[aria-label=Estudio] a:has-text('Proyectos')").first().click();
+  await p.locator("[data-seccion-estudio=proyectos] [data-parte=produccion]").click();
   await p.waitForURL(/estudio\/produccion$/);
   exigir(await espera(p.locator("[data-produccion-estudio]")) && /No hay nada por producir/.test(await p.locator("[data-produccion-estudio]").innerText()), "el menú lleva a Producción, vacía al empezar");
 

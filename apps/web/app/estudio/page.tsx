@@ -27,6 +27,10 @@ import { cosasDelEstudio } from "@/lib/semana";
 import { ListaSemana } from "@/components/semana/ListaSemana";
 import { NuevaTarea } from "@/components/semana/NuevaTarea";
 import { accionSemana } from "./semana/acciones";
+import { ciclos } from "@/lib/ciclo";
+import { ordenInicio } from "@/lib/inicio";
+import { ContenidoInicio } from "@/components/estudio/contenido/ContenidoInicio";
+import type { CicloContenido } from "@anonymo/pipeline";
 
 export const dynamic = "force-dynamic";
 // Las acciones que hacen trabajar a los agentes pueden tardar: hasta 5 minutos en línea.
@@ -116,6 +120,13 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
     misCosas = cosasPorHacer({ ventas: lv, tareas: lt, extras }).filter((c) => c.quien === yo);
     misHechas = hechasElDia({ ventas: lv, tareas: lt }, hoyDia).filter((c) => c.quien === yo);
   } catch (e) { console.error("[semana] no se pudo leer:", (e as Error).message); }
+  // Los dos productos del estudio, en el orden de quien entra (sistema/259): webs y contenido.
+  const cuentas: CicloContenido[] = await ciclos().catch(() => []);
+  const orden = ordenInicio(yo);
+  const bloques = {
+    webs: <div key="webs" data-bloque-inicio="webs" className="px-4 pt-3 empty:hidden md:px-10"><VentasHoy lista={ventas} /></div>,
+    contenido: cuentas.length || orden[0] === "contenido" ? <div key="contenido" data-bloque-inicio="contenido" className="px-4 pt-3 md:px-10"><div className="xl:mr-[340px]"><ContenidoInicio cuentas={cuentas} invitar={orden[0] === "contenido"} /></div></div> : null,
+  };
   const partida = partirSemana(misCosas, hoyDia);
   const carga = { luego: partida.semana.length + partida.despues.length + partida.sinFecha.length };
   return (<>
@@ -130,7 +141,6 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
     {/* Avisos al celular en Inicio (sistema/168): lo primero que abre la app; desaparece cuando ya están activados. */}
     <div className="px-4 pt-4 empty:hidden md:px-10"><AvisosCelular clavePublica={clavePublicaAvisos()} compacto /></div>
     <div className="px-4 pt-5 empty:hidden md:px-10"><AhoraMismo inicial={prospectos} /></div>
-    <div className="px-4 pt-3 empty:hidden md:px-10"><VentasHoy lista={ventas} /></div>
     {/* Tu semana (sistema/235): lo atrasado y lo de hoy, tuyo, para tachar sin salir de Inicio. */}
     <section aria-label="Tu semana" data-tu-semana className="px-4 pt-5 md:px-10">
       <div className="bg-white p-5 shadow-[0_0_0_1px_rgba(26,24,22,.06)] xl:mr-[340px]">
@@ -139,6 +149,8 @@ export default async function Estudio({searchParams}:{searchParams:Promise<{vist
         <div className="mt-3"><NuevaTarea accion={accionSemana} volver="/estudio" yo={yo} hoy={hoyDia} /></div>
       </div>
     </section>
+    {/* Después de lo fijo, los dos productos: primero el de quien entra (sistema/259). */}
+    {orden.map((b) => bloques[b])}
     {!completa&&<InicioMovil proyectos={moviles} nombre={nombreYo} error={errorNube} avisos={avisosMoviles.avisos} pendientes={avisosMoviles.avisos.length+Math.max(0,avisosMoviles.solicitudes-1)}/>}
     <div className={completa?"":"hidden lg:block"}>
     <div className="px-5 pb-16 pt-2 md:px-10">

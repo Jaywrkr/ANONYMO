@@ -12,6 +12,7 @@ case "$1" in
   e2e-oficio) sembrar oficio ;;
   e2e-atlas) sembrar operaciones ;;
   e2e-memoria) sembrar memoria ;;
+  e2e-ciclo) sembrar ciclo ;;
   e2e-calidad-movil|e2e-estandar) sembrar calidad ;;
   # El arranque perdido parte de un proyecto creado por la prueba de «nuevo».
   e2e-rescate) node scripts/pruebas/e2e-nuevo.mjs "$PWD/scripts/pruebas/imagen.png" && sembrar perdido && sleep 22 ;;

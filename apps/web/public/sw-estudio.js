@@ -13,3 +13,14 @@ self.addEventListener("notificationclick", (e) => {
     return self.clients.openWindow(url);
   }));
 });
+
+// La guía del viaje (sistema/261): la única página del estudio que abre sin internet. Con señal se sirve la de siempre;
+// sin señal (o sin sesión), la copia que el celular guardó. Nada más pasa por aquí.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== self.location.origin || u.pathname !== "/estudio/viaje") return;
+  const copia = () => caches.match("/estudio/viaje");
+  e.respondWith(fetch(e.request).then((r) => (r.ok && !r.redirected ? r : copia().then((c) => c || r))).catch(() => copia().then((c) => c || Response.error())));
+});

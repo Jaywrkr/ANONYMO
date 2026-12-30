@@ -8,6 +8,7 @@ import { CopiarTexto } from "@/components/estudio/CopiarTexto";
 import { EnlaceEmpezar } from "@/components/estudio/EnlaceEmpezar";
 import { Autoservicio } from "@/components/estudio/Autoservicio";
 import { baseUrl } from "@/lib/base";
+import { Seccion } from "@/components/estudio/Seccion";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "La oferta — Estudio", robots: { index: false } };
@@ -21,6 +22,8 @@ export default async function OfertaEstudio() {
   const prospectos = await leerProspectos().catch(() => undefined);
   const empezar = prospectos?.empezar;
   return (
+    <>
+      <Seccion de="empresa" actual="oferta" />
     <div data-oferta-estudio className="px-5 pb-24 pt-7 md:px-10 md:pt-9">
       <h1 className={`${titulo} mt-4`}>La oferta</h1>
       <p className="mt-2 max-w-2xl text-[15px] text-medio">Lo que vende Unmake, con precio y alcance. Los precios van sin IVA. Para cambiar un precio o lo que incluye, pídeselo a Claude: se cambia en un solo lugar.</p>
@@ -103,5 +106,6 @@ export default async function OfertaEstudio() {
         </ul>
       </section>
     </div>
+    </>
   );
 }
